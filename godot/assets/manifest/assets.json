@@ -1,11 +1,101 @@
 {
+  "schema": "falloutmon.stage.assets.v1",
+  "root": "res://assets",
   "creatures": {
-    "you": { "model": "models/characters/you.glb", "albedo": "textures/creatures/you_albedo.png" },
-    "kilnip": { "model": "models/creatures/kilnip.glb", "albedo": "textures/creatures/kilnip_albedo.png" },
-    "filamoth": { "model": "models/creatures/filamoth.glb", "albedo": "textures/creatures/filamoth_albedo.png" },
-    "poacher": { "model": "models/characters/poacher.glb", "albedo": "textures/creatures/poacher_albedo.png" },
-    "bottlenewt": { "model": "models/creatures/bottlenewt.glb", "albedo": "textures/creatures/bottlenewt_albedo.png" },
-    "sodger": { "model": "models/creatures/sodger.glb", "albedo": "textures/creatures/sodger_albedo.png" },
-    "tinhorn": { "model": "models/creatures/tinhorn.glb", "albedo": "textures/creatures/tinhorn_albedo.png" }
+    "you": {
+      "key": "you",
+      "kind": "character",
+      "type": null,
+      "model": "models/characters/you.glb",
+      "albedo": "textures/creatures/you_albedo.png",
+      "orm": "textures/creatures/you_orm.png",
+      "portrait": "ui/icons/you_portrait.png",
+      "vfx": null
+    },
+    "kilnip": {
+      "key": "kilnip",
+      "kind": "creature",
+      "type": "Ember",
+      "model": "models/creatures/kilnip.glb",
+      "albedo": "textures/creatures/kilnip_albedo.png",
+      "orm": "textures/creatures/kilnip_orm.png",
+      "portrait": "ui/icons/kilnip_portrait.png",
+      "vfx": "vfx/ember"
+    },
+    "filamoth": {
+      "key": "filamoth",
+      "kind": "creature",
+      "type": "Volt",
+      "model": "models/creatures/filamoth.glb",
+      "albedo": "textures/creatures/filamoth_albedo.png",
+      "orm": "textures/creatures/filamoth_orm.png",
+      "portrait": "ui/icons/filamoth_portrait.png",
+      "vfx": "vfx/volt"
+    },
+    "poacher": {
+      "key": "poacher",
+      "kind": "character",
+      "type": null,
+      "model": "models/characters/poacher.glb",
+      "albedo": "textures/creatures/poacher_albedo.png",
+      "orm": "textures/creatures/poacher_orm.png",
+      "portrait": "ui/icons/poacher_portrait.png",
+      "vfx": null
+    },
+    "bottlenewt": {
+      "key": "bottlenewt",
+      "kind": "creature",
+      "type": "Tide",
+      "model": "models/creatures/bottlenewt.glb",
+      "albedo": "textures/creatures/bottlenewt_albedo.png",
+      "orm": "textures/creatures/bottlenewt_orm.png",
+      "portrait": "ui/icons/bottlenewt_portrait.png",
+      "vfx": "vfx/tide"
+    },
+    "sodger": {
+      "key": "sodger",
+      "kind": "creature",
+      "type": "Bloom",
+      "model": "models/creatures/sodger.glb",
+      "albedo": "textures/creatures/sodger_albedo.png",
+      "orm": "textures/creatures/sodger_orm.png",
+      "portrait": "ui/icons/sodger_portrait.png",
+      "vfx": "vfx/bloom"
+    },
+    "tinhorn": {
+      "key": "tinhorn",
+      "kind": "creature",
+      "type": "Scrap",
+      "model": "models/creatures/tinhorn.glb",
+      "albedo": "textures/creatures/tinhorn_albedo.png",
+      "orm": "textures/creatures/tinhorn_orm.png",
+      "portrait": "ui/icons/tinhorn_portrait.png",
+      "vfx": "vfx/scrap"
+    }
+  },
+  "vfx": {
+    "Ember": "vfx/ember",
+    "Tide": "vfx/tide",
+    "Bloom": "vfx/bloom",
+    "Volt": "vfx/volt",
+    "Stone": "vfx/stone",
+    "Scrap": "vfx/scrap"
+  },
+  "ui": {
+    "fonts": {
+      "display": "ui/fonts/LiberationSans-Bold.ttf",
+      "body": "ui/fonts/LiberationSans-Regular.ttf",
+      "mono": "ui/fonts/JetBrainsMono-Regular.ttf",
+      "monoBold": "ui/fonts/JetBrainsMono-Bold.ttf"
+    },
+    "hud": {
+      "panelMetal": "ui/hud/panel_metal.png",
+      "panelPaper": "ui/hud/panel_paper.png",
+      "panelCharcoal": "ui/hud/panel_charcoal.png",
+      "pipOn": "ui/hud/pip_on.png",
+      "pipOff": "ui/hud/pip_off.png",
+      "pipSpend": "ui/hud/pip_spend.png",
+      "tokenActive": "ui/hud/token_active.png"
+    }
   }
 }
