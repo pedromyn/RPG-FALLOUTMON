@@ -1,0 +1,298 @@
+using Falloutmon.Core;
+using Godot;
+using GodotInput = Godot.Input;
+
+namespace Falloutmon.Godot.Input;
+
+/// <summary>
+/// Tactical orbit camera: pan clamped to the arena, smooth zoom, focus on the active unit,
+/// and a Nocturne-style punch-in while a command resolves.
+/// Binds to an existing rig when present and creates a fallback Camera3D otherwise.
+/// </summary>
+public sealed class TacticalCamera
+{
+    public const float DefaultYaw = 0.72f;
+    public const float DefaultPitch = 0.92f;
+    public const float DefaultDistance = 18.5f;
+    public const float MinDistance = 8f;
+    public const float MaxDistance = 32f;
+    public const float MinPitch = 0.38f;
+    public const float MaxPitch = 1.28f;
+
+    Node3D? _rig;
+    Camera3D? _camera;
+    bool _ownsCamera;
+    ArenaGrid _grid = ArenaGrid.Demo;
+
+    float _yaw = DefaultYaw;
+    float _pitch = DefaultPitch;
+    float _distance = DefaultDistance;
+    Vector3 _focus;
+    float _yawNow = DefaultYaw;
+    float _pitchNow = DefaultPitch;
+    float _distanceNow = DefaultDistance;
+    Vector3 _focusNow;
+
+    float _punch;
+    Vector3 _punchFocus;
+    float _punchDistance = 11f;
+    float _punchPitch = 0.62f;
+    float _punchYaw;
+
+    public Camera3D? Camera => _camera;
+    public bool Bound => _camera is not null;
+    public bool Punching => _punch > 0.01f;
+
+    public void Bind(Node host, ArenaGrid grid)
+    {
+        _grid = grid;
+        _focus = grid.BoundsCenter();
+        _focusNow = _focus;
+
+        if (_camera is not null && GodotObject.IsInstanceValid(_camera))
+        {
+            ApplyPose(immediate: true);
+            return;
+        }
+
+        Discover(host);
+        if (_camera is null)
+            CreateFallback(host);
+
+        if (_camera is not null)
+        {
+            _camera.Current = true;
+            ApplyPose(immediate: true);
+        }
+    }
+
+    public void SetGrid(ArenaGrid grid)
+    {
+        _grid = grid;
+        _focus = grid.ClampFocus(_focus);
+    }
+
+    public void ResetTactical()
+    {
+        _yaw = DefaultYaw;
+        _pitch = DefaultPitch;
+        _distance = DefaultDistance;
+        _focus = _grid.BoundsCenter();
+        _punch = 0f;
+    }
+
+    public void FocusUnit(CombatState snapshot, int unitId, bool snap = false)
+    {
+        if (unitId < 0 || unitId >= snapshot.Units.Count) return;
+        var unit = snapshot.UnitById(unitId);
+        if (unit.Hp <= 0) return;
+        _focus = _grid.ClampFocus(_grid.TileCenter(unit.X, unit.Y));
+        if (snap)
+        {
+            _focusNow = _focus;
+            ApplyPose(immediate: true);
+        }
+    }
+
+    public void FocusActive(CombatState snapshot, bool snap = false)
+    {
+        if (snapshot.Winner is not null || snapshot.Order.Count == 0) return;
+        FocusUnit(snapshot, snapshot.Active.Id, snap);
+    }
+
+    public void Punch(Vector3 attacker, Vector3 target)
+    {
+        _punchFocus = _grid.ClampFocus(attacker.Lerp(target, 0.55f), 0.2f);
+        _punchDistance = Mathf.Clamp(_distance * 0.52f, MinDistance, 14f);
+        _punchPitch = 0.58f;
+        var delta = target - attacker;
+        _punchYaw = delta.LengthSquared() > 0.001f
+            ? Mathf.Atan2(delta.X, delta.Z) + 0.55f
+            : _yaw;
+        _punch = 1f;
+    }
+
+    public void PunchTile(Vector3 tile) => Punch(tile, tile + new Vector3(0.4f, 0f, 0.2f));
+
+    public void ReleasePunch() => _punch = 0f;
+
+    public void HandleInput(float dt, bool allowOrbit)
+    {
+        if (!InputMap.HasAction(PulseBindings.PanLeft)) return;
+
+        var pan = Vector2.Zero;
+        if (GodotInput.IsActionPressed(PulseBindings.PanLeft)) pan.X -= 1f;
+        if (GodotInput.IsActionPressed(PulseBindings.PanRight)) pan.X += 1f;
+        if (GodotInput.IsActionPressed(PulseBindings.PanUp)) pan.Y -= 1f;
+        if (GodotInput.IsActionPressed(PulseBindings.PanDown)) pan.Y += 1f;
+        if (pan != Vector2.Zero)
+            Pan(pan.Normalized() * 9.5f * dt);
+
+        if (GodotInput.IsActionPressed(PulseBindings.ZoomIn))
+            Zoom(-10f * dt);
+        if (GodotInput.IsActionPressed(PulseBindings.ZoomOut))
+            Zoom(10f * dt);
+
+        if (allowOrbit)
+        {
+            if (GodotInput.IsActionPressed(PulseBindings.OrbitLeft))
+                Orbit(-1.4f * dt, 0f);
+            if (GodotInput.IsActionPressed(PulseBindings.OrbitRight))
+                Orbit(1.4f * dt, 0f);
+
+            var rx = GodotInput.GetJoyAxis(0, JoyAxis.RightX);
+            var ry = GodotInput.GetJoyAxis(0, JoyAxis.RightY);
+            if (Mathf.Abs(rx) > 0.22f || Mathf.Abs(ry) > 0.22f)
+                Orbit(rx * 1.8f * dt, ry * 1.2f * dt);
+
+            var lt = GodotInput.GetJoyAxis(0, JoyAxis.TriggerLeft);
+            var rt = GodotInput.GetJoyAxis(0, JoyAxis.TriggerRight);
+            if (rt > 0.15f) Zoom(-12f * rt * dt);
+            if (lt > 0.15f) Zoom(12f * lt * dt);
+        }
+    }
+
+    public void Orbit(float yawDelta, float pitchDelta)
+    {
+        _yaw += yawDelta;
+        _pitch = Mathf.Clamp(_pitch + pitchDelta, MinPitch, MaxPitch);
+        _punch = 0f;
+    }
+
+    public void Pan(Vector2 screenDelta)
+    {
+        var right = new Vector3(Mathf.Cos(_yaw), 0f, -Mathf.Sin(_yaw));
+        var forward = new Vector3(Mathf.Sin(_yaw), 0f, Mathf.Cos(_yaw));
+        _focus = _grid.ClampFocus(_focus + right * screenDelta.X + forward * screenDelta.Y);
+        _punch *= 0.35f;
+    }
+
+    public void Zoom(float delta)
+    {
+        _distance = Mathf.Clamp(_distance + delta, MinDistance, MaxDistance);
+    }
+
+    public void Tick(float dt)
+    {
+        if (_camera is null || !GodotObject.IsInstanceValid(_camera)) return;
+
+        var punchTarget = _punch;
+        _punch = Mathf.MoveToward(_punch, punchTarget, dt); // hold until released
+        var blend = 1f - Mathf.Exp(-10f * dt);
+        var punchBlend = 1f - Mathf.Exp(-7f * dt);
+
+        var yawGoal = _punch > 0.5f ? Mathf.LerpAngle(_yaw, _punchYaw, _punch) : _yaw;
+        var pitchGoal = Mathf.Lerp(_pitch, _punchPitch, _punch);
+        var distGoal = Mathf.Lerp(_distance, _punchDistance, _punch);
+        var focusGoal = _focus.Lerp(_punchFocus, _punch);
+
+        var follow = _punch > 0.01f ? punchBlend : blend;
+        _yawNow = Mathf.LerpAngle(_yawNow, yawGoal, follow);
+        _pitchNow = Mathf.Lerp(_pitchNow, pitchGoal, follow);
+        _distanceNow = Mathf.Lerp(_distanceNow, distGoal, follow);
+        _focusNow = _focusNow.Lerp(focusGoal, follow);
+        ApplyPose(immediate: false);
+    }
+
+    void ApplyPose(bool immediate)
+    {
+        if (_camera is null) return;
+        if (immediate)
+        {
+            _yawNow = _yaw;
+            _pitchNow = _pitch;
+            _distanceNow = _distance;
+            _focusNow = _focus;
+        }
+
+        var cp = Mathf.Cos(_pitchNow);
+        var offset = new Vector3(
+            Mathf.Sin(_yawNow) * cp,
+            Mathf.Sin(_pitchNow),
+            Mathf.Cos(_yawNow) * cp) * _distanceNow;
+        var eye = _focusNow + offset;
+
+        if (_rig is not null && GodotObject.IsInstanceValid(_rig) && _rig != _camera)
+        {
+            _rig.GlobalPosition = _focusNow;
+            _camera.GlobalPosition = eye;
+            if (!_camera.GlobalPosition.IsEqualApprox(_focusNow))
+                _camera.LookAt(_focusNow, Vector3.Up);
+        }
+        else
+        {
+            _camera.GlobalPosition = eye;
+            if (!eye.IsEqualApprox(_focusNow))
+                _camera.LookAt(_focusNow, Vector3.Up);
+        }
+    }
+
+    void Discover(Node host)
+    {
+        var tree = host.GetTree();
+        if (tree is null) return;
+        var root = tree.CurrentScene ?? tree.Root;
+
+        _rig = FindNamed<Node3D>(root, "CameraRig", "TacticalCamera", "CameraPivot", "PulseCamera");
+        _camera = FindNamed<Camera3D>(root, "TacticalCamera", "BattleCamera", "Camera3D")
+            ?? FindFirstCamera(root);
+
+        if (_camera is null && _rig is not null)
+            _camera = FindFirstCamera(_rig);
+
+        if (_rig is null && _camera?.GetParent() is Node3D parent
+            && parent.Name.ToString().Contains("Camera", StringComparison.OrdinalIgnoreCase))
+            _rig = parent;
+
+        _ownsCamera = false;
+    }
+
+    void CreateFallback(Node host)
+    {
+        var camera = new Camera3D
+        {
+            Name = "PulseCamera",
+            Fov = 42f,
+            Near = 0.08f,
+            Far = 240f,
+            Current = true,
+        };
+        host.AddChild(camera);
+        _camera = camera;
+        _rig = null;
+        _ownsCamera = true;
+    }
+
+    static T? FindNamed<T>(Node root, params string[] names) where T : Node
+    {
+        foreach (var name in names)
+        {
+            var found = root.FindChild(name, recursive: true, owned: false);
+            if (found is T match) return match;
+        }
+
+        return null;
+    }
+
+    static Camera3D? FindFirstCamera(Node root)
+    {
+        if (root is Camera3D self) return self;
+        foreach (var child in root.GetChildren())
+        {
+            if (child is Camera3D camera) return camera;
+            var nested = FindFirstCamera(child);
+            if (nested is not null) return nested;
+        }
+
+        return null;
+    }
+
+    public void DisposeOwned()
+    {
+        if (_ownsCamera && _camera is not null && GodotObject.IsInstanceValid(_camera))
+            _camera.QueueFree();
+        _camera = null;
+        _rig = null;
+        _ownsCamera = false;
+    }
+}
