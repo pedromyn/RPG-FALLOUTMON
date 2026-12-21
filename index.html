@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Creature RPG combat test</title>
+<meta name="claude:search" content="A playable turn-based tactics battle on a square grid, in the pixel-art style of handheld creature-collecting RPGs. The player leads a character and two creatures, Kilnip and Filamoth, against a poacher and three creatures, spending action points to walk, attack, burn tall grass and electrify water.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=VT323&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b2438;--box:#fbf9ee;--line:#4d6f7c;--shell:#1f8a80;--deep:#14625f;--hot:#e14f45}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:12px;background:var(--shell);color:var(--ink);font:21px/1.15 VT323,ui-monospace,monospace}
+h1,h2{font-family:"Pixelify Sans",ui-monospace,monospace}
+main{display:grid;gap:12px;width:min(100%,900px,calc((100dvh - 330px)*1.4545));min-width:min(100%,560px)}
+#screen{position:relative;aspect-ratio:384/264;border:4px solid var(--ink);border-radius:8px;overflow:hidden;background:#80c860}
+#map,#map canvas{display:block;width:100%!important;height:100%!important;image-rendering:auto!important}
+#floats{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#floats b{position:absolute;transform:translate(-50%,-100%);font-weight:600;font-size:clamp(22px,4vw,34px);color:#fff;white-space:nowrap;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink);animation:up 1s ease-out forwards}
+#floats .heal{color:#b9f58a}#floats .strong{color:#ffd84f}#floats .weak{color:#cfd6dd}
+@keyframes up{to{transform:translate(-50%,-190%);opacity:0}60%{opacity:1}}
+#banner{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#2b2438c4;color:#fff;text-align:center;padding:16px}
+#banner h1{margin:0;font-size:clamp(30px,7vw,52px);line-height:1.05;font-weight:600}#banner p{margin:0;max-width:34ch}
+#panel{display:grid;gap:10px;align-content:start}
+.box{background:var(--box);border:3px solid var(--line);border-radius:8px;box-shadow:inset 0 0 0 2px #fff,0 3px 0 var(--deep);padding:10px 12px}
+#order{display:flex;gap:6px;list-style:none;margin:0;padding:0;}
+#order li{flex:0 1 48px;aspect-ratio:1;border-radius:6px;background:#bfe3f2;border:3px solid transparent;overflow:hidden;position:relative}
+#order li.foe{background:#f6bcb0}#order li.now{border-color:#fff}
+#order img{width:100%;display:block;image-rendering:pixelated}
+#who{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+#who img{width:64px;image-rendering:pixelated;background:#cfeab8;border-radius:6px}
+#who h2{display:flex;justify-content:space-between;align-items:baseline;margin:0;font-size:22px;line-height:1.1;font-weight:600}
+#who h2 span{font:20px VT323,monospace}
+.stat{display:flex;align-items:center;gap:8px;margin-top:5px}
+.bar{flex:1;height:10px;border-radius:5px;background:#5a5568;padding:2px}.bar i{display:block;height:100%;border-radius:3px;background:#58c74b}
+.pips{display:flex;gap:3px;flex:1}.pips i{flex:0 1 16px;height:12px;border-radius:3px;background:#d3cfc0}.pips i.on{background:#f0a52b}.pips i.use{background:var(--hot)}
+#moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+button{font:inherit;color:var(--ink);cursor:pointer;min-height:44px;border:3px solid var(--line);border-radius:8px;background:var(--box);padding:6px 10px;text-align:left}
+button:hover:not(:disabled){background:#fff}button:focus-visible{outline:3px solid #ffd84f;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{background:var(--hot);border-color:var(--ink);color:#fff}
+#moves b{display:block;font-weight:600}#moves small{font-size:19px}
+#info{min-height:68px;margin:0}
+#tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tools button,#again{text-align:center;font-weight:600}
+#end{background:#ffd84f;border-color:var(--ink)}#end:hover:not(:disabled){background:#ffe58a}
+dialog{max-width:560px;width:calc(100% - 24px);color:var(--ink)}dialog::backdrop{background:#2b2438a8}
+dialog h2{margin:0 0 6px;font-size:24px}dialog ul{margin:0 0 12px;padding-left:20px}dialog li{margin:4px 0}
+@media(min-width:900px) and (min-aspect-ratio:5/4){
+main{grid-template-columns:minmax(0,1fr) 310px;width:min(100%,1240px,calc((100dvh - 24px)*1.4545 + 322px));align-items:start}
+#moves{grid-template-columns:1fr}#info{min-height:114px}}
+@media(prefers-reduced-motion:reduce){#floats b{animation-timing-function:steps(1,end)}}
+</style>
+</head>
+<body>
+<main>
+  <section id="screen" aria-label="Battle map">
+    <div id="map"></div><div id="floats"></div>
+    <div id="banner" hidden><h1></h1><p></p><button id="again">Fight again</button></div>
+  </section>
+  <section id="panel" aria-label="Commands">
+    <ol id="order" aria-label="Turn order"></ol>
+    <div id="who" class="box"></div>
+    <div id="moves"></div>
+    <p id="info" class="box" aria-live="polite"></p>
+    <div id="tools"><button id="end">End turn (E)</button><button id="help">How to play</button></div>
+  </section>
+</main>
+<dialog id="rules" class="box">
+  <h2>How to play</h2>
+  <ul>
+    <li>Beat all four enemies. If <b>you</b> fall, the fight is lost; creatures only faint.</li>
+    <li>Click a blue tile to walk. Pick a move, then click a red tile to use it. Both cost action points (AP).</li>
+    <li>Keyboard: arrows and Enter to aim, 1 to 3 for moves, Esc to cancel, E to end the turn.</li>
+    <li>Tall grass makes ranged attacks 25% less likely to hit. Ember moves set it on fire, and fire spreads every round.</li>
+    <li>Fire deals 6 damage when you enter it or start a turn in it. Tide moves put it out. Ember creatures are immune.</li>
+    <li>Volt moves shock everyone else in the same water, <b>your side included</b>. Wading costs 2 AP a tile.</li>
+  </ul>
+  <h2>Types</h2>
+  <ul id="chart"></ul>
+  <form method="dialog"><button>Back to the fight</button></form>
+</dialog>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
