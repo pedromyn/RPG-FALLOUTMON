@@ -18,4 +18,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\Falloutmon.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- HeadlessSim has no Godot dependency; compile it here so QA can run without the editor SDK. -->
+    <Compile Include="..\..\src\Godot\Sim\**\*.cs" Link="Sim\%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>
