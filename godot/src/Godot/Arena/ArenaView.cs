@@ -114,8 +114,16 @@ public sealed partial class ArenaView : Node3D, IPixelPort
         _mats = new ArenaMaterials();
         ArenaLighting.Apply(this);
 
-        Rig = new ArenaCameraRig();
-        AddChild(Rig);
+        Rig = GetNodeOrNull<ArenaCameraRig>("CameraRig");
+        if (Rig is null)
+        {
+            var plain = GetNodeOrNull<Node3D>("CameraRig");
+            if (plain is not null)
+                plain.Name = "CameraRigScene";
+            Rig = new ArenaCameraRig { Name = "CameraRig" };
+            AddChild(Rig);
+        }
+
         Rig.Build(snapshot.Width, snapshot.Height);
 
         _diorama = new ArenaDiorama(_mats);

@@ -83,7 +83,7 @@ public sealed class CombatPlayback
                 var attacker = _snapshot.UnitById(attack.Id);
                 var from = grid.TileCenter(attacker.X, attacker.Y, 0.6f);
                 var to = grid.TileCenter(attack.X, attack.Y, 0.6f);
-                camera.Punch(from, to);
+                camera.PunchAttack(from, to);
                 break;
             }
             case HitEvent hit:

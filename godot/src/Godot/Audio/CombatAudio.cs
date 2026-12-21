@@ -1,5 +1,6 @@
 using Falloutmon.Core;
 using Falloutmon.Core.Ports;
+using Falloutmon.Godot.Arena;
 using Godot;
 
 namespace Falloutmon.Godot.Audio;
@@ -7,8 +8,9 @@ namespace Falloutmon.Godot.Audio;
 /// <summary>
 /// synth port: spatial combat cues, tactile UI ticks, and terrain-driven ruins ambience.
 /// Mix follows events and snapshots; it does not apply damage.
+/// Lives on the CombatAudio scene node and mounts its 3D rig under the arena.
 /// </summary>
-public sealed class CombatAudio : ISynthPort, IDisposable
+public partial class CombatAudio : Node, ISynthPort
 {
     public CombatEvent? LastEvent { get; private set; }
     public AudioBank Bank { get; } = new();
@@ -29,8 +31,30 @@ public sealed class CombatAudio : ISynthPort, IDisposable
     float _fireTarget;
     float _waterTarget;
 
-    public CombatAudio()
+    public override void _Ready()
     {
+        var arena = GetParent()?.GetNodeOrNull<Node3D>("ArenaView")
+            ?? (GetParent() as Node3D)
+            ?? FindHost();
+        if (arena is not null)
+            AttachTo(arena);
+    }
+
+    public override void _ExitTree()
+    {
+        _disposed = true;
+        Detach();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _disposed = true;
+            Detach();
+        }
+
+        base.Dispose(disposing);
     }
 
     /// <summary>Mount player pools and ambience voices under a Node3D arena host.</summary>
@@ -77,13 +101,6 @@ public sealed class CombatAudio : ISynthPort, IDisposable
 
         _rig = null;
         _host = null;
-    }
-
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        Detach();
     }
 
     public void Play(CombatEvent ev)
@@ -142,7 +159,14 @@ public sealed class CombatAudio : ISynthPort, IDisposable
     public void SetBusMute(string bus, bool mute) => SafeBus(() => AudioBuses.SetMute(bus, mute));
     public bool IsBusMute(string bus) => SafeBus(() => AudioBuses.IsMute(bus), false);
 
-    public Vector3 TileToWorld(int x, int y) => new(x * TileSize, TileHeight, y * TileSize);
+    public Vector3 TileToWorld(int x, int y)
+    {
+        var snapshot = LastSnapshot;
+        var width = snapshot?.Width ?? ArenaLayout.DemoWidth;
+        var height = snapshot?.Height ?? ArenaLayout.DemoHeight;
+        var center = ArenaLayout.TileCenter(x, y, width, height);
+        return new Vector3(center.X, center.Y + TileHeight, center.Z);
+    }
 
     void PlayCue(CombatEvent ev)
     {

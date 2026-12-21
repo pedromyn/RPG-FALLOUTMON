@@ -1,13 +1,23 @@
 using Falloutmon.Core;
 using Falloutmon.Core.Ports;
+using Side = Falloutmon.Core.Side;
+#if GODOT
+using Godot;
+#endif
 
 namespace Falloutmon.Godot.Sim;
 
 /// <summary>
 /// glitch <see cref="IGlitchPort"/>: seeded AI-vs-AI fights, deterministic replay, and 200-fight balance.
 /// Uses <see cref="TacticalAi"/> on both sides and the same LCG as the TypeScript harness.
+/// The Godot build is a scene node so <c>combat_demo.tscn</c> can host the same instance.
+/// Tests compile this file without Godot and keep the plain class.
 /// </summary>
+#if GODOT
+public partial class HeadlessSim : Node, IGlitchPort
+#else
 public sealed class HeadlessSim : IGlitchPort
+#endif
 {
     public const int DefaultRoundLimit = 60;
     public const int DefaultFightCount = 200;

@@ -7,26 +7,30 @@ public static class ArenaLighting
 {
     public static void Apply(Node3D host)
     {
-        var sun = new DirectionalLight3D
+        var sun = host.GetNodeOrNull<DirectionalLight3D>("Sun");
+        if (sun is null)
         {
-            Name = "Sun",
-            LightColor = new Color(1f, 0.90f, 0.72f),
-            LightEnergy = 1.35f,
-            ShadowEnabled = true,
-            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits,
-            ShadowBlur = 1.4f,
-        };
-        host.AddChild(sun);
+            sun = new DirectionalLight3D { Name = "Sun" };
+            host.AddChild(sun);
+        }
+
+        sun.LightColor = new Color(1f, 0.90f, 0.72f);
+        sun.LightEnergy = 1.35f;
+        sun.ShadowEnabled = true;
+        sun.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits;
+        sun.ShadowBlur = 1.4f;
         sun.RotationDegrees = new Vector3(-48f, 38f, 0f);
 
-        var fill = new DirectionalLight3D
+        var fill = host.GetNodeOrNull<DirectionalLight3D>("SkyFill");
+        if (fill is null)
         {
-            Name = "SkyFill",
-            LightColor = new Color(0.55f, 0.68f, 0.82f),
-            LightEnergy = 0.28f,
-            ShadowEnabled = false,
-        };
-        host.AddChild(fill);
+            fill = new DirectionalLight3D { Name = "SkyFill" };
+            host.AddChild(fill);
+        }
+
+        fill.LightColor = new Color(0.55f, 0.68f, 0.82f);
+        fill.LightEnergy = 0.28f;
+        fill.ShadowEnabled = false;
         fill.RotationDegrees = new Vector3(-20f, -140f, 0f);
 
         var skyMat = new ProceduralSkyMaterial
@@ -61,7 +65,14 @@ public static class ArenaLighting
             SsrEnabled = false,
         };
 
-        var world = new WorldEnvironment { Name = "ArenaEnvironment", Environment = env };
-        host.AddChild(world);
+        var world = host.GetNodeOrNull<WorldEnvironment>("WorldEnvironment")
+            ?? host.GetNodeOrNull<WorldEnvironment>("ArenaEnvironment");
+        if (world is null)
+        {
+            world = new WorldEnvironment { Name = "ArenaEnvironment" };
+            host.AddChild(world);
+        }
+
+        world.Environment = env;
     }
 }

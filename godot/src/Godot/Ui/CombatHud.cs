@@ -1,5 +1,7 @@
 using Falloutmon.Core;
 using Falloutmon.Core.Ports;
+using Falloutmon.Godot.Audio;
+using Falloutmon.Godot.Input;
 using Godot;
 
 namespace Falloutmon.Godot.Ui;
@@ -41,11 +43,24 @@ public partial class CombatHud : CanvasLayer, IStagePort
 
     public override void _Ready()
     {
-        DisplayServer.WindowSetMinSize(new Vector2I(1280, 720));
-        if (DisplayServer.WindowGetSize().X < 1500)
-            DisplayServer.WindowSetSize(new Vector2I(1600, 900));
+        TrySizeWindow();
         Build();
         if (_pending is { } hud) Apply(hud);
+    }
+
+    static void TrySizeWindow()
+    {
+        try
+        {
+            if (DisplayServer.GetName() == "headless") return;
+            DisplayServer.WindowSetMinSize(new Vector2I(1280, 720));
+            if (DisplayServer.WindowGetSize().X < 1500)
+                DisplayServer.WindowSetSize(new Vector2I(1600, 900));
+        }
+        catch (Exception)
+        {
+            // Headless and embedded hosts have no window to resize.
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -156,6 +171,8 @@ public partial class CombatHud : CanvasLayer, IStagePort
             _hoverSpend = 0;
             if (LastHud is { } hud) RefreshPips(hud);
         };
+        _moves.MovePressed += OnMovePressed;
+        _moves.EndTurnPressed += OnEndTurn;
 
         _end = new BattleEndView { Name = "BattleEnd" };
         _end.RestartRequested += RestartFight;
@@ -198,10 +215,43 @@ public partial class CombatHud : CanvasLayer, IStagePort
         _pips?.Bind(hud.Ap, hud.MaxAp, preview);
     }
 
+    void OnMovePressed(int index)
+    {
+        FindNode<BattleInput>()?.RequestAimMove(index);
+        FindNode<CombatAudio>()?.PlayConfirm();
+    }
+
+    void OnEndTurn()
+    {
+        FindNode<BattleInput>()?.RequestEndTurn();
+        FindNode<CombatAudio>()?.PlayClick();
+    }
+
     void RestartFight()
     {
         var tree = GetTree() ?? Engine.GetMainLoop() as SceneTree;
         tree?.ReloadCurrentScene();
+    }
+
+    T? FindNode<T>() where T : Node
+    {
+        var tree = GetTree() ?? Engine.GetMainLoop() as SceneTree;
+        var scene = tree?.CurrentScene ?? tree?.Root;
+        if (scene is null) return null;
+        if (scene is T self) return self;
+        return FindChildOfType<T>(scene);
+    }
+
+    static T? FindChildOfType<T>(Node node) where T : Node
+    {
+        foreach (var child in node.GetChildren())
+        {
+            if (child is T typed) return typed;
+            var nested = FindChildOfType<T>(child);
+            if (nested is not null) return nested;
+        }
+
+        return null;
     }
 
     static bool IsRestartKey(InputEvent @event) =>

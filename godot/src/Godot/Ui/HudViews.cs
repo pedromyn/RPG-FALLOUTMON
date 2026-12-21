@@ -138,6 +138,8 @@ internal partial class MovePanelView : PanelContainer
     readonly Label _hints = HudChrome.Label("1-3 MOVES  ·  ENTER CONFIRM  ·  ESC CANCEL  ·  E END TURN", HudFonts.Mono, 10, HudPalette.AmberDim);
     public event Action<int>? MoveHovered;
     public event Action? MoveHoverEnded;
+    public event Action<int>? MovePressed;
+    public event Action? EndTurnPressed;
 
     public override void _Ready()
     {
@@ -178,6 +180,7 @@ internal partial class MovePanelView : PanelContainer
 
         var end = HudChrome.TacticalButton(foeTurn ? "ENEMY TURN" : "END TURN  [E]");
         end.Disabled = foeTurn || ended;
+        end.Pressed += () => EndTurnPressed?.Invoke();
         _list.AddChild(end);
     }
 
@@ -225,8 +228,10 @@ internal partial class MovePanelView : PanelContainer
         row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         var cost = move.Ap;
+        var moveIndex = index;
         button.MouseEntered += () => MoveHovered?.Invoke(cost);
         button.MouseExited += () => MoveHoverEnded?.Invoke();
+        button.Pressed += () => MovePressed?.Invoke(moveIndex);
         return button;
     }
 }
