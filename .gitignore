@@ -1,2 +1,9 @@
 node_modules
 dist
+godot/.godot/
+godot/**/.godot/
+godot/**/bin/
+godot/**/obj/
+*.user
+*.suo
+.vs/

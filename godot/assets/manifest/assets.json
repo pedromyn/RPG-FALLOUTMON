@@ -1,0 +1,11 @@
+{
+  "creatures": {
+    "you": { "model": "models/characters/you.glb", "albedo": "textures/creatures/you_albedo.png" },
+    "kilnip": { "model": "models/creatures/kilnip.glb", "albedo": "textures/creatures/kilnip_albedo.png" },
+    "filamoth": { "model": "models/creatures/filamoth.glb", "albedo": "textures/creatures/filamoth_albedo.png" },
+    "poacher": { "model": "models/characters/poacher.glb", "albedo": "textures/creatures/poacher_albedo.png" },
+    "bottlenewt": { "model": "models/creatures/bottlenewt.glb", "albedo": "textures/creatures/bottlenewt_albedo.png" },
+    "sodger": { "model": "models/creatures/sodger.glb", "albedo": "textures/creatures/sodger_albedo.png" },
+    "tinhorn": { "model": "models/creatures/tinhorn.glb", "albedo": "textures/creatures/tinhorn_albedo.png" }
+  }
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Godot.NET.Sdk/4.3.0">
+  <!-- Godot 4 looks for the C# project beside project.godot. Sources live in src/Godot. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Falloutmon.Godot</RootNamespace>
+    <AssemblyName>Falloutmon.Godot</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.godot/**;**/.godot/**;**/bin/**;**/obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/Godot/**/*.cs" Exclude="src/Godot/.godot/**;src/Godot/**/bin/**;src/Godot/**/obj/**" />
+    <ProjectReference Include="src/Core/Falloutmon.Core.csproj" />
+  </ItemGroup>
+</Project>
