@@ -223,7 +223,7 @@ func _fight(g) -> Dictionary:
 			i.move = (hero.position - f.p + Vector3(0.01, 0, 0)).normalized()
 			return i
 	if best > (5.0 if target == g.crab else maxf(2.0, target.radius + 1.6)): i.move = _steer(g, target.position)
-	elif target.species == "parcoil" and not target.state in ["stunned", "act", "tired"] and hero.weapon != "maul":      # its shell needs a heavy swing
+	elif target.species in ["parcoil", "guard"] and not target.state in ["stunned", "act", "tired"] and hero.weapon != "maul":      # a shell or a sign needs a heavy swing
 		i.heavy = hero.state == "move"
 		i.heavy_held = hero.charge < 1.0 or hero.state != "charge"
 	else: i.attack = randf() < 0.12

@@ -6,7 +6,7 @@ const Person := preload("res://showcase/person.gd")
 const Dex := preload("res://action/dex.gd")
 const TOUGH := 1.45          # their monsters have this much more health than wild ones of the same level
 const BITE := 1.1            # and hit this much harder
-const TOGETHER := 4          # from this level on, the last two come out together
+const TOGETHER := 5          # from this level on, the last two come out together
 const SEEN := 9.0            # they call out to you from this far
 var game
 var id := ""

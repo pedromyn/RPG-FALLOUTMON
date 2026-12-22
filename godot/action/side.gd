@@ -10,7 +10,7 @@ const Seaside := preload("res://action/seaside.gd")
 const QUESTS := {
 	"light": {"who": "olla", "give": "filamoth", "at": Vector3(-5.2, 0, -74.6), "stay": Vector3(-6.7, 0, -73.0), "turn": 1.3, "up": 0.0, "short": "A light for the inn: bring Olla a Filamoth", "place": "by the inn's door"},
 	"sleep": {"who": "tamsin", "hunt": ["reeleon"], "many": 3, "short": "Quiet nights: Reeleons chased off"},
-	"grill": {"who": "", "give": "barbotter", "at": Vector3(-31.4, 0, -372.4), "stay": Vector3(-29.0, 0, -372.2), "turn": 0.0, "up": 0.0, "short": "The cold grill: bring a Barbotter to the market", "place": "at the market stall"},
+	"grill": {"who": "", "give": "barbotter", "at": Vector3(-31.4, 0, -372.4), "stay": Vector3(-29.0, 0, -372.2), "turn": 0.0, "up": 0.45, "short": "The cold grill: bring a Barbotter to the market", "place": "at the market stall"},
 	"rest": {"who": "rook", "hunt": ["sodger_ruined", "cobblekit_ruined", "lamperon_ruined"], "many": 4, "short": "Let them rest: ruined monsters stopped"}}
 const PRIZES := {"light": ["quilt", "bun", "bun"], "sleep": ["treats", "sugar"], "grill": ["cleaver", "broth"], "rest": ["tags", "broth"]}
 ## Where monsters can be swapped besides Tamsin's own place: where, and how the den is turned. A new town adds its den here.

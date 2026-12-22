@@ -26,6 +26,8 @@ Open `showcase.tscn` in Godot and press F6.
 | `hall.glb`, `houses.glb`, `things.glb` (the village) | Made for this project by `tools/sculpt/village.py` | Project |
 | `village_more.glb` (what surrounds the village) | Made for this project by `tools/sculpt/village_more.py` | Project |
 | `tideline.glb` (the way to the seaside) | Made for this project by `tools/sculpt/tideline.py` | Project |
+| `conductor_gear.glb`, `postman_gear.glb`, `guard_gear.glb`, `soldier_tools.glb` (the soldiers; they stand in `hero_body.glb`) | Made for this project by `tools/sculpt/soldiers.py` | Project |
+| `weapons_more.glb` (harpoon, cleaver, bell) | Made for this project by `tools/sculpt/wardrobe_more.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |

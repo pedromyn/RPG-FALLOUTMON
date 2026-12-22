@@ -69,7 +69,7 @@ const ITEMS := {
 	"moss": {"name": "Moss balm", "note": "You make half as much noise for a minute", "for": 60.0, "tint": Color("6f9a3c")},
 	"candy": {"name": "Memory candy", "note": "The monster beside you learns a good deal", "tint": Color("a77ac0")}}
 ## What a beaten monster may leave behind, by its type.
-const LEAVES := {"Ember": ["skewer", "skewer", "bun"], "Tide": ["tea", "bun", "broth"], "Bloom": ["bun", "bun", "moss"], "Volt": ["sugar", "tea", "candy"], "Stone": ["shell", "shell", "bun"], "Scrap": ["candy", "shell", "skewer"]}
+const LEAVES := {"Ember": ["skewer", "skewer", "bun"], "Tide": ["tea", "bun", "broth"], "Bloom": ["bun", "bun", "moss"], "Volt": ["sugar", "tea", "candy"], "Stone": ["shell", "shell", "bun"], "Scrap": ["candy", "shell", "skewer"], "": ["bun", "skewer", "broth"]}   # "" are the soldiers
 
 ## What a level needs, counted from the one before.
 static func step_up(level: int) -> int: return 35 + 25 * level
