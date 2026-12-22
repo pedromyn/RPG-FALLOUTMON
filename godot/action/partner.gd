@@ -223,7 +223,7 @@ func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	s.size = size
 	s.type = kind.type
 	s.own_idea = not big
-	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "shenmira": Color("ff9ae0")}.get(species, Color("5fd0ea"))
+	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "shenmira": Color("ff9ae0")}.get(species, Color("5fd0ea"))
 	game.shots.append(s)
 	game.add_child(s)
 
@@ -334,6 +334,14 @@ func _act() -> void:
 				_line(9.0, 1.0, 27.0, 0.9, true)
 			else: _throw(11.0, 9.0, 0.15, 0.0)
 			game.sound("attack_ember", -5.0 if big else -12.0, 0.8 if big else 1.2)
+		"boitawake":
+			if big:
+				var at: Vector3 = target.position
+				for k in 10: game.fx.flame(at + Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 10.0) * 2.2, 0.5, 1.2)
+				game.fx.ring(at + Vector3(0, 0.2, 0), Color("ffb060"), 2.6)
+				for w in game.wilds: if w.alive() and w.position.distance_to(at) < 2.6 + w.radius: _hit(w, 22.0, 1.4)
+			else: _throw(12.0, 9.0, 0.15, 0.0)
+			game.sound("attack_ember", -5.0 if big else -12.0, 1.1)
 		"filamoth":
 			var hits := [target]
 			if big:

@@ -17,7 +17,7 @@ Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and plac
 
 ## Drowned seaside town
 
-In the game since 22 December 2026, except Boitawake. Places are set in `game.gd`, in the coordinates of `godot/showcase/seatown.gd`.
+In the game since 22 December 2026. Places are set in `game.gd`, in the coordinates of `godot/showcase/seatown.gd`.
 
 | Monster | Type | Attack in the wild |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ In the game since 22 December 2026, except Boitawake. Places are set in `game.gd
 | Flukejaw (rare, large) | Tide | Circles you, then lunges with its jaws open; a miss leaves it stuck for a moment |
 | Umisento (large) | Tide | Tips its ladle: a wave rolls out in a straight line and pushes you back. Up close it slams the tub down in a small circle |
 | Shenmira (rare) | Tide | Breathes mist and leaves two mirages of herself. Hitting a mirage makes it burst; only the real one casts a shadow |
-| Boitawake (rare, only at night if the game gets one) | Ember | Nods off, then jerks awake: every eye on its body lights up and shoots a small flame outward in a ring |
+| Boitawake (rare, dozes among the maples on the way up to the mountains, wakes easily) | Ember | Every eye on its body lights up and shoots a small flame outward: one ring, then a second through the gaps of the first |
 
 Older kinds and a few of these also live along the road to the sea, placed in the coordinates of `godot/showcase/tideline.gd`, and along the way up to the mountains, in those of `godot/showcase/uphill.gd`.
 

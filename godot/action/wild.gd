@@ -23,6 +23,7 @@ const KINDS := {
 	"flukejaw": {"name": "Flukejaw", "type": "Tide", "hp": 280.0, "speed": 3.6, "run": 6.8, "radius": 0.80, "near": 3.6, "far": 7.0, "rest": 1.4, "weak": 0.28, "grip": 0.55},
 	"umisento": {"name": "Umisento", "type": "Tide", "hp": 300.0, "speed": 2.0, "run": 5.4, "radius": 0.80, "near": 1.8, "far": 7.0, "rest": 1.5, "weak": 0.30, "grip": 0.55},
 	"shenmira": {"name": "Shenmira", "type": "Tide", "hp": 190.0, "speed": 2.6, "run": 6.0, "radius": 0.50, "near": 4.0, "far": 7.5, "rest": 1.6, "weak": 0.30, "grip": 0.55, "deep": 0.5},
+	"boitawake": {"name": "Boitawake", "type": "Ember", "hp": 220.0, "speed": 2.6, "run": 6.2, "radius": 0.55, "near": 2.2, "far": 5.2, "rest": 1.7, "weak": 0.30, "grip": 0.55, "deep": 1.5},      # a light sleeper
 	"sodger_ruined": {"name": "Ruined Sodger", "type": "Tide", "hp": 190.0, "speed": 2.7, "run": 5.8, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.2},
 	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "hp": 130.0, "speed": 3.5, "run": 6.9, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.2},
 	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "hp": 220.0, "speed": 3.0, "run": 6.4, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "weak": 0.28, "grip": 0.55},
@@ -32,6 +33,7 @@ const KINDS := {
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "weak": 0.30, "grip": 0.45}}
 const FLYERS := ["filamoth"]
+const EYES := 9                # flames in one ring of Boitawake's
 const HP := 1.25               # every wild monster of level 1 has this much more than KINDS says
 const BITE := 1.1              # and hits this much harder than its attack says
 
@@ -105,12 +107,12 @@ func _ready() -> void:
 
 func alive() -> bool: return not out and state != "faint"
 func napping() -> bool: return body.asleep
-func height() -> float: return {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75, "reeleon": 1.75, "parcoil": 1.5, "candelhart": 2.8, "delfang": 1.9, "beakerbill": 1.6, "bellopus": 1.8, "barbotter": 1.75, "boilpup": 1.6, "flukejaw": 2.6, "umisento": 2.2, "shenmira": 2.35}.get(base, 1.95 if soldier else 2.05)
+func height() -> float: return {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75, "reeleon": 1.75, "parcoil": 1.5, "candelhart": 2.8, "delfang": 1.9, "beakerbill": 1.6, "bellopus": 1.8, "barbotter": 1.75, "boilpup": 1.6, "flukejaw": 2.6, "umisento": 2.2, "shenmira": 2.35, "boitawake": 2.2}.get(base, 1.95 if soldier else 2.05)
 func weak() -> float: return kind.get("weak", 0.4)
 ## Weak enough, wild, and not a kind you already have.
 func catchable() -> bool: return alive() and not soldier and trainer == null and ghost_of == null and fighting() and hp <= kind.hp * weak() and not game.partner.has(species)
 func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
-func middle() -> float: return 0.95 if base in FLYERS + ["lamperon", "candelhart", "flukejaw", "umisento", "shenmira"] or soldier else 0.65
+func middle() -> float: return 0.95 if base in FLYERS + ["lamperon", "candelhart", "flukejaw", "umisento", "shenmira", "boitawake"] or soldier else 0.65
 func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
 
 func _enter(s: String) -> void:
@@ -358,6 +360,9 @@ func _wind_up(far: float) -> void:
 			move = "breath"
 			if ghost_of == null and not game.wilds.any(func(w): return w.get("ghost_of") == self and not w.out) and randf() < 0.7: move = "mist"
 			else: marks = [game.fx.warn(position, 0.34, 0.75, (aim - position).normalized() * 9.0, Color("f0a0d8"))]
+		"boitawake":                               # every eye on its body lights up
+			move = "eyes"
+			for k in EYES: marks.append(game.fx.warn(position, 0.3, 1.05, (aim - position).normalized().rotated(Vector3.UP, k * TAU / EYES) * 6.0, Color("ff7a24")))
 		"bottlenewt":
 			move = "jet"
 			marks = [game.fx.warn(position, 0.34, 0.75, (aim - position).normalized() * 9.0, Color("36b8e6"))]
@@ -390,7 +395,7 @@ func _wind_up(far: float) -> void:
 			move = "peck" if far < 2.6 else "beam"
 			if move == "peck": marks = [game.fx.warn(position + (aim - position).normalized() * 1.7, 1.25, 0.6, Vector3.ZERO, Color("f2b81a"))]
 			else: marks = [game.fx.warn(position, 0.75, 1.0, (aim - position).normalized() * 12.0, Color("f2b81a"))]
-	game.sound({"brew": "step_water", "sweep": "step_water", "coals": "tile_ignite", "lunge": "step_water", "tub": "attack_tide", "wave": "attack_tide", "mist": "tile_steam", "breath": "hover", "jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt", "reel": "hover", "flash": "hover", "parcel": "step_tall", "leap": "tile_ignite", "pounce": "attack_stone", "peck": "hover", "beam": "tile_volt", "clip": "attack_scrap", "tickets": "hover", "stamp": "attack_stone", "letters": "step_tall", "swipe": "attack_scrap", "halt": "attack_scrap"}[move], -9.0, 0.8)
+	game.sound({"eyes": "tile_ignite", "brew": "step_water", "sweep": "step_water", "coals": "tile_ignite", "lunge": "step_water", "tub": "attack_tide", "wave": "attack_tide", "mist": "tile_steam", "breath": "hover", "jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt", "reel": "hover", "flash": "hover", "parcel": "step_tall", "leap": "tile_ignite", "pounce": "attack_stone", "peck": "hover", "beam": "tile_volt", "clip": "attack_scrap", "tickets": "hover", "stamp": "attack_stone", "letters": "step_tall", "swipe": "attack_scrap", "halt": "attack_scrap"}[move], -9.0, 0.8)
 
 ## Where it aims: at you, or ahead of you when you run past it.
 func _ahead() -> Vector3:
@@ -403,7 +408,7 @@ func _letter(k: int) -> Vector3: return aim + (aim - position).normalized().rota
 
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer > {"brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 1.1 if base == "boilpup" else 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}[move]:
+	if timer > {"eyes": 1.05, "brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 1.1 if base == "boilpup" else 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}[move]:
 		_enter("act")
 		from = position
 		body.strike = 1.0
@@ -434,6 +439,14 @@ func _acting(dt: float) -> bool:
 				game.add_child(s)
 				if count == 1: game.sound("attack_tide", -7.0)
 			if timer > 0.6: _done(true)
+		"eyes":                                    # a ring of small flames, then a second one through the gaps
+			if count < 2 and timer > count * 0.55:
+				for k in EYES: _spit((k + 0.5 * count) * TAU / EYES, 8.5, 15.0, Color("ff7a24"), 0.17)
+				count += 1
+				body.strike = 1.0
+				game.fx.ring(position + Vector3(0, 0.8, 0), Color("ffb060"), 1.6)
+				game.sound("attack_ember", -6.0, 1.0 + 0.15 * count)
+			if timer > 1.0: _done(true)
 		"clip":                                    # the giant punch snaps shut
 			if count == 0:
 				count = 1

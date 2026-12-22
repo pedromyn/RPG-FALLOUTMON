@@ -149,7 +149,7 @@ func _ready() -> void:
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	# the way up to the mountains, in the coordinates of its layout: 6 up to the tea, 7 under the trees
 	for w in [["bottlenewt", 6, [-3.0, 9.0, 3.0, 13.0], 0.5], ["barbotter", 6, [6.0, -3.0, 2.0, -12.0], 0.0], ["parcoil", 6, [-6.6, -26.6, 0.0, -33.0], 1.5], ["umisento", 7, [14.4, -43.4], 1.2, true], ["reeleon", 6, [4.0, -60.0, -3.0, -69.0], 0.6],
-		["candelhart", 7, [6.0, -88.0, 9.0, -96.0], 0.9], ["cobblekit", 7, [9.4, -103.6], -0.9, true], ["cobblekit", 7, [4.6, -106.4], 0.9, true], ["delfang", 7, [7.6, -115.0, 3.0, -120.0], 0.4]]:
+		["candelhart", 7, [6.0, -88.0, 9.0, -96.0], 0.9], ["cobblekit", 7, [9.4, -103.6], -0.9, true], ["cobblekit", 7, [4.6, -106.4], 0.9, true], ["delfang", 7, [7.6, -115.0, 3.0, -120.0], 0.4], ["boitawake", 8, [2.6, -92.0], 1.2, true]]:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(world.hill.place(w[2][k], w[2][k + 1]), 0.5)[0])
 		_wild(w[0], w[1], way, w[3] - PI / 2, w.size() > 4)
