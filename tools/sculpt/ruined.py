@@ -29,10 +29,12 @@ def holes(*list_):
     return f
 def cut(part, hole): f, *rest = part; return (lambda p: smax(f(p), -hole(p), .006), *rest)
 def bitten(m, hole): v, n, t, *uv = m; ok = (hole(v) > 0)[t].all(1); return (v, n, t[ok], *uv)
-def finish(name, m):
+def finish(name, m, glare):
+    """Builds it and turns the whites of the eyes dark, so that only the iris shines."""
     for k, (f, lo, hi, h, bone) in m["parts"].items():
         if not isinstance(f, tuple): m["parts"][k] = (thin(f, mesh(f, lo, hi, h), .45), lo, hi, h, bone)
-    build(name, m["bones"], m["parts"], m["skin"], m["face"])
+    build(name, m["bones"], m["parts"], m["skin"], m["face"]); path = OUT / f"{name}_face.png"; a = np.asarray(Image.open(path)).astype(np.float32)
+    H = a.shape[0] // 3; t = np.clip((a[:H, :, :3].min(-1) - 150) / 60, 0, 1)[..., None]; a[:H, :, :3] = a[:H, :, :3] * (1 - t) + np.array(glare, np.float32) * t; Image.fromarray(a.astype(np.uint8)).save(path)
 
 def tinhorn():
     m = parts_of(monsters, "tinhorn"); P = m["parts"]; can = lambda p: np.hypot(p[..., 0], p[..., 2])
@@ -52,7 +54,7 @@ def tinhorn():
         return f
     P["flame"] = (flames(1, 1), (-.42, .20, -.42), (.42, 1.20, .42), .0095, "body"); P["tongue"] = (lambda p: flames(.62, .55, .034)(p), (-.44, .22, -.44), (.44, .95, .44), .0085, "body")
     f, x, y, look, bone, off = m["face"]; m["face"] = (beetle, x, y, {**look, "iris": ((255, 70, 10), (255, 214, 70)), "ink": (18, 8, 14), "brow": ((14, 8, 14), .880, .026, .026), "cheek": None, "mouth": (.708, "wide"), "fang": (-.036, .036), "grin": .044}, bone, off)
-    finish("tinhorn_ruined", m)
+    finish("tinhorn_ruined", m, (36, 12, 18))
     im = np.asarray(Image.open(OUT / "tinhorn_label.png").convert("RGBA")).astype(np.float32).copy(); h, w = im.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; u = xx / w * 2 * np.pi; n = np.sin(u * 5 + 1) + .7 * np.sin(u * 11 + yy / 40) + .5 * np.sin(u * 23 - yy / 23) + .3 * np.sin(u * 51 + yy / 9)
     burn = np.clip((np.minimum(yy, h - yy) / h * 3.6 + n * .28 - .10), 0, 1.2); im[..., :3] *= (np.clip(burn * 1.1, .10, .72) * np.array([1, .86, .80])[:, None, None]).transpose(1, 2, 0); im[..., 3] = np.where(burn < .16, 0, 255); Image.fromarray(im.astype(np.uint8)).save(OUT / "tinhorn_ruined_label.png")
 
@@ -91,7 +93,7 @@ def sodger():
         return d
     P["shell"] = (shells, (-.42, .28, -.14), (.42, .94, .24), .0060, "skin")
     f, x, y, look, bone, off = m["face"]; m["face"] = (f, x, y, {**look, "iris": ((20, 150, 170), (120, 255, 236)), "ink": (10, 14, 24), "lid": ((28, 34, 48, 255), .34), "tilt": .022, "cheek": None, "mouth": (.612, "wide"), "fang": (-.050, .050), "grin": .044}, bone, off)
-    finish("sodger_ruined", m)
+    finish("sodger_ruined", m, (10, 26, 38))
 
 def cobblekit():
     m = parts_of(newcomers, "cobblekit"); P = m["parts"]
@@ -115,7 +117,7 @@ def cobblekit():
         return d
     P["spark"] = (bolts, (-.40, .17, -.23), (.42, 1.23, .12), .0048, "skin")
     f, x, y, look, bone, off = m["face"]; m["face"] = (f, x, y, {**look, "iris": ((150, 70, 255), (255, 236, 90)), "pupil": "bolt", "ink": (20, 14, 34), "brow": ((30, 24, 46), .762, .018, .016), "cheek": None, "mouth": (.588, "wide"), "fang": (-.030, .030), "grin": .040}, bone, off)
-    finish("cobblekit_ruined", m)
+    finish("cobblekit_ruined", m, (30, 18, 48))
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ("tinhorn", "sodger", "cobblekit"): globals()[n]()

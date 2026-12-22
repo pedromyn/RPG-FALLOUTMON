@@ -65,8 +65,8 @@ func _ready() -> void:
 				p.merge({"shade": Color(0.9, 0.88, 0.92), "rim": 0.0, "receive": 0.0, "cut": 0.3}, true)
 				if "Iris" in n: p["tex"] = load(DIR + who + "_iris.png")
 				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color("5a5a62") if who == "rook" else Color("2c2438")
-				if "Eyelash" in n or "Eyeline" in n: p.merge({"tex": load(DIR + who + ("_lash.png" if "Eyelash" in n else "_line.png")), "shade": Color.WHITE}, true)
-				if "EyeExtra" in n or "Highlight" in n: p["tint"] = Color(0, 0, 0, 0)      # the lights are painted into the iris
+				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
+				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
 			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
 	if local: shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
