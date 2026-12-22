@@ -12,6 +12,8 @@ const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "mau
 const PLATES := ["chest", "chest_rim", "chest_paint", "pads", "pads_rim", "tassets", "tassets_rim", "bolts"]
 ## Villagers: hair, the shade of the hair, brows, size.
 const VILLAGERS := {"olla": ["b5673c", Color(0.62, 0.44, 0.52), "7a4028", 1.14], "tamsin": ["f08a4a", Color(0.64, 0.42, 0.52), "8a4a2a", 1.0], "wenna": ["d6e0f2", Color(0.56, 0.60, 0.82), "7f8bb0", 1.0]}
+## Soldiers: the tool they carry and their size. They stand in the hero's body, hidden from head to foot.
+const SOLDIERS := {"conductor": ["punch", 1.04], "postman": ["stamp", 0.98], "guard": ["sign", 1.10]}
 const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66}
 
 @export var who := "hero"
@@ -33,11 +35,13 @@ var hips_rest: Vector3
 var hair: Array = []
 
 func _ready() -> void:
-	var body: Node3D = load(DIR + who + "_body.glb").instantiate()
+	var body: Node3D = load(DIR + ("hero" if SOLDIERS.has(who) else who) + "_body.glb").instantiate()
 	add_child(body)
 	body.rotation.y = PI  # face +Z, like the monsters
 	var local: bool = VILLAGERS.has(who)
 	if local: body.scale = Vector3.ONE * VILLAGERS[who][3]
+	var soldier: bool = SOLDIERS.has(who)
+	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
 	hero = body.find_child("Skeleton3D", true, false)
 	var skin := Color(1, 0.97, 0.95)
 	var skin_shade := Color(0.80, 0.56, 0.55)
@@ -48,6 +52,10 @@ func _ready() -> void:
 			var n := old.resource_name
 			var p := {"tex": old.albedo_texture, "cut": 0.45}
 			var ink := true
+			if soldier:
+				var cover: Array = [Color("3b2e30"), Color(0.50, 0.44, 0.62)] if "Body" in n else [Color("292524"), Color(0.46, 0.44, 0.72)] if "Tops" in n else [Color("2b2829"), Color(0.46, 0.44, 0.70)] if "Bottoms" in n else [Color("1f1a22"), Color(0.50, 0.44, 0.66)] if "Shoes" in n else []
+				m.set_surface_override_material(s, Looks.toon({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
+				continue
 			if local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
 			elif local and "HAIR" in n: p.merge({"tint": Color(VILLAGERS[who][0]) * (1.0 if who == "olla" else 1.15), "shade": VILLAGERS[who][1], "rim": 0.5, "bias": 0.1}, true)
 			elif who == "hero" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
@@ -72,11 +80,14 @@ func _ready() -> void:
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := _materials()
-	for file in ([who + "_gear"] if local else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear"] if local else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
 				var n: String = m.mesh.surface_get_material(s).resource_name
+				if soldier and file == "soldier_tools" and n.get_slice("_", 0) != SOLDIERS[who][0]:
+					m.set_surface_override_material(s, nothing)
+					continue
 				parts.append([m, s, n, looks[n]])
 			m.get_parent().remove_child(m)
 			m.owner = null
@@ -138,6 +149,26 @@ func _materials() -> Dictionary:
 			"vambrace": c.call("5b6078", steel, {"gloss": 0.6}), "bands": gold, "greave_l": c.call("5b6078", steel, {"gloss": 0.6}), "greave_r": c.call("5b6078", steel, {"gloss": 0.6}),
 			"clasp": gold, "belt": c.call("3a2830"), "buckle": gold, "boot_l": c.call("3d2c38"), "boot_r": c.call("3d2c38"),
 			"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": gold, "chest_rim": gold, "pads_rim": gold, "tassets_rim": gold})
+		return looks
+	if SOLDIERS.has(who):
+		var night := Color(0.46, 0.44, 0.72)
+		var ivory := Color(0.70, 0.66, 0.84)
+		var serge: ShaderMaterial = c.call("3c3634", night)
+		var brass: ShaderMaterial = c.call("b98a42", Color(0.56, 0.42, 0.50), {"gloss": 0.6})
+		var iron: ShaderMaterial = c.call("767c8c", steel, {"gloss": 0.6})
+		var hide: ShaderMaterial = c.call("54362a", Color(0.56, 0.42, 0.56))
+		var red: ShaderMaterial = c.call("d8432f", Color(0.60, 0.38, 0.54))
+		var red_flat: ShaderMaterial = c.call("d8432f", Color(0.60, 0.38, 0.54), {}, false)
+		var line: ShaderMaterial = c.call({"conductor": "a57c3e", "postman": "a03a2c", "guard": "c2b9a6"}[who], ivory, {}, false)
+		var glow := Looks.shader("glow.gdshader", {"tint": Color("ff5a3a"), "power": 1.2})
+		looks = {"hood": c.call("231f20", night), "mask": c.call("565a68", steel, {"gloss": 0.5}), "mask_trim": c.call("2b2c37", night, {"gloss": 0.7}), "mask_glass": Looks.shader("glow.gdshader", {"tint": Color("ff3a22"), "power": 1.35}), "mask_strap": hide, "filter": c.call("7d7f86", steel, {"gloss": 0.6}), "filter_holes": c.call("17161d", night, {}, false), "hose": c.call("2b2c37", night, {"gloss": 0.4}), "hose_box": iron, "collar_line": line,
+			"jacket": serge, "collar": serge, "cuffs": serge, "cuff_line": line, "clock": c.call("efe4c8", ivory), "clock_rim": brass, "clock_ink": c.call("2a2430", night, {}, false), "boot_l": c.call("261f27", Color(0.52, 0.46, 0.66), {"gloss": 0.4}), "boot_r": c.call("261f27", Color(0.52, 0.46, 0.66), {"gloss": 0.4}), "flapfront": serge, "flap_line": line, "buttons": brass,
+			"skirt": serge, "skirt_line": line, "skirt_patch": c.call("5a5148", night, {}, false), "skirt_stitch": c.call("a89a80", warm, {}, false), "belt": hide if who != "guard" else c.call("a89f8e", ivory), "buckle": brass, "strap": hide,
+			"cap": serge, "cap_band": c.call("5e1a26", Color(0.52, 0.36, 0.56)) if who == "conductor" else line, "visor": c.call("191a22", night, {"gloss": 0.9}), "badge": brass, "flap": serge,
+			"satchel": hide, "clips": brass, "tape": c.call("fff0cf", ivory), "changer": iron,
+			"sack": c.call("7d6a4e", Color(0.62, 0.50, 0.60)), "sack_rim": hide, "sack_ink": c.call("b04030", warm, {}, false), "letters": c.call("fffaf0", ivory), "letters_ink": red_flat, "stamps": hide,
+			"helmet": c.call("4a4d5a", steel, {"gloss": 0.6}), "helm_line": c.call("b4502a", warm, {}, false), "crest": brass, "lamp_ring": iron, "lamp_glass": glow, "pelerine": serge, "pel_line": line, "pel_clasp": brass, "lantern": iron, "fire": glow,
+			"punch": iron, "punch_head": c.call("6a7288", steel, {"gloss": 0.7}), "punch_brass": brass, "stamp": hide, "stamp_iron": iron, "stamp_ink": red, "sign": c.call("d8432f", Color(0.60, 0.38, 0.54), {"gloss": 0.3}), "sign_ink": c.call("fffaf0", ivory, {}, false), "sign_pole": c.call("f7f2e6", ivory), "sign_stripe": red_flat, "sign_iron": iron}
 		return looks
 	if VILLAGERS.has(who):
 		var brick := Color(0.60, 0.40, 0.52)
