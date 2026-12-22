@@ -3,7 +3,8 @@ extends RefCounted
 
 const STRONG := {"Ember": ["Bloom", "Scrap"], "Tide": ["Ember", "Stone"], "Bloom": ["Tide", "Volt"], "Volt": ["Tide", "Scrap"], "Stone": ["Ember", "Volt"], "Scrap": ["Bloom", "Stone"]}   # same chart as the grid game
 const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color("86c24a"), "Volt": Color("ffd23a"), "Scrap": Color("a77ac0"), "Stone": Color("c2b08c"), "": Color("d8cdb8")}
-const ORDER := ["kilnip", "bottlenewt", "sodger", "tinhorn", "filamoth", "brollibat", "cobblekit", "lamperon", "basinback"]
+const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback"]
+const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
 const TOP := 10              # the highest level
 ## rest: seconds between its own attacks. wait: seconds before the special is ready again.
@@ -11,11 +12,13 @@ const MONSTERS := {
 	"kilnip": {"name": "Kilnip", "type": "Ember", "size": 0.78, "rest": 2.8, "wait": 7.0, "special": "Big cinder", "does": "Throws a fireball that stuns"},
 	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "size": 0.78, "rest": 2.8, "wait": 14.0, "special": "Spring rain", "does": "Heals you by 35"},
 	"sodger": {"name": "Sodger", "type": "Bloom", "size": 0.80, "rest": 3.4, "wait": 12.0, "special": "Turf wall", "does": "Blocks the next hit on you"},
-	"tinhorn": {"name": "Tinhorn", "type": "Scrap", "size": 0.80, "rest": 3.4, "wait": 9.0, "special": "Full charge", "does": "Rams the enemy, long stun"},
+	"reeleon": {"name": "Reeleon", "type": "Scrap", "size": 0.80, "rest": 2.8, "wait": 12.0, "special": "Spotlight", "does": "Lit enemies take 50% more damage"},
 	"filamoth": {"name": "Filamoth", "type": "Volt", "size": 0.78, "rest": 2.6, "wait": 9.0, "special": "Chain spark", "does": "Strikes up to 4 enemies"},
-	"brollibat": {"name": "Brollibat", "type": "Tide", "size": 0.80, "rest": 2.6, "wait": 11.0, "special": "Updraft", "does": "Throws back and stuns all around it"},
+	"parcoil": {"name": "Parcoil", "type": "Bloom", "size": 0.86, "rest": 3.2, "wait": 12.0, "special": "Special delivery", "does": "Heals 20 and refills stamina"},
 	"cobblekit": {"name": "Cobblekit", "type": "Stone", "size": 0.86, "rest": 3.0, "wait": 9.0, "special": "Statue drop", "does": "Lands on an enemy, long stun"},
+	"candelhart": {"name": "Candelhart", "type": "Volt", "size": 0.66, "rest": 3.2, "wait": 14.0, "special": "Candlelight", "does": "A ring of fire that walks with you"},
 	"lamperon": {"name": "Lamperon", "type": "Volt", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Floodlight", "does": "A beam through a whole line of enemies"},
+	"delfang": {"name": "Delfang", "type": "Ember", "size": 0.80, "rest": 2.8, "wait": 10.0, "special": "Blue blaze", "does": "A wave of fire that no type resists"},
 	"basinback": {"name": "Basinback", "type": "Stone", "size": 0.80, "rest": 3.8, "wait": 18.0, "special": "High fountain", "does": "Heals you by 25 and shields you"}}
 const WEAPONS := {
 	"blade": {"name": "Scrap blade", "note": "Balanced", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false},

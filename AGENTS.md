@@ -55,6 +55,8 @@ The demo:
 - `godot --headless --path godot --script action/check/play.gd -- ending=calmed` plays the whole game with a scripted player. The endings are `calmed`, `caught` and `beaten`. `from=gate` skips to the village and takes seconds; from the start it can take over a minute. Look for `WON`.
 - `godot --headless --path godot --script action/check/save.gd` saves and loads a game for each ending.
 
+- `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
+
 These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
 
 The parked fights:

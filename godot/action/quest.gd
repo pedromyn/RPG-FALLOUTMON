@@ -43,7 +43,7 @@ func talk(who: String) -> void:
 		"tamsin":
 			if first:
 				var lines := ["I'm Tamsin. I look after monsters that need a break from walking.", "You can carry five. Any more than that wait here with me, and you can swap them whenever you like."]
-				if step in ["none", "asked"]: lines.append("Keep a Bottlenewt or a Brollibat close, if you have one. With the spring dry, everything here is thirsty.")
+				if step in ["none", "asked"]: lines.append("Keep a Bottlenewt close, if you have one. With the spring dry, everything here is thirsty.")
 				game.talk("Tamsin", lines)
 			else: game.open_bag(true, true)
 		"wenna": _wenna()
@@ -55,7 +55,7 @@ func _wenna() -> void:
 			step = "asked"
 			game.talk("Wenna", ["Rook let you in? Then you may be the help we need, stranger.", "Our spring ran dry. Basinback, the old guardian, has settled on top of it and roars at everyone who comes near. It was never like this.", "Drive it away, take it with you, or find out what hurts it. I leave that to you. But go quietly: it's frightened, too."])
 		"asked":
-			if learned: game.talk("Wenna", ["Dry? Of course. It carries its own water, and the water ran out when the spring did.", "A Tide monster could fill its fountain. Bottlenewts live by the ponds, and Brollibats drift about the plaza."])
+			if learned: game.talk("Wenna", ["Dry? Of course. It carries its own water, and the water ran out when the spring did.", "A Tide monster could fill its fountain. Bottlenewts live by the ponds in the meadow, and there is one on the plaza."])
 			else: game.talk("Wenna", ["It used to hum while the water ran through its fountain. I haven't heard it for weeks.", "If you sneak, it may let you come close enough to look."])
 		"ended":
 			step = "thanked"

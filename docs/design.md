@@ -31,22 +31,24 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet and tall grass hides you while you sneak. Running is not a way through: monsters chase about as fast as you sprint, aim ahead of a runner, call others nearby, and only give up after a long chase or when you hide. Sprinting tires you twice as fast in a fight. Hitting one that has not seen you does 2.5 times the damage.
 
-**Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. A few kinds are harder: Lamperon and the guardian must be weaker first, and the ring fills more slowly. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
+**Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. A few kinds are harder: Lamperon, Delfang and the guardian must be weaker first, and the ring fills more slowly. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
 
-**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (the heron is 5). A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
+**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
 
 **Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
 
 | Monster | Type | What it is | Special |
 |---|---|---|---|
-| Kilnip (you start with it) | Ember | A living clay kiln | Big cinder: a fireball that stuns |
+| Kilnip (you start with it) | Ember | A pup of glowing coal with a burning pot on its head | Big cinder: a fireball that stuns |
 | Bottlenewt | Tide | A newt carrying a bottle pond | Spring rain: heals you |
 | Sodger | Bloom | A badger with a lawn on its back | Turf wall: blocks the next hit on you |
-| Tinhorn | Scrap | A beetle in a tin can | Full charge: rams, with a long stun |
-| Filamoth | Volt | A moth whose body is a light bulb | Chain spark: strikes up to four enemies |
-| Brollibat | Tide | A bat with umbrella wings | Updraft: a gust that throws back everything near |
+| Reeleon | Scrap | A gecko usher with a film reel | Spotlight: the lit enemy takes 50% more damage for 6 seconds |
+| Filamoth | Volt | A moth with neon-sign wings | Chain spark: strikes up to four enemies |
+| Parcoil | Bloom | A snail with a postbox for a shell | Special delivery: heals a little and refills stamina |
 | Cobblekit | Stone | A mossy statue kitten | Statue drop: lands on an enemy, with a long stun |
-| Lamperon (rare) | Volt | A heron that is a street lamp | Floodlight: a beam that hits everything in line |
+| Candelhart | Volt | A stag with a chandelier for antlers | Candlelight: a ring of flames walks with you for 6 seconds |
+| Delfang (rare) | Ember | A porcelain hound with blue fire | Blue blaze: a wave of fire that no type resists |
+| Lamperon (rare) | Volt | A stained-glass bird that is a street lamp | Floodlight: a beam that hits everything in line |
 | Basinback (the guardian) | Stone | A tortoise carrying a fountain | High fountain: heals and shields you |
 
 **Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
@@ -92,7 +94,7 @@ Nothing at the moment.
 
 **People** look like anime characters, in the spirit of *Pandora's Tower* and *Shin Megami Tensei*. **Monsters** are charming first: round, readable shapes, expressive faces, and each with its own way of moving.
 
-**The rule for a new monster:** an animal grown together with something people left behind. A newt and a bottle, a moth and a light bulb, a bat and an umbrella. If you cannot say it in that form, it does not fit.
+**The rule for a new monster:** an animal grown together with something people left behind. A newt and a bottle, a moth and a neon sign, a snail and a postbox. If you cannot say it in that form, it does not fit.
 
 **The world** is sunlit ruins overgrown with grass and moss, with rusted scrap and old road signs. It should feel warm rather than bleak.
 

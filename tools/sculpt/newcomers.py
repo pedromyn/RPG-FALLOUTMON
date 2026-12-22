@@ -1,4 +1,4 @@
-"""Sculpts Brollibat, Cobblekit, Lamperon and Basinback into godot/showcase/<name>.glb with a face sheet each.
+"""Sculpts Cobblekit, Lamperon and Basinback into godot/showcase/<name>.glb with a face sheet each.
 Usage: python tools/sculpt/newcomers.py [name ...]
 """
 from monsters import *

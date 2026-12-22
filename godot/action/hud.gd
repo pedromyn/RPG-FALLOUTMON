@@ -27,14 +27,14 @@ func bar(r: Rect2, amount: float, tint: Color, ghost := 0.0) -> void:
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(amount, 0, 1), r.size.y)), tint)
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(amount, 0, 1), r.size.y * 0.35)), Color(1, 1, 1, 0.25))
 
-## A monster's face on a tile of its type's colour.
-func face(r: Rect2, species: String, frame := 0) -> void:
-	var tex: Texture2D = load("res://showcase/%s_face.png" % species)
+static var icons := {}
+
+## A monster's picture on a tile of its type's colour. check/icons.gd draws the pictures.
+func face(r: Rect2, species: String) -> void:
 	draw_rect(r.grow(3), INK)
 	draw_rect(r, Dex.TINT[Dex.MONSTERS[species].type].lerp(CREAM, 0.35))
-	var part := Rect2(0, tex.get_height() / 3.0 * frame, tex.get_width(), tex.get_height() / 3.0)
-	var tall := r.size.x * part.size.y / part.size.x
-	draw_texture_rect_region(tex, Rect2(r.position + Vector2(0, (r.size.y - tall) * 0.5), Vector2(r.size.x, tall)), part)
+	if not icons.has(species): icons[species] = load("res://action/icons/%s.png" % species)      # kept, or it is gone before the screen is drawn
+	draw_texture_rect(icons[species], r, false)
 
 func _draw() -> void:
 	if game == null or game.looking: return

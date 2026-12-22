@@ -229,6 +229,7 @@ func _land(p: Vector3, size: float, damage: float) -> void:
 
 func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if not alive() or safe > 0.0: return
+	damage *= game.lit(self)
 	hp -= damage
 	velocity += push
 	taken = taken + 1 if since < 1.6 else 1

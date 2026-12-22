@@ -9,7 +9,7 @@ func _init() -> void:
 	for how in ["", "calmed", "caught", "beaten"]:
 		if FileAccess.file_exists(FILE): DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 		var g = await _game()
-		for s in ["bottlenewt", "cobblekit", "sodger", "tinhorn", "filamoth"]: g.partner.join(s, 33.5)     # the last one waits with Tamsin
+		for s in ["bottlenewt", "cobblekit", "sodger", "reeleon", "filamoth"]: g.partner.join(s, 33.5)     # the last one waits with Tamsin
 		g.partner.xp["kilnip"] = 120.0
 		if how != "":
 			g.give("plates")
@@ -35,6 +35,23 @@ func _init() -> void:
 		if not fine: bad += 1
 		g.queue_free()
 		await process_frame
+	# a save from before Tinhorn and Brollibat were replaced
+	var g = await _game()
+	for s in ["bottlenewt", "reeleon"]: g.partner.join(s, 90.0)
+	g.partner.box.append("parcoil")
+	g.save()
+	g.queue_free()
+	await process_frame
+	var old := FileAccess.get_file_as_string(FILE).replace("reeleon", "tinhorn").replace("parcoil", "brollibat")
+	var f := FileAccess.open(FILE, FileAccess.WRITE)
+	f.store_string(old)
+	f.close()
+	g = await _game()
+	var kept: bool = g.partner.has("reeleon") and g.partner.has("parcoil") and g.partner.xp.get("reeleon", 0.0) == 90.0
+	print("old monsters: %s" % ("OK" if kept else "LOST %s %s" % [g.partner.team, g.partner.box]))
+	if not kept: bad += 1
+	g.queue_free()
+	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 	quit(bad)
 

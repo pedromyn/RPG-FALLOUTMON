@@ -199,6 +199,97 @@ func bolt(p: Vector3) -> void:
 	burst(p + Vector3(0, 0.1, 0), Color("ffe95a"), 8)
 	ring(p + Vector3(0, 0.1, 0), Color("ffe95a"), 1.3)
 
+## A drawn flame that stands on the ground.
+func fire(size: float, blue: bool) -> Node3D:
+	var mat := Looks.shader("blaze.gdshader", {"deep": Color("2f5cff"), "mid": Color("4fc4ff"), "hot": Color("e6ffff")}) if blue else Looks.shader("blaze.gdshader")
+	var n := Node3D.new()
+	for k in [[Vector3.ZERO, 1.0], [Vector3(0.17, 0, 0.07), 0.62], [Vector3(-0.15, 0, 0.10), 0.5]]:
+		var low := _ball(0.17 * size * k[1], mat)
+		low.position = k[0] * size + Vector3(0, 0.15 * size * k[1], 0)
+		n.add_child(low)
+		var tip := MeshInstance3D.new()
+		tip.mesh = CylinderMesh.new()
+		tip.mesh.top_radius = 0.0
+		tip.mesh.bottom_radius = 0.155 * size * k[1]
+		tip.mesh.height = 0.55 * size * k[1]
+		tip.mesh.radial_segments = 10
+		tip.mesh.rings = 3
+		tip.material_override = mat
+		tip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tip.position = k[0] * size + Vector3(0, 0.48 * size * k[1], 0)
+		n.add_child(tip)
+	return n
+
+func flame(p: Vector3, life: float, size := 1.0, blue := false) -> void:
+	var turn := randf() * TAU
+	_keep(fire(size, blue), life, func(n, t):
+		n.position = p
+		n.rotation.y = turn
+		n.scale = Vector3.ONE * clampf(minf(t * life * 8.0, (1.0 - t) * life * 4.0), 0.01, 1.0) * (1.0 + 0.08 * sin(t * life * 22.0 + turn)))
+
+## A parcel with a ribbon, thrown in a bow from a to b.
+func lob(a: Vector3, b: Vector3, time: float) -> Dictionary:
+	var n := Node3D.new()
+	for k in [[Vector3(0.36, 0.30, 0.36), Color("c98f58")], [Vector3(0.375, 0.315, 0.08), Color("e0567c")], [Vector3(0.08, 0.315, 0.375), Color("e0567c")]]:
+		var m := MeshInstance3D.new()
+		m.mesh = BoxMesh.new()
+		m.mesh.size = k[0]
+		m.material_override = Looks.toon({"tint": k[1], "shade": Color(0.66, 0.50, 0.62)}, k[0].x == 0.36, 1.2)
+		n.add_child(m)
+	return _keep(n, time, func(q, t):
+		q.position = a.lerp(b, t) + Vector3(0, sin(t * PI) * 1.9, 0)
+		q.rotation = Vector3(t * 5.0, t * 3.0, 0))
+
+## A film reel that spins out to b and comes back, with the film running behind it.
+func reel(a: Vector3, b: Vector3, time: float) -> Dictionary:
+	var n := Node3D.new()
+	var disc := Node3D.new()
+	n.add_child(disc)
+	var tin := Looks.toon({"tint": Color("c4ccda"), "shade": Color(0.5, 0.5, 0.68), "gloss": 0.8}, true, 1.2)
+	var dark := Looks.toon({"tint": Color("2a2132"), "shade": Color(0.5, 0.42, 0.66), "rim": 0.0}, false)
+	for k in [[0.40, 0.10, tin, Vector3.ZERO], [0.30, 0.14, dark, Vector3.ZERO], [0.11, 0.18, tin, Vector3.ZERO], [0.07, 0.18, tin, Vector3(0.2, 0, 0)], [0.07, 0.18, tin, Vector3(-0.1, 0, 0.17)], [0.07, 0.18, tin, Vector3(-0.1, 0, -0.17)]]:
+		var m := MeshInstance3D.new()
+		m.mesh = CylinderMesh.new()
+		m.mesh.top_radius = k[0]
+		m.mesh.bottom_radius = k[0]
+		m.mesh.height = k[1]
+		m.mesh.radial_segments = 20
+		m.material_override = k[2]
+		m.position = k[3]
+		disc.add_child(m)
+	var film := MeshInstance3D.new()
+	film.mesh = BoxMesh.new()
+	film.mesh.size = Vector3(0.02, 0.13, 1.0)
+	film.material_override = dark
+	n.add_child(film)
+	n.rotation.y = atan2(b.x - a.x, b.z - a.z)
+	return _keep(n, time, func(q, t):
+		var far: float = a.distance_to(b) * (1.0 - absf(1.0 - t * 2.0))
+		q.position = a
+		disc.position = Vector3(0, 0, far)
+		disc.rotation.y = t * 30.0
+		film.position = Vector3(0, 0, far * 0.5)
+		film.scale = Vector3(1, 1, maxf(far, 0.01)))
+
+## A cone of light from above that follows a monster.
+func spot(w, time: float) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = CylinderMesh.new()
+	m.mesh.top_radius = 0.12
+	m.mesh.bottom_radius = w.radius + 0.7
+	m.mesh.height = 5.0
+	m.mesh.cap_bottom = false
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = Color(1.0, 0.93, 0.6, 0.20)
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_keep(m, time, func(n, t):
+		n.position = w.position + Vector3(0, 2.5, 0)
+		n.visible = w.alive() and (t < 0.85 or fmod(t * time, 0.2) < 0.12))
+
 func thorns(p: Vector3, size: float) -> void:
 	var mat := Looks.toon({"tint": Color("6d8f3a"), "shade": Color(0.46, 0.50, 0.60)}, true, 1.2)
 	for i in 11:
