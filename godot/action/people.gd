@@ -1,0 +1,32 @@
+extends RefCounted
+## The trainers you can battle: who they are, where they stand, what they send out and what you win.
+## look: a person in showcase/person.gd. The five designs are not approved yet, so the hero's body in other colours stands in for them; put the design's name there and drop `outfit` once they are.
+## Two in each area. They travel, so most of them wait for you in two places. prize: things from Dex, given once.
+
+const Road := preload("res://action/road.gd")
+const Seaside := preload("res://action/seaside.gd")
+const ALL := {
+	"nilo_ruins": {"name": "Nilo", "look": "hero", "outfit": "oilskin", "at": Vector3(-4.6, 0, -9.0), "turn": 1.2, "lv": 2, "team": ["parcoil", "filamoth"], "prize": ["gloves", "bun", "bun"],
+		"call": "Psst! Stranger! Want to lose a bet?", "hello": ["I'm Nilo. I carry letters, and sometimes I swap them, just to see what happens.", "Here's the bet: my monsters against you two. Win, and you get my spare gloves. Lose, and I get to laugh. Deal?"],
+		"go": "Catch me if you can!", "lost": "Hey, that was my trick! Fine, take the gloves. Beaten monsters drop all sorts of things, if you know where to look.", "won": "Ha! Up you get. That was funny. Again?", "after": "My lot need a nap. Come back once you've rested."},
+	"lian_plaza": {"name": "Lian", "look": "hero", "outfit": "diver", "at": Vector3(8.4, 0, -40.2), "turn": -0.9, "lv": 4, "team": ["candelhart", "lamperon"], "prize": ["bell", "skewer"],
+		"call": "You're in my lane, slowpoke!", "hello": ["Lian. Fastest on this plaza, and on any other.", "I won a bell in my last race, and it's far too heavy to race with. Beat my two, and you can drag it around."],
+		"go": "Three, two, one!", "lost": "A photo finish! No? All right, not even close. The bell's yours.", "won": "Too slow! Here, take my hand. Try again when you've got your breath back.", "after": "Engines have to cool down. So do monsters. Rest first."},
+	"teru_mill": {"name": "Teru", "look": "hero", "outfit": "quilt", "at": Vector3(-29.4, 0, -82.6), "turn": 0.5, "lv": 4, "team": ["bottlenewt", "filamoth"], "prize": ["laces", "tea", "tea"],
+		"call": "It's going to rain. Probably. Do you have a minute?", "hello": ["I'm Teru. I forecast the weather, and I'm right almost half the time.", "My monsters make the weather, you see. Would you stand in it for a moment? For science?"],
+		"go": "Showers, with a chance of lightning!", "lost": "Sunny! I didn't see that coming. I never do. Take these laces, they're good for running from rain.", "won": "Oh dear, I forgot to say: heavy showers. Are you all right?", "after": "Clear skies until you've rested. That one I'm sure of."},
+	"goro_green": {"name": "Goro", "look": "hero", "outfit": "plates", "at": Vector3(31.0, 0, -92.8), "turn": -1.5, "lv": 5, "team": ["cobblekit", "barbotter"], "prize": ["whistle", "bun", "bun"],
+		"call": "You there! You look like you skipped breakfast.", "hello": ["Goro. I cook on the street, from the first hungry person to the last. It makes strong arms and strong monsters.", "Nobody eats before they've worked. A round with my two, and then we'll see what's in the pan."],
+		"go": "Order up!", "lost": "Ha! Well done, and I mean that as a cook! Take the whistle I call mine with. Yours will listen up.", "won": "Knocked flat like a pancake! Up! Eat something, and try again.", "after": "The stove has to cool down, and so do we. Come back after a sleep."},
+	"nilo_road": {"name": "Nilo", "look": "hero", "outfit": "oilskin", "at": Road.AT + Vector3(5.6, 0, -13.0), "turn": -1.4, "lv": 5, "team": ["parcoil", "reeleon", "filamoth"], "prize": ["candy", "candy", "broth", "sugar"],
+		"call": "Psst! In the flowers! No, the other flowers!", "hello": ["Nilo, courier! I've a parcel here with nobody's name on it. I didn't open it. It opened itself.", "Win against my three, and it has your name on it."],
+		"go": "Special delivery!", "lost": "Signed, sealed, delivered. It rattles nicely, doesn't it?", "won": "Return to sender! Up you get.", "after": "No more post today. Get some rest first."},
+	"teru_sandbar": {"name": "Teru", "look": "hero", "outfit": "quilt", "at": Road.AT + Vector3(7.6, 0, -111.4), "turn": -0.6, "lv": 6, "team": ["bottlenewt", "filamoth", "umisento"], "prize": ["oilskin", "tea"],
+		"call": "Careful! I forecast a very large wave!", "hello": ["Teru, weather and warnings. Out here by the sea there's so much more of it.", "I've been keeping an oilskin for somebody who can stand in a real storm. Shall we find out?"],
+		"go": "Storm warning!", "lost": "The storm has passed, and you're still standing! Then the oilskin is yours.", "won": "That was the wave I meant. Let me help you up.", "after": "Calm seas until you've rested."},
+	"lian_beach": {"name": "Lian", "look": "hero", "outfit": "diver", "at": Seaside.AT + Vector3(-3.4, 0, 3.6), "turn": 0.8, "lv": 6, "team": ["candelhart", "boilpup", "lamperon"], "prize": ["harpoon", "skewer"],
+		"call": "Sand! I hate sand! You, distract me!", "hello": ["Lian, racer. Wheels and beaches don't get along, so I'm stuck here until the tide turns.", "I fished a harpoon out of the bay. A race for it? First team to fall over loses."],
+		"go": "Full steam!", "lost": "Over the line before me! The harpoon goes to the winner.", "won": "And I didn't even need my wheels! Come on, up.", "after": "Pit stop. Come back once you've rested."},
+	"yara_square": {"name": "Yara", "look": "hero", "outfit": "quilt", "at": Seaside.AT + Vector3(7.4, 0, -31.0), "turn": -0.9, "lv": 7, "team": ["bellopus", "beakerbill", "shenmira"], "prize": ["diver", "broth"],
+		"call": "Hush. Do you hear the town singing under the water?", "hello": ["I'm Yara. I sing here at night, for those who stayed below.", "They left me a diver's suit of plates. It should go to somebody strong enough to bring it back up. Will you sing with us?"],
+		"go": "Then listen closely.", "lost": "What a song that was. Wear the plates well, and always come back up.", "won": "Sleep now. No, not that deep. Come back up.", "after": "The song needs silence too. Rest first."}}

@@ -31,13 +31,14 @@ var ring: Node3D
 
 func has(which: String) -> bool: return which in team or which in box
 func level(which := "") -> int: return Dex.level(xp.get(which if which else species, 0.0))
-func might() -> float: return 1.0 + 0.12 * (level() - 1)
+func might() -> float: return (1.0 + 0.12 * (level() - 1)) * (1.15 if "whistle" in game.hero.finds else 1.0)
 ## Specials come back sooner from level 3 and hit harder from level 5.
 func wait() -> float: return kind.wait * (0.75 if level() >= 3 else 1.0) * (0.8 if "seeds" in game.hero.finds else 1.0)
 func punch() -> float: return (1.4 if level() >= 5 else 1.0)
 
 ## The monster that is out learns from every fight.
-func gain(amount: float) -> void:
+func gain(amount: float) -> void: learn(amount * (1.25 if "treats" in game.hero.finds else 1.0))
+func learn(amount: float) -> void:
 	var was := level()
 	xp[species] = xp.get(species, 0.0) + amount
 	var now := level()
@@ -81,6 +82,13 @@ func take(which: String) -> bool:
 	if team.size() >= Dex.TEAM or not which in box: return false
 	box.erase(which)
 	join(which)
+	return true
+
+## Gives one to somebody else for good.
+func give_away(which: String) -> bool:
+	if which in team and not leave(which): return false
+	box.erase(which)
+	xp.erase(which)
 	return true
 
 ## Only one monster is out at a time.
