@@ -3,7 +3,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
-const LADEN := ["clucktock", "gumbull", "ramophone"]      # their arms swing less: they hold things, or something else does the work
+const LADEN := ["ramophone"]      # their arms swing less: they hold things, or something else does the work
 
 @export var species := "kilnip"
 var kind := species         # the monster it moves like: a ruined one moves like the healthy one
@@ -224,36 +224,6 @@ func _materials() -> Dictionary:
 				"skin": hide, "jaw": hide, "ash": _c("7d86a8", Color(0.48, 0.46, 0.72), {"rim": 0.0}, 0.0), "chin": _c("7d86a8", Color(0.48, 0.46, 0.72), {"rim": 0.0}, 0.0), "gum": _c("7a1f3a", Color(0.52, 0.32, 0.54), {"rim": 0.0}, 0.0), "bed": _c("7a1f3a", Color(0.52, 0.32, 0.54), {"rim": 0.0}, 0.0), "throat": _c("2a0a1c", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "tongue": _c("b8344e", Color(0.58, 0.36, 0.56), {"gloss": 0.6}, 0.8),
 				"teeth": bone, "fangs": bone, "eye": blood, "gill": blood, "scar": _c("8d93b4", Color(0.5, 0.48, 0.74), {"rim": 0.0}, 0.0), "spine": _c("161a30", Color(0.46, 0.42, 0.66), {"rim": 0.5}, 1.3), "shaft": _c("8a5f42", Color(0.56, 0.44, 0.58), {}, 1.1), "socket": _c("70707e", steel, {"gloss": 0.6}, 1.1), "cord": _c("cdb48a", Color(0.62, 0.54, 0.66), {}, 0.8),
 				"sash": satin, "bow": satin, "tails": satin, "knot": _c("ff5c9c", Color(0.78, 0.44, 0.72), {"gloss": 0.6}, 1.4)}
-		"clucktock":
-			var gold := _c("ffc545", Color(0.72, 0.50, 0.50), {"gloss": 0.9}, 1.2)
-			var cream := _c("fff4e0", Color(0.72, 0.64, 0.80), {}, 1.6)
-			var yellow := _c("f7a62e", Color(0.70, 0.48, 0.52), {"gloss": 0.4}, 1.2)
-			var red := _c("e23c3c", Color(0.58, 0.36, 0.54), {"gloss": 0.4}, 1.2)
-			var steel_ := _c("454c68", Color(0.52, 0.50, 0.74), {"gloss": 0.7}, 1.0)
-			return {"drum": _c("d9423c", Color(0.56, 0.36, 0.56), {"gloss": 0.8, "rim": 0.45}, 1.8), "gold": gold, "bell": gold, "key": gold, "needle": gold, "pin": red, "dial": _c("fffaea", Color(0.74, 0.70, 0.82), {"rim": 0.0}, 0.0), "tick": _c("3a3050", Color(0.6, 0.5, 0.7), {"rim": 0.0}, 0.0), "hand": _c("2c2a48", Color(0.6, 0.5, 0.7), {"rim": 0.0}, 0.6),
-				"cape": _c("f58a34", Color(0.68, 0.44, 0.54), {}, 1.5), "white": cream, "head": cream, "thigh": cream, "beak": yellow, "leg": yellow, "claw": steel_, "wattle": red, "comb": red, "steel": steel_, "hammer": steel_, "wing": _c("f58a34", Color(0.68, 0.44, 0.54), {}, 1.6), "quill": _c("1f8f94", Color(0.42, 0.46, 0.70), {}, 1.4),
-				"plume_a": _c("1f8f94", Color(0.42, 0.46, 0.70), {"gloss": 0.3}, 1.6), "plume_b": _c("34406e", Color(0.50, 0.48, 0.74), {"gloss": 0.3}, 1.6), "plume_c": _c("c9343f", Color(0.56, 0.36, 0.56), {"gloss": 0.3}, 1.6)}
-		"gumbull":
-			var skin := _c("68b24e", Color(0.44, 0.54, 0.64), {"gloss": 0.35, "rim": 0.4}, 1.8)
-			var pad := _c("ffb04a", Color(0.72, 0.50, 0.54), {"gloss": 0.4}, 1.0)
-			var enamel := _c("e23b42", Color(0.58, 0.36, 0.54), {"gloss": 0.9, "rim": 0.45}, 1.8)
-			var chrome := _c("dbe1ea", steel, {"gloss": 0.9}, 1.1)
-			var hole := _c("2c2038", Color(0.6, 0.5, 0.7), {"rim": 0.0}, 0.0)
-			var gold := _c("ffc545", Color(0.72, 0.50, 0.50), {"gloss": 0.9}, 1.1)
-			var sweets := []
-			for c in ["ff5a5f", "ffd23c", "4fb4f0", "fff6ec", "ff8fc4"]: sweets.append(_c(c, Color(0.66, 0.54, 0.74), {"gloss": 0.8}, 0.7))
-			return {"skin": skin, "arm": skin, "leg": skin, "throat": _c("f6efb4", Color(0.68, 0.64, 0.66), {"rim": 0.0}, 0.0), "spot": _c("3f8a4e", Color(0.42, 0.50, 0.64), {"rim": 0.0}, 0.0), "lip": _c("24463c", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "nares": _c("24463c", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "red": enamel, "lid": enamel, "chrome": chrome, "chrome_b": chrome,
-				"globe": Looks.shader("glass.gdshader", {"tint": Color(0.80, 0.95, 1.0, 0.15), "ink": Color("2a3350")}), "gum_a": sweets[0], "gum_b": sweets[1], "gum_c": sweets[2], "gum_d": sweets[3], "gum_e": sweets[4], "prize": sweets[2], "bubble": _c("ff8fc4", Color(0.76, 0.52, 0.78), {"gloss": 0.9, "rim": 0.6}, 1.3),
-				"pad": pad, "pad_b": pad, "web": _c("f28f3c", Color(0.68, 0.46, 0.54), {}, 0.9), "coin": gold, "mark": _c("b8742c", Color(0.6, 0.46, 0.54), {"rim": 0.0}, 0.0), "plate": chrome, "chute": chrome, "crank": gold, "slot": hole, "hole": hole}
-		"carousea":
-			var bulb := Looks.shader("glow.gdshader", {"tint": Color("fff0a0")})
-			glowing = [bulb]
-			var gold := _c("ffc545", Color(0.72, 0.50, 0.50), {"gloss": 0.9}, 1.0)
-			var coral := _c("ff7c8c", Color(0.72, 0.46, 0.68), {"gloss": 0.4, "rim": 0.45}, 1.4)
-			var stripe := _c("e84a6a", Color(0.62, 0.40, 0.62), {}, 1.4)
-			var cream := _c("fff6e4", Color(0.72, 0.66, 0.84), {}, 1.4)
-			return {"skin": _c("3fb6c4", Color(0.44, 0.52, 0.78), {"gloss": 0.5, "rim": 0.45}, 1.8), "belly": _c("ffeccb", Color(0.72, 0.62, 0.76), {"rim": 0.0}, 0.0), "mouth": _c("1f4a68", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "mane": coral, "fin": coral, "fin_b": coral, "pole": gold, "gold": gold, "gold_b": gold, "gold_c": gold, "gold_d": gold, "gold_e": gold, "setting": gold, "star": gold,
-				"stage": _c("3c4a94", Color(0.48, 0.46, 0.76), {"gloss": 0.5}, 1.5), "field": cream, "roof_a": stripe, "roof_b": cream, "flag": _c("3fb6c4", Color(0.44, 0.52, 0.78), {}, 0.9), "lamp": bulb, "cloth": _c("6a3f9c", Color(0.52, 0.42, 0.72), {}, 1.3), "strap": _c("6a3f9c", Color(0.52, 0.42, 0.72), {}, 0.8), "collar": _c("e84a6a", Color(0.62, 0.40, 0.62), {}, 1.1), "gem": _c("5fe0ff", Color(0.6, 0.66, 0.9), {"gloss": 1.0}, 0.0), "feather": cream}
 		"ramophone":
 			var brass := _c("f2b43c", Color(0.66, 0.48, 0.50), {"gloss": 0.9, "rim": 0.45}, 1.4)
 			var fur := _c("704e50", Color(0.54, 0.44, 0.64), {"rim": 0.4}, 1.5)
@@ -465,28 +435,6 @@ func animate(dt: float) -> void:
 			_bone("tress", Vector3(0.03 * sin(t * 1.2), 0, 0.04 * sin(t * 0.9)))
 			_pair("loop", Vector3(0, 0, 0.05 * sin(t * 1.7)))
 			sway *= 0.3
-		"clucktock":
-			# the head goes round in ticks, like a second hand; before it strikes, the bells ring
-			var tick := floorf(t * 2.0) + smoothstep(0.0, 0.18, fposmod(t * 2.0, 1.0))
-			nod = Vector3(0.03 * b, 0.22 * sin(tick * 1.3), 0.06 * sin(tick * 0.9))
-			_bone("clap", Vector3(0, 0, 0.42 * sin(t * 46.0) * maxf(wind, 1.0 if happy else 0.0)))
-			_bone("key", Vector3(0, 0, t * 1.6))
-			_bone("tail_1", Vector3(0.05 * sin(t * 1.3) + 0.25 * wind, 0, 0.05 * sin(t * 1.0)))
-			arms *= 0.7
-		"gumbull":
-			q *= 1.1
-			nod = Vector3(0.02 * b, 0.07 * sin(t * 0.6), 0.03 * sin(t * 1.0))
-			_bone("bubble", Vector3.ZERO, Vector3.ONE * maxf(0.05, 0.62 + 0.38 * sin(t * 0.9) + 0.75 * wind) * (1.0 - 0.95 * strike))
-			_bone("crank", Vector3(0, 0, -steps * 0.5 - 4.0 * wind))
-			_bone("gum", Vector3(0.05 * sin(t * 1.7), 0.05 * sin(t * 0.8), 0.05 * sin(t * 1.3)))
-			arms *= 0.4
-		"carousea":
-			q *= 0.2
-			nod = Vector3(0.05 * sin(t * 1.6), 0.12 * sin(t * 0.7), 0.04 * sin(t * 1.0))
-			_bone("ride", Vector3(0.04 * sin(t * 1.6), 0, 0), Vector3.ONE, Vector3(0, 0.055 * sin(t * 1.8) + 0.05 * wind - 0.05 * strike, 0))
-			_bone("top", Vector3(0, t * 0.7 + steps * 0.4 + 5.0 * wind, 0))
-			_bone("tail_1", Vector3(0.08 * sin(t * 1.4), 0, 0))
-			sway *= 0.4
 		"ramophone":
 			nod = Vector3(0.05 * absf(sin(t * 2.4)), 0.12 * sin(t * 0.8), 0.07 * sin(t * 1.2))
 			_bone("disc", Vector3(0, 0, -t * 2.4))
