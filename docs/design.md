@@ -1,97 +1,146 @@
 # Design
 
-A 3-5 hour, turn-based creature RPG set in a world grown over old ruins, where three factions disagree about what creatures are. The starting idea was Pokémon with an older-Fallout grid, many side quests and characters, different alignments and endings.
+A real-time action RPG about catching creatures, set in a world grown over old ruins. You explore on foot, see monsters before they see you, and choose to fight, catch, sneak past or avoid them. One monster fights beside you at a time.
 
-The owner works alone, can code, and also does art or writing. The Godot migration is structured so architecture, rendering, input, UI, audio and QA can proceed in parallel without sharing files.
+The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-## Decided (21 December 2026)
+Last updated 22 December 2026, at commit `c81dec4` of `action-prototype`.
+
+Every feature below is in one of four states. Do not treat one as another:
+
+- **Built**: in the code, and can be played or run now.
+- **Decided**: chosen by the owner, not finished yet.
+- **Waiting for approval**: made, but the owner has not said yes.
+- **Open**: nobody has decided. Ask the owner; do not fill the gap yourself.
+
+## How the direction changed
+
+1. **21 December:** a turn-based RPG with action points on a square grid, first in 2D (TypeScript), then in 3D (Godot and C#).
+2. **22 December:** the owner played the 3D grid fight and rejected both its gameplay and its look. They asked for anime-style characters, more charming monsters, and a smaller action RPG with avoidable encounters.
+3. **22 December:** the owner chose real-time action for the next playable test, played it, liked it ("simple and yet effective") and asked for it to grow. That demo is now the game being developed.
+
+The grid versions are still in the repository and still pass their tests. They are parked: keep them working, but add no features to them unless the owner asks.
+
+## The game now (Built)
+
+Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
+
+**Goal of the demo.** Cross the ruins and light the beacon at the north end of the plaza. It only lights when nothing is chasing you, so running past everything does not win.
+
+**Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack at once, and attacks that hit an area are marked on the ground first.
+
+**Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet, tall grass hides you while you sneak, and monsters give up if you get far enough away. Hitting one that has not seen you does 2.5 times the damage.
+
+**Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind, up to all five in the demo, and switch at any time. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
+
+**Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
+
+| Monster | Type | What it is | Special |
+|---|---|---|---|
+| Kilnip (you start with it) | Ember | A living clay kiln | Big cinder: a fireball that stuns |
+| Bottlenewt | Tide | A newt carrying a bottle pond | Spring rain: heals you |
+| Sodger | Bloom | A badger with a lawn on its back | Turf wall: blocks the next hit on you |
+| Tinhorn | Scrap | A beetle in a tin can | Full charge: rams, with a long stun |
+| Filamoth | Volt | A moth whose body is a light bulb | Chain spark: strikes up to four enemies |
+
+**Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type.
+
+| Type | Strong against |
+|---|---|
+| Ember | Bloom, Scrap |
+| Tide | Ember, Stone |
+| Bloom | Tide, Volt |
+| Volt | Tide, Scrap |
+| Stone | Ember, Volt |
+| Scrap | Bloom, Stone |
+
+**Gear.** Three weapons: Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach). Two outfits: Field coat (quiet) and Road plates (a third less damage, louder, rolling costs more). The bag screen changes monster, weapon and outfit.
+
+**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), and the plaza. Two camps restore you and bring back monsters you knocked out. If you fall, you wake at the last camp you rested at and keep everything.
+
+**Rook.** A rival trainer in the plaza with an axe and his own Bottlenewt, Fizz. In the code today his duel is optional and winning it gives you the Sign axe.
+
+## Next (Decided, not in the game yet)
+
+The owner settled these on 22 December. They are being built on `action-prototype`; check the code before assuming any of it is still missing.
 
 | Area | Decision |
 |---|---|
-| Combat | Square grid on the same map you explore. Each unit has its own action points (AP) to split between moving, attacking and items, and acts in speed order |
-| Your side | You, one companion and 2 creatures on the grid. Up to 4 creatures carried; swapping one in costs AP |
-| Defeat | Creatures faint and recover at rest points. If your own character falls, the fight is lost |
-| Creatures | 20-30, in about 6 original types, with terrain effects such as water conducting and grass burning |
-| Recruiting | Capture by force, or befriend by earning trust. Factions react to which you use |
-| Encounters | Visible on the map and avoidable: sneak, ambush, talk or attack |
-| Your character | About 4 stats, plus a perk every few levels, affecting combat, creature handling and dialogue |
-| Factions | Three: control creatures, free them, or live alongside them. Each tracks your reputation; there is no good/evil meter |
-| World | Post-collapse. A hub town, 3-4 areas open in almost any order, each tied to a faction, then a shared finale |
-| Quests | About 12 side quests, each with 2-3 solutions and later consequences |
-| Characters | 3 recruitable companions, one per faction, plus about 25 locals |
-| Endings | 4: one per faction plus an independent path, with epilogue slides |
-| Look | PS2-era 3D: sunlit overgrown ruins, weathered retro-futurist scrap, bold creature silhouettes, punchy combat framing. See Visual & 3D Art Direction |
-| Technology | Godot 4 (.NET / C#) with 3D graphics. Pure C# combat core. The TypeScript/Phaser prototype stays in `src/` as the rules reference |
-| Platform | Desktop, keyboard and mouse. The TypeScript demo remains a browser reference |
+| Hero | A wandering swordsman: dark hair, yellow top, long dramatic purple cape, sharp armour, few but bold details. He has no name yet, and people call him "stranger" |
+| Rook | The silver-haired rival, wild and battle-worn: torn red scarf, bandaged arms, mismatched armour, a scar |
+| Rook's duel | He guards the way into the village and you must duel him. Win or lose, he lets you through. Winning earns his weapon and his respect |
+| First village | Small patched houses under the arches of a huge old building, with gardens, laundry and lanterns. Warm and safe |
+| Village services | An inn to rest at, and a keeper who looks after spare monsters. The team you carry stays at five. No money and no shop yet |
+| First quest | A fountain tortoise (Stone) blocks the village's spring. Its own water ran dry, which is why it is upset. You can beat it, catch it, or find out what is wrong and calm it |
+| New wild monsters | An umbrella bat (Tide), a mossy statue kitten (Stone), and a tall street-lamp heron (Volt) that is rarer and harder to catch |
+| Growth | Monsters that fight beside you level up, and their specials improve. The hero does not level |
 
-Combat rules proven in the TypeScript prototype stay intact: AP, speed order, six types, tall-grass cover, fire spread, Tide extinguish, and Volt water conduction.
+The game will also save progress. That was the building agent's proposal, and the owner has not objected.
 
-## Visual & 3D Art Direction
+## Waiting for approval
 
-The 3D Combat Demo is a stylized diorama arena, not a photoreal wasteland and not a return to flat 2D pixel art.
+These are in the repository but the owner has not said yes to them. Do not build on their details.
 
-**World and arena.** PS2-era 3D inspired by *Shadow of the Colossus*: atmospheric sunlit ruins overgrown with moss and grass, bloom, distance fog, weathered stone, evocative low-to-mid-poly silhouettes, and dramatic framing. Blend that with *Fallout: New Vegas* and classic Fallout: weathered retro-futuristic wasteland tech, rusted scrap, industrial ruin props, and grounded grit. The arena should read as a tabletop diorama you can orbit: readable tiles, clear height for cover, and props that never hide a unit's feet or the fire/water state of a tile.
+- The redesigned hero and Rook models.
+- The four new monster models: Brollibat (umbrella bat), Cobblekit (statue kitten), Lamperon (street-lamp heron) and Basinback (fountain tortoise). An agent made up these four names, and the owner has not commented on them.
 
-**Creatures and people.** Original 3D models, rigs and textures. *Shin Megami Tensei III: Nocturne* is the creature-design reference: bold, stylized PS2 silhouettes, sharp-contrast shading, and Kaneko-inspired striking monster forms that stay readable at a glance. Kilnip is a living clay kiln, Filamoth a moth whose body is a bulb, Bottlenewt a newt carrying a bottle pond, Sodger a badger with a lawn on its back, Tinhorn a scrap-metal beast. People wear worn field kit, not copied Fallout or SMT costumes. Names, creatures and art stay original.
+## Look
 
-**Camera.** Dramatic, punchy turn-based combat framing in the spirit of Nocturne: the active unit and the target read immediately, attacks land with a clear beat, and the default shot still keeps the grid, fire and water readable.
+**People** look like anime characters, in the spirit of *Pandora's Tower* and *Shin Megami Tensei*. **Monsters** are charming first: round, readable shapes, expressive faces, and each with its own way of moving.
 
-**Pipeline.** AI-assisted concept art and texture sheets feed a folder layout under `godot/assets/`. Final in-game assets are `.glb` meshes with painterly, weathered albedo/roughness sheets. Concept art lives beside the models it informs. See `docs/architecture.md` for paths and naming.
+**The rule for a new monster:** an animal grown together with something people left behind. A newt and a bottle, a moth and a light bulb, a bat and an umbrella. If you cannot say it in that form, it does not fit.
 
-**Lighting and materials.** Directional sun, soft bloom, distance fog, and a disciplined texture filter (crisp unfiltered or lightly filtered, never muddy). Optional subtle vertex snap or dither is allowed if it serves the PS2 read. Avoid modern PBR clutter, heavy chromatic aberration, and noisy film grain that hides the grid.
+**The world** is sunlit ruins overgrown with grass and moss, with rusted scrap and old road signs. It should feel warm rather than bleak.
 
-**Elemental 3D VFX.** Each type needs a readable combat effect that also telegraphs terrain:
+**Shading** is flat anime colour with coloured shadows and ink outlines, from the shaders in `godot/showcase/`.
 
-- **Bloom / grass:** spores, leaf bursts, tall-grass sway, cover shimmer.
-- **Ember / fire:** ignition on tall grass, spreading flame, ash after burnout.
-- **Tide / water:** jets, splash, steam when fire is put out.
-- **Volt / lightning:** arcs that jump through a connected water body, including friendly fire.
-- **Stone** and **Scrap:** chips, dust, metal sparks. Stone has no creature in the demo yet; still reserve the VFX slot.
+**Originality.** All names, creatures and art are original. Works named here are references for mood only. Never copy characters, names or assets from them, or from Pokémon or Fallout. Outside assets need a licence that allows use in a released game, recorded in `godot/showcase/README.md`.
 
-VFX must show the same tiles and units the rules just changed. They never invent extra hits.
+**Approval.** The owner wants to see designs before they go into the game. For a new character, monster or place, show pictures (front, side, back and close-up) and wait for a yes.
 
-## Sophisticated Tactical UI & Front-End
+## The original plan for the full game (Open)
 
-The combat HUD is a tactile industrial/diegetic tactical RPG interface inspired by classic Fallout and New Vegas, with the crisp, high-impact energy of Nocturne's battle UI: sharp layout, readable type, metal-and-paper panels, punchy turn feedback, and no amateur browser-prototype look.
+These were decided on 21 December for the turn-based game. The owner has since asked to scale the game back and has not said which of them survive. Use them as background, and ask before building any of them.
 
-Required combat surfaces for Phase 1:
+| Area | Original decision |
+|---|---|
+| Length | 3-5 hours |
+| Creatures | 20-30, in about 6 types |
+| Recruiting | Capture by force, or befriend by earning trust, with factions reacting to which you use |
+| Your character | About 4 stats, and a perk every few levels. The decision that the hero does not level replaces this for now |
+| Factions | Three: control creatures, free them, or live alongside them. Reputation with each, no good/evil meter |
+| World | A hub town and 3-4 areas open in almost any order, then a shared finale |
+| Quests | About 12 side quests, each with 2-3 solutions and later consequences. The first quest follows this |
+| Characters | 3 recruitable human companions and about 25 locals |
+| Endings | 4: one per faction plus an independent path |
 
-- **Turn-order timeline** along one edge, portraits in speed order, current actor marked, fainted units removed.
-- **AP pips and spend preview.** Remaining AP as pips; hovering a walk or a move ghosts the pips that action would spend.
-- **Hover telegraphing.** Hit chance, expected damage, type strength, heal amount, and terrain chains (ignite, spread risk, extinguish, water conduction, fire on the path) come only from the core preview calculator.
-- **Unit cards.** Active unit and inspected unit: name, type, HP, AP, moves, weaknesses.
-- **Diegetic readability.** Grid highlights, path ribbons, range rings and cover marks sit on the 3D arena. HUD panels frame the fight; they do not cover unit feet or burning tiles.
+Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
 
-Keyboard and mouse remain first-class: click or arrows to aim, number keys for moves, confirm, cancel, end turn.
-
-## Built so far
-
-**TypeScript reference (playable).** One fight: you, Kilnip (Ember) and Filamoth (Volt) against a poacher with Bottlenewt (Tide), Sodger (Bloom) and Tinhorn (Scrap). Walking, attacking, healing, speed order and AP, with cost, hit chance and damage shown first. Tall grass gives cover and burns, fire spreads, Tide moves put it out, and Volt moves shock everyone in the same water. Six types, each strong against two others. No Stone creature exists yet. Enemies choose targets, use type advantages and avoid dangerous tiles. In 200 simulated fights, the AI playing your side won 27%.
-
-**Godot 3D Combat Demo (this phase).** The same fight, playable from start to finish under `godot/`: 3D arena, sculpted props, tactical HUD, camera, elemental effects and sound. Walkable tiles and move range are always drawn, units carry health bars, and damage floats off whoever was hit. Waiting for the owner's verdict on the questions below. The creature models have no animation yet.
-
-Not built: exploring, capturing and befriending, swapping creatures, companions, items, stats and perks, levels, dialogue, quests, saving, and finished 3D art.
+Still wanted from it: encounters you can see and avoid, and a desktop game for keyboard and mouse. The demo also supports a gamepad.
 
 ## Build order
 
-1. **3D Combat Demo.** Perfect the Godot 4 C# fight: same rules as the TypeScript test, 3D arena, tactical UI, camera, VFX and audio. Do not expand into the hub, regions, quests or factions until this fight is the one the owner wants to keep playing.
-2. The hub and one full region with quests.
-3. The remaining regions, the finale and the endings.
+1. **Real-time demo.** Built.
+2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. In progress.
+3. **What comes after.** Open. Settle it with the owner once they have played the village.
 
-## Questions for the combat test
+## Open questions
 
-1. Does the player think about where to stand, or just walk up and attack?
-2. Is protecting your own character tense or annoying?
-3. Do fire and water change the player's plans?
-4. Do the 3D silhouettes, camera and terrain VFX make positions and elemental chains readable at a glance?
-5. Does the tactical HUD (timeline, AP pips, hover telegraph) feel like a finished tactics game rather than a prototype overlay?
-
-## Still open
-
-Names (including the ones used now), final types and stats, story details and music.
+- The hero's name, and the final name of the game.
+- Which parts of the original plan come back.
+- Whether fire, water and grass should affect each other in real time, as they did on the grid. Today they do not.
+- Music. There is none yet, only sound effects and wind.
 
 ## Risks
 
-- Creature art: 3D models and rigs are slower than code-drawn sprites. If the roster art slips, cut creatures before cutting combat readability.
-- Scope: hub, regions, quests and factions wait until the 3D Combat Demo is solid. If the full game runs long, cut to 3 areas and 20 creatures first.
-- Parallel work: rendering, UI, audio and input must stay behind the documented ports. If a team edits `Falloutmon.Core` to make a scene easier, the rules drift from the TypeScript reference.
+- **Scope.** The owner asked for smaller. Prefer finishing the village over adding systems.
+- **Characters.** Faces and bodies come from free VRoid samples dressed by script, so other games can use the same base. A unique hero needs VRoid Studio or an artist.
+- **Balance.** The fights were tuned so that careless button mashing barely survives, dodging wins comfortably, and careful sneaking goes unseen. Keep that when changing numbers.
+
+## Parked: the grid combat
+
+One turn-based fight, in two versions that share the same rules: TypeScript in `src/`, and Godot with C# in `godot/src/` and `godot/scenes/combat_demo.tscn`. You, Kilnip and Filamoth face a poacher with Bottlenewt, Sodger and Tinhorn.
+
+Each unit splits action points between moving and attacking, in speed order. Tall grass gives cover and burns, fire spreads, Tide moves put it out, and Volt moves shock everyone in the same water. Cost, hit chance and damage are shown before you commit. In 200 simulated fights, the AI playing your side wins about a quarter in the TypeScript version.
+
+Its structure is described in `docs/architecture.md`, and its art direction there (PS2-era 3D) no longer applies to the game.
