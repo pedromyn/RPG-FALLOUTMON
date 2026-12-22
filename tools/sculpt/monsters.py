@@ -1,5 +1,5 @@
-"""Sculpts Filamoth and Sodger into godot/showcase/<name>.glb with a face sheet each.
-Usage: python tools/sculpt/monsters.py [name ...]
+"""Sculpts Sodger into godot/showcase/sodger.glb with its face sheet, and holds what the other monsters' scripts share.
+Usage: python tools/sculpt/monsters.py
 """
 import pathlib, sys
 import numpy as np
@@ -42,65 +42,6 @@ def build(name, bones, parts, skin, face):
     write_glb(OUT / f"{name}.glb", name.capitalize(), made, bones, weights); sheet(x, y, look).save(OUT / f"{name}_face.png")
 def tilt_(p, c, rx=0., rz=0.): q = p - c; y, z = turn(q[..., 1], q[..., 2], rx); x, y = turn(q[..., 0], y, rz); return np.stack([x, y, z], -1)
 always = lambda v: np.ones(len(v), np.float32)
-
-# ---- Filamoth: a fluffy moth whose belly is a light bulb ---------------
-def filamoth():
-    def tuft(p, c, r, n, amp):
-        q = p - V(*c); a = np.arctan2(q[..., 0], q[..., 2]); e = np.arctan2(q[..., 1], np.hypot(q[..., 0], q[..., 2]))
-        return ell(p, c, r) - amp * np.abs(np.sin(a * n + np.sin(e * 5))) * np.cos(e) ** 2
-    head = lambda p: ell(p, (0, .93, .02), (.265, .225, .225))
-    def fur(p):
-        d = smin(head(p), ell(p, (0, 1.12, .03), (.085, .075, .08)), .05)
-        for m in (-1, 1): d = smin(d, cap(p, (m * .20, .86, .03), (m * .305, .81, .02), .055, .012), .04)
-        return smin(d, cap(p, (0, 1.14, .05), (.055, 1.23, .08), .035, .008), .03)
-    def ruff(p):
-        q = p - V(0, .70, .02); a = np.arctan2(q[..., 0], q[..., 2]); r = np.hypot(q[..., 0], q[..., 2]); w = np.abs(((a * 11 / (2 * np.pi)) % 1) - .5) * 2
-        return smin(ell(p, (0, .70, .02), (.215, .095, .195)), np.hypot(r - .185 - .035 * w, (q[..., 1] + .045 + .035 * w) * .9) - .028 - .016 * w, .03)
-    arms = lambda p: cap(sx(p), (.13, .62, .10), (.175, .53, .18), .045, .034)
-    torso = lambda p: smin(ell(p, (0, .60, 0), (.150, .13, .14)), arms(p), .03)
-    def brass(p):
-        d = disc(p, .435, .53, .105, .02)
-        for y in (.448, .482, .516): d = np.minimum(d, ring(p, y, .106, .0135))
-        return d
-    bulb = lambda p: smin(ell(p, (0, .235, 0), (.185, .185, .185)), disc(p, .36, .45, .088), .07)
-    def filament(p):
-        d = np.full(p.shape[:-1], 9., np.float32); xs = np.linspace(-.075, .075, 31); pts = [(x, .235 + .032 * np.sin(x * 210), .030 * np.cos(x * 210)) for x in xs]
-        for a, b in zip(pts, pts[1:]): d = np.minimum(d, cap(p, a, b, .0095))
-        for m in (-1, 1): d = np.minimum(d, cap(p, (m * .075, .235, 0), (m * .035, .42, 0), .0065))
-        return d
-    def wing2d(p, hind):
-        q = sx(p); x, y = q[..., 0] - .10, q[..., 1] - (.62 if hind else .70)
-        x, y = turn(x, y, -.62 if hind else .55); a = np.arctan2(y, x - .25)
-        r = np.hypot((x - (.21 if hind else .32)) / (1 if hind else 1.30), y * (1.12 if hind else 1.05)) - (.205 if hind else .255) - .012 * np.cos(a * 9)
-        return smin(r, np.maximum(np.abs(y) - .05, np.abs(x - .06) - .12), .06), x, y
-    plate = lambda p, hind, t: np.abs(p[..., 2] + (.115 if hind else .085) + .10 * np.abs(p[..., 0])) - t
-    def wings(hind):
-        return lambda p: smax(wing2d(p, hind)[0], plate(p, hind, .013), .012)
-    def band(hind):
-        def f(p):
-            r, x, y = wing2d(p, hind); a = np.arctan2(y, x - .25); return smax(np.maximum(np.maximum(r + .004, -(r + .058 + .016 * np.cos(a * 9))), .13 - x), plate(p, hind, .017), .006)
-        return f
-    def spot(hind, r0, r1):
-        def f(p):
-            _, x, y = wing2d(p, hind); e = np.hypot(x - (.25 if hind else .40), y) * (1.35 if hind else 1); return smax(np.maximum(e - r1, r0 - e), plate(p, hind, .0195), .004)
-        return f
-    def antennae(p):
-        q = sx(p); pts = [(.08, 1.11, .05), (.13, 1.25, .08), (.22, 1.35, .11), (.31, 1.36, .13)]; d = chain(q, pts, [.017, .013, .011, .010])
-        for i in range(9):
-            t = .22 + i * .075; j = min(int(t * 3), 2); f = t * 3 - j; c = V(*pts[j]) * (1 - f) + V(*pts[j + 1]) * f; l = .070 * np.sin(np.pi * (.25 + i / 11))
-            for s in (-1, 1): d = np.minimum(d, cap(q, c, c + V(.030 - s * .5 * l * (i / 9), s * l * (1 - .3 * i / 9), 0), .0085, .005))
-        return d
-    tips = lambda p: L(sx(p) - V(.325, 1.36, .13)) - .032
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .58, 0)), ("head", 1, (0, .78, 0)), ("wing_l", 1, (.10, .70, -.09)), ("wing_r", 1, (-.10, .70, -.09)), ("hind_l", 1, (.10, .62, -.12)), ("hind_r", 1, (-.10, .62, -.12)),
-         ("ant_l", 2, (.08, 1.11, .05)), ("ant_r", 2, (-.08, 1.11, .05)), ("tail", 1, (0, .50, 0)), ("arm_l", 1, (.13, .62, .10)), ("arm_r", 1, (-.13, .62, .10))]
-    wide = ((-.98, .30, -.24), (.98, 1.36, .0)); low = ((-.68, .06, -.22), (.68, .84, -.05))
-    P = {"fur": (fur, (-.36, .64, -.26), (.36, 1.28, .30), .009, "head"), "ruff": (ruff, (-.29, .54, -.25), (.29, .82, .29), .008, "body"), "torso": (torso, (-.24, .44, -.17), (.24, .76, .24), .009, "skin"),
-         "brass": (brass, (-.14, .41, -.14), (.14, .55, .14), .006, "tail"), "bulb": (bulb, (-.21, .03, -.21), (.21, .47, .21), .009, "tail"), "filament": (filament, (-.10, .18, -.06), (.10, .44, .06), .0048, "tail"),
-         "wing": (wings(False), *wide, .0095, "wing_"), "wing_band": (band(False), *wide, .0085, "wing_"), "spot_ring": (spot(False, .070, .105), *wide, .0085, "wing_"), "spot": (spot(False, 0, .072), *wide, .0085, "wing_"),
-         "hind": (wings(True), *low, .0095, "hind_"), "hind_band": (band(True), *low, .0085, "hind_"), "hind_spot": (spot(True, 0, .055), *low, .0085, "hind_"),
-         "antenna": (antennae, (-.40, 1.04, 0), (.40, 1.46, .20), .0055, "ant_"), "tip": (tips, (-.37, 1.31, .08), (.37, 1.41, .18), .006, "ant_")}
-    look = dict(eye=(.118, .915, .062, .080), iris=((40, 60, 150), (90, 230, 240)), ink=(48, 30, 52), pupil="bolt", lash=2, cheek=(.196, .838, (255, 150, 130)), mouth=(.835, "small"), grin=.030)
-    build("filamoth", B, P, dict(core=lambda p: ell(p, (0, .60, 0), (.15, .13, .14)), limbs=[("arm_", arms, .05, always)], neck=(.9, 1.)), (head, (-.24, .24), (.775, 1.03), look, "head", .004))
 
 # ---- Sodger: a badger with a living lawn on its back -------------------
 def sodger():
@@ -174,8 +115,6 @@ def sodger():
                 d = np.minimum(d, e)
             return d
         return f
-    leaf_ = lambda x, y: np.maximum(np.hypot(x + .022, y) - .036, np.hypot(x - .022, y) - .036)                 # a sprout painted on its brow
-    sigil = lambda p: np.maximum(np.maximum(np.abs(skull(p) - .002) - .006, np.minimum.reduce([leaf_(*turn(np.abs(p[..., 0]) - .024, p[..., 1] - .838, .75)), np.maximum(np.abs(p[..., 0]) - .0055, np.abs(p[..., 1] - .785) - .035)])), .05 - p[..., 2])
     B = [("root", None, (0, 0, 0)), ("body", 0, (0, .10, 0)), ("head", 1, (0, .54, 0)), ("arm_l", 1, (.26, .43, .08)), ("arm_r", 1, (-.26, .43, .08)), ("leg_l", 0, (.16, .12, .03)), ("leg_r", 0, (-.16, .12, .03)), ("tail_1", 1, (0, .18, -.22)), ("ear_l", 2, (.24, .85, .02)), ("ear_r", 2, (-.24, .85, .02))]
     limbs = [("arm_", lambda p: np.minimum(arms(p), claws(p) + 9 * (p[..., 1] < .14)), .08, lambda v: (v[:, 1] < .56) * 1. * (v[:, 2] > -.1)), ("leg_", lambda p: np.minimum(legs(p), claws(p)), .08, lambda v: (v[:, 1] < .2) * 1. * (v[:, 2] > -.1)), ("tail_1", tail, .08, lambda v: (v[:, 1] < .32) * (v[:, 2] < -.22) * 1.)]
     G = ((-.40, .08, -.40), (.40, 1.07, .24))
@@ -184,9 +123,8 @@ def sodger():
          "soil": (soil, *G, .0098, "skin"), "turf": (turf, *G, .0098, "skin"), "blades": (blades(), None, None, None, "skin"), "petal": (flower(0), (-.3, .3, -.52), (.3, 1.14, .24), .0075, "skin"), "pollen": (flower(1), (-.3, .3, -.52), (.3, 1.14, .24), .0075, "skin")}
     CK = ((-.52, -.005, -.52), (.52, .62, .42)); SH = ((-.49, .44, -.13), (-.20, .72, .20))
     P |= {"cloak": (cloak, *CK, .0085, "body"), "lining": (lining, *CK, .0090, "body"), "cape": (cape_, (-.47, .33, -.48), (.47, .62, .46), .0075, "body"), "hem": (hem, *CK, .0068, "body"), "leafvein": (vein_, (-.47, .33, -.48), (.47, .62, .46), .0055, "body"), "collar": (collar, (-.33, .46, -.35), (.33, .67, .32), .0075, "body"),
-          "clasp": (clasp, (-.17, .40, .22), (.17, .54, .38), .0045, "body"), "gem": (gem, (-.04, .42, .28), (.04, .52, .36), .0045, "body"), "bark": (bark, (-.50, .32, -.17), (-.12, .66, .23), .0065, "body"), "cap": (shroom(0), *SH, .0050, "body"), "stalk": (shroom(1), *SH, .0050, "body"), "dot": (shroom(2), *SH, .0042, "body"), "sigil": (sigil, (-.07, .70, .05), (.07, .90, .32), .0042, "head")}
+          "clasp": (clasp, (-.17, .40, .22), (.17, .54, .38), .0045, "body"), "gem": (gem, (-.04, .42, .28), (.04, .52, .36), .0045, "body"), "bark": (bark, (-.50, .32, -.17), (-.12, .66, .23), .0065, "body"), "cap": (shroom(0), *SH, .0050, "body"), "stalk": (shroom(1), *SH, .0050, "body"), "dot": (shroom(2), *SH, .0042, "body")}
     look = dict(eye=(.128, .715, .054, .062), iris=((60, 90, 40), (214, 226, 90)), ink=(38, 26, 30), lid=((92, 78, 84, 255), .30), tilt=-.006, cheek=(.226, .608, (255, 158, 146)), mouth=(.612, "cat"), fang=(.018,), grin=.034)
     build("sodger", B, P, dict(core=core, limbs=limbs, neck=(.46, .60)), (skull, (-.27, .27), (.53, .81), look, "head", .0095))
 
-if __name__ == "__main__":
-    for n in sys.argv[1:] or ("filamoth", "sodger"): globals()[n]()
+if __name__ == "__main__": sodger()

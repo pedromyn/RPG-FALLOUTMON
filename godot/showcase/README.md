@@ -9,15 +9,17 @@ Open `showcase.tscn` in Godot and press F6.
 | `rook_*.png` | The sample's clothes and eyes, repainted by `tools/sculpt/rook.py` | CC0 source |
 | `rook_gear.glb` | Made for this project by `tools/sculpt/rook.py` | Project |
 | `kilnip.glb`, `kilnip_face.png` | Made for this project by `tools/sculpt/kilnip.py` | Project |
-| `filamoth`, `sodger` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/monsters.py` | Project |
+| `sodger` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/monsters.py` | Project |
+| `filamoth` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/filamoth.py` | Project |
+| `candelhart`, `reeleon` (`.glb`, and `_face.png` for `candelhart`) | Made for this project by `tools/sculpt/theatre.py` | Project |
 | `bottlenewt` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/bottlenewt.py` | Project |
 | `tinhorn`, `brollibat` (`.glb`, `_face.png`, `tinhorn_label.png`) | Made for this project; dropped from the design, only here until `godot/action` stops using them | Project |
-| `kilnip_*`, `filamoth_*` (`.glb`, `_face.png`) | Design ideas made for this project by `tools/sculpt/ideas.py`; the ones not chosen go away | Project |
+| `kilnip_*` (`.glb`, `_face.png`) | Design ideas made for this project by `tools/sculpt/ideas.py`; the ones not chosen go away | Project |
 | `hero_body.glb` | VRoid sample "HairSample_Male" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `hero_*.png` | The sample's clothes and eyes, repainted by `tools/sculpt/hero.py` | CC0 source |
 | `hero_gear.glb` | Made for this project by `tools/sculpt/hero.py` | Project |
 | `cobblekit`, `lamperon`, `basinback` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/newcomers.py` | Project |
-| `beakerbill`, `bellopus`, `barbotter`, `boilpup`, `parcoil`, `flukejaw` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/seaside.py` | Project |
+| `beakerbill`, `bellopus`, `barbotter`, `boilpup`, `parcoil`, `flukejaw` (`.glb`, and `_face.png` except for `flukejaw`) | Made for this project by `tools/sculpt/seaside.py` | Project |
 | `sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined` (`.glb`, and `_face.png` except for `lamperon_ruined`) | Made for this project by `tools/sculpt/ruined.py` | Project |
 | `olla_body.glb`, `tamsin_body.glb`, `wenna_body.glb` | VRoid samples "Vivi", "Sendagaya Shibu" and "Sendagaya Shino" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `olla_*.png`, `tamsin_*.png`, `wenna_*.png` | The samples' clothes and eyes, repainted by `tools/sculpt/villagers.py` | CC0 source |

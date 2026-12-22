@@ -58,12 +58,6 @@ def beakerbill():
     def body(p):
         d = smin(ell(p, (0, .47, -.06), (.250, .230, .310)), cap(p, (0, .50, -.28), (0, .56, -.44), .110, .035), .08)
         d = smin(d, cap(p, (0, .56, .06), (0, .92, .08), .150, .110), .08); return smin(d, head(p), .06)
-    # hair that has met a lot of electricity
-    T = [(m * (.135 + .02 * (i % 2)), 1.10 + .045 * i - .10 * (i == 0), .02 - .050 * i, m * (.33 - .055 * i), 1.10 + .10 * i, -.06 - .055 * i) for m in (-1, 1) for i in range(4)] + [(0, 1.19, .05, .05, 1.40, .02), (.03, 1.19, -.02, -.10, 1.37, -.13), (0, 1.13, -.08, .04, 1.26, -.27), (0, 1.03, -.09, -.05, 1.06, -.30), (0, .95, -.07, .06, .90, -.25)]
-    def hair(p):
-        d = ell(p, (0, 1.10, -.015), (.165, .115, .135))
-        for i, (a, b, c, x, y, z) in enumerate(T): m = ((a + x) / 2 + .025 * (-1) ** i, (b + y) / 2 + .045, (c + z) / 2); d = smin(d, rope(p, [(a * .8, b, c), m, (x, y, z)], [.058, .046, .005], .01, 4), .022)
-        return d
     def wings(p):
         q = sx(p); y, z = turn(q[..., 1] - .51, q[..., 2] + .08, -.30); return smax(ell(np.stack([q[..., 0], y, z], -1), (.215, 0, -.02), (.085, .160, .270)) - .006 * np.sin(z * 30 + y * 9), .12 - q[..., 0], .02)
     def gloves(p):                                 # long rubber gloves over the wing tips
@@ -84,32 +78,24 @@ def beakerbill():
     X = [(.128, .0), (.158, .012), (.188, -.004)]; TZ = front(.16, .52, .045)
     tubes = [lambda p, i=i: cap(p, (X[i][0], .470, TZ - .010 - .03 * i), (X[i][0], .600 + X[i][1], TZ + .012 - .03 * i), .0135) for i in range(3)]
     pocket = lambda p: np.maximum(np.abs(body(p) - .046) - .013, np.maximum(np.maximum(np.abs(p[..., 0] - .158) - .058, np.abs(p[..., 1] - .475) - .042), -p[..., 2]))
-    # the beak: a lid over a round flask
-    bill = lambda p: smin(smax(ell(p, (0, .955, .50), (.150, .046, .360)), .930 - p[..., 1], .012), cap(p, (0, .948, .825), (0, .928, .862), .036, .024), .03)
-    O = V(0, .755, .500); flask = lambda p: smin(ell(p, O, (.190, .180, .215)), smax(np.hypot(p[..., 0], (p[..., 2] - .49) * .62) - .125, np.abs(p[..., 1] - .885) - .060, .01), .04)
-    level = lambda p: p[..., 1] - .800 - .010 * np.sin(p[..., 0] * 30 + p[..., 2] * 22); brew = lambda p: smax(flask(p) + .016, level(p), .008)
-    clamp = lambda p: np.minimum(smax(np.abs(np.hypot(p[..., 0], (p[..., 2] - .49) * .62) - .130) - .011, np.abs(p[..., 1] - .922) - .013, .004), np.maximum(np.abs(flask(p) - .004) - .010, np.minimum(np.abs(p[..., 1] - .84) - .011, 9.)))
-    marks = lambda p: np.maximum(np.abs(flask(p) - .002) - .005, np.maximum(np.minimum(*[np.maximum(np.abs(p[..., 1] - y) - .0055, np.abs(p[..., 0] - .02 + w) - w) for y, w in ((.70, .035), (.745, .055))]), -p[..., 2] + .5))
-    bub = [(.05, .72, .60, .024), (-.06, .68, .58, .017), (-.02, .77, .66, .014), (.09, .775, .57, .016), (-.10, .76, .55, .020), (.02, .64, .62, .013), (-.03, .82, .62, .026), (.045, .835, .59, .019)]
+    # the beak: a long flat bill and a flask where a pelican has its pouch
+    wide = lambda z: np.interp(z, [.20, .34, .60, .80, .90], [.120, .104, .088, .086, .074]).astype(np.float32)
+    plan = lambda p, off=0.: smax(np.abs(p[..., 0]) - wide(p[..., 2]) - off, np.where(p[..., 2] > .82, np.hypot(p[..., 0], p[..., 2] - .82) - .082 - off, .20 - p[..., 2]), .012)
+    bill = lambda p: smax(plan(p, .008), np.maximum(.944 - p[..., 1], p[..., 1] - 1.034 + .052 * np.clip((p[..., 2] - .24) / .5, 0, 1) + 2.2 * p[..., 0] ** 2), .016)
+    nares = lambda p: cap(sx(p), (.040, 1.004, .330), (.036, .990, .395), .0075)
+    rim = lambda p: smax(np.abs(plan(p) + .016) - .012, np.abs(p[..., 1] - .925) - .017, .008)
+    O = V(0, .790, .520); flask = lambda p: smax(ell(p, O, (.150, .185, .270)), p[..., 1] - .925, .01)
+    level = lambda p: p[..., 1] - .815 - .008 * np.sin(p[..., 0] * 30 + p[..., 2] * 22); brew = lambda p: smax(flask(p) + .015, level(p), .008)
+    marks = lambda p: np.maximum(np.abs(flask(p) - .002) - .005, np.maximum(np.minimum(*[np.maximum(np.abs(p[..., 1] - y) - .0055, np.abs(p[..., 0] - .02 + w) - w) for y, w in ((.700, .030), (.745, .045))]), -p[..., 2] + .5))
+    bub = [(.045, .72, .62, .022), (-.05, .69, .58, .016), (-.02, .77, .70, .013), (.075, .765, .54, .015), (-.08, .75, .50, .019), (.02, .66, .52, .012), (-.03, .832, .64, .024), (.045, .838, .56, .018), (.0, .838, .43, .021)]
     bubbles = lambda p: union(p, *[lambda q, b=b: L(q - V(*b[:3])) - b[3] for b in bub])
-    # goggles; one lens has a magnifier swung over it
-    E = [(1, .108, 1.062, .076), (-1, .108, 1.062, .062)]
-    def gq(p, m, x, y): z = float(np.interp(0, [0, 1], [.262, .262])); return tilt(p - V(m * x, y, z), (0, 0, 0), 0, 0), m
-    def lens(p, w, t, dz=0.):
-        d = FAR(p)
-        for m, x, y, r in E: q = p - V(m * x, y, .262 + dz); a, c = turn(q[..., 0], q[..., 2], m * -.42); d = np.minimum(d, smax(np.abs(np.hypot(a, q[..., 1]) - r) - w, np.abs(c) - t, .005))
-        return d
-    goggle = lambda p: np.minimum(np.minimum(lens(p, .014, .032), lens(p, .020, .009, .022)), cap(p, (-.045, 1.068, .300), (.035, 1.068, .300), .013))
-    band = lambda p: np.maximum(np.abs(np.minimum(head(p), hair(p) + .02) - .008) - .010, np.maximum(np.abs(p[..., 1] - 1.062 - .10 * (p[..., 2] - .2) * -.5) - .021, p[..., 2] - .235))
-    loupe = lambda p: (lambda q: np.minimum(smax(np.abs(np.hypot(q[..., 0], q[..., 1]) - .040) - .009, np.abs(q[..., 2]) - .012, .004), cap(q, (.035, .030, -.01), (.098, .060, -.055), .008)))(p - V(.205, 1.150, .300))
     B = [("root", None, (0, 0, 0)), ("body", 0, (0, .30, 0)), ("head", 1, (0, .84, .06)), ("jaw", 2, (0, .925, .26)), ("arm_l", 1, (.18, .60, .08)), ("arm_r", 1, (-.18, .60, .08)), ("leg_l", 0, (.105, .28, -.02)), ("leg_r", 0, (-.105, .28, -.02)), ("bubble", 3, (0, .72, .58))]
-    J = ((-.21, .56, .26), (.21, .96, .74)); H = ((-.38, .86, -.33), (.38, 1.43, .22)); K = ((-.36, .18, -.52), (.36, .80, .34))
-    P = {"feather": (body, (-.30, .20, -.52), (.30, 1.24, .34), .010, rise(.66, .92)), "hair": (hair, *H, .0085, "head"), "wing": (wings, (-.32, .28, -.44), (.32, .72, .26), .0085, "arm_"), "glove": (gloves, (-.33, .16, -.58), (.33, .62, -.10), .0070, "arm_"), "leg": (legs, (-.26, -.005, -.09), (.26, .32, .22), .0065, "leg_"),
+    J = ((-.17, .59, .23), (.17, .94, .81)); K = ((-.36, .18, -.52), (.36, .80, .34))
+    P = {"feather": (body, (-.30, .20, -.52), (.30, 1.24, .34), .010, rise(.66, .92)), "wing": (wings, (-.32, .28, -.44), (.32, .72, .26), .0085, "arm_"), "glove": (gloves, (-.33, .16, -.58), (.33, .62, -.10), .0070, "arm_"), "leg": (legs, (-.26, -.005, -.09), (.26, .32, .22), .0065, "leg_"),
          "coat": (coat, *K, .0075, "body"), "lapel": (lapel, (-.25, .48, .0), (.25, .73, .34), .0058, "body"), "collar": (collar, (-.24, .64, -.16), (.24, .79, .13), .0060, "body"), "button": (buttons, (.03, .30, .10), (.09, .50, .38), .0042, "body"), "pocket": (pocket, (.09, .42, .0), (.23, .53, .30), .0050, "body"), "tube_a": (tubes[0], (.10, .44, .0), (.22, .64, .35), .0042, "body"), "tube_b": (tubes[1], (.10, .44, .0), (.22, .64, .35), .0042, "body"), "tube_c": (tubes[2], (.10, .44, .0), (.22, .64, .35), .0042, "body"),
-         "bill": (bill, (-.17, .87, .12), (.17, 1.02, .90), .0065, "head"), "flask": (flask, *J, .0085, "jaw"), "brew": (brew, *J, .0085, "jaw"), "clamp": (clamp, (-.21, .80, .22), (.21, .95, .76), .0055, "jaw"), "mark": (marks, *J, .0045, "jaw"), "bubble": (bubbles, (-.14, .61, .50), (.14, .87, .70), .0050, "bubble"),
-         "goggle": (goggle, (-.22, .96, .19), (.22, 1.16, .34), .0048, "head"), "band": (band, (-.25, 1.0, -.20), (.25, 1.12, .26), .0060, "head"), "loupe": (loupe, (.13, 1.08, .22), (.32, 1.24, .33), .0042, "head")}
-    look = dict(eye=(.108, 1.062, .052, .054), iris=((60, 170, 70), (206, 255, 110)), ink=(34, 36, 60), mouth=(1., "none"), depth=(.10, .40))
-    make("beakerbill", B, P, (head, (-.198, .198), (.945, 1.135), look, "head", .004))
+         "bill": (bill, (-.14, .88, .18), (.14, 1.05, .93), .0058, "head"), "nares": (nares, (-.06, .97, .31), (.06, 1.02, .41), .0040, "head"), "rim": (rim, (-.14, .895, .18), (.14, .955, .92), .0052, "jaw"), "flask": (flask, *J, .0085, "jaw"), "brew": (brew, *J, .0085, "jaw"), "mark": (marks, *J, .0045, "jaw"), "bubble": (bubbles, (-.14, .61, .50), (.14, .87, .70), .0050, "bubble")}
+    look = dict(eye=(.112, 1.078, .054, .060), iris=((60, 170, 70), (206, 255, 110)), ink=(34, 36, 60), brow=((44, 48, 84), 1.166, -.014, .016), mouth=(1., "none"), depth=(.10, .40))
+    make("beakerbill", B, P, (head, (-.198, .198), (.985, 1.190), look, "head", .004))
 
 # ---- Bellopus: an octopus that never gave the diving helmet back --------
 def bellopus():
@@ -338,124 +324,94 @@ def parcoil():
     look = dict(eye=(.088, .585, .044, .058), iris=((36, 70, 130), (140, 210, 250)), ink=(44, 38, 58), cheek=(.145, .515, (250, 140, 130)), mouth=(.505, "cat"), depth=(.35, .75))
     make("parcoil", B, P, (head, (-.178, .178), (.440, .670), look, "head", .004))
 
-# ---- Flukejaw: half shark, half tugboat, with an anchor for a spine and a pink bow ------
+# ---- Flukejaw: the thing that took the harbour, and the ribbon nobody dares to ask about
+def tape(p, pts, w, side=(1., 0, 0)):
+    """A flat ribbon along the points. w: half its width at each point, side: which way the width lies. Returns the distance to its middle sheet."""
+    best = FAR(p)
+    for a, b, w0, w1 in zip(pts, pts[1:], w, w[1:]):
+        a, b = V(*a), V(*b); t = b - a; l = np.linalg.norm(t); t = t / l; u = V(*side) - t * (V(*side) @ t); u = u / np.linalg.norm(u); q = p - a; s = q @ t; c = np.clip(s, 0, l); best = np.minimum(best, np.sqrt((s - c) ** 2 + (q @ np.cross(t, u)) ** 2 + np.maximum(np.abs(q @ u) - w0 - (w1 - w0) * c / l, 0) ** 2))
+    return best
 def flukejaw():
-    head = lambda p: smin(ell(p, (0, .760, .60), (.370, .315, .420)), ell(p, (0, .800, .88), (.200, .140, .345)), .11)
-    lower = lambda p: ell(p, (0, .600, .66), (.300, .170, .330))
-    trunk = lambda p: chain(p, [(0, .70, .45), (0, .72, .05), (0, .74, -.40), (0, .77, -.85), (0, .78, -1.12)], [.345, .345, .245, .125, .075], .10)
-    whole = lambda p: smin(smin(head(p), lower(p), .05), trunk(p), .10)
-    lip = lambda p: .665 - .30 * np.clip(np.abs(p[..., 0]) - .05, 0, 1) ** 1.5 * -1 - .0 * p[..., 2]            # the grin climbs towards the cheeks
-    def bite(p): return smax(np.abs(p[..., 1] - lip(p) + .030) - .074 * np.clip((p[..., 2] - .50) / .34, 0, 1) ** .6, .56 - p[..., 2], .015)
-    def gills(p):
+    trunk = lambda p: chain(p * V(1.12, 1, 1), [(0, 1.06, .46), (0, 1.13, .02), (0, 1.09, -.50), (0, 1.02, -1.02), (0, 1.03, -1.46)], [.440, .500, .375, .205, .085], .14)
+    snout = lambda p: chain(p * V(.92, 1.10, 1), [(0, 1.24, .50), (0, 1.29, .98), (0, 1.275, 1.38)], [.430, .270, .115], .14)
+    top = lambda z: .985 + .10 * np.clip(z - .45, 0, 2); low = lambda z: .930 - .46 * np.clip(z - .36, 0, 2)          # the two edges of the open mouth
+    whole = lambda p: smin(trunk(p), snout(p), .14)
+    upper = lambda p: smax(whole(p), np.minimum(top(p[..., 2]) - .035 * np.cos(np.clip(p[..., 0] * 6, -1.5, 1.5)) - p[..., 1], p[..., 2] - .40) * .9, .02)
+    under = lambda p: chain(p * V(.95, 1, 1), [(0, .90, .30), (0, .755, .74), (0, .650, 1.10)], [.400, .270, .110], .12)
+    lower = lambda p: smax(under(p), (p[..., 1] - low(p[..., 2])) * .9, .025)
+    def fin(p, c, rx, rz, size, bend=.55, t=.036):  # a scythe
+        q = tilt(p, c, rx, rz); h = np.clip(q[..., 1] / size[1], 0, 1); return smax(np.maximum(np.abs(q[..., 2] + size[0] * bend * h ** 1.7) - size[0] * .5 * (1 - h ** 1.8) ** .75, np.abs(q[..., 1] - size[1] * .40) - size[1] * .60), np.abs(q[..., 0]) - t * (1 - .8 * h), .02) * .9
+    bites = lambda p: union(p, *[lambda q, c=c, r=r: L((q - V(*c)) * V(.4, 1, 1)) - r for c, r in (((0, 1.92, -.66), .070), ((0, 1.72, -.62), .045), ((0, 2.10, -.60), .040), ((0, 1.32, -1.80), .050), ((0, .62, -1.74), .055), ((.86, .74, -.42), .075), ((.70, .82, -.36), .050), ((-.62, .84, -.36), .060), ((-1.02, .66, -.42), .055))])
+    side = lambda p: fin(sx(p), (.36, .90, .16), .10, -1.86, (.44, .86)); back = lambda p: fin(p, (0, 1.46, -.12), 0, 0, (.62, .78), .60, .050)
+    tail = lambda p: np.minimum(fin(p, (0, 1.05, -1.42), -.62, 0, (.36, .86), .35), fin(p, (0, 1.03, -1.42), -2.50, 0, (.32, .66), -.35)); minor = lambda p: np.minimum(fin(sx(p), (.12, .86, -.78), .10, -2.4, (.22, .30)), fin(p, (0, 1.18, -1.02), 0, 0, (.20, .20)))
+    fins = lambda p: smax(union(p, side, back, tail, minor), -bites(p), .008)
+    def slits(p):                                  # five deep gills
         d = FAR(p)
-        for i in range(3): z = p[..., 2] - .22 + i * .085 + .25 * (p[..., 1] - .74) ** 2; d = np.minimum(d, np.maximum(np.abs(z + .10 * (p[..., 1] - .74)) - .011, np.abs(p[..., 1] - .74) - .115 + .015 * i))
-        return np.maximum(d, .2 - np.abs(p[..., 0]))
-    def fin(p, c, rx, rz, size):                   # a curved blade
-        q = tilt(p, c, rx, rz); h = np.clip(q[..., 1] / size[1], 0, 1); return smax(np.maximum(np.abs(q[..., 2] + size[0] * .55 * h ** 1.6) - size[0] * .5 * (1 - h ** 1.7) ** .7, np.abs(q[..., 1] - size[1] * .42) - size[1] * .58), np.abs(q[..., 0]) - .034 * (1 - .75 * h), .02)
-    sides = lambda p: fin(sx(p), (.235, .600, .18), 0, -2.02, (.340, .480))
-    small = lambda p: np.minimum(fin(sx(p), (.10, .60, -.52), 0, -2.4, (.170, .210)), fin(p, (0, .92, -.20), 0, 0, (.340, .400)))
+        for i in range(5): z = p[..., 2] - .330 + i * .088 + .30 * (p[..., 1] - 1.10) ** 2; d = np.minimum(d, np.maximum(np.abs(z) - .017 * np.clip(1.15 - (np.abs(p[..., 1] - 1.08) / (.27 - .018 * i)) ** 2, 0, 1), np.abs(p[..., 1] - 1.08) - .26 + .018 * i))
+        return np.maximum(d, .18 - np.abs(p[..., 0]))
+    # small burning eyes, sunk under a brow
+    EY = [(1.300, .780, .078, .036), (1.215, .640, .034, .021), (1.350, .610, .030, .019)]
+    def on(y, z, f=whole):
+        lo, hi = 0., .8
+        for _ in range(24): m = (lo + hi) / 2; lo, hi = (m, hi) if f(V(m, y, z)[None])[0] < 0 else (lo, m)
+        return lo
+    EX = [on(y, z) for y, z, _, _ in EY]; eq = lambda p, i: (lambda q: np.stack([q[..., 0], *turn(q[..., 1], q[..., 2], -.38)], -1))(sx(p) - V(EX[i], EY[i][0], EY[i][1]))
+    eyes_ = lambda p, k=1., d=.020: np.minimum.reduce([ell(eq(p, i), (-.012, 0, 0), (d + .012, EY[i][3] * k, EY[i][2] * k)) for i in range(3)])
+    brow = lambda p: cap(sx(p), (EX[0] - .030, 1.392, .675), (on(1.325, .905) - .010, 1.318, .905), .052, .028)
     def body(p):
-        d = smin(whole(p), sides(p), .05); d = smin(d, small(p), .03); d = smax(d, -bite(p), .015); return smax(d, -np.maximum(gills(p), np.abs(whole(p)) - .016), .006)
-    def gum(p): return smax(whole(p) + .034, np.maximum(np.abs(p[..., 1] - lip(p) + .030) - .085, .55 - p[..., 2]), .01)
-    def teeth(p):
-        d = FAR(p); X = np.linspace(-.262, .262, 11)
-        for up in (1, -1):
-            for i, x in enumerate(X if up > 0 else (X[1:] + X[:-1]) / 2):
-                y = .665 + .30 * max(abs(x) - .05, 0) ** 1.5 + (.034 if up > 0 else -.094); lo, hi = .3, 1.4
-                for _ in range(24): m = (lo + hi) / 2; lo, hi = (m, hi) if whole(V(x, y - .03 * up, m)[None])[0] < 0 else (lo, m)
-                n = V(x * .9, 0, .5); n /= np.linalg.norm(n); b = V(x, y, lo) - n * .034; long = (.082 if i % 2 == 0 else .066) * (1. if up > 0 else .85)
-                d = np.minimum(d, cap(p, b, b + n * .010 - V(0, long * up, 0), .027, .003))
-        return d
-    pale = paint(body, lambda p: np.maximum(p[..., 1] - .615 - .035 * np.sin(p[..., 2] * 5 + 1) - .10 * np.clip(p[..., 2] - .5, 0, 1), -p[..., 1]), .011)
-    # the anchor: ring at the nape, stock across the shoulders, shank down the spine, arms and flukes for a tail
-    top = lambda z: float(np.interp(z, [-1.2, -.85, -.40, .05, .30], [.80, .885, 1.00, 1.090, 1.095]))
-    Z = np.linspace(.26, -1.18, 9)
-    shank = lambda p: chain(p, [(0, top(z), z) for z in Z], np.linspace(.046, .066, 9).tolist(), .01)
-    stock = lambda p: np.minimum(cap(sx(p), (0, 1.095, .13), (.46, 1.085, .06), .036, .028), L(sx(p) - V(.480, 1.085, .055)) - .058)
-    A = [(0, .80, -1.20), (0, 1.02, -1.27), (0, 1.22, -1.40), (0, 1.38, -1.60)]; D = [(0, .80, -1.20), (0, .60, -1.27), (0, .42, -1.40), (0, .28, -1.58)]
-    claw = lambda p: np.minimum(rope(p, A, [.078, .064, .050, .030], .01), rope(p, D, [.078, .062, .048, .030], .01))
-    def flukes(p):                                 # the spade at each end
+        d = smin(upper(p), brow(p), .035); d = smin(d, fins(p), .055); d = smax(d, -np.maximum(slits(p), np.abs(whole(p)) - .035), .008); return smax(d, -eyes_(p, 1.45, .032), .012)
+    embers = lambda p: np.maximum(np.abs(whole(p) + .030) - .010, slits(p) - .012)
+    def roof(p): return np.maximum(whole(p) + .045, np.maximum(np.abs(p[..., 1] - top(p[..., 2]) + .012) - .016, .42 - p[..., 2]))
+    def bed(p): return np.maximum(under(p) + .038, np.abs(p[..., 1] - low(p[..., 2])) - .014)
+    throat = lambda p: ell(p, (0, .935, .46), (.300, .115, .100)); tongue = lambda p: smin(ell(tilt(p, (0, .800, .72), .43), (0, 0, 0), (.120, .045, .230)), ell(p, (0, .885, .52), (.125, .055, .110)), .05)
+    def fangs(up):
+        T = []; f, line_ = (whole, top) if up else (lower, low)
+        for row, (n, inset, size) in enumerate(((17, .030, 1.), (13, .088, .62))):
+            for i, a in enumerate(np.linspace(-1.62, 1.62, n)):
+                a = a * (.75 + .25 * abs(a) / 1.62); o = V(0, 0, .66); d_ = V(np.sin(a), 0, np.cos(a)); lo, hi = 0., 1.
+                for _ in range(24): m = (lo + hi) / 2; q = o + d_ * m; q[1] = line_(q[2]) + (.0 if up else -.012); lo, hi = (m, hi) if f(q[None])[0] < 0 else (lo, m)
+                q = o + d_ * (lo - inset); q[1] = line_(q[2]); l = size * (.105 + .055 * ((i * 7) % 3) / 2) * (1. if up else .92) * (1.25 if abs(a) < .5 and i % 2 else 1.); T.append((q, d_, l, .036 * size + .012 * (l / .16)))
+        def g(p):
+            d = FAR(p); s = -1. if up else 1.
+            for c, o, l, w in T:
+                q = p - c; near = L(q) < l + .06
+                if not near.any(): continue
+                y = q[..., 1] * s; k = np.clip(y / l, 0, 1); r = q @ o + .030 * k * k * (1 if up else -.6); t = q @ V(o[2], 0, -o[0]); e = np.maximum(np.hypot(r * 1.7, t) - w * (1 - k) ** .85 - .001, np.maximum(-.04 - y, y - l)) * .75; d = np.where(near, np.minimum(d, e), d)
+            return d
+        return g
+    ash = paint(body, lambda p: np.maximum(p[..., 1] - .905 - .030 * (np.abs(((p[..., 2] * 5.5) % 1) - .5) * 4 - 1) - .05 * np.sin(p[..., 2] * 3), np.abs(p[..., 0]) - .47), .008); chin = paint(lower, lambda p: p[..., 1] - low(p[..., 2]) + .115 + .022 * (np.abs(((p[..., 2] * 7) % 1) - .5) * 4 - 1), .007)
+    SC = [((1.52, .30), (1.18, .56)), ((1.50, .36), (1.24, .60)), ((1.40, -.62), (1.08, -.78)), ((1.36, -.55), (1.16, -.66)), ((1.36, 1.08), (1.17, 1.16))]
+    scars = paint(body, lambda p: np.maximum(np.minimum.reduce([(lambda s: np.hypot(p[..., 1] - a[0] - (b[0] - a[0]) * s, p[..., 2] - a[1] - (b[1] - a[1]) * s) - .013 * np.sin(np.pi * np.clip(s, .04, .96)) ** .6)(np.clip(((p[..., 1] - a[0]) * (b[0] - a[0]) + (p[..., 2] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2), 0, 1)) for a, b in SC]), .04 - p[..., 0]), .008)
+    def spines(p):                                 # torn plates down the back
         d = FAR(p)
-        for (c, r) in (((0, 1.335, -1.52), .66), ((0, .325, -1.50), np.pi - .70)):
-            q = tilt(p, c, -r); t = np.clip((q[..., 1] + .13) / .27, 0, 1); d = np.minimum(d, smax(np.maximum(np.abs(q[..., 0]) - .125 * (1 - t) ** .75 - .004, np.abs(q[..., 1]) - .135) * .8, np.abs(q[..., 2] - .030) - .017, .008))
+        for i, z in enumerate((.42, .24, -.62, -.76, -.89, -1.14, -1.25, -1.35)): y = float(1.13 + np.interp(z, [-1.46, -1.02, -.50, .02, .46], [-.015, .10, .335, .50, .43])); l = (.10, .13, .17, .15, .12, .10, .08, .06)[i]; d = np.minimum(d, cap(p * V(1.6, 1, 1), (0, y - .04, z), (0, y + l, z - l * .95), .046, .004))
         return d
-    crown = lambda p: smin(ell(p, (0, .80, -1.20), (.085, .115, .100)), cap(p, (0, .80, -1.2), (0, .80, -1.34), .055, .010), .03)
-    iron = lambda p: union(p, shank, stock, claw, flukes, crown)
-    rust = paint(iron, lambda p: .030 - .055 * (np.sin(p[..., 0] * 23 + 2) * np.sin(p[..., 1] * 19 + 1) + np.sin(p[..., 2] * 17) * np.sin(p[..., 0] * 11 + p[..., 1] * 13)), .006)
-    def fit(pts, off=.016, c0=.725):               # pushes the points out until they lie on the skin
-        out = []
-        for c in pts:
-            o = V(c[0], c[1] - c0, 0); o /= np.linalg.norm(o); lo, hi = 0., .7
-            for _ in range(22): m = (lo + hi) / 2; lo, hi = (m, hi) if whole((V(0, c0, c[2]) + o * m)[None])[0] < 0 else (lo, m)
-            out.append(V(0, c0, c[2]) + o * (lo + off))
-        return out
-    # riveted hull: hoops of steel, a jaw of plate with a hinge and a piston, lit portholes, twin exhausts and a screw
-    HZ = (.36, -.02, -.34, -.64, -.92); clearf = lambda p: np.minimum(sides(p), small(p)) - .012
-    hoops = lambda p: np.maximum(np.maximum(np.minimum.reduce([np.abs(p[..., 2] - z) - .024 for z in HZ]), np.abs(whole(p) - .004) - .011), np.maximum(-clearf(p), .008 - np.abs(whole(p) * 0 + 9)))
-    def rivets(p):
+    # two old harpoons that did not help
+    HP = [((.150, 1.500, .110), (.330, 2.020, -.120)), ((-.235, 1.430, -.330), (-.520, 1.800, -.560))]
+    shaft = lambda p: np.minimum.reduce([smax(cap(p, a, b, .021), -(L(p - V(*b)) - .030 - .010 * np.sin(p[..., 0] * 190) * np.sin(p[..., 2] * 170)), .003) for a, b in HP]); socket = lambda p: np.minimum.reduce([cap(p, a, tuple(V(*a) + (V(*b) - V(*a)) * .30), .034, .030) for a, b in HP])
+    wrap = lambda p: np.minimum.reduce([(lambda c, u: (lambda q, s: np.hypot(np.sqrt(np.maximum((q * q).sum(-1) - s * s, 0)) - .030, np.abs(((s / .024) % 1) - .5) * .024) - .0125 + 9 * (np.abs(s) > .050))(p - c, (p - c) @ u))((V(*a) + (V(*b) - V(*a)) * .45).astype(np.float32), ((V(*b) - V(*a)) / np.linalg.norm(V(*b) - V(*a))).astype(np.float32)) for a, b in HP] + [rope(p, [(.232, 1.735, .005), (.300, 1.640, -.040), (.335, 1.530, -.150), (.330, 1.520, -.300)], [.013, .013, .013, .006], .004, 5)])
+    # the ribbon: tied right round it behind the head, with a bow on top and two long tails
+    def sash(p): z = p[..., 2] - .455 + .22 * (p[..., 1] - 1.1); return smax(np.abs(whole(p) - .012) - .011, np.abs(z) - .060 - .006 * np.sin(p[..., 1] * 24 + p[..., 0] * 20), .006)
+    RB = V(0, 1.570, .350); rb = lambda p: tilt(p, tuple(RB), -.18, 0)
+    def loops(p):                                  # two open loops of satin
+        q = rb(p); x = np.abs(q[..., 0]); y = q[..., 1] - .30 * x + .16 * x * x; z = q[..., 2] + .10 * x; t = np.clip(x / .50, 0, 1); tip = np.sqrt(np.clip(1 - (np.maximum(t - .66, 0) / .39) ** 2, .05, 1)); half = .098 * np.sin(np.pi * np.clip(t, .02, 1) ** .75) ** .8 + .012
+        e = np.where(x < .50, np.abs(np.abs(z) - half), np.hypot(x - .50, np.maximum(np.abs(z) - .012, 0))); h = (.042 + .170 * np.sin(np.pi * t * .62) ** .9) * tip; crease = .012 * np.sin((y / h) * 7) * np.clip(1 - t * 1.25, 0, 1)
+        return smax(e - .017 + crease, np.maximum(np.abs(y) - h, x - .515), .012) * .75
+    knot = lambda p: ell(rb(p), (0, .010, .005), (.078, .085, .095)) + .006 * np.sin(rb(p)[..., 0] * 80 + rb(p)[..., 1] * 20)
+    ST = [smooth([(m * .03, 1.560, .310), (m * .20, 1.640, .120), (m * .30, 1.600, -.130), (m * .42, 1.700, -.400), (m * .46, 1.620, -.700), (m * .58, 1.690, -.960)], 6) for m in (1, -1)]
+    def streamers(p):
         d = FAR(p)
-        for z in HZ:
-            near = np.abs(p[..., 2] - z) < .06
-            if not near.any(): continue
-            for c in fit([V(.3 * np.sin(a), .725 + .3 * np.cos(a), z) for a in np.linspace(0, 2 * np.pi, 17)[:-1] + .2], .015): d = np.where(near, np.minimum(d, L(p - c) - .0135), d)
-        for m in (-1, 1):
-            for a in np.arange(6) * np.pi / 3: d = np.minimum(d, L(p - H0 * V(m, 1, 1) - V(m * .040, .058 * np.cos(a), .058 * np.sin(a))) - .0125)
-        for x in (-.20, -.10, 0, .10, .20):
-            lo, hi = .4, 1.4
-            for _ in range(22): k = (lo + hi) / 2; lo, hi = (k, hi) if whole(V(x, .545, k)[None])[0] < 0 else (lo, k)
-            d = np.minimum(d, L(p - V(x, .545, lo + .012)) - .0145)
-        return d
-    H0 = V(.345, .680, .470); hx = lambda p: sx(p) - H0
-    hinge = lambda p: (lambda q: np.minimum(smax(np.hypot(q[..., 1], q[..., 2]) - .084, np.abs(q[..., 0]) - .036, .010), smax(np.hypot(q[..., 1], q[..., 2]) - .034, np.abs(q[..., 0]) - .056, .008)))(hx(p))
-    piston = lambda p: np.minimum(cap(sx(p), (.345, .625, .52), (.318, .555, .74), .017), L(sx(p) - V(.312, .550, .755)) - .030)
-    sleeve = lambda p: cap(sx(p), (.352, .640, .46), (.334, .598, .61), .029)
-    jaw = lambda p: smax(np.maximum(np.abs(body(p) - .003) - .013, np.maximum(p[..., 1] - lip(p) + .118, .46 - p[..., 2])), -(whole(p) + .02), .006)
-    PZ = (.20, .075, -.13, -.235); PO = [(fit([V(.3, .80 + .01 * i, z)], .0)[0], z) for i, z in enumerate(PZ)]
-    def port(p, r0, r1, t):
-        d = FAR(p); q = sx(p)
-        for c, z in PO: n = c - V(0, .725, z); n /= np.linalg.norm(n); u = (q - c) @ n; r = L(q - c - u[..., None] * n); d = np.minimum(d, np.maximum(np.maximum(r - r1, r0 - r), np.abs(u) - t))
-        return d
-    frames = lambda p: port(p, .032, .050, .016); panes = lambda p: port(p, -1., .034, .010)
-    stacks = lambda p: (lambda q: np.maximum(np.maximum(np.hypot(q[..., 0], q[..., 2]) - .048 - .012 * (q[..., 1] > .19), np.abs(q[..., 1] - .10) - .130), -np.maximum(np.hypot(q[..., 0], q[..., 2]) - .034, .12 - q[..., 1])))(tilt(sx(p), (.165, .935, -.10), -.55, -.30))
-    lipr = lambda p: (lambda q: np.minimum.reduce([np.hypot(np.hypot(q[..., 0], q[..., 2]) - .052, q[..., 1] - y) - .012 for y in (.02, .175)]))(tilt(sx(p), (.165, .935, -.10), -.55, -.30))
-    ST = V(.165, .935, -.10) + V(.066, .185, -.125)
-    def smoke(i):
-        c = ST * V(1 if i % 2 == 0 else -1, 1, 1); return lambda p: smin(smin(L(p - c) - .058, L(p - c - V(.045, .02, .01)) - .040, .012), smin(L(p - c - V(-.04, .015, -.02)) - .042, L(p - c - V(.0, -.035, .025)) - .038, .012), .012)
-    SC = V(0, .80, -1.375)
-    def screw(p):                                  # three broad brass blades
-        q = p - SC; r = np.hypot(q[..., 0], q[..., 1]); a = np.arctan2(q[..., 0], q[..., 1]); k = (a / (2 * np.pi / 3) + .5) % 1 - .5; w = k * 2 * np.pi / 3 * r
-        return np.minimum(smax(np.maximum(np.abs(w) - .125 * np.sqrt(np.clip(np.sin(np.pi * np.clip((r - .03) / .27, 0, 1)), 0, 1)), r - .300) * .8, np.abs(q[..., 2] - w * .55) - .013, .008), smin(ell(q, (0, 0, -.02), (.052, .052, .085)), FAR(p), .01))
-    # and the bow it will not talk about
-    RB = V(.10, 1.140, .470); rb = lambda p: tilt(p, RB, -.10, -.22)
-    def bow(p):
-        q = rb(p); x = np.abs(q[..., 0]); t = np.clip(x / .37, 0, 1); h = .036 + .150 * np.sin(np.pi * t ** 1.25 * .80) ** .85; d = smax(np.maximum(np.abs(q[..., 1] - .055 * t) - h, x - .355) * .78, np.abs(q[..., 2] + .10 * t * t) - .030 - .085 * np.sin(np.pi * t ** .9), .035)
-        fold = .010 * np.exp(-((q[..., 1] - .055 * t) / .016) ** 2) * np.clip(1.15 - t * 1.7, 0, 1); return d + fold
-    def tails(p):
-        q = rb(p); x = np.abs(q[..., 0]); d = FAR(p)
-        for m in (-1, 1): a, b = turn(q[..., 0] * m - .02, q[..., 1] + .02, -1.02); u = np.clip(a / .30, 0, 1); d = np.minimum(d, smax(np.maximum(np.abs(b) - .030 - .045 * u, np.maximum(-a, a - .30 + .055 * (1 - np.abs(b) / .075))) * .85, np.abs(q[..., 2] + .035 + .16 * u * u - .02 * np.sin(u * 7)) - .012, .008))
-        return d
-    knot = lambda p: ell(rb(p), (0, .0, .015), (.062, .070, .070)) + .004 * np.sin(rb(p)[..., 0] * 90)
-    def barnacles(p):
-        d = FAR(p)
-        for c, s in (((.255, .93, .42), 1.), ((.300, .885, .36), .7), ((.215, .965, .35), .6), ((-.265, .90, -.02), .9), ((-.225, .945, -.08), .65), ((-.30, .84, .02), .6), ((.17, .92, -.45), .7), ((.12, .955, -.50), .5)):
-            c = V(*c); q = p - c; n = c - V(0, .73, c[2]); n /= np.linalg.norm(n); u = q @ n; r = L(q - u[..., None] * n); d = np.minimum(d, smax(smax(r - .046 * s + .55 * u, np.abs(u) - .036 * s, .006), -(np.maximum(r - .019 * s, .010 - u)), .004))
-        return d
-    scar = paint(head, lambda p: np.minimum(*[np.maximum(np.abs((p[..., 0] - x) - (p[..., 1] - .86) * .35) - .0085 * np.clip(1 - np.abs(p[..., 1] - .90) * 7, 0, 1), np.where(p[..., 2] > .5, np.abs(p[..., 1] - .90) - .13, 9.)) for x in (-.115, -.070)]), .006)
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .72, .05)), ("head", 1, (0, .72, .35)), ("arm_l", 1, (.24, .60, .14)), ("arm_r", 1, (-.24, .60, .14)), ("tail_1", 1, (0, .75, -.35)), ("tail_2", 5, (0, .78, -.95)), ("screw", 6, (0, .80, -1.375)), ("bow", 2, (.10, 1.10, .47)), ("funnel", 1, (0, .93, -.10))] + [(f"puff_{i}", 9, tuple(map(float, ST * V(1 if i % 2 == 0 else -1, 1, 1)))) for i in range(4)]
+        for m, s in zip((1, -1), ST): d = np.minimum(d, tape(p, s, np.interp(np.linspace(0, 1, len(s)), [0, .2, 1], [.030, .070, .098]).tolist(), (m * .75, .65, .1)))
+        return d - .010
+    B = [("root", None, (0, 0, 0)), ("body", 0, (0, 1.08, .05)), ("head", 1, (0, 1.10, .40)), ("jaw", 2, (0, .93, .36)), ("arm_l", 1, (.34, .92, .14)), ("arm_r", 1, (-.34, .92, .14)), ("tail_1", 1, (0, 1.08, -.50)), ("tail_2", 6, (0, 1.03, -1.12)), ("bow", 1, (0, 1.53, .33)), ("ribbon", 8, (0, 1.58, .22))]
     def swim(v):
-        a = ss(-.55, -.20, v[:, 2]); t2 = 1 - ss(-1.10, -.80, v[:, 2]); h = ss(.30, .52, v[:, 2]); f = ss(.30, .40, np.abs(v[:, 0])) * (v[:, 1] < .66) * (v[:, 2] < .42); s = v[:, 0] > 0
-        return {"tail_2": t2, "tail_1": (1 - a) * (1 - t2), "head": h * (1 - f), "arm_l": f * s, "arm_r": f * ~s, "body": np.clip(a - h, 0, 1) * (1 - f)}
-    stiff = lambda v: (lambda a, t2: {"tail_2": t2, "tail_1": (1 - a) * (1 - t2), "body": a})(ss(-.55, -.20, v[:, 2]), 1 - ss(-1.10, -.80, v[:, 2]))
-    W = ((-.80, .20, -1.30), (.80, 1.42, 1.32)); I = ((-.56, .10, -1.80), (.56, 1.46, .44))
-    P = {"skin": (body, *W, .0125, swim), "pale": (pale, (-.78, .24, -1.2), (.78, .80, 1.32), .0105, swim), "gum": (gum, (-.38, .50, .50), (.38, .86, 1.30), .0100, "head"), "teeth": (teeth, (-.34, .48, .50), (.34, .80, 1.32), .0070, "head"), "iron": (iron, *I, .0100, stiff),
-         "rust": (rust, *I, .0085, stiff), "shell": (barnacles, (-.36, .78, -.58), (.36, 1.04, .49), .0055, stiff), "scar": (scar, (-.22, .74, .6), (.04, 1.06, 1.32), .0055, "head")}
-    SK = ((-.30, .86, -.36), (.30, 1.22, .06)); BW = ((-.34, .86, .24), (.56, 1.42, .64))
-    P |= {"jaw": (jaw, (-.38, .36, .44), (.38, .66, 1.32), .0090, "head"), "hoops": (hoops, (-.42, .30, -.96), (.42, 1.12, .40), .0075, swim), "rivet": (rivets, (-.44, .30, -.96), (.44, 1.12, 1.32), .0060, swim), "hinge": (hinge, (-.42, .58, .37), (.42, .78, .57), .0060, "head"), "piston": (piston, (-.40, .51, .48), (.40, .66, .80), .0055, "head"), "sleeve": (sleeve, (-.40, .55, .42), (.40, .68, .65), .0055, "head"),
-          "frame": (frames, (-.42, .70, -.32), (.42, .98, .28), .0052, swim), "pane": (panes, (-.42, .70, -.32), (.42, .98, .28), .0055, swim), "stack": (stacks, *SK, .0065, "funnel"), "lipr": (lipr, *SK, .0055, "funnel"), "screw": (screw, (-.32, .48, -1.50), (.32, 1.12, -1.27), .0068, "screw"),
-          "bow": (bow, *BW, .0080, "bow"), "tails": (tails, *BW, .0068, "bow"), "knot": (knot, (-.02, 1.0, .35), (.22, 1.26, .60), .0065, "bow")}
-    P |= {f"smoke_{i}": (smoke(i), tuple(map(float, ST * V(1 if i % 2 == 0 else -1, 1, 1) - .12)), tuple(map(float, ST * V(1 if i % 2 == 0 else -1, 1, 1) + .12)), .0100, f"puff_{i}") for i in range(4)}
-    look = dict(eye=(.196, .855, .050, .050), iris=((150, 24, 24), (255, 186, 60)), ink=(26, 28, 44), lid=((74, 98, 128, 255), .30), tilt=.026, mouth=(.6, "none"), depth=(.55, 1.3))
-    make("flukejaw", B, P, (head, (-.290, .290), (.770, .965), look, "head", .007))
+        z = v[:, 2]; a = ss(-.62, -.28, z); t2 = 1 - ss(-1.28, -.96, z); f = ss(.40, .54, np.abs(v[:, 0])) * (v[:, 1] < 1.02) * (z < .45); s = v[:, 0] > 0
+        h = ss(.42, .60, z) * (1 - f); return {"tail_2": t2 * (1 - f), "tail_1": (1 - a) * (1 - t2) * (1 - f), "arm_l": f * s, "arm_r": f * ~s, "head": h, "body": np.clip(a * (1 - f) - h, 0, 1)}
+    W = ((-1.24, .26, -2.20), (1.24, 2.32, 1.56)); BW = ((-.56, 1.36, .14), (.56, 1.95, .56))
+    P = {"skin": (body, *W, .0165, swim), "jaw": (lower, (-.46, .36, .0), (.46, .97, 1.26), .0110, "jaw"), "ash": (ash, (-.48, .55, -1.5), (.48, 1.02, .62), .0110, swim), "chin": (chin, (-.46, .36, .0), (.46, .90, 1.26), .0090, "jaw"), "gum": (roof, (-.46, .94, .38), (.46, 1.13, 1.36), .0090, "head"), "bed": (bed, (-.44, .50, .02), (.44, 1.0, 1.2), .0090, "jaw"), "throat": (throat, (-.32, .80, .34), (.32, 1.07, .58), .0110, "head"), "tongue": (tongue, (-.16, .64, .38), (.16, .97, .98), .0085, "jaw"),
+         "teeth": (fangs(True), (-.48, .72, .30), (.48, 1.16, 1.44), .0070, "head"), "fangs": (fangs(False), (-.46, .46, .30), (.46, 1.16, 1.24), .0070, "jaw"), "eye": (eyes_, (-.52, 1.20, .58), (.52, 1.40, .88), .0055, "head"), "gill": (embers, (-.52, .78, -.10), (.52, 1.40, .40), .0085, swim), "scar": (scars, (.0, 1.02, -.86), (.56, 1.58, 1.24), .0075, swim), "spine": (spines, (-.05, 1.0, -1.46), (.05, 1.78, .50), .0070, swim),
+         "shaft": (shaft, (-.58, 1.38, -.62), (.40, 2.08, .18), .0062, "body"), "socket": (socket, (-.40, 1.36, -.46), (.28, 1.70, .18), .0062, "body"), "cord": (wrap, (-.46, 1.48, -.50), (.38, 1.80, .06), .0052, "body"), "sash": (sash, (-.50, .52, .20), (.50, 1.64, .70), .0085, "body"), "bow": (loops, *BW, .0072, "bow"), "knot": (knot, (-.10, 1.46, .23), (.10, 1.68, .47), .0065, "bow"), "tails": (streamers, (-.72, 1.38, -1.02), (.72, 1.84, .36), .0080, "ribbon")}
+    make("flukejaw", B, P)
 
 ALL = ("beakerbill", "bellopus", "barbotter", "boilpup", "parcoil", "flukejaw")
 if __name__ == "__main__":
