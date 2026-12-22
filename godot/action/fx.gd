@@ -96,7 +96,7 @@ func warn(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := C
 	else:
 		m.mesh.size = Vector2.ONE * size * 2.0
 		m.position = p
-	m.position.y = 0.09
+	m.position.y = p.y + 0.09
 	return _keep(m, time, func(_n, t): mat.set_shader_parameter("fill", t))
 
 func cancel(e) -> void:

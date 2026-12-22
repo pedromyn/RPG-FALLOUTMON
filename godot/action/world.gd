@@ -3,9 +3,10 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const Village := preload("res://action/village.gd")
+const Seaside := preload("res://action/seaside.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
-const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
+const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33), Rect2(6.3, -143, 4.4, 17)]      # the last one leads from the spring to the sea
 const GROVE := Rect2(-35, -17, 19, 22)
 const YARD := Rect2(16, -23, 19, 21)
 const PLAZA := Rect2(-15, -61, 30, 33)
@@ -38,7 +39,11 @@ var beacon_light: OmniLight3D
 var lamp: ShaderMaterial
 var goal := Vector3(3.4, 0, -88.0)
 var village := Village.new()
+var seaside := Seaside.new()
 var land: Array = LAND + Village.LAND
+var tall: Array = TALL.duplicate()
+var air: Environment
+var sun := DirectionalLight3D.new()
 var lids: Array = []          # one for each chest
 var parts := {}
 
@@ -60,7 +65,19 @@ func on_land(p: Vector2) -> Vector2:
 		if q.distance_squared_to(p) < gap:
 			gap = q.distance_squared_to(p)
 			best = q
+	if p.y < Seaside.EDGE:
+		for l in seaside.lanes:
+			var a := Vector2(l.a.x, l.a.z)
+			var ab := Vector2(l.b.x, l.b.z) - a
+			var c := a + ab * clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			var q: Vector2 = c + (p - c).limit_length(l.w)
+			if q.distance_squared_to(p) < gap:
+				gap = q.distance_squared_to(p)
+				best = q
 	return best
+
+## How high the ground is: flat, except in the seaside town.
+func height(p: Vector2) -> float: return seaside.height(p) if p.y < Seaside.EDGE else 0.0
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
@@ -86,7 +103,7 @@ func settle(p: Vector3, r: float) -> Array:
 				else: l.y = (s.h.y + r) * (1.0 if l.y >= 0.0 else -1.0)
 				q = l.rotated(s.a) + s.p
 				hit = true
-	return [Vector3(q.x, p.y, q.y), hit]
+	return [Vector3(q.x, height(q), q.y), hit]
 
 ## How much of the way from a to b is free, 0 to 1. Low rubble does not block a view.
 func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
@@ -118,11 +135,17 @@ func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
 		for m in s.node: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if s.gone > 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func in_tall_grass(p: Vector3) -> bool:
-	for t in TALL:
+	for t in tall:
 		if Vector2(p.x - t.x, p.z - t.y).length() < t.z - 0.2: return true
 	return false
 
 func walker(p: Vector3) -> void:
+	seaside.visible = p.z < -104.0
+	var t := smoothstep(-128.0, -146.0, p.z)      # the air is clearer by the sea
+	air.fog_light_color = Color("e9d5bd").lerp(Color("cfe6ea"), t)
+	air.fog_depth_begin = lerpf(14.0, 26.0, t)
+	air.fog_depth_end = lerpf(80.0, 190.0, t)
+	sun.directional_shadow_max_distance = lerpf(34.0, 50.0, t)
 	for g in grasses: g.set_shader_parameter("walker", p)
 
 func light_beacon() -> void:
@@ -134,9 +157,9 @@ func _ready() -> void:
 	_sky()
 	var ground := MeshInstance3D.new()
 	ground.mesh = PlaneMesh.new()
-	ground.mesh.size = Vector2(240, 300)
+	ground.mesh.size = Vector2(240, 234)
 	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35, "side_a": SIDE_PATHS[0], "side_b": SIDE_PATHS[1], "plaza": Vector4(PLAZA.position.x, PLAZA.position.y, PLAZA.end.x, PLAZA.end.y), "hall": Vector4(Village.HALL.position.x, Village.HALL.position.y, Village.HALL.end.x, Village.HALL.end.y)})
-	ground.position = Vector3(0, 0, -50)
+	ground.position = Vector3(0, 0, -17)
 	add_child(ground)
 	for w in PONDS:
 		var pond := MeshInstance3D.new()
@@ -151,10 +174,12 @@ func _ready() -> void:
 	_beacon()
 	add_child(village)
 	village.build(self)
+	seaside.build(self)
 	_plant()
 
 func _sky() -> void:
 	var env := Environment.new()
+	air = env
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.sky_material = Looks.shader("sky.gdshader")
@@ -173,7 +198,6 @@ func _sky() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-40, 48, 0)
 	sun.light_color = Color("fff1d6")
 	sun.shadow_enabled = true
@@ -193,7 +217,8 @@ func _sky() -> void:
 		far.position = Vector3(sin(a), 0, cos(a) * 1.35) * rng.randf_range(84, 100) + Vector3(0, tall * 0.42, -52)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(far)
+		if far.position.z > -128.0: add_child(far)      # the sea begins there
+		else: far.free()
 
 func _load_parts() -> void:
 	var scene: Node = load(DIR + "props.glb").instantiate()
@@ -261,7 +286,7 @@ func _props() -> void:
 	for e in [[17.4, -0.8, 36, -0.8], [16, -24.2, 36, -24.2], [36.2, -23, 36.2, -2], [14.9, -23.5, 14.9, -8.5], [15.2, -2.9, 17.0, -1.2]]: edge.call(e[0], e[1], e[2], e[3], scrap)
 	for e in [[-5.2, -26, -15, -27], [5.2, -26, 15, -27]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	var court := Village.COURT
-	for e in [[court.position.x - 1.2, -106, court.position.x - 1.2, court.position.y], [court.end.x + 1.2, -106, court.end.x + 1.2, court.position.y], [court.position.x, court.position.y - 1.2, court.end.x, court.position.y - 1.2]]: edge.call(e[0], e[1], e[2], e[3], hedge)
+	for e in [[court.position.x - 1.2, -106, court.position.x - 1.2, court.position.y], [court.end.x + 1.2, -106, court.end.x + 1.2, court.position.y], [court.position.x, court.position.y - 1.2, 5.0, court.position.y - 1.2], [5.0, -129.0, 5.0, -141.0], [12.0, -128.2, 12.0, -141.0]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	for ch in CHESTS:
 		_put(["chest", "bands"], ch[0], ch[1], 1.1, looks)
 		var lid := Node3D.new()
