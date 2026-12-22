@@ -72,6 +72,16 @@ func _materials() -> Dictionary:
 		"bellopus": return {
 			"skin": _c("f58a7c", Color(0.70, 0.46, 0.66), {}, 1.4), "arms": _c("f27c74", Color(0.68, 0.44, 0.66), {}, 1.7), "cups": _c("ffd9c4", Color(0.74, 0.58, 0.72), {"rim": 0.0}, 0.6), "helmet": _c("e2a548", Color(0.60, 0.44, 0.54), {"gloss": 0.7, "rim": 0.45}, 1.8), "brass": _c("c4803a", Color(0.58, 0.42, 0.54), {"gloss": 0.8}, 1.3), "plate": _c("d6953f", Color(0.60, 0.44, 0.54), {"gloss": 0.6}, 1.5),
 			"bolt": _c("ffd77a", Color(0.74, 0.54, 0.50), {"gloss": 0.9}, 0.8), "bars": _c("8a5636", Color(0.58, 0.44, 0.56), {}, 0.6), "patina": _c("6fbfa8", Color(0.50, 0.56, 0.72), {"rim": 0.0}, 0.0), "hose": _c("4a5470", Color(0.54, 0.52, 0.74), {"gloss": 0.4}, 1.2), "pane": Looks.shader("glass.gdshader", {"tint": Color(0.72, 0.95, 1.0, 0.13), "ink": Color("6a3f26")})}
+		"barbotter":
+			var hot := Looks.shader("glow.gdshader", {"tint": Color("ff7a2e")})
+			glowing = [hot]
+			var enamel := _c("e2503a", Color(0.60, 0.38, 0.52), {"gloss": 0.9, "rim": 0.45}, 1.8)
+			var pelt := _c("a5694a", Color(0.60, 0.46, 0.60), {}, 1.7)
+			var chrome := _c("d6d9de", steel, {"gloss": 0.8}, 1.0)
+			return {
+				"fur": pelt, "arm": pelt, "foot": pelt, "tail": pelt, "muzzle": _c("ffeeda", Color(0.72, 0.64, 0.78), {"rim": 0.0}, 0.6), "bib": _c("f7dfc2", Color(0.70, 0.60, 0.74), {"rim": 0.0}, 0.0), "inner": _c("f2a9a0", Color(0.74, 0.58, 0.68), {}, 0.0), "nose": _c("4a2c34", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "smile": _c("4a2c34", Color(0.6, 0.5, 0.7), {}, 0.0), "whisker": _c("5a3a3c", Color(0.6, 0.5, 0.6), {}, 0.0),
+				"bowl": enamel, "lid": enamel, "steel": chrome, "lidrim": chrome, "grate": _c("8a8fa0", steel, {}, 0.5), "coal": _c("4a4450", Color(0.62, 0.52, 0.70), {}, 0.7), "ember": hot, "vent": _c("4a1c24", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0), "knob": _c("8a5636", Color(0.60, 0.46, 0.56), {}, 1.1),
+				"stick": _c("d8b27a", Color(0.66, 0.54, 0.62), {}, 0.8), "shrimp": _c("ff9a78", Color(0.76, 0.54, 0.62), {}, 1.0), "pepper": _c("7cc45a", Color(0.5, 0.6, 0.6), {"gloss": 0.6}, 1.0), "corn": _c("ffd24a", Color(0.78, 0.58, 0.46), {}, 1.0)}
 		"boilpup":
 			var hot := Looks.shader("glow.gdshader", {"tint": Color("ff8a34")})
 			glowing = [hot]
@@ -135,7 +145,7 @@ func _ready() -> void:
 			m.set_surface_override_material(s, looks[part])
 			if part in ["water", "falls"] and species == "basinback": wet.append([m, s, looks[part]])
 	flow(false)
-	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 0.32, 0.55), 1.6], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "boilpup": [Color("ff9440"), Vector3(0, 0.95, -0.10), 0.7],
+	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 0.32, 0.55), 1.6], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.95, -0.10), 0.7],
 		"tinhorn_ruined": [Color("ff7a30"), Vector3(0, 0.45, 0.42), 0.45], "sodger_ruined": [Color("58f0e0"), Vector3(0, 0.80, 0.55), 0.6], "cobblekit_ruined": [Color("b070ff"), Vector3(0.30, 1.0, 0.25), 0.7]}
 	if lamps.has(species):
 		light = OmniLight3D.new()
@@ -235,6 +245,11 @@ func animate(dt: float) -> void:
 				var wave := sin(t * 1.8 + i * 1.7) + stride_of(i)
 				_bone("tent_%d" % i, -out * (0.05 + 0.05 * wave + 0.35 * wind + h * 1.2) + Vector3(0, 0.07 * sin(t * 1.3 + i), 0))
 				_bone("tip_%d" % i, -out * (0.08 + 0.10 * wave + 0.20 * wind) + Vector3(0, 0.16 * sin(t * 1.6 + i * 2.1), 0))
+		"barbotter":
+			nod = Vector3(0.04 * b, 0.12 * sin(t * 0.8), 0.07 * sin(t * 1.4))
+			_bone("tail_1", Vector3(0, 0.22 * sin(t * (8.0 if happy else 1.8)), 0))
+			_bone("lid", Vector3(-0.10 * maxf(0.0, sin(t * 2.0)) - h * 1.6 - 0.35 * wind, 0, 0))
+			arms *= 0.6
 		"boilpup":
 			nod = Vector3(0.05 * b, 0.14 * sin(t * 0.7), 0.08 * sin(t * 1.2))
 			_bone("tail_1", Vector3(0.10 * maxf(0.0, sin(t * (8.0 if happy else 2.0))), 0.10 * sin(t * 1.1), 0))

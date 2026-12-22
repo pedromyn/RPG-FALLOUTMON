@@ -1,8 +1,9 @@
 """Sculpts the monsters of the drowned seaside town into godot/showcase/<name>.glb with a face sheet each:
-Letterbill, Bellopus, Boilpup, Terracoil and Flukejaw.
+Letterbill, Bellopus, Barbotter, Boilpup, Terracoil and Flukejaw.
 Usage: python tools/sculpt/seaside.py [name ...]      (needs numpy, pillow and fast-simplification)
 """
 from newcomers import *
+from PIL import Image, ImageDraw
 
 FAR = lambda p: np.full(p.shape[:-1], 9., np.float32)
 def block(p, c, h, r): q = np.abs(p - V(*c)) - V(*h) + r; return np.minimum(q.max(-1), 0) + L(np.maximum(q, 0)) - r
@@ -23,6 +24,16 @@ def chained(p, pts, w=.0125, r=.030):
         q = p - V(*c); u, v = q @ f, q @ o; k = q @ np.cross(f, o); d = np.minimum(d, np.hypot(np.hypot(np.maximum(np.abs(u) - .020, 0), v) - r * .72, k) - w)
     return d
 
+def caret_sheet(x, y, s):
+    """A face sheet for eyes that are always shut in a smile: ^^. s: caret (cx, cy, half width, height), and the rest as in face.sheet."""
+    cx, cy, rx, h = s["caret"]; im = sheet(x, y, {**s, "eye": (9., 9., .01, .01), "iris": ((0, 0, 0), (0, 0, 0))}); W, H = im.width, im.height // 3; u = 3 * W / (x[1] - x[0]); out = Image.new("RGBA", im.size)
+    for i, (tall, wide) in enumerate(((1., 1.), (.45, 1.05), (1.25, 1.))):          # at rest, blinking or asleep, happy
+        f = Image.new("RGBA", (W * 3, H * 3), (*s["ink"], 0)); f.paste(im.crop((0, H * i, W, H * i + H)).resize(f.size)); d = ImageDraw.Draw(f); r = .0085 * u
+        for m in (-1, 1):
+            q = [((m * cx + a * rx * wide - x[0]) * u, (y[1] - cy - (b - .5) * h * tall) * u) for a, b in ((-1, 0), (-.12, .93), (0, 1), (.12, .93), (1, 0))]; d.line(q, fill=s["ink"], width=int(r * 2), joint="curve")
+            for a, b in q: d.ellipse([a - r, b - r, a + r, b + r], fill=s["ink"])
+        out.paste(f.resize((W, H), Image.LANCZOS), (0, H * i))
+    return out
 def make(name, bones, parts, face=None, keep=.45):
     """parts: name -> (shape, low corner, high corner, step, bone). The bone is a name, a name ending in _ (left or right by side),
     or a function that takes the points and returns {bone: weight}."""
@@ -37,7 +48,7 @@ def make(name, bones, parts, face=None, keep=.45):
         for bone, w in b.items(): W[:, names.index(bone)] += w
         o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); return o.astype(np.uint8), (w / np.maximum(w.sum(1, keepdims=True), 1e-6)).astype(np.float32)
     write_glb(OUT / f"{name}.glb", name.capitalize(), made, bones, weights)
-    if face: sheet(x, y, look).save(OUT / f"{name}_face.png")
+    if face: (caret_sheet if "caret" in look else sheet)(x, y, look).save(OUT / f"{name}_face.png")
 def rise(lo, hi, low="body", high="head"): return lambda v: (lambda h: {low: 1 - h, high: h})(ss(lo, hi, v[:, 1]))
 
 # ---- Letterbill: a pelican whose pouch is a postbox ---------------------
@@ -132,6 +143,54 @@ def bellopus():
          "bolt": (bolts, (-.33, .34, -.33), (.33, 1.0, .34), .0060, rise(.42, .44)), "bars": (bars, (-.36, .66, -.12), (.36, .86, .08), .0052, "head"), "patina": (patina, *H, .0080, "head"), "hose": (hose, (-.05, .53, -.66), (.31, 1.02, -.24), .0070, "head"), "pane": (pane, (-.24, .48, .20), (.24, .97, .36), .0080, "head")}
     look = dict(eye=(.092, .745, .056, .072), iris=((150, 60, 20), (255, 206, 96)), ink=(62, 26, 50), cheek=(.158, .665, (255, 120, 130)), mouth=(.655, "small"), grin=.034)
     make("bellopus", B, P, (head, (-.205, .205), (.575, .865), look, "head", .004))
+
+# ---- Barbotter: an otter that lives in a beach grill --------------------
+def barbotter():
+    head = lambda p: smin(ell(p, (0, 1.00, .03), (.245, .200, .210)), ell(sx(p), (.115, .935, .09), (.120, .085, .110)), .05)
+    def fur(p):
+        d = smin(head(p), cap(p, (0, .52, .0), (0, .84, .0), .185, .135), .07)
+        for m in (-1, 1): d = smin(d, L((p - V(m * .205, 1.135, -.01)) * V(1, 1, 1.3)) - .052, .02)
+        return d
+    AL, AR_ = [(.13, .77, .04), (.27, .70, .12), (.275, .665, .27)], [(-.13, .77, .04), (-.30, .76, .13), (-.325, .87, .24)]
+    arms = lambda p: np.minimum(chain(p, AL, [.066, .062, .062], .03), chain(p, AR_, [.066, .062, .064], .03))
+    feet = lambda p: smin(cap(sx(p), (.115, .24, .02), (.125, .07, .05), .066, .062), smax(ell(sx(p), (.130, .045, .115), (.082, .046, .120)), .003 - p[..., 1], .01), .03)
+    tail = lambda p: smax(chain(p, [(0, .30, -.20), (0, .17, -.36), (0, .075, -.52), (0, .055, -.72)], [.085, .080, .066, .030], .03), .003 - p[..., 1], .01)
+    muzzle = lambda p: np.minimum(smin(ell(sx(p), (.045, .925, .215), (.066, .050, .052)), ell(p, (0, .895, .190), (.060, .036, .050)), .02), 9.)
+    bib = paint(fur, lambda p: np.maximum(np.abs(p[..., 0]) - .115, np.maximum(p[..., 1] - .84, .04 - p[..., 2])))
+    inner = lambda p: L((sx(p) - V(.207, 1.138, .022)) * V(1, 1, 1.2)) - .034
+    nose = lambda p: smin(ell(p, (0, .965, .258), (.036, .022, .020)), ell(p, (0, .948, .258), (.016, .016, .016)), .01)
+    whisk = lambda p: np.minimum(*[cap(sx(p), (.085, .925 + .012 * i, .235), (.205, .925 + .045 * i, .215), .0050, .0020) for i in (-1, 1)])
+    def smile(p): return np.maximum(np.minimum(np.abs(np.hypot(np.abs(p[..., 0]) - .024, p[..., 1] - .922) - .024) + 9 * (p[..., 1] > .920), np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1] - .932) - .012)) - .0042, np.abs(muzzle(p)) - .006 + 9 * (p[..., 2] < .15))
+    # the grill: a kettle bowl round the waist, a grate, coals and the lid for a hat
+    K = V(0, .565, 0); r2 = lambda p: np.hypot(p[..., 0], p[..., 2])
+    def bowl(p): d = np.abs(ell(p, K, (.350, .335, .350)) + .010) - .014; return smax(d, p[..., 1] - .565, .008)
+    rim = lambda p: np.minimum(ring(p, .568, .345, .020), ring(p, .30, .235, .012))
+    def grate(p):
+        bars_ = np.minimum(np.abs((p[..., 0] / .062) % 1 - .5) * .062 - .008, 9.); d = np.maximum(np.hypot(np.minimum(bars_ + .008, 9.), p[..., 1] - .572) - .0085, r2(p) - .335); return np.maximum(d, .15 - r2(p))
+    def coals(p):
+        d = FAR(p)
+        for i in range(26): a, r = i * 2.4, .20 + .095 * ((i * .618) % 1); d = np.minimum(d, block(tilt(p, (r * np.sin(a), .520 + .010 * np.sin(i * 5), r * np.cos(a)), i * 1.3, i * .7), (0, 0, 0), (.036, .028, .032), .013))
+        return d
+    ash = lambda p: np.maximum(r2(p) - .325, np.abs(p[..., 1] - .500) - .012)
+    vents = lambda p: np.maximum(np.abs(ell(p, K, (.350, .335, .350)) - .002) - .006, np.minimum(np.minimum(np.hypot(p[..., 0] + .075, p[..., 1] - .405), np.hypot(p[..., 0], p[..., 1] - .405)), np.hypot(p[..., 0] - .075, p[..., 1] - .405)) - .022 + 9 * (p[..., 2] < 0))
+    hq = lambda p: tilt(p, (.045, 1.150, -.005), -.10, .22)
+    def lid(p): q = hq(p); d = np.abs(ell(q, (0, 0, 0), (.255, .160, .255)) + .010) - .014; return smax(d, -q[..., 1], .008)
+    def lidrim(p): q = hq(p); return np.minimum(ring(q, .004, .250, .017), np.minimum(cap(q, (-.055, .150, 0), (-.055, .205, 0), .010), cap(q, (.055, .150, 0), (.055, .205, 0), .010)))
+    def knob(p): q = hq(p); return cap(q, (-.075, .212, 0), (.075, .212, 0), .024)
+    # a skewer to share
+    S0, S1 = V(-.300, .74, .27), V(-.385, 1.33, .31); at = lambda t: S0 + (S1 - S0) * t; sq = lambda p, t: tilt(p, at(t), .06, -.143)
+    stick = lambda p: cap(p, S0, S1, .0095, .005)
+    shrimp = lambda p: block(sq(p, .60), (0, 0, 0), (.052, .036, .048), .022)
+    pepper = lambda p: smin(block(sq(p, .46), (0, 0, 0), (.056, .026, .052), .018), block(sq(p, .74), (0, 0, 0), (.050, .024, .046), .018), .001)
+    corn = lambda p: ell(sq(p, .87), (0, 0, 0), (.040, .044, .040))
+    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .34, 0)), ("head", 1, (0, .84, 0)), ("arm_l", 1, (.14, .77, .04)), ("arm_r", 1, (-.14, .77, .04)), ("leg_l", 0, (.115, .26, .02)), ("leg_r", 0, (-.115, .26, .02)), ("tail_1", 1, (0, .30, -.20)), ("lid", 2, (.045, 1.15, -.18))]
+    G = ((-.38, .20, -.38), (.38, .60, .38)); LB = ((-.26, 1.06, -.30), (.35, 1.46, .28)); K1 = ((-.47, .72, .20), (-.24, 1.36, .39))
+    P = {"fur": (fur, (-.28, .34, -.20), (.28, 1.22, .26), .0095, rise(.78, .90)), "arm": (arms, (-.41, .58, -.05), (.36, .95, .35), .0085, "arm_"), "foot": (feet, (-.23, -.005, -.07), (.23, .33, .25), .0080, "leg_"), "tail": (tail, (-.11, -.005, -.78), (.11, .42, -.10), .0085, "tail_1"),
+         "muzzle": (muzzle, (-.13, .84, .12), (.13, .99, .28), .0060, "head"), "bib": (bib, (-.13, .50, .0), (.13, .87, .22), .0065, "body"), "inner": (inner, (-.26, 1.08, -.03), (.26, 1.19, .07), .0055, "head"), "nose": (nose, (-.045, .92, .225), (.045, 1.0, .29), .0040, "head"), "smile": (smile, (-.06, .885, .16), (.06, .955, .29), .0032, "head"), "whisker": (whisk, (-.22, .87, .20), (.22, .98, .25), .0035, "head"),
+         "bowl": (bowl, *G, .0090, "body"), "steel": (rim, (-.38, .27, -.38), (.38, .60, .38), .0065, "body"), "grate": (grate, (-.35, .555, -.35), (.35, .59, .35), .0052, "body"), "coal": (coals, (-.35, .45, -.35), (.35, .60, .35), .0070, "body"), "ember": (ash, (-.34, .48, -.34), (.34, .52, .34), .0080, "body"), "vent": (vents, (-.11, .37, .24), (.11, .44, .37), .0045, "body"),
+         "lid": (lid, *LB, .0085, "lid"), "lidrim": (lidrim, *LB, .0060, "lid"), "knob": (knob, *LB, .0060, "lid"), "stick": (stick, *K1, .0045, "arm_r"), "shrimp": (shrimp, *K1, .0055, "arm_r"), "pepper": (pepper, *K1, .0055, "arm_r"), "corn": (corn, *K1, .0055, "arm_r")}
+    look = dict(caret=(.112, 1.006, .050, .048), ink=(52, 30, 30), cheek=(.178, .945, (255, 140, 120)), mouth=(.900, "none"))      # his eyes are always like this: ^^
+    make("barbotter", B, P, (head, (-.222, .222), (.885, 1.125), look, "head", .004))
 
 # ---- Boilpup: a seal pup that swallowed a tugboat's boiler --------------
 def boilpup():
@@ -314,4 +373,4 @@ def flukejaw():
     make("flukejaw", B, P, (head, (-.290, .290), (.770, .965), look, "head", .007))
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("letterbill", "bellopus", "boilpup", "terracoil", "flukejaw"): globals()[n]()
+    for n in sys.argv[1:] or ("letterbill", "bellopus", "barbotter", "boilpup", "terracoil", "flukejaw"): globals()[n]()
