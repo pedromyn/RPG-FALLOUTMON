@@ -68,9 +68,9 @@ Keyboard and mouse remain first-class: click or arrows to aim, number keys for m
 
 **TypeScript reference (playable).** One fight: you, Kilnip (Ember) and Filamoth (Volt) against a poacher with Bottlenewt (Tide), Sodger (Bloom) and Tinhorn (Scrap). Walking, attacking, healing, speed order and AP, with cost, hit chance and damage shown first. Tall grass gives cover and burns, fire spreads, Tide moves put it out, and Volt moves shock everyone in the same water. Six types, each strong against two others. No Stone creature exists yet. Enemies choose targets, use type advantages and avoid dangerous tiles. In 200 simulated fights, the AI playing your side won 27%.
 
-**Godot 3D Combat Demo (this phase).** Architecture, pure C# combat core, boundary contracts, and adapter stubs under `godot/`. Full 3D rendering, shaders, audio and finished UI scenes come after the seams are in place.
+**Godot 3D Combat Demo (this phase).** The same fight, playable from start to finish under `godot/`: 3D arena, sculpted props, tactical HUD, camera, elemental effects and sound. Walkable tiles and move range are always drawn, units carry health bars, and damage floats off whoever was hit. Waiting for the owner's verdict on the questions below. The creature models have no animation yet.
 
-Not built: exploring, capturing and befriending, swapping creatures, companions, items, stats and perks, levels, dialogue, quests, saving, finished 3D art, and sound.
+Not built: exploring, capturing and befriending, swapping creatures, companions, items, stats and perks, levels, dialogue, quests, saving, and finished 3D art.
 
 ## Build order
 

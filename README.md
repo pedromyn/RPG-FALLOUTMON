@@ -31,14 +31,14 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download) and, for the ed
 dotnet test godot/tests/Falloutmon.Core.Tests/Falloutmon.Core.Tests.csproj
 ```
 
-Open `godot/project.godot` in Godot 4.3+ (.NET) to load the 3D project. Presentation adapters are stubs until the arena, HUD, camera and audio land.
+Open `godot/project.godot` in Godot 4.3+ (.NET) to load the 3D project. Press F5 to play the fight.
 
 ## Find your way around
 
 - `src/data.ts`, `src/battle.ts`, `src/ai.ts`: reference content, rules and AI.
 - `src/sprites.ts`, `src/main.ts`, `index.html`: the 2D reference screen.
 - `godot/src/Core`: pure C# combat state, commands, events, preview and AI.
-- `godot/src/Godot`: adapter stubs for rendering, input, UI and audio.
+- `godot/src/Godot`: adapters for rendering, input, UI and audio.
 - `docs/design.md`: what the full game should be, art direction, and what comes next.
 - `docs/architecture.md`: module boundaries for parallel work.
 - `AGENTS.md`: instructions for coding agents.
