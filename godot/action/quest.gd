@@ -2,7 +2,7 @@ extends RefCounted
 ## The story so far: Rook at the gate, the village and the troubled guardian on its spring, then the seaside and the crab in chains.
 
 const REACH := 2.6
-const BEACH := Vector3(15.6, 0, -168.4)
+const BEACH := Vector3(12.6, 0, -328.4)
 var game
 var step := "none"           # none, asked, ended, thanked
 var ending := ""             # calmed, caught, beaten
@@ -22,7 +22,7 @@ func goal() -> Array:
 		if not learned: return ["Find out what troubles the guardian", game.guardian.position]
 		return ["Bring the guardian a Tide monster, or deal with it your way", game.guardian.position]
 	if step == "ended": return ["Tell Wenna about the spring", _place("wenna")]
-	if sea == "none": return ["Talk to Rook on the beach", BEACH] if by_sea else ["Take the path past the tram station to the sea", Vector3(11.5, 0, -150.0)]
+	if sea == "none": return ["Talk to Rook on the beach", BEACH] if by_sea else ["Take the road past the tram station to the sea", Vector3(11.5, 0, -150.0)]
 	if sea == "told":
 		if broken.is_empty(): return ["Free the crab from its two chains, or defeat it", game.world.seaside.post(0)]
 		return ["Break the other chain", game.world.seaside.post(1 if 0 in broken else 0)]

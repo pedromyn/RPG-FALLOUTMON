@@ -134,6 +134,13 @@ func _ready() -> void:
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	var pearl = wilds[-1]
 	for k in 2: _wild("shenmira", 8, [pearl.position], 0.0, false, pearl)
+	# the road between them, in the coordinates of its layout: 4 among the sunflowers, 5 from the fields on
+	for w in [["parcoil", 4, [-5.0, 3.0, 7.0, -3.0], 1.5], ["filamoth", 4, [5.0, -17.0, -3.0, -21.0], 0.0], ["reeleon", 4, [-14.0, -9.0, -20.0, -20.0], 0.5], ["candelhart", 5, [-27.0, -30.0, -18.0, -41.0], 0.8], ["filamoth", 4, [2.0, -38.0, 9.0, -43.0], 1.0],
+		["bottlenewt", 5, [-1.0, -58.5, 9.0, -58.5], 1.5], ["bottlenewt", 5, [5.0, -71.5, 12.0, -71.5], -1.5], ["lamperon", 5, [22.0, -74.6], 0.8], ["cobblekit", 5, [-31.6, -73.6], 0.6, true], ["delfang", 6, [-35.6, -77.4], 1.0, true],
+		["beakerbill", 5, [6.0, -106.0, 13.0, -111.0], 0.4], ["barbotter", 5, [6.0, -122.0, 7.0, -114.0], 0.0], ["bellopus", 5, [-9.0, -146.0], 0.4, true]]:
+		var way := []
+		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Road.AT, 0.5)[0])
+		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	guardian.game = self
 	guardian.species = "basinback"
 	guardian.position = Vector3(0.2, 0, -118.6)
@@ -738,6 +745,7 @@ func step(real: float) -> void:
 	world.walker(hero.position)
 	for k in world.lids.size(): world.lids[k].rotation.x = lerpf(world.lids[k].rotation.x, -1.9 if opened.has(k) else 0.0, 1.0 - exp(-5.0 * real))
 	if world.seaside.visible: world.seaside.animate(real)
+	if world.road.visible: world.road.animate(real)
 	else: world.village.animate(real, hero.position)
 	if world.outskirts.visible:
 		world.outskirts.home_for(partner.box, Dex.MONSTERS)

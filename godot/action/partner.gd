@@ -33,7 +33,7 @@ func has(which: String) -> bool: return which in team or which in box
 func level(which := "") -> int: return Dex.level(xp.get(which if which else species, 0.0))
 func might() -> float: return 1.0 + 0.12 * (level() - 1)
 ## Specials come back sooner from level 3 and hit harder from level 5.
-func wait() -> float: return kind.wait * (0.75 if level() >= 3 else 1.0)
+func wait() -> float: return kind.wait * (0.75 if level() >= 3 else 1.0) * (0.8 if "seeds" in game.hero.finds else 1.0)
 func punch() -> float: return (1.4 if level() >= 5 else 1.0)
 
 ## The monster that is out learns from every fight.

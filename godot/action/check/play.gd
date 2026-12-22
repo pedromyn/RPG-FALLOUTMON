@@ -11,12 +11,12 @@ const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 
 	["use", "Talk to Olla", Vector3(-6, 0, -78.4)], ["use", "Rest at the inn", Vector3(-6, 0, -78.4)], ["go", Vector3(3, 0, -80)], ["use", "Talk to Tamsin", Vector3(5.9, 0, -79.6)],
 	["go", Vector3(0, 0, -86)], ["go", Vector3(1, 0, -97)], ["use", "Talk to Wenna", Vector3(3, 0, -101)], ["listen"], ["go", Vector3(0, 0, -103)], ["go", Vector3(0, 0, -108)], ["guardian"], ["wait"],
 	["go", Vector3(0, 0, -108)], ["go", Vector3(0, 0, -103)], ["go", Vector3(1.5, 0, -99)], ["use", "Talk to Wenna", Vector3(3, 0, -101)], ["listen"], ["go", Vector3(0, 0, -103)], ["go", Vector3(0, 0, -108)],
-	["shore"], ["go", Vector3(6.6, 0, -122)], ["go", Vector3(7.2, 0, -132)], ["go", Vector3(11.5, 0, -138)], ["go", Vector3(11.5, 0, -150)], ["go", Vector3(11.5, 0, -164)], ["use", "Talk to Rook", Vector3(15.6, 0, -168.4)], ["listen"], ["use", "Rest at the camp", Vector3(7, 0, -165.6)], ["go", Vector3(11.5, 0, -180)], ["go", Vector3(11.5, 0, -196)], ["go", Vector3(11.5, 0, -210)],
-	["use", "Rest at the camp", Vector3(2.8, 0, -220.2)], ["go", Vector3(13.6, 0, -222.5)], ["go", Vector3(14.8, 0, -238)]]
-const FREE := [["sneak", Vector3(12, 0, -244.6)], ["sneak", Vector3(9.6, 0, -245.4)], ["sneak", Vector3(7.2, 0, -252.6)], ["use", "Break the chain", Vector3(6.6, 0, -254)], ["sneak", Vector3(9.6, 0, -245.4)], ["sneak", Vector3(20.6, 0, -245.4)], ["sneak", Vector3(32.4, 0, -253.6)], ["use", "Break the chain", Vector3(33.6, 0, -254)],
-	["go", Vector3(20.6, 0, -245.4)], ["go", Vector3(14.8, 0, -243.6)]]
-const FIGHT := [["crab", Vector3(15, 0, -243.4)]]
-const BACK := [["go", Vector3(14.8, 0, -238)], ["go", Vector3(13.6, 0, -222.5)], ["go", Vector3(11.5, 0, -210)], ["go", Vector3(11.5, 0, -196)], ["go", Vector3(11.5, 0, -180)], ["use", "Talk to Rook", Vector3(15.6, 0, -168.4)], ["listen"], ["rest"]]
+	["shore"], ["go", Vector3(6.6, 0, -122)], ["go", Vector3(7.2, 0, -132)], ["go", Vector3(11.5, 0, -138)], ["go", Vector3(11.5, 0, -150)], ["go", Vector3(11.5, 0, -152)], ["go", Vector3(10.5, 0, -180)], ["go", Vector3(13.5, 0, -198)], ["go", Vector3(8.5, 0, -216)], ["go", Vector3(1.5, 0, -228)], ["use", "Rest at the camp", Vector3(-2.6, 0, -230.4)], ["go", Vector3(-0.9, 0, -239.6)], ["go", Vector3(11.9, 0, -252.4)], ["go", Vector3(16.5, 0, -262)], ["go", Vector3(12.5, 0, -274)], ["go", Vector3(16.9, 0, -288)], ["go", Vector3(10.5, 0, -302)], ["go", Vector3(8.5, 0, -320)], ["use", "Talk to Rook", Vector3(12.6, 0, -328.4)], ["listen"], ["use", "Rest at the camp", Vector3(4, 0, -325.6)], ["go", Vector3(8.5, 0, -340)], ["go", Vector3(8.5, 0, -356)], ["go", Vector3(8.5, 0, -370)],
+	["use", "Rest at the camp", Vector3(-0.2, 0, -380.2)], ["go", Vector3(10.6, 0, -382.5)], ["go", Vector3(11.8, 0, -398)]]
+const FREE := [["sneak", Vector3(9, 0, -404.6)], ["sneak", Vector3(6.6, 0, -405.4)], ["sneak", Vector3(4.2, 0, -412.6)], ["use", "Break the chain", Vector3(3.6, 0, -414)], ["sneak", Vector3(6.6, 0, -405.4)], ["sneak", Vector3(17.6, 0, -405.4)], ["sneak", Vector3(29.4, 0, -413.6)], ["use", "Break the chain", Vector3(30.6, 0, -414)],
+	["go", Vector3(17.6, 0, -405.4)], ["go", Vector3(11.8, 0, -403.6)]]
+const FIGHT := [["crab", Vector3(12, 0, -403.4)]]
+const BACK := [["go", Vector3(11.8, 0, -398)], ["go", Vector3(10.6, 0, -382.5)], ["go", Vector3(8.5, 0, -370)], ["go", Vector3(8.5, 0, -356)], ["go", Vector3(8.5, 0, -340)], ["use", "Talk to Rook", Vector3(12.6, 0, -328.4)], ["listen"], ["rest"]]
 
 var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start", "style": "fight", "sea": ""}
 var legs := []

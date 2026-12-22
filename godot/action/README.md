@@ -1,6 +1,6 @@
 # The game
 
-Real-time fights, avoidable monsters, catching, loot, a rival, a first village and a drowned seaside town. Open `action/action.tscn` and press F6.
+Real-time fights, avoidable monsters, catching, loot, a rival, a first village, a road through flooded fields and a drowned seaside town. Open `action/action.tscn` and press F6.
 The grid combat in `src/Core` is separate; only the type names and match-ups are the same.
 
 Goal: get past Rook into the village, help Wenna with the spring, then follow the road past the tram station to the sea and free or beat the crab in chains.
@@ -30,7 +30,7 @@ Catching: bring a monster below 40% health, then hold F close to it until the ri
 - `hero.gd` moves, dodges and swings. `partner.gd` is your team and the one that is out. `wild.gd` has the wild monsters: numbers in `KINDS`, senses in `_senses`, attacks at the bottom.
 - `dex.gd` holds the content: match-ups, monsters, weapons and outfits. `rival.gd` is Rook. `bag.gd` is the bag, and Tamsin's screen.
 - `village.gd` places the village, `quest.gd` has the quest and what people say, `guardian.gd` is Basinback, `pharnacle.gd` the lighthouse crab.
-- `outskirts.gd` is what surrounds the village and `seaside.gd` the town by the sea. Both build an approved layout from `../showcase/` (`village_more.gd`, `seatown.gd`) and add what is solid, how high the ground is and where you can walk.
+- `outskirts.gd` is what surrounds the village, `road.gd` the way to the sea and `seaside.gd` the town there. Each builds an approved layout from `../showcase/` (`village_more.gd`, `tideline.gd`, `seatown.gd`) and adds what is solid, how high the ground is and where you can walk.
 - `wild.gd`: `HP` and `BITE` at the top make every wild monster tougher or softer; the level of each one is set where `game.gd` places it.
 - `check/` plays the whole game from a script and tests saving; see `AGENTS.md`.
 - `world.gd` is the place, with its own simple collision. `fx.gd` holds warnings, trails and numbers. `hud.gd` draws the screen.

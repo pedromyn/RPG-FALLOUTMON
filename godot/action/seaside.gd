@@ -2,8 +2,8 @@ extends "res://showcase/seatown.gd"
 ## The drowned seaside town as a place in the game: the approved layout, with what is solid, where you can walk and how high the ground is.
 ## The layout uses its own coordinates; AT is where it stands in the world.
 
-const AT := Vector3(11.5, 0, -182)
-const EDGE := -152.0         # north of this the ground belongs to the seaside
+const AT := Vector3(8.5, 0, -342)
+const EDGE := -324.0         # north of this the ground belongs to the seaside
 ## Half sizes of what blocks the way, or a radius.
 const BLOCK := {"narrow": Vector2(2.6, 2.5), "wide": Vector2(3.5, 2.6), "tower": 2.5, "tram": Vector2(3.6, 1.2), "hut": Vector2(1.0, 0.95), "parasol": 0.14, "lamp": 0.18, "palm": 0.28, "rock": 0.95, "pylon": 0.8, "bath": Vector2(5.5, 4.6), "stall": Vector2(1.6, 1.1), "ferry": Vector2(3.1, 8.6), "tent": Vector2(2.3, 2.0), "crate": 0.55, "banner": 0.16, "spire": 1.9, "coral": 0.5, "boat": Vector2(0.75, 1.6), "anchor": Vector2(1.0, 0.2)}
 const TALL_OF := {"narrow": 9.0, "wide": 8.0, "tower": 18.0, "tram": 3.2, "hut": 2.6, "parasol": 2.0, "lamp": 4.0, "palm": 4.0, "rock": 0.9, "pylon": 6.0, "bath": 9.0, "stall": 2.6, "ferry": 6.0, "tent": 2.4, "crate": 0.9, "banner": 4.0, "spire": 6.0, "coral": 1.0, "boat": 0.7, "anchor": 2.0}
@@ -28,6 +28,15 @@ func build(in_world) -> void:
 		var p := Vector2(58.6, -67.0) + Vector2(k.x, 0).rotated(-(PI / 2 + 0.45))
 		world.solids.append({"p": p + Vector2(AT.x, AT.z), "r": 1.5, "tall": 4.0})
 	_dune_grass()
+
+## The road brings its own sand up to here.
+func ground(x: float, z: float) -> float: return sand(x, z) if z < 19.0 else -9.0
+func sand(x: float, z: float) -> float: return super.ground(x, z)
+
+## One sea for the road and the town: the road's reaches further, so this one goes.
+func _ground() -> void:
+	super()
+	for m in get_children(): if m is MeshInstance3D and m.mesh is PlaneMesh: m.queue_free()
 
 func _guardian() -> void: pass          # the game brings its own, pharnacle.gd
 
