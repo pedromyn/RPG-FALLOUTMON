@@ -1,54 +1,97 @@
 # Instructions for coding agents
 
-Read `docs/design.md` and `docs/architecture.md` before adding features. They record decisions the owner has already made; ask before changing one.
+This is a real-time, creature-catching action RPG in Godot 4.3. Several agents work on it at the same time, so read "Working beside other agents" before you edit anything.
 
-The TypeScript prototype in `src/` is the playable rules reference. The Godot 4 C# migration lives under `godot/`. Phase 1 is the 3D Combat Demo only.
+Read `docs/design.md` first. It separates what is built, decided, waiting for approval and open. Do not change a decision or settle an open question yourself; ask the owner.
+
+## Which code is the game
+
+| Path | What it is | Status |
+|---|---|---|
+| `godot/action/` | The real-time demo, in GDScript | **The game. Active** |
+| `godot/showcase/` | Characters, monsters, animation and shaders the demo uses | Active |
+| `tools/sculpt/` | Python scripts that generate the models | Active |
+| `godot/assets/audio/` | Sounds. The demo and the grid fight both use them | Active |
+| `godot/src/`, `godot/scenes/`, `godot/tests/`, rest of `godot/assets/` | Turn-based 3D grid fight, in C# | Parked |
+| `src/`, `index.html` | The same grid fight in 2D, in TypeScript | Parked |
+
+Parked means: keep it working, add nothing unless the owner asks. `docs/architecture.md` describes only the C# grid fight.
+
+**Use the `action-prototype` branch, not `main`.** `main` is older and has no `godot/action/`.
+
+## Working beside other agents
+
+The agent building the demo works on `action-prototype` and is changing most files in the first row below. As of 22 December 2026:
+
+| Area | Can you take it? |
+|---|---|
+| `godot/action/`, `godot/showcase/`, `tools/sculpt/` | **No**, unless the owner gives you that specific task. The village, first quest, new monsters, levels and saving are being built there now |
+| `docs/design.md`, `AGENTS.md`, `CLAUDE.md`, `README.md` | Only to correct something your own change made untrue |
+| `godot/assets/audio/`: new sounds and music | Yes. Add new files; wiring them into the demo touches `godot/action/`, so say in your summary what should play when |
+| Written content: quest ideas, dialogue, monster concepts | Yes, as new files in `docs/ideas/`. Mark them as proposals |
+| The parked grid fights | Yes, for bug fixes the owner asked for |
+
+If your task needs a file from a "No" row, stop and tell the owner which file and why. Do not make a second copy of it to work around this.
+
+Steps for every task:
+
+1. Run `git fetch`, then `git status`. If there are changes you did not make, leave them alone and use a separate worktree.
+2. Branch from the latest `origin/action-prototype`. Put your name first: `grok/village-music`.
+3. If another agent uses the same computer, work in your own folder: `git worktree add ../rpg-falloutmon-grok -b grok/village-music origin/action-prototype`. Two agents in one folder will overwrite each other.
+4. Make small commits, limited to your task. Do not reformat, rename or tidy other code.
+5. Before you finish, fetch again and rebase your own branch on `origin/action-prototype`. If a conflict is in code you did not write, stop and ask.
+6. Push your branch and tell the owner what changed, what you ran and what you did not check. Do not push to `action-prototype` or `main`, and never force-push a branch that is not yours.
 
 ## Commands
 
-TypeScript reference:
+Run these from the repository root. `godot` stands for your Godot **4.3 .NET** executable; it may not be on the PATH. Do not commit files that a newer Godot version converted.
 
-- `npm install`, then `npm run dev` to play.
-- `npm test` runs all TypeScript tests. One file: `npx vitest run src/ai.test.ts`.
-- `npm run build` type-checks and bundles. Vitest does not type-check, so run both before you commit TypeScript.
-- The owner is on Windows. Keep npm scripts free of Bash-only syntax.
+The demo:
 
-Godot / C#:
+- `godot --headless --path godot --import` imports the assets. Needed once after cloning and after adding assets. It takes about a minute.
+- `godot --path godot res://action/action.tscn` plays the demo. In the editor, open `action/action.tscn` and press F6. **F5 starts the parked grid fight instead.**
+- `godot --headless --path godot res://action/action.tscn --quit-after 120` is a quick check that the scripts load and run. Look for `SCRIPT ERROR` or `Parse Error`. Repeated `Parameter "m" is null` errors are normal without a screen.
 
-- `dotnet test godot/tests/Falloutmon.Core.Tests/Falloutmon.Core.Tests.csproj` runs the core rules, AI and terrain tests.
-- `dotnet build godot/src/Core/Falloutmon.Core.csproj` builds the pure combat library.
-- Open `godot/project.godot` in Godot 4.3+ (.NET) for the 3D project.
+The demo has no automated tests in the repository yet. Do not claim a gameplay change is tested because the check above passes: play it, or say that you did not.
 
-## How the code fits together
+The parked fights:
 
-TypeScript reference (keep intact unless fixing the living demo):
+- `dotnet test godot/tests/Falloutmon.Core.Tests/Falloutmon.Core.Tests.csproj` needs the .NET 8 SDK.
+- `npm install`, then `npm test`, `npm run build` and `npm run dev`. Vitest does not check types, so run the build as well.
 
-- `src/battle.ts` holds the rules and must stay free of graphics, input and Phaser. `moveTo`, `attack` and `endTurn` change the `Battle` and return a list of events (`Ev[]`).
-- `src/main.ts` plays those events back as animation. While it does, the battle state is already ahead of the screen, so take on-screen HP and positions from `views`, not from `b.units`.
-- `preview()` is the only place hit chance and damage are worked out. The screen, the AI and `attack()` all use it, so what the player is told matches what happens.
-- `src/ai.ts` does one thing per call (`aiStep`) and returns `null` when the unit is done.
-- `src/data.ts` is the content. Map letters are explained above `MAP`.
-- `src/sprites.ts` draws every sprite from shapes. A new creature needs an entry in `SPECIES` and a drawing in `PORTRAITS` under the same key.
+The owner is on Windows. Keep npm scripts and instructions free of Bash-only syntax.
 
-Godot 4 C# (3D Combat Demo):
+## How the demo fits together
 
-- `godot/src/Core` (`Falloutmon.Core`) is pure C# with zero Godot dependency. `CombatEngine.Apply` takes a command and returns an immutable snapshot plus domain events.
-- `CombatQueries.Preview` is the only hit-chance and damage calculator. HUD, AI and `Attack` all use it.
-- `TacticalAi.NextCommand` returns one command or `null` when the unit is done.
-- Presentation adapters live in `godot/src/Godot` and implement `IPixelPort`, `IPulsePort`, `IStagePort`, `ISynthPort`. QA uses `IGlitchPort` and `godot/tests`.
-- Do not edit another module's files. See the ownership table in `docs/architecture.md`.
-- Asset keys match species keys. Models are `.glb` under `godot/assets/models/`.
+- `game.gd` owns the world and runs everything from one `step(dt)`: input, hero, partner, wild monsters, shots, camera. It also holds the duel, chests, camps and winning or losing.
+- Input becomes an `intent` dictionary once per step. The hero reads the intent, never the keyboard. To play from a script, set `game.bot` to a function that takes the game and returns an intent, set `game.started` to true, turn off its own loop with `set_process(false)`, and call `step(dt)`.
+- `dex.gd` is the content the player reads about: type chart, monsters, specials, weapons, outfits. Wild monsters' health, speed and range are in `KINDS` in `wild.gd`.
+- `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
+- `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing.
+- `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.
+- `showcase/person.gd` and `showcase/monster.gd` show and animate the models. The game sets values such as `walk`, `wind` and `strike`; it does not move bones.
 
-## Conventions
+Things that already went wrong once:
 
-- Add a TypeScript test for each reference rule change in `src/battle.test.ts`, and pass a fixed `rng` so it is repeatable.
-- Add a C# test in `godot/tests/Falloutmon.Core.Tests` for each core rule change, with a fixed RNG.
-- `src/data.test.ts` and the C# 200-fight simulation fail if either side wins almost every time. If a balance change breaks them, fix the balance, not the limits.
-- In the TypeScript dev mode the running scene is available in the browser console as `scene`.
-- Keep the TypeScript build a single HTML file. Fonts load from Google Fonts; everything else is bundled.
-- Creatures, names and art are original. Do not copy Pokémon or Fallout characters, names or assets.
-- 3D art follows the PS2-era direction in `docs/design.md`: sunlit overgrown ruins, weathered scrap, bold Nocturne-like creature silhouettes, punchy combat camera, low-to-mid-poly `.glb`, readable tactical HUD.
+- `bag.gd` draws nothing when closed, so it needs `queue_redraw()` on closing or its last picture stays on screen. Check screens that open and close by looking at them, not only at the game state.
+- Moving the camera closer at walls looked bad. Ruins that block the view are hidden instead, in `world.see_through`.
+- Hits pause the game for a moment (`freeze`). Key presses during the pause are kept on purpose; keep that when adding an action.
 
-## Sharing the repository
+## Rules for content
 
-Several agents may work here. Check `git status` before you start, leave changes you did not make alone, use a branch for anything larger than a small fix, and commit in small steps.
+- New characters, monsters and places need the owner's yes **before** they go into the game. Show pictures first.
+- A new monster is an animal grown together with something people left behind. See "Look" in `docs/design.md`.
+- Everything is original. Do not copy characters, names or assets from Pokémon, Fallout or other games.
+- Record the source and licence of every outside asset in `godot/showcase/README.md`, or beside the file for audio.
+- Models in `godot/showcase/` are generated. Change the script in `tools/sculpt/`, not the `.glb`.
+- This repository is public. Commit no secrets, personal details or paths from the owner's computer.
+
+## Rules for the parked fights
+
+- Rules live in `src/battle.ts` and `godot/src/Core`, both free of graphics and input. Keep the two in agreement.
+- Hit chance and damage are worked out in one place only: `preview()` in TypeScript, `CombatQueries.Preview` in C#.
+- Every rule change needs a test with a fixed random source. If the 200-fight balance test fails, fix the balance, not the limits.
+
+## The owner's playable copy
+
+The owner plays an exported copy kept in a `Falloutmon` folder next to the repository. It is not part of the repository. The agent building the demo updates it, so do not write to it unless the owner asks you to.

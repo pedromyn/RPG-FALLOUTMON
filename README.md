@@ -1,10 +1,19 @@
 # RPG Falloutmon
 
-A turn-based creature RPG. Combat is a square grid with Fallout-style action points, six original types, and terrain that burns, conducts and covers.
+A real-time action RPG about catching creatures in a world grown over old ruins. You can fight, catch, sneak past or avoid what lives there, and one monster fights beside you.
 
-The **TypeScript/Phaser prototype** in `src/` is the playable rules reference (2D). The **Godot 4 (.NET / C#) 3D Combat Demo** is being built under `godot/`. Phase 1 perfects that 3D fight before the hub, regions, quests and factions.
+The game is the Godot demo in `godot/action/`, developed on the `action-prototype` branch. The earlier turn-based grid fight, in 2D (`src/`) and 3D (`godot/src/`), is kept but no longer developed.
 
-## Play the TypeScript reference
+## Play the demo
+
+You need Godot 4.3 with .NET.
+
+1. Open `godot/project.godot` in Godot and let it import the assets.
+2. Open `action/action.tscn` and press F6. F5 starts the older grid fight.
+
+The controls are in `godot/action/README.md`.
+
+## The older 2D grid fight
 
 You need [Node.js](https://nodejs.org) 22.12 or newer (22, 24 or 26).
 
@@ -23,7 +32,7 @@ Open the address that `npm run dev` prints.
 
 To also print how often the AI wins when it plays your side, set `SIM` first. PowerShell: `$env:SIM=1; npm test`. Bash: `SIM=1 npm test`.
 
-## Godot 4 C# core
+## The older 3D grid fight
 
 You need the [.NET 8 SDK](https://dotnet.microsoft.com/download) and, for the editor, Godot 4.3+ with .NET.
 
@@ -31,14 +40,11 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download) and, for the ed
 dotnet test godot/tests/Falloutmon.Core.Tests/Falloutmon.Core.Tests.csproj
 ```
 
-Open `godot/project.godot` in Godot 4.3+ (.NET) to load the 3D project. Press F5 to play the fight.
+Open `godot/project.godot` in Godot 4.3 (.NET) and press F5 to play it.
 
 ## Find your way around
 
-- `src/data.ts`, `src/battle.ts`, `src/ai.ts`: reference content, rules and AI.
-- `src/sprites.ts`, `src/main.ts`, `index.html`: the 2D reference screen.
-- `godot/src/Core`: pure C# combat state, commands, events, preview and AI.
-- `godot/src/Godot`: adapters for rendering, input, UI and audio.
-- `docs/design.md`: what the full game should be, art direction, and what comes next.
-- `docs/architecture.md`: module boundaries for parallel work.
-- `AGENTS.md`: instructions for coding agents.
+- `docs/design.md`: what is built, decided, waiting for approval and open.
+- `AGENTS.md`: instructions for coding agents, including how several can work at once.
+- `godot/action/`: the game. `godot/showcase/`: its characters, monsters and shaders. `tools/sculpt/`: the scripts that make the models.
+- `docs/architecture.md`: how the older 3D grid fight is built.

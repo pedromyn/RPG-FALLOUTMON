@@ -1,4 +1,6 @@
-# Architecture
+# Architecture of the parked grid fight
+
+> This describes only the turn-based C# fight in `godot/src/`, which is parked. The game is now the real-time demo in `godot/action/`: see `docs/design.md` and `AGENTS.md`. Where this file talks about phases, art direction or what comes next, those two win.
 
 FALLOUTMON is moving from the TypeScript/Phaser prototype in `src/` to Godot 4 (.NET / C#) with 3D graphics. The TypeScript demo stays runnable as the rules reference. New work lives under `godot/`.
 
