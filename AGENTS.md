@@ -25,7 +25,7 @@ The agent building the demo works on `action-prototype` and is changing most fil
 
 | Area | Can you take it? |
 |---|---|
-| `godot/action/`, `godot/showcase/`, `tools/sculpt/` | **No**, unless the owner gives you that specific task. The village and the first quest were built there and are waiting for the owner |
+| `godot/action/`, `godot/showcase/`, `tools/sculpt/` | **No**, unless the owner gives you that specific task. The next part of the game is built there |
 | `docs/design.md`, `AGENTS.md`, `CLAUDE.md`, `README.md` | Only to correct something your own change made untrue |
 | `godot/assets/audio/`: new sounds and music | Yes. Add new files; wiring them into the demo touches `godot/action/`, so say in your summary what should play when |
 | Written content: quest ideas, dialogue, monster concepts | Yes, as new files in `docs/ideas/`. Mark them as proposals |

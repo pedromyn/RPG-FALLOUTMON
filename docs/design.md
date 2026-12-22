@@ -80,14 +80,11 @@ Wenna, Rook and the others speak about what you did.
 
 **Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
 
+**Approved designs.** On 22 December the owner said yes to the hero (a wandering swordsman with a long purple cape; no name yet, people say "stranger"), Rook (silver hair, torn red scarf, battle-worn), the four new monsters, the village and its three people. The names, the quest's rewards, the level numbers and the dialogue were the building agent's picks. The owner has not commented on them, so they are easy to change.
+
 ## Waiting for approval
 
-These are in the code on `action-prototype`, but the owner has only seen pictures and has not said yes. The copy the owner plays does not have them yet. Do not build on their details.
-
-- The redesigned hero (a wandering swordsman with a long purple cape; no name yet, people say "stranger") and Rook (silver hair, torn red scarf, battle-worn).
-- The four new monsters and their names: Brollibat, Cobblekit, Lamperon and Basinback.
-- The village under the arches, and its people: Olla, Tamsin and Wenna.
-- The quest's rewards, the level numbers and all dialogue. The building agent chose these; the owner chose the three endings and that monsters grow.
+Nothing at the moment.
 
 ## Look
 
@@ -103,21 +100,21 @@ These are in the code on `action-prototype`, but the owner has only seen picture
 
 **Approval.** The owner wants to see designs before they go into the game. For a new character, monster or place, show pictures (front, side, back and close-up) and wait for a yes.
 
-## The original plan for the full game (Open)
+## The plan for the full game (later, not for the demo)
 
-These were decided on 21 December for the turn-based game. The owner has since asked to scale the game back and has not said which of them survive. Use them as background, and ask before building any of them.
+These were decided on 21 December for the turn-based game. On 22 December the owner settled three of them: **the factions and the endings stay, and there are no human companions.** None of this is work for the demo, so do not build it now. The rows marked Open have not been settled since the owner asked for a smaller game; ask before building them.
 
-| Area | Original decision |
-|---|---|
-| Length | 3-5 hours |
-| Creatures | 20-30, in about 6 types |
-| Recruiting | Capture by force, or befriend by earning trust, with factions reacting to which you use |
-| Your character | About 4 stats, and a perk every few levels. The decision that the hero does not level replaces this for now |
-| Factions | Three: control creatures, free them, or live alongside them. Reputation with each, no good/evil meter |
-| World | A hub town and 3-4 areas open in almost any order, then a shared finale |
-| Quests | About 12 side quests, each with 2-3 solutions and later consequences. The first quest follows this |
-| Characters | 3 recruitable human companions and about 25 locals |
-| Endings | 4: one per faction plus an independent path |
+| Area | Original decision | State |
+|---|---|---|
+| Length | 3-5 hours | Open |
+| Creatures | 20-30, in about 6 types | Open |
+| Recruiting | Capture by force, or befriend by earning trust, with factions reacting to which you use | Open |
+| Your character | About 4 stats, and a perk every few levels. The decision that the hero does not level replaces this for now | Open |
+| Factions | Three: control creatures, free them, or live alongside them. Reputation with each, no good/evil meter | Decided, for later |
+| World | A hub town and 3-4 areas open in almost any order, then a shared finale | Open |
+| Quests | About 12 side quests, each with 2-3 solutions and later consequences. The first quest follows this | Open |
+| Characters | About 25 locals. The 3 human companions are dropped | Companions: decided, none. Locals: open |
+| Endings | 4: one per faction plus an independent path | Decided, for later |
 
 Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
 
@@ -126,13 +123,13 @@ Still wanted from it: encounters you can see and avoid, and a desktop game for k
 ## Build order
 
 1. **Real-time demo.** Built.
-2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, waiting for the owner's yes to the designs.
+2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **What comes after.** Open. Settle it with the owner once they have played the village.
 
 ## Open questions
 
 - The hero's name, and the final name of the game.
-- Which parts of the original plan come back.
+- Which of the rows marked Open in the plan for the full game come back.
 - Whether fire, water and grass should affect each other in real time, as they did on the grid. Today they do not.
 - Music. There is none yet, only sound effects and wind.
 
