@@ -95,23 +95,30 @@ func _ready() -> void:
 	partner.facing = PI
 	add_child(partner)
 	partner.join("kilnip")
-	_wild("bottlenewt", [Vector3(4.2, 0, 9.4), Vector3(10.0, 0, 8.0)], 1.8)
-	_wild("sodger", [Vector3(world.path_x(3.2), 0, 3.2)], 0.5, true)
-	_wild("tinhorn", [Vector3(-4.2, 0, -6.0), Vector3(3.6, 0, -5.0)], 1.5)
-	_wild("filamoth", [Vector3(5.4, 0, -12.6), Vector3(0.4, 0, -12.4)], -1.5)
-	_wild("bottlenewt", [Vector3(-1.6, 0, -17.6), Vector3(-5.4, 0, -14.2)], 0.0)
+	# each place has its level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza
+	_wild("bottlenewt", 1, [Vector3(4.2, 0, 9.4), Vector3(10.0, 0, 8.0)], 1.8)
+	_wild("brollibat", 1, [Vector3(5.4, 0, 12.6), Vector3(9.6, 0, 15.6)], -1.0)
+	_wild("sodger", 1, [Vector3(world.path_x(3.2), 0, 3.2)], 0.5, true)
+	_wild("tinhorn", 2, [Vector3(-4.2, 0, -6.0), Vector3(3.6, 0, -5.0)], 1.5)
+	_wild("filamoth", 2, [Vector3(5.4, 0, -12.6), Vector3(0.4, 0, -12.4)], -1.5)
+	_wild("bottlenewt", 2, [Vector3(-1.6, 0, -17.6), Vector3(-5.4, 0, -14.2)], 0.0)
+	_wild("sodger", 2, [Vector3(1.4, 0, -19.4), Vector3(-1.2, 0, -21.6)], 0.0)
 	# the grove and the scrapyard each guard a chest
-	_wild("sodger", [Vector3(-23, 0, -7.5), Vector3(-28.5, 0, -11.5)], -1.5)
-	_wild("filamoth", [Vector3(-31, 0, -2.4), Vector3(-24.6, 0, 2.2)], 1.5)
-	_wild("tinhorn", [Vector3(23, 0, -11), Vector3(31, 0, -9.4)], 1.5)
-	_wild("filamoth", [Vector3(27, 0, -15.2), Vector3(31.5, 0, -14.4)], 0.0)
-	_wild("bottlenewt", [Vector3(-9.6, 0, -36.4), Vector3(-6.0, 0, -35.0)], 0.5)
+	_wild("sodger", 2, [Vector3(-23, 0, -7.5), Vector3(-28.5, 0, -11.5)], -1.5)
+	_wild("brollibat", 2, [Vector3(-26.4, 0, -7.6), Vector3(-30.4, 0, -10.6)], 1.0)
+	_wild("filamoth", 2, [Vector3(-31, 0, -2.4), Vector3(-24.6, 0, 2.2)], 1.5)
+	_wild("tinhorn", 3, [Vector3(23, 0, -11), Vector3(31, 0, -9.4)], 1.5)
+	_wild("tinhorn", 3, [Vector3(30.0, 0, -13.0), Vector3(25.0, 0, -13.6)], -1.5)
+	_wild("filamoth", 3, [Vector3(27, 0, -15.2), Vector3(31.5, 0, -14.4)], 0.0)
 	# the plaza: statue kittens asleep among the columns, umbrella bats, and one street-lamp heron
-	_wild("brollibat", [Vector3(5.4, 0, 12.6), Vector3(9.6, 0, 15.6)], -1.0)
-	_wild("cobblekit", [Vector3(3.6, 0, -40.6)], 0.4, true)
-	_wild("brollibat", [Vector3(-3.0, 0, -46.6), Vector3(-9.0, 0, -48.6)], 0.8)
-	_wild("cobblekit", [Vector3(-12.4, 0, -44.6)], 0.9, true)
-	_wild("lamperon", [Vector3(11.2, 0, -50.6), Vector3(10.6, 0, -56.8)], 0.0)
+	_wild("bottlenewt", 4, [Vector3(-9.6, 0, -36.4), Vector3(-6.0, 0, -35.0)], 0.5)
+	_wild("filamoth", 4, [Vector3(-4.6, 0, -37.6), Vector3(-8.0, 0, -39.4)], 0.5)
+	_wild("cobblekit", 4, [Vector3(3.6, 0, -40.6)], 0.4, true)
+	_wild("cobblekit", 4, [Vector3(6.4, 0, -42.8)], -0.6, true)
+	_wild("brollibat", 4, [Vector3(-3.0, 0, -46.6), Vector3(-9.0, 0, -48.6)], 0.8)
+	_wild("brollibat", 4, [Vector3(-7.4, 0, -51.0), Vector3(-1.6, 0, -49.6)], 0.8)
+	_wild("cobblekit", 4, [Vector3(-12.4, 0, -44.6)], 0.9, true)
+	_wild("lamperon", 5, [Vector3(11.2, 0, -50.6), Vector3(10.6, 0, -56.8)], 0.0)
 	guardian.game = self
 	guardian.species = "basinback"
 	guardian.position = Vector3(0.2, 0, -118.6)
@@ -121,7 +128,7 @@ func _ready() -> void:
 	rival.position = Vector3(1.1, 0, -60.4)
 	rival.facing = 0.0
 	add_child(rival)
-	_wild("bottlenewt", [rival.position + Vector3(1.3, 0, 0)], 0.0)
+	_wild("bottlenewt", 3, [rival.position + Vector3(1.3, 0, 0)], 0.0)
 	rival.pet = wilds[-1]
 	rival.pet.trainer = rival
 	rival.pet.out = true
@@ -148,10 +155,11 @@ func _ready() -> void:
 	saved = _read_save()
 	_follow(1.0)
 
-func _wild(species: String, route: Array, facing: float, naps := false) -> void:
+func _wild(species: String, lv: int, route: Array, facing: float, naps := false) -> void:
 	var w := Wild.new()
 	w.game = self
 	w.species = species
+	w.lv = lv
 	w.route = route
 	w.naps = naps
 	w.position = route[0]
@@ -181,8 +189,8 @@ func freeze(t: float) -> void: still = maxf(still, t)
 func shake(a: float) -> void: wobble = maxf(wobble, a)
 func later(t: float, f: Callable) -> void: delayed.append([t, f])
 func in_fight() -> bool: return wilds.any(func(w): return w.fighting())
-## At most two monsters attack at the same time.
-func may_attack(who) -> bool: return wilds.filter(func(w): return w != who and w.state in ["wind", "act"]).size() < 2
+## At most two monsters attack at the same time, three where they are strong.
+func may_attack(who) -> bool: return wilds.filter(func(w): return w != who and w.state in ["wind", "act"]).size() < (3 if who.get("lv") and who.lv >= 4 else 2)
 
 func speak(who: String, text: String, time := 4.0) -> void: speech = {"who": who, "text": text, "time": time, "rest": []}
 ## Several lines in a row. The use key goes on to the next one.
@@ -193,7 +201,7 @@ func tell(text: String, time := 4.0) -> void: toast = {"text": text, "time": tim
 func catch_it(w) -> void:
 	w.caught()
 	partner.join(w.species, Dex.xp_for(w.kind.get("lv", 1)))
-	partner.gain(w.kind.hp / 3.0)
+	partner.gain(w.worth())
 	stats.caught += 1
 	if w == guardian: quest.end("caught")
 	if locked == w: locked = null
@@ -210,7 +218,7 @@ func usable() -> String:
 	if more_to_say(): return "Go on"
 	for i in world.CHESTS.size():
 		if not opened.has(i) and hero.position.distance_to(world.CHESTS[i][0]) < 1.9: return "Open the chest"
-	if duel != "on" and hero.position.distance_to(rival.position) < 3.0 and rival.state == "calm":
+	if duel != "on" and not in_fight() and hero.position.distance_to(rival.position) < 3.0 and rival.state == "calm":
 		return {"none": "Talk to Rook", "asked": "Accept the duel", "won": "Talk to Rook", "lost": "Ask for a rematch" if quest.step != "none" else "Talk to Rook"}[duel]
 	if quest.step == "asked" and guardian.upset() and guardian.filling <= 0.0 and hero.position.distance_to(guardian.position) < 4.4:
 		if not quest.learned: return "Look closer"
@@ -631,7 +639,7 @@ func _fill(dt: float) -> void:
 	if fmod(clock, 0.6) < dt: sound("step_water", -6.0)
 	if guardian.filling >= 1.0:
 		guardian.filling = 0.0
-		partner.gain(guardian.kind.hp / 3.0)
+		partner.gain(guardian.worth())
 		guardian.calm_down()
 		quest.end("calmed")
 
@@ -672,6 +680,7 @@ func _tips() -> void:
 	if guardian.upset() and not guardian.friend and quest.step == "asked" and hero.position.distance_to(guardian.position) < 11.0: tip = "Stay close to it..." if guardian.filling > 0.0 else ("Go closer, slowly. It lets you." if hero.crouched else "It's watching you. Sneak (C) to come closer without a fight.")
 	if not won and quest.step != "thanked" and hero.position.distance_to(world.goal) < 2.6: tip = "The beacon's wheel is dry. It needs the village's spring."
 	elif not won and hero.position.distance_to(world.goal) < 2.6: tip = "You can't light the beacon while something is after you!" if in_fight() else "Lighting the beacon..."
+	if duel != "on" and in_fight() and hero.position.distance_to(rival.position) < 7.0: tip = "Rook won't talk while something is after you. Deal with it first."
 	if tip == "" and stats.time < 7.0: tip = "Follow the path. Tall grass hides you while you sneak (C)."
 
 func _follow(dt: float) -> void:

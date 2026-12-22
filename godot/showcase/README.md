@@ -18,7 +18,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `olla_*.png`, `tamsin_*.png`, `wenna_*.png` | The samples' clothes and eyes, repainted by `tools/sculpt/villagers.py` | CC0 source |
 | `olla_gear.glb`, `tamsin_gear.glb`, `wenna_gear.glb` | Made for this project by `tools/sculpt/villagers.py` | Project |
 | `hall.glb`, `houses.glb`, `things.glb` (the village) | Made for this project by `tools/sculpt/village.py` | Project |
-| `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` | Project |
+| `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
 | `AnimationLibrary_Godot_Standard.*` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) by Quaternius | CC0 |

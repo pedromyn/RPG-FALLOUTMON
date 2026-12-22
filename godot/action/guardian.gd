@@ -9,6 +9,9 @@ var fade := 0.0              # see-through while it stands between you and the c
 var veils: Array = []
 
 func _ready() -> void:
+	lv = 0
+	leash = 13.0
+	might = 1.35
 	super()
 	body.scale = Vector3.ONE * BIG
 	var seen := {}

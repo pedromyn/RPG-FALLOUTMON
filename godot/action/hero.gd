@@ -146,7 +146,7 @@ func tick(dt: float) -> void:
 			var running: bool = i.sprint and stamina > 0.0 and want.length() > 0.5
 			if running:
 				crouched = false
-				stamina = maxf(stamina - 13.0 * dt, 0.0)
+				stamina = maxf(stamina - (24.0 if game.in_fight() else 13.0) * dt, 0.0)      # running from a fight tires you
 				rest = 0.4
 			var speed := 2.1 if crouched else (6.6 if running else 4.7)
 			goal = want * speed

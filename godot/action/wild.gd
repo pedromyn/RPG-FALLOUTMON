@@ -4,20 +4,27 @@ extends Node3D
 const Monster := preload("res://showcase/monster.gd")
 const Shot := preload("res://action/shot.gd")
 const Dex := preload("res://action/dex.gd")
-## weak: below this part of its health it can be caught. grip: how fast the line works. lv: its level when it joins you.
+## weak: below this part of its health it can be caught. grip: how fast the line works. run: its speed when you are far away; you sprint at 6.6.
 const KINDS := {
-	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
-	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
-	"tinhorn": {"name": "Tinhorn", "type": "Scrap", "hp": 140.0, "speed": 2.8, "radius": 0.42, "near": 3.0, "far": 6.0, "rest": 1.5},
-	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6},
-	"brollibat": {"name": "Brollibat", "type": "Tide", "hp": 100.0, "speed": 3.6, "radius": 0.40, "near": 2.6, "far": 5.5, "rest": 1.6, "lv": 2},
-	"cobblekit": {"name": "Cobblekit", "type": "Stone", "hp": 120.0, "speed": 3.3, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.3, "lv": 2},
-	"lamperon": {"name": "Lamperon", "type": "Volt", "hp": 230.0, "speed": 3.0, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "lv": 3, "weak": 0.28, "grip": 0.55},
-	"basinback": {"name": "Basinback", "type": "Stone", "hp": 760.0, "speed": 1.7, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "weak": 0.30, "grip": 0.45}}
+	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "run": 5.8, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
+	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "run": 5.4, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
+	"tinhorn": {"name": "Tinhorn", "type": "Scrap", "hp": 140.0, "speed": 2.8, "run": 6.3, "radius": 0.42, "near": 3.0, "far": 6.0, "rest": 1.5},
+	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "run": 6.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6},
+	"brollibat": {"name": "Brollibat", "type": "Tide", "hp": 100.0, "speed": 3.6, "run": 7.0, "radius": 0.40, "near": 2.6, "far": 5.5, "rest": 1.6},
+	"cobblekit": {"name": "Cobblekit", "type": "Stone", "hp": 120.0, "speed": 3.3, "run": 6.8, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.3},
+	"lamperon": {"name": "Lamperon", "type": "Volt", "hp": 230.0, "speed": 3.0, "run": 6.4, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "weak": 0.28, "grip": 0.55},
+	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "weak": 0.30, "grip": 0.45}}
 const FLYERS := ["filamoth", "brollibat"]
-const LEASH := 13.0
+const HP := 1.25               # every wild monster of level 1 has this much more than KINDS says
+const BITE := 1.1              # and hits this much harder than its attack says
 
 var game
+var lv := 1                  # set by the place it lives in. 0: use the numbers in KINDS as they are
+var might := 1.0
+var leash := 20.0
+var angry := false           # below half its health it attacks twice in a row
+var again := false
+var called := false          # another one woke it, so it does not wake more
 var species := "sodger"
 var route: Array = []        # places it wanders between
 var naps := false
@@ -50,7 +57,11 @@ var out := false             # not in play: caught, or waiting beside its traine
 var trainer = null           # belongs to the rival
 
 func _ready() -> void:
-	kind = KINDS[species]
+	kind = KINDS[species].duplicate()
+	if lv > 0:
+		kind.hp = roundf(kind.hp * HP * (1.0 + 0.16 * (lv - 1)))
+		kind.lv = lv
+		might = BITE * (1.0 + 0.10 * (lv - 1))
 	hp = kind.hp
 	radius = kind.radius
 	home = position
@@ -110,8 +121,12 @@ func wake() -> void:
 	lost = 0.0
 	game.stats.seen[self] = true
 	game.sound("turn", -8.0, 1.2)
-	for w in game.wilds:                          # friends close by hear the alarm
-		if w != self and w.state in ["calm", "look"] and w.position.distance_to(position) < 4.5: w.notice = maxf(w.notice, 0.6)
+	if not called and trainer == null:
+		for w in game.wilds:                      # friends close by come to help
+			if w != self and w != game.rival and w.lv > 0 and w.state in ["calm", "look"] and w.position.distance_to(position) < 6.5:
+				w.called = true
+				w.notice = 1.0
+	called = false
 
 ## Back at home, rested, as if nothing had happened.
 func reset() -> void:
@@ -126,6 +141,9 @@ func reset() -> void:
 	body.scale = Vector3.ONE
 	body.rotation = Vector3.ZERO
 	body.dizzy = false
+	angry = false
+	again = false
+	called = false
 	body.asleep = first_naps
 	naps = first_naps
 	_enter("calm")
@@ -198,13 +216,13 @@ func tick(dt: float) -> void:
 						_go(p, kind.speed * 0.42, dt)
 						timer = 0.0
 		"chase":
-			var sees: bool = far < 12.0 and not (hero.hidden and far > 2.5)
+			var sees: bool = far < 15.0 and not (hero.hidden and far > 2.5)
 			if sees:
 				last_seen = hero.position
 				lost = 0.0
 			else: lost += dt
 			if trainer: lost = 0.0
-			elif lost > 3.5 or position.distance_to(home) > LEASH + 4.0 or (far > LEASH and lost > 1.0):
+			elif lost > 4.5 or position.distance_to(home) > leash + 6.0 or (far > leash and lost > 1.0):
 				notice = 0.3
 				_enter("home")
 				game.fx.number(position + Vector3(0, 1.7, 0), "...", Color("cfd6e0"))
@@ -212,8 +230,8 @@ func tick(dt: float) -> void:
 				stop = false
 				cooldown -= dt
 				if not sees:
-					_go(last_seen, kind.speed, dt)
-				elif far > kind.far: _go(hero.position, kind.speed * 1.15, dt)
+					_go(last_seen, kind.run * 0.85, dt)
+				elif far > kind.far: _go(hero.position, kind.run if far > kind.far + 1.5 else kind.speed * 1.15, dt)
 				elif far < kind.near: _go(position - to, kind.speed * 0.8, dt, false)
 				else:
 					if timer > 1.8:
@@ -264,7 +282,7 @@ func _wind_up(far: float) -> void:
 	_enter("wind")
 	count = 0
 	marks.clear()
-	aim = game.hero.position
+	aim = _ahead()
 	match species:
 		"bottlenewt":
 			move = "jet"
@@ -291,6 +309,12 @@ func _wind_up(far: float) -> void:
 			else: marks = [game.fx.warn(position, 0.75, 1.0, (aim - position).normalized() * 12.0, Color("f2b81a"))]
 	game.sound({"jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt", "gust": "step_tall", "swoop": "step_water", "pounce": "attack_stone", "peck": "hover", "beam": "tile_volt"}[move], -9.0, 0.8)
 
+## Where it aims: at you, or ahead of you when you run past it.
+func _ahead() -> Vector3:
+	var hero = game.hero
+	var p: Vector3 = hero.position + (hero.velocity * 0.75 if hero.velocity.length() > 5.4 and hero.state == "move" else Vector3.ZERO)
+	return game.world.settle(p, 0.2)[0]
+
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
 	if timer > {"jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 0.85, "bolts": 0.45, "gust": 0.75, "swoop": 0.7, "pounce": 0.60, "peck": 0.6, "beam": 1.0}[move]:
@@ -298,7 +322,11 @@ func _winding(dt: float) -> void:
 		body.strike = 1.0
 
 func _done(tired: bool) -> void:
-	cooldown = kind.rest + randf_range(0.0, 0.8)
+	cooldown = kind.rest * 0.8 + randf_range(0.0, 0.6)
+	again = angry and not again
+	if again:                                     # no pause for you this time
+		cooldown = 0.15
+		tired = false
 	_enter("tired" if tired else "chase")
 
 ## Returns whether it stands still.
@@ -313,7 +341,7 @@ func _acting(dt: float) -> bool:
 				s.from_wild = true
 				s.position = position + Vector3(0, 0.62, 0) + forward() * 0.45
 				s.velocity = (aim - position).normalized() * 13.0 + Vector3(0, 0.35, 0)
-				s.damage = 11.0
+				s.damage = 11.0 * might
 				s.life = 0.75
 				game.shots.append(s)
 				game.add_child(s)
@@ -339,7 +367,7 @@ func _acting(dt: float) -> bool:
 		"charge":
 			velocity = forward() * 12.0
 			if count == 0 and far_to(hero) < radius + 0.55:
-				if hero.hurt(20.0, forward() * 5.0): count = 1
+				if hero.hurt(20.0 * might, forward() * 5.0): count = 1
 			if fmod(timer, 0.12) < dt: game.fx.puff(position, Color("d9c79a"), 0.14, 2)
 			if touched and timer > 0.06:           # it ran into a wall
 				velocity = -forward() * 3.0
@@ -371,12 +399,12 @@ func _acting(dt: float) -> bool:
 				game.sound("attack_tide", -6.0, 1.3)
 				var d: Vector3 = hero.position - position
 				d.y = 0
-				if d.length() < 2.65: hero.hurt(11.0, d.normalized() * 7.0)
+				if d.length() < 2.65: hero.hurt(11.0 * might, d.normalized() * 7.0)
 			if timer > 0.35: _done(true)
 		"swoop":
 			velocity = forward() * 12.5
 			if count == 0 and far_to(hero) < radius + 0.5:
-				if hero.hurt(15.0, forward() * 3.5): count = 1
+				if hero.hurt(15.0 * might, forward() * 3.5): count = 1
 			if fmod(timer, 0.10) < dt: game.fx.burst(position + Vector3(0, 0.8, 0), Color("9fdcf2"), 2, 1.0, 0.05)
 			if timer > 0.68: _done(true)
 			return false
@@ -410,7 +438,7 @@ func _acting(dt: float) -> bool:
 				var d: Vector3 = hero.position - position
 				d.y = 0
 				var along := d.dot(forward())
-				if along > 0.0 and along < 12.0 and (d - forward() * along).length() < 0.95 and game.world.clear(position + Vector3(0, 0.9, 0), hero.position + Vector3(0, 0.9, 0)) >= 1.0: hero.hurt(24.0, forward() * 4.0)
+				if along > 0.0 and along < 12.0 and (d - forward() * along).length() < 0.95 and game.world.clear(position + Vector3(0, 0.9, 0), hero.position + Vector3(0, 0.9, 0)) >= 1.0: hero.hurt(24.0 * might, forward() * 4.0)
 			if timer > 0.6: _done(true)
 	return true
 
@@ -420,7 +448,7 @@ func far_to(h) -> float:
 func _hit_circle(p: Vector3, size: float, damage: float) -> void:
 	var d: Vector3 = game.hero.position - p
 	d.y = 0
-	if d.length() < size + 0.15: game.hero.hurt(damage, d.normalized() * 3.0)
+	if d.length() < size + 0.15: game.hero.hurt(damage * might, d.normalized() * 3.0)
 
 func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if not alive(): return
@@ -457,16 +485,22 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_enter("faint")
 		notice = 0.0
 		if trainer == null: game.stats.beaten += 1
-		game.partner.gain(kind.hp / 3.0)
+		game.partner.gain(worth())
 		game.freeze(0.12)
 		game.sound("faint", -4.0)
 		if game.locked == self: game.locked = null
 		return
 	if not fighting(): wake()
+	if lv > 0 and not angry and hp < kind.hp * 0.5:
+		angry = true
+		game.fx.number(position + Vector3(0, 2.1, 0), "Angry!", Color("ff6a4a"))
 	if how.stagger >= 0.5 and state != "stunned":
 		_clear_marks()
 		cooldown = how.stagger
 		_enter("stunned")
+
+## What your monster learns from it.
+func worth() -> float: return KINDS[species].hp / 4.0 * (1.0 + 0.15 * maxi(lv - 1, 0))
 
 func _clear_marks() -> void:
 	for m in marks: game.fx.cancel(m)

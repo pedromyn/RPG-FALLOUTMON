@@ -79,6 +79,7 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 Things that already went wrong once:
 
 - `bag.gd` draws nothing when closed, so it needs `queue_redraw()` on closing or its last picture stays on screen. Check screens that open and close by looking at them, not only at the game state.
+- Hard armour made from guessed cylinders sank into the clothes. `tools/sculpt/fitted.py` measures the dressed body instead and gives the plates its bone weights; use it for new outfits, and look at them running, rolling and swinging.
 - Moving the camera closer at walls looked bad. Ruins that block the view are hidden instead, in `world.see_through`.
 - Hits pause the game for a moment (`freeze`). Key presses during the pause are kept on purpose; keep that when adding an action.
 

@@ -1,6 +1,6 @@
-"""Sculpts the weapons (scrap blade, cog maul, sign axe) and the plated outfit.
+"""Sculpts the weapons (scrap blade, cog maul, sign axe).
 
-They bind to the hand and body bones by name, so any VRoid character can wear them.
+They bind to the hand bone by name, so any VRoid character can hold them. The plated outfit is in plates.py.
 """
 from people import *
 
@@ -34,40 +34,9 @@ def axe_grip(p):
     for z in (-.52, -.68): d = np.minimum(d, box(p, (BX, 1.512, z), (.024, .020, .010), .005))
     return d
 
-def chest(p):
-    t = np.clip((1.47 - p[..., 1]) / .25, 0, 1); e, th = ering(p, 0, .204 - .012 * t, .186 - .012 * t)
-    d = np.abs(e) - .0065
-    d = smax(d, np.abs(p[..., 1] - 1.345) - .125, .012); d = smax(d, (np.abs(th) - 1.75) * .15, .008)
-    return smax(d, p[..., 1] - 1.415 - np.abs(p[..., 0]) * .55, .010)      # the neck opening
-def chest_paint(p):
-    y = p[..., 1] + p[..., 0] * .8; st = np.abs((y / .10) % 1 - .5) * .10 - .025
-    return np.maximum(chest(p) - .003, np.maximum(st, np.abs(p[..., 1] - 1.300) - .055))
-def pads(p):
-    s = sx(p); d = np.full(p.shape[:-1], 9., np.float32); q = s - V(.165, 1.560, -.008)
-    for x, y, r in ((0, .010, .094), (.040, -.012, .088), (.078, -.038, .080)):
-        o = q - V(x, y, 0); k = np.abs(L(o * V(1, 1.05, .90)) - r) - .0065
-        d = np.minimum(d, smax(smax(k, -(o[..., 1] - .004), .006), np.abs(o[..., 0] - .012) - .044, .006))
-    return d
-def tassets(p):
-    d = np.full(p.shape[:-1], 9., np.float32); s = sx(p); t = np.clip((1.15 - p[..., 1]) / .22, 0, 1)
-    e, th = ering(s, 0, .196 + .075 * t, .172 + .070 * t)
-    for a in (.75, 1.65): d = np.minimum(d, smax(smax(np.abs(e) - .0065, (np.abs(th - a) - .36) * .2, .008), np.abs(p[..., 1] - 1.035 + .03 * (a < 1)) - .105, .012))
-    return d
-def bolts(p):
-    s = sx(p); d = np.full(p.shape[:-1], 9., np.float32)
-    for x, y in ((.115, 1.452), (.085, 1.238)):
-        z = -.012 - .186 * np.sqrt(1 - (x / .204) ** 2); d = np.minimum(d, L(s - V(x, y, z)) - .012)
-    return d
-
-WEAR = [("J_Bip_C_Hips", None, (.001, 1.147, -.013)), ("J_Bip_C_UpperChest", 0, (.001, 1.444, -.005)), ("J_Bip_L_UpperArm", 1, (-.147, 1.543, -.007)),
-        ("J_Bip_R_UpperArm", 1, (.149, 1.543, -.007)), ("J_Bip_R_Hand", 3, (.616, 1.533, -.029))]
+WEAR = [("J_Bip_C_Hips", None, (.001, 1.147, -.013)), ("J_Bip_R_Hand", 0, (.616, 1.533, -.029))]
 def wear(part, v):
-    W = np.zeros((len(v), 5), np.float32); x = v[:, 0]
-    if part[:4] in ("maul", "axe_") or part in ("blade", "paint", "grip"): W[:, 4] = 1
-    elif part == "tassets": W[:, 0] = 1
-    elif part == "pads": W[:, 1] = .5; W[:, 2] = .5 * (x < 0); W[:, 3] = .5 * (x > 0)
-    else: W[:, 1] = 1
-    o = np.argsort(-W, 1)[:, :4]; return o.astype(np.uint8), np.take_along_axis(W, o, 1)
+    W = np.zeros((len(v), 4), np.float32); W[:, 0] = 1; return np.tile(np.uint8([1, 0, 0, 0]), (len(v), 1)), W
 
 if __name__ == "__main__":
     head = ((.50, 1.36, -.98), (.90, 1.66, -.66)); sign = ((.55, 1.48, -.86), (1.02, 1.545, -.36))
@@ -75,7 +44,3 @@ if __name__ == "__main__":
         "blade": mesh(blade, (.64, 1.49, -1.03), (.78, 1.535, -.12), .004), "paint": mesh(paint, (.65, 1.49, -.84), (.73, 1.535, -.17), .004), "grip": mesh(grip, (.62, 1.48, -.17), (.78, 1.55, .15), .0045),
         "maul_cog": mesh(maul_cog, *head, .006), "maul_head": mesh(maul_head, *head, .006), "maul_band": mesh(maul_band, *head, .005), "maul_grip": mesh(maul_grip, (.65, 1.47, -.78), (.73, 1.555, .29), .0045),
         "axe_sign": mesh(axe_sign, *sign, .0035), "axe_ink": mesh(axe_ink, *sign, .0035), "axe_grip": mesh(axe_grip, (.65, 1.47, -.83), (.73, 1.555, .21), .0045)}, WEAR, wear)
-    write_glb(OUT / "plates.glb", "Plates", {
-        "chest": mesh(chest, (-.23, 1.20, -.22), (.23, 1.50, .20), .005), "chest_paint": mesh(chest_paint, (-.23, 1.20, -.22), (.23, 1.50, .20), .005),
-        "pads": split(pads, [((-.34, 1.50, -.13), (-.06, 1.69, .11)), ((.06, 1.50, -.13), (.34, 1.69, .11))], .005),
-        "tassets": mesh(tassets, (-.31, .89, -.28), (.31, 1.17, .26), .006), "bolts": mesh(bolts, (-.20, 1.21, -.23), (.20, 1.69, .02), .005)}, WEAR, wear)

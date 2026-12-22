@@ -136,6 +136,7 @@ func _monsters() -> void:
 		if w.fighting():
 			if w == game.rival or w == game.guardian: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("ffd45a") if w.catchable() else Color("e8543c"))
+			if w != game.rival and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.bond > 0.0:
 				draw_arc(p + Vector2(0, -40), 20, 0, TAU, 40, INK, 14)
 				draw_arc(p + Vector2(0, -40), 20, -PI / 2, -PI / 2 + TAU * minf(w.bond, 1.0), 40, Color("ffe27a"), 9)

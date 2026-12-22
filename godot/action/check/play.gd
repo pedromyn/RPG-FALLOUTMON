@@ -1,7 +1,7 @@
 extends SceneTree
 ## A scripted player that plays the whole game, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate]
-## skill is how often it dodges. It prints one line for each run. STUCK means it did not finish in 12 minutes of game time.
+##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate] [style=fight|run]
+## skill is how often it dodges. style=run sprints past everything to the gate, which should not work. It prints one line for each run. STUCK means it did not finish in 12 minutes of game time.
 
 const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 0, 8)], ["hunt", "sodger", Vector3(2, 0, 3.2)], ["go", Vector3(0.4, 0, -2.5)],
 	["go", Vector3(-12, 0, -2.7)], ["go", Vector3(-20, 0, -4.2)], ["go", Vector3(-26, 0, -7)], ["use", "Open the chest", Vector3(-32, 0, -13.6)], ["go", Vector3(-26, 0, -7)], ["go", Vector3(-19, 0, -4)], ["go", Vector3(-13, 0, -2.7)],
@@ -12,7 +12,7 @@ const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 
 	["go", Vector3(0, 0, -86)], ["go", Vector3(1, 0, -97)], ["use", "Talk to Wenna", Vector3(3, 0, -101)], ["listen"], ["go", Vector3(0, 0, -103)], ["go", Vector3(0, 0, -108)], ["guardian"], ["wait"],
 	["go", Vector3(0, 0, -108)], ["go", Vector3(0, 0, -103)], ["go", Vector3(1.5, 0, -99)], ["use", "Talk to Wenna", Vector3(3, 0, -101)], ["go", Vector3(0, 0, -95)], ["go", Vector3(1.3, 0, -88)]]
 
-var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start"}
+var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start", "style": "fight"}
 var leg := 0
 var stuck := 0
 var turning := 0
@@ -48,17 +48,18 @@ func _run(number: int) -> void:
 		g.hero.position = Vector3(0, 0, -58)
 		while LEGS[leg][0] != "passed": leg += 1
 	var steps := 0
-	while (not g.over or g.falling) and steps < 60 * 720:
+	while (not g.over or g.falling) and steps < 60 * 720 and not (options.style == "run" and g.quest.passed):
 		g.step(1 / 60.0)
 		steps += 1
-	print("seed %d: %s after %d s, %d health and %d flasks left, %d damage taken, duel %s, ending %s, team %s, at %s" % [number, "WON" if g.won else ("LOST" if g.over else "STUCK"),
-		g.stats.time, g.hero.hp, g.hero.flasks, g.stats.hurt, g.duel, g.quest.ending, g.partner.team, g.hero.position.round()])
+	print("seed %d: %s after %d s, %d health and %d flasks left, %d damage taken, duel %s, ending %s, %d knocked out, level %d, team %s, at %s" % [number, "WON" if g.won or g.duel == "won" and options.style == "run" else ("LOST" if g.over else "STUCK"),
+		g.stats.time, g.hero.hp, g.hero.flasks, g.stats.hurt, g.duel, g.quest.ending, g.stats.beaten, g.partner.level(), g.partner.team, g.hero.position.round()])
 	g.queue_free()
 	await process_frame
 
 func _tap(g) -> bool: return int(g.clock * 60) % 30 == 0
 
 func _intent(g) -> Dictionary:
+	if options.style == "run" and g.duel != "on": return _run_past(g)
 	if g.in_fight(): return _fight(g)
 	var i: Dictionary = g._idle()
 	if leg >= LEGS.size(): return i
@@ -92,6 +93,17 @@ func _intent(g) -> Dictionary:
 				i.move = _steer(g, g.guardian.position)
 				i.attack = hero.position.distance_to(g.guardian.position) < 3.4
 	if next: leg += 1
+	return i
+
+## Straight along the path to Rook. It rolls when it is out of breath and never fights back.
+func _run_past(g) -> Dictionary:
+	var i: Dictionary = g._idle()
+	var z: float = g.hero.position.z - 4.0
+	var goal := Vector3(g.world.path_x(z), 0, z) if z > -56.0 else Vector3(1.1, 0, -58.4)
+	i.move = _steer(g, goal)
+	i.sprint = true
+	i.dodge = g.in_fight() and g.hero.stamina < 30.0 and g.hero.stamina > 14.0
+	i.use = g.usable() in ["Talk to Rook", "Go on", "Accept the duel"] and _tap(g)
 	return i
 
 func _calm(g, i: Dictionary) -> void:

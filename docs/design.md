@@ -27,11 +27,13 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Goal of the demo.** Cross the ruins, earn your way into the village, help with its spring, then light the beacon in the village square. The beacon's wheel needs the spring's water, and it only lights when nothing is chasing you.
 
-**Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack at once, and attacks that hit an area are marked on the ground first.
+**Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack at once (three on the plaza), and attacks that hit an area are marked on the ground first.
 
-**Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet, tall grass hides you while you sneak, and monsters give up if you get far enough away. Hitting one that has not seen you does 2.5 times the damage.
+**Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet and tall grass hides you while you sneak. Running is not a way through: monsters chase about as fast as you sprint, aim ahead of a runner, call others nearby, and only give up after a long chase or when you hide. Sprinting tires you twice as fast in a fight. Hitting one that has not seen you does 2.5 times the damage.
 
 **Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. A few kinds are harder: Lamperon and the guardian must be weaker first, and the ring fills more slowly. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
+
+**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (the heron is 5). A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
 
 **Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
 
@@ -137,7 +139,7 @@ Still wanted from it: encounters you can see and avoid, and a desktop game for k
 
 - **Scope.** The owner asked for smaller. Prefer polishing what is there over adding systems.
 - **Characters.** Faces and bodies come from free VRoid samples dressed by script, so other games can use the same base. A unique hero needs VRoid Studio or an artist.
-- **Balance.** The fights were tuned so that careless button mashing barely survives, dodging wins comfortably, and careful sneaking goes unseen. Keep that when changing numbers.
+- **Balance.** On 22 December the owner said enemies were too easy to run through, so the fights were made harder. With `check/play.gd`, a player who never dodges now loses before the plaza, one who dodges two attacks in three gets through on a first try about four times in ten, and sprinting to the gate always fails. Keep that when changing numbers.
 
 ## Parked: the grid combat
 

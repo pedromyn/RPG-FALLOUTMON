@@ -5,8 +5,8 @@ const Person := preload("res://showcase/person.gd")
 var game
 var body := Person.new()
 var species := "rook"
-var kind := {"name": "Rook", "type": "", "hp": 400.0}
-var hp := 400.0
+var kind := {"name": "Rook", "type": "", "hp": 560.0}
+var hp := 560.0
 var radius := 0.35
 var state := "calm"          # calm, chase, rush, wind, act, roll, drink, tired, stunned, faint
 var timer := 0.0
@@ -139,13 +139,13 @@ func tick(dt: float) -> void:
 				if timer < 0.20: game.fx.swing(body.blade(0.2), body.blade(1.1), Color("ffb0a0"))
 				if timer > 0.10 and count % 2 == 0:
 					count += 1
-					_land(aim, 1.55, 19.0)
+					_land(aim, 1.55, 24.0)
 				if timer > 0.42:
 					if count < 3 and far < 3.4:
 						count += 1
 						_face(hero.position, 60.0, dt)
 						_ready_swing()
-					else: _rest(0.95)
+					else: _rest(0.8)
 			else:
 				var t := clampf(timer / 0.38, 0.0, 1.0)
 				position = from.lerp(aim, t)
@@ -156,16 +156,16 @@ func tick(dt: float) -> void:
 					game.fx.puff(aim, Color("d9c79a"), 0.26, 8)
 					game.sound("attack_stone", -4.0)
 					game.shake(0.14)
-					_land(aim, 1.9, 28.0)
-					_rest(1.25)
+					_land(aim, 1.9, 36.0)
+					_rest(1.0)
 		"roll":
 			goal = forward() * lerpf(9.0, 2.0, clampf(timer / 0.5, 0.0, 1.0))
 			if timer > 0.52: _enter("chase")
 		"drink":
 			if timer > 1.0:
 				drinks -= 1
-				hp = minf(hp + 45.0, kind.hp)
-				game.fx.number(position + Vector3(0, 1.8, 0), "+45", Color("9ff5a8"))
+				hp = minf(hp + 70.0, kind.hp)
+				game.fx.number(position + Vector3(0, 1.8, 0), "+70", Color("9ff5a8"))
 				game.sound("heal", -8.0)
 				_enter("chase")
 		"tired":

@@ -9,7 +9,7 @@ const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation 
 
 ## Which parts belong to which weapon and outfit; everything else is always worn.
 const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "maul_head", "maul_band", "maul_grip"], "axe": ["axe_sign", "axe_ink", "axe_grip"]}
-const PLATES := ["chest", "chest_paint", "pads", "tassets", "bolts"]
+const PLATES := ["chest", "chest_rim", "chest_paint", "pads", "pads_rim", "tassets", "tassets_rim", "bolts"]
 ## Villagers: hair, the shade of the hair, brows, size.
 const VILLAGERS := {"olla": ["b5673c", Color(0.62, 0.44, 0.52), "7a4028", 1.14], "tamsin": ["f08a4a", Color(0.64, 0.42, 0.52), "8a4a2a", 1.0], "wenna": ["d6e0f2", Color(0.56, 0.60, 0.82), "7f8bb0", 1.0]}
 const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66}
@@ -134,7 +134,7 @@ func _materials() -> Dictionary:
 			"skirt": c.call("35304e", dark, {"cloth": 0.10}), "skirt_trim": c.call("f2c063", Color(0.62, 0.50, 0.60), {"cloth": 0.10}, false), "shoulder": c.call("5b6078", steel, {"gloss": 0.6}), "shoulder_edge": gold,
 			"vambrace": c.call("5b6078", steel, {"gloss": 0.6}), "bands": gold, "greave_l": c.call("5b6078", steel, {"gloss": 0.6}), "greave_r": c.call("5b6078", steel, {"gloss": 0.6}),
 			"clasp": gold, "belt": c.call("3a2830"), "buckle": gold, "boot_l": c.call("3d2c38"), "boot_r": c.call("3d2c38"),
-			"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": c.call("d8a640", steel, {"gloss": 0.7})})
+			"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": gold, "chest_rim": gold, "pads_rim": gold, "tassets_rim": gold})
 		return looks
 	if VILLAGERS.has(who):
 		var brick := Color(0.60, 0.40, 0.52)
