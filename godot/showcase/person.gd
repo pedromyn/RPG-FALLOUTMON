@@ -14,6 +14,8 @@ const PLATES := ["chest", "chest_rim", "chest_paint", "pads", "pads_rim", "tasse
 const VILLAGERS := {"olla": ["b5673c", Color(0.62, 0.44, 0.52), "7a4028", 1.14], "tamsin": ["f08a4a", Color(0.64, 0.42, 0.52), "8a4a2a", 1.0], "wenna": ["d6e0f2", Color(0.56, 0.60, 0.82), "7f8bb0", 1.0]}
 ## Soldiers: the tool they carry and their size. They stand in the hero's body, hidden from head to foot.
 const SOLDIERS := {"conductor": ["punch", 1.04], "postman": ["stamp", 0.98], "guard": ["sign", 1.10]}
+## The masked raiders of the wild, each dressed as the monster they love: weapon, size, then the colours of gloves, sleeves, trousers and shoes.
+const RAIDERS := {"stag": ["meter", 1.09, "d8b48a", "4a3560", "3a2c50", "6a3f2c"], "peacock": ["brolly", 1.0, "f2b83c", "2f6f9c", "31406c", "e0503c"], "moth": ["beater", 0.93, "ff5fae", "3a2a5c", "2c2346", "34e0e8"]}
 const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66}
 
 @export var who := "hero"
@@ -35,13 +37,15 @@ var hips_rest: Vector3
 var hair: Array = []
 
 func _ready() -> void:
-	var body: Node3D = load(DIR + ("hero" if SOLDIERS.has(who) else who) + "_body.glb").instantiate()
+	var body: Node3D = load(DIR + ("hero" if SOLDIERS.has(who) or RAIDERS.has(who) else who) + "_body.glb").instantiate()
 	add_child(body)
 	body.rotation.y = PI  # face +Z, like the monsters
 	var local: bool = VILLAGERS.has(who)
 	if local: body.scale = Vector3.ONE * VILLAGERS[who][3]
-	var soldier: bool = SOLDIERS.has(who)
-	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
+	var raider: bool = RAIDERS.has(who)
+	var kit: Array = RAIDERS.get(who, SOLDIERS.get(who, []))
+	var soldier: bool = not kit.is_empty()              # in sculpted clothes from head to foot
+	if soldier: body.scale = Vector3.ONE * kit[1]
 	hero = body.find_child("Skeleton3D", true, false)
 	var skin := Color(1, 0.97, 0.95)
 	var skin_shade := Color(0.80, 0.56, 0.55)
@@ -54,6 +58,9 @@ func _ready() -> void:
 			var ink := true
 			if soldier:
 				var cover: Array = [Color("3b2e30"), Color(0.50, 0.44, 0.62)] if "Body" in n else [Color("292524"), Color(0.46, 0.44, 0.72)] if "Tops" in n else [Color("2b2829"), Color(0.46, 0.44, 0.70)] if "Bottoms" in n else [Color("1f1a22"), Color(0.50, 0.44, 0.66)] if "Shoes" in n else []
+				if raider and cover:
+					var c := Color(kit[2] if "Body" in n else kit[3] if "Tops" in n else kit[4] if "Bottoms" in n else kit[5])
+					cover = [c, Color(0.52, 0.46, 0.70).lerp(c, 0.12)]
 				m.set_surface_override_material(s, Looks.toon({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
 				continue
 			if local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
@@ -80,12 +87,12 @@ func _ready() -> void:
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear"] if local else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear", "raider_tools" if raider else "soldier_tools"] if soldier else [who + "_gear"] if local else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
 				var n: String = m.mesh.surface_get_material(s).resource_name
-				if soldier and file == "soldier_tools" and n.get_slice("_", 0) != SOLDIERS[who][0]:
+				if soldier and file.ends_with("_tools") and n.get_slice("_", 0) != kit[0]:
 					m.set_surface_override_material(s, nothing)
 					continue
 				parts.append([m, s, n, looks[n]])
@@ -149,6 +156,28 @@ func _materials() -> Dictionary:
 			"vambrace": c.call("5b6078", steel, {"gloss": 0.6}), "bands": gold, "greave_l": c.call("5b6078", steel, {"gloss": 0.6}), "greave_r": c.call("5b6078", steel, {"gloss": 0.6}),
 			"clasp": gold, "belt": c.call("3a2830"), "buckle": gold, "boot_l": c.call("3d2c38"), "boot_r": c.call("3d2c38"),
 			"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": gold, "chest_rim": gold, "pads_rim": gold, "tassets_rim": gold})
+		return looks
+	if RAIDERS.has(who):
+		var dusk := Color(0.56, 0.46, 0.72)
+		var ember := Color(0.62, 0.42, 0.56)
+		var white: ShaderMaterial = c.call("fff6e4", Color(0.70, 0.66, 0.84))
+		var ink: ShaderMaterial = c.call("2c2436", dusk, {}, false)
+		var gold: ShaderMaterial = c.call("e9b44c", Color(0.62, 0.46, 0.50), {"gloss": 0.6})
+		var iron: ShaderMaterial = c.call("6a7288", steel, {"gloss": 0.6})
+		var brown: ShaderMaterial = c.call("8a5230", dusk)
+		var flat := func(t: String) -> ShaderMaterial: return c.call(t, dusk, {}, false)
+		var lit := func(t: String, power := 1.2) -> ShaderMaterial: return Looks.shader("glow.gdshader", {"tint": Color(t), "power": power})
+		looks = {"meter": c.call("8f98ac", steel, {"gloss": 0.5}), "meter_pole": iron, "meter_glass": c.call("bfe0e0", steel, {"gloss": 1.0}, false), "meter_red": flat.call("e0402f"), "meter_lump": c.call("b8aca4", dusk), "meter_tape": c.call("d8432f", ember),
+			"brolly": c.call("22a89a", dusk), "brolly_stripe": flat.call("ffd86a"), "brolly_iron": iron, "brolly_hook": brown, "beater": c.call("d8a05a", dusk), "beater_tie": c.call("ff4fa8", ember)}
+		match who:
+			"stag": looks.merge({"jacket": c.call("4a3560", dusk), "rib": c.call("6a4a80", dusk), "h_hood": c.call("35284a", dusk), "h_sign": white, "h_red": c.call("d8382c", ember, {"gloss": 0.3}, false), "h_rim": iron, "h_eye": lit.call("ffae2e", 1.25), "h_lid": c.call("35284a", dusk), "h_nose": c.call("2c2436", dusk, {"gloss": 0.8}), "h_ink": ink, "h_ear": brown, "h_ear2": c.call("f0a0a0", ember, {}, false),
+				"h_pipe": c.call("d07a48", ember, {"gloss": 0.7}), "h_joint": gold, "h_bulb": lit.call("ffe08a", 1.3), "h_string": ink, "h_key": gold, "b_cape": c.call("b0263c", Color(0.54, 0.36, 0.56)), "b_gold": gold, "b_rope": gold, "patch": c.call("3f8f86", dusk), "stitch": flat.call("fff0cf"), "belt": brown, "buckle": gold, "boot_l": brown, "boot_r": brown, "boot_l_gold": gold, "boot_r_gold": gold})
+			"peacock": looks.merge({"jacket": c.call("2f6f9c", dusk), "rib": c.call("24507c", dusk), "h_hood": c.call("24507c", dusk), "h_dome": c.call("4f8fc0", steel, {"gloss": 0.8}), "h_beak": c.call("ff7a2e", ember), "h_band": flat.call("fff6e4"), "h_eye": c.call("ffd84a", ember, {"gloss": 0.4}, false), "h_ring": iron, "h_pupil": ink, "h_brow": c.call("24304e", dusk), "h_lamp": iron, "h_fire": lit.call("ffd86a", 1.3), "h_scarf": c.call("e8506a", ember),
+				"b_fan0": c.call("ff6f8c", ember), "b_fan1": c.call("ffc04a", ember), "b_fan2": c.call("2fc0a8", dusk), "b_chevron": flat.call("fff0cf"), "b_rib": iron, "b_disc": c.call("d8e4f4", Color(0.74, 0.64, 0.92), {"gloss": 1.0}, false), "b_shine": flat.call("c8a0f0"), "bib": white, "l_kilt": c.call("e8506a", ember), "l_bit0": flat.call("ffc04a"), "l_bit1": flat.call("2fc0a8"), "belt": brown, "stripe": flat.call("ffc04a"),
+				"boot_l": c.call("ffc04a", ember), "boot_r": c.call("2fc0a8", dusk), "boot_l_stripe": flat.call("e8506a"), "boot_r_stripe": flat.call("fff0cf")})
+			"moth": looks.merge({"jacket": c.call("3a2a5c", dusk), "rib": c.call("ff4fa8", ember), "h_hood": c.call("2c2346", dusk), "h_shell": c.call("4a2f78", dusk, {"gloss": 0.7}), "h_wrap": c.call("8a6ab0", dusk), "h_rim": c.call("241c38", dusk, {"gloss": 0.6}), "h_glass": lit.call("ff4fa8", 1.05), "h_pupil": ink, "h_glint": lit.call("ffffff", 1.1), "h_stick": flat.call("ffe04a"), "h_curl": lit.call("ff4fc0", 1.15), "b_boa": c.call("9a5fd0", dusk),
+				"b_wing": c.call("2c2150", dusk), "b_edge": lit.call("2ce8f0", 1.1), "b_ink": lit.call("ff4fa8", 1.0), "b_dots": lit.call("ffe04a", 1.0), "b_bone": brown, "b_pack": c.call("d8a05a", dusk), "l_tutu": c.call("5a3a90", dusk), "l_line": flat.call("2ce8f0"), "belt": c.call("ffe04a", ember), "stripe": flat.call("2ce8f0"), "p_cable": c.call("241c38", dusk), "p_plug": white,
+				"boot_l": c.call("4a2f78", dusk), "boot_r": c.call("4a2f78", dusk), "boot_l_stripe": flat.call("ff4fa8"), "boot_r_stripe": flat.call("ffe04a")})
 		return looks
 	if SOLDIERS.has(who):
 		var night := Color(0.46, 0.44, 0.72)
