@@ -143,6 +143,7 @@ func _explorer() -> void:
 	for b in hero.get_bone_count():
 		if "HairJoint" in hero.get_bone_name(b): hair.append(b)
 	play(0)
+	player.advance(1.0)  # skip the blend out of the T-pose
 
 func play(i: int) -> void:
 	player.play(MOVES[i], 0.25)
