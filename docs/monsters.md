@@ -34,6 +34,14 @@ Older kinds and a few of these also live along the road to the sea, placed in th
 
 Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are Claude's picks, open to change in play. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
 
+## Mountain railway town (not built yet)
+
+| Monster | Type | Attack in the wild |
+| --- | --- | --- |
+| Ramophone, a ram whose horns are the bells of a gramophone, with a record on its chest | Volt | Two waves of sound, left and right horn in turn; up close it butts you with its head |
+
+The owner's word on its look (22 December 2026): "kind of decent", the only one kept of that batch. Name, type and attack are Claude's picks. The owner paused new characters the same day, and wants no more folklore in new designs.
+
 ## Ruined kinds
 
 Ruined Sodger, Cobblekit and Lamperon (`sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined`) can be caught and have another type than the healthy ones. The soldiers make them (owner, 22 December 2026). They stand at the soldiers' camp and guard the two posts that hold Pharnacle, and fight like the healthy ones.
