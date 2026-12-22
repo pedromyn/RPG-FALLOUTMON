@@ -28,6 +28,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
+| `seatown.glb` (the drowned seaside town) | Made for this project by `tools/sculpt/seatown.py` | Project |
 | `AnimationLibrary_Godot_Standard.*` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) by Quaternius | CC0 |
 
 The sculpting scripts need Python with `numpy` and `pillow`; the village the villagers, the seaside monsters and the ruined monsters also need `fast-simplification`.
