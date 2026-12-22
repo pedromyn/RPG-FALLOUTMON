@@ -70,7 +70,7 @@ func _intent(g) -> Dictionary:
 			i.move = _steer(g, l[1])
 			next = hero.position.distance_to(l[1]) < 1.3
 		"hunt":
-			var prey = g.wilds.filter(func(w): return w.alive() and not w.trainer and w.species == l[1] and w.position.distance_to(l[2]) < 14.0)
+			var prey = g.wilds.filter(func(w): return w != g.rival and w.species == l[1] and not w.trainer and w.alive() and w.position.distance_to(l[2]) < 14.0)
 			next = prey.is_empty() or g.partner.has(l[1])
 			if not next: i.move = _steer(g, prey[0].position)
 		"use":
@@ -117,8 +117,8 @@ func _steer(g, place: Vector3) -> Vector3:
 		stuck = 0
 	if stuck > 40:
 		stuck = 0
-		turning = 35
-		way = d.rotated(Vector3.UP, [1.5, -1.5].pick_random())
+		turning = randi_range(20, 110)
+		way = d.rotated(Vector3.UP, randf_range(-2.2, 2.2))
 		return way
 	for a in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
 		var e := d.rotated(Vector3.UP, a)
@@ -153,7 +153,7 @@ func _fight(g) -> Dictionary:
 	var best := 99.0
 	for w in g.wilds:
 		var d: float = w.position.distance_to(hero.position)
-		if w.fighting() and d < best and not (w.trainer and w != g.rival and g.rival.alive()):
+		if w.fighting() and d < best and not (w != g.rival and w.trainer and g.rival.alive()):
 			best = d
 			target = w
 	if target == null: return i
