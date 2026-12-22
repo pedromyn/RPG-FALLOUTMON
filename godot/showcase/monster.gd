@@ -183,6 +183,38 @@ func _materials() -> Dictionary:
 				"box": red, "top": red, "base": _c("2c2a3e", Color(0.54, 0.50, 0.72), {"gloss": 0.5}, 1.3), "lip": _c("ffce5a", Color(0.74, 0.54, 0.48), {"gloss": 0.9}, 0.9), "dark": _c("2a1622", Color(0.6, 0.5, 0.7), {"rim": 0.0}, 0.0), "swirl": _c("fff3dc", Color(0.72, 0.64, 0.80), {"rim": 0.0}, 0.0),
 				"paper": _c("fffaf0", Color(0.72, 0.70, 0.86), {"rim": 0.0}, 1.1), "fold": _c("b9a894", Color(0.72, 0.66, 0.80), {"rim": 0.0}, 0.0), "heart": _c("e8405a", Color(0.66, 0.42, 0.60), {"rim": 0.0}, 0.0), "hat": _c("2f5aa0", Color(0.46, 0.46, 0.74), {}, 1.5), "visor": _c("22345e", Color(0.50, 0.48, 0.72), {"gloss": 0.7}, 1.1), "badge": _c("ffce5a", Color(0.74, 0.54, 0.48), {"gloss": 0.9}, 0.6),
 				"bag": leather, "flap": _c("b87542", Color(0.62, 0.48, 0.56), {}, 1.1), "strap": leather, "buckle": _c("ffce5a", Color(0.74, 0.54, 0.48), {"gloss": 0.9}, 0.6), "parcel": _c("d2a266", Color(0.64, 0.52, 0.62), {"rim": 0.1}, 1.5), "string": _c("4a7ac0", Color(0.5, 0.5, 0.76), {}, 0.7)}
+		"boitawake":
+			var fire := Looks.shader("blaze.gdshader")
+			var hide := _c("4a2350", Color(0.52, 0.36, 0.62), {"gloss": 0.5, "rim": 0.5}, 1.9)
+			return {
+				"hide": Looks.shader("glass.gdshader", {"tint": Color(0.80, 0.22, 0.30, 0.42), "ink": Color("3a1838"), "shine": 0.8}), "hood": hide, "lid": hide, "belly": _c("ff9a4a", Color(0.76, 0.46, 0.52), {"rim": 0.0}, 0.0), "muzzle": _c("f3b56e", Color(0.72, 0.48, 0.56), {"rim": 0.0}, 0.0), "smile": _c("2a1026", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "nostril": _c("2a1026", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "fang": _c("fff8e6", Color(0.72, 0.66, 0.80), {}, 0.9), "horn": _c("f0dcb4", Color(0.66, 0.54, 0.64), {"gloss": 0.5}, 1.2),
+				"cap": _c("3f7fc4", Color(0.46, 0.48, 0.74), {}, 1.6), "capstripe": _c("fff2dc", Color(0.68, 0.62, 0.78), {"rim": 0.0}, 0.0), "cuff": _c("fff6ea", Color(0.70, 0.66, 0.82), {}, 1.4), "blaze": fire, "blaze_b": fire, "blaze_c": fire, "blaze_d": fire,
+				"orb": _c("fffaf0", Color(0.80, 0.70, 0.80), {"gloss": 0.9, "rim": 0.0}, 0.8), "iris_a": _c("2fb8c8", Color(0.5, 0.6, 0.8), {"gloss": 1.0, "rim": 0.0}, 0.0), "iris_b": _c("8fd048", Color(0.5, 0.66, 0.6), {"gloss": 1.0, "rim": 0.0}, 0.0), "iris_c": _c("ffc23c", Color(0.76, 0.56, 0.46), {"gloss": 1.0, "rim": 0.0}, 0.0), "pupil": _c("1c1020", Color(0.5, 0.4, 0.6), {"gloss": 1.0, "rim": 0.0}, 0.0),
+				"pillow": _c("f7eee4", Color(0.68, 0.64, 0.82), {}, 1.8), "patch": _c("8fb4e0", Color(0.56, 0.58, 0.80), {"rim": 0.0}, 0.0), "piping": _c("3f7fc4", Color(0.46, 0.48, 0.74), {}, 1.0), "tassel": _c("ffc94a", Color(0.78, 0.56, 0.44), {}, 1.0)}
+		"umisento":
+			var sea := _c("4cc4e0", Color(0.48, 0.62, 0.84), {"gloss": 0.7}, 1.4)
+			var spray := _c("f4feff", Color(0.70, 0.80, 0.92), {"rim": 0.2}, 0.8)
+			var wood := _c("d9a066", Color(0.64, 0.48, 0.58), {}, 1.5)
+			var brass := _c("e3a640", Color(0.62, 0.44, 0.50), {"gloss": 0.9}, 0.9)
+			var star := Looks.shader("glow.gdshader", {"tint": Color("8ff0ff")})
+			glowing = [star]
+			return {
+				"hide": _c("222a5c", Color(0.44, 0.38, 0.66), {"gloss": 0.15, "rim": 0.7}, 2.2), "star": star, "brow": star, "smile": star, "coat": _c("2f9c94", Color(0.44, 0.50, 0.72), {}, 1.8), "wave": _c("f4fbf4", Color(0.68, 0.72, 0.86), {"rim": 0.0}, 0.0), "lapel": _c("fbf5e6", Color(0.68, 0.64, 0.80), {}, 1.2), "bead": Looks.shader("glass.gdshader", {"tint": Color(0.52, 0.95, 0.70, 0.62), "ink": Color("1f5a4a")}), "net": _c("d8b27a", Color(0.66, 0.54, 0.62), {}, 0.0),
+				"towel": _c("fffaf2", Color(0.70, 0.68, 0.86), {}, 1.5), "towel_b": _c("f0708c", Color(0.70, 0.48, 0.66), {"rim": 0.0}, 0.0), "curtain": _c("e0483c", Color(0.60, 0.38, 0.54), {}, 1.3), "rod": wood, "sign": _c("fff6e4", Color(0.72, 0.64, 0.76), {"rim": 0.0}, 0.0), "cup": wood, "hoop": brass, "handle": wood, "stream": sea, "gush": spray, "drop": sea,
+				"tub": wood, "band": brass, "bath": sea, "foam": spray, "hull": _c("d8433c", Color(0.58, 0.38, 0.54), {}, 1.0), "mast": _c("6a4030", Color(0.58, 0.44, 0.56), {}, 0.6), "sail": _c("fff8ea", Color(0.70, 0.66, 0.82), {}, 0.9), "pool": sea, "lace": spray}
+		"shenmira":
+			var hair := _c("4b3a86", Color(0.48, 0.42, 0.72), {"gloss": 0.7, "rim": 0.5}, 1.5)
+			var silk := _c("f7c6dc", Color(0.68, 0.56, 0.80), {}, 1.5)
+			var gold := _c("ffc94a", Color(0.78, 0.56, 0.44), {"gloss": 0.9}, 0.8)
+			var nacre := _c("fff4f2", Color(0.72, 0.68, 0.90), {"gloss": 1.0, "rim": 0.5}, 0.9)
+			var skin := _c("d6ecf2", Color(0.66, 0.66, 0.88), {"rim": 0.3}, 1.2)
+			var peep := Looks.shader("glow.gdshader", {"tint": Color("5ad0ff")})
+			glowing = [peep]
+			return {
+				"shell": _c("3f8f98", Color(0.44, 0.48, 0.74), {"gloss": 0.4}, 2.2), "stripe": _c("8fd4c4", Color(0.50, 0.60, 0.80), {"rim": 0.0}, 0.0), "fan": _c("3f8f98", Color(0.44, 0.48, 0.74), {"gloss": 0.4}, 2.2), "arc": _c("8fd4c4", Color(0.50, 0.60, 0.80), {"rim": 0.0}, 0.0), "nacre": _c("ffd2dc", Color(0.74, 0.62, 0.86), {"gloss": 0.6, "rim": 0.5}, 0.0), "sheen": _c("ffeee6", Color(0.80, 0.72, 0.92), {"gloss": 0.8, "rim": 0.0}, 0.0), "hinge": _c("2c6470", Color(0.44, 0.44, 0.70), {}, 1.6),
+				"frill": _c("f08aa6", Color(0.68, 0.46, 0.70), {"gloss": 0.5}, 1.3), "peep": peep, "robe": _c("6b4fb0", Color(0.50, 0.44, 0.76), {}, 1.5), "sash": _c("ff8a70", Color(0.72, 0.46, 0.60), {}, 1.0), "knot": _c("ff8a70", Color(0.72, 0.46, 0.60), {}, 1.0), "lapel": silk, "skin": skin, "hand": skin, "hair": hair, "fringe": hair, "loop": hair, "tie": _c("ff8a70", Color(0.72, 0.46, 0.60), {}, 0.9), "horn": _c("ff7a5c", Color(0.72, 0.44, 0.56), {"gloss": 0.5}, 0.9), "finear": _c("ff9a86", Color(0.72, 0.48, 0.64), {}, 1.0), "tail": _c("5cb8b0", Color(0.46, 0.52, 0.78), {"gloss": 0.5}, 1.6), "ring": _c("c8f0dc", Color(0.56, 0.64, 0.82), {"rim": 0.0}, 0.0), "ridge": _c("ff7a5c", Color(0.72, 0.44, 0.56), {}, 1.0), "plume": _c("ff7a5c", Color(0.72, 0.44, 0.56), {}, 1.1), "mark": _c("e8433c", Color(0.7, 0.4, 0.5), {"rim": 0.0}, 0.0), "earring": nacre,
+				"sleeve": silk, "hem": _c("6b4fb0", Color(0.50, 0.44, 0.76), {"rim": 0.0}, 0.0), "pearl": nacre, "stand": gold, "pipe": _c("7a3a34", Color(0.58, 0.42, 0.56), {"gloss": 0.7}, 0.8), "metal": gold, "mist": _c("f2f4ff", Color(0.76, 0.76, 0.94), {"rim": 0.5}, 1.3), "bead": nacre,
+				"house_a": _c("ffd98a", Color(0.78, 0.64, 0.72), {}, 0.8), "house_b": _c("8fd0f0", Color(0.62, 0.68, 0.88), {}, 0.8), "house_c": _c("fff4dc", Color(0.76, 0.70, 0.84), {}, 0.8), "roof": _c("f0703c", Color(0.70, 0.46, 0.58), {}, 0.8), "window": _c("35548a", Color(0.5, 0.5, 0.7), {"rim": 0.0}, 0.0)}
 		"flukejaw":
 			var blood := Looks.shader("glow.gdshader", {"tint": Color("ff2a3a")})
 			glowing = [blood]
@@ -220,7 +252,7 @@ func _ready() -> void:
 			m.set_surface_override_material(s, looks[part])
 			if part in ["water", "falls"] and species == "basinback": wet.append([m, s, looks[part]])
 	flow(false)
-	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 1.45, 0.30), 1.6], "pharnacle": [Color("ffd98a"), Vector3(-0.94, 0.64, 2.05), 1.6], "delfang": [Color("5fc0ff"), Vector3(0, 1.10, -0.45), 1.8], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.46, 0.50), 0.45],
+	var lamps := {"boitawake": [Color("ff9440"), Vector3(0, 1.0, 0.5), 1.2], "kilnip": [Color("ff9440"), Vector3(0, 1.45, 0.30), 1.6], "pharnacle": [Color("ffd98a"), Vector3(-0.94, 0.64, 2.05), 1.6], "delfang": [Color("5fc0ff"), Vector3(0, 1.10, -0.45), 1.8], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.46, 0.50), 0.45],
 		"lamperon_ruined": [Color("ff4030"), Vector3(0, 1.93, 0.55), 0.9], "sodger_ruined": [Color("58f0e0"), Vector3(0, 0.80, 0.55), 0.6], "cobblekit_ruined": [Color("b070ff"), Vector3(0.30, 1.0, 0.25), 0.7]}
 	if lamps.has(species):
 		light = OmniLight3D.new()
@@ -379,6 +411,32 @@ func animate(dt: float) -> void:
 			_bone("tail_1", Vector3(0, 0.14 * sin(t * 1.2), 0))
 			_bone("pack", Vector3(0.02 * b, 0, -0.04 * sin(t * 1.3 - 0.5)))
 			sway *= 0.4
+		"boitawake":
+			q *= 0.5
+			var tired := maxf(0.0, sin(t * 0.55))                       # nods off, then jerks awake
+			nod = Vector3(0.05 * b + 0.22 * tired * tired, 0.12 * sin(t * 0.6), 0.06 * sin(t * 1.0))
+			_bone("neck", Vector3(0.03 * sin(t * 1.1), 0, 0.06 * sin(t * 0.9)))
+			_bone("nightcap", Vector3(0.05 * sin(t * 1.6), 0, 0.08 * sin(t * 1.3)))
+			_bone("tail_1", Vector3(0.06 * sin(t * 1.4), 0.12 * sin(t * 1.9), 0))
+			sway *= 0.4
+		"umisento":
+			q *= 0.7
+			nod = Vector3(0.02 * b, 0.10 * sin(t * 0.5), 0.04 * sin(t * 0.8))
+			_bone("arm_a", Vector3(0.03 * sin(t * 1.2) - 0.7 * wind + 0.9 * strike, 0, 0))
+			_bone("arm_b", Vector3(0.02 * sin(t * 1.0), 0, 0.02 * b))
+			_bone("ship", Vector3(0.10 * sin(t * 2.0), 0.2 * sin(t * 0.6), 0.12 * sin(t * 1.6)), Vector3.ONE, Vector3(0, 0.008 * sin(t * 2.2), 0))
+			sway *= 0.3
+			arms = 0.0
+		"shenmira":
+			q *= 0.35
+			h *= 0.4
+			nod = Vector3(0.03 * b, 0.12 * sin(t * 0.6), 0.06 * sin(t * 0.9))
+			_bone("canopy", Vector3(0.02 * sin(t * 1.1) + 0.35 * wind - 0.15 * strike + (0.8 if asleep else 0.0), 0, 0))
+			_bone("mirage", Vector3(0, 0.10 * sin(t * 0.7), 0), Vector3.ONE * (1.0 + 0.03 * sin(t * 1.5)), Vector3(0, 0.03 * sin(t * 1.1), 0))
+			_bone("pearl", Vector3.ZERO, Vector3.ONE, Vector3(0, 0.02 + 0.015 * sin(t * 1.8), 0))
+			_bone("tress", Vector3(0.03 * sin(t * 1.2), 0, 0.04 * sin(t * 0.9)))
+			_pair("loop", Vector3(0, 0, 0.05 * sin(t * 1.7)))
+			sway *= 0.3
 		"flukejaw":
 			h = 0.05 * sin(t * 1.6) + h
 			q *= 0.3
