@@ -32,15 +32,17 @@ In the game since 22 December 2026. Places are set in `game.gd`, in the coordina
 
 Older kinds and a few of these also live along the road to the sea, placed in the coordinates of `godot/showcase/tideline.gd`, and along the way up to the mountains, in those of `godot/showcase/uphill.gd`.
 
-Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are Claude's picks, open to change in play. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
+Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are Claude's picks, open to change in play. The owner wants no more folklore in new designs (22 December 2026): they go back to animals grown together with something people left behind.
 
-## Mountain railway town (not built yet)
+## Mountain railway town
+
+The town is not built yet. Until then Ramophone stands under the maples before the tunnel, at the top of the way up.
 
 | Monster | Type | Attack in the wild |
 | --- | --- | --- |
 | Ramophone, a ram whose horns are the bells of a gramophone, with a record on its chest | Volt | Two waves of sound, left and right horn in turn; up close it butts you with its head |
 
-The owner's word on its look (22 December 2026): "kind of decent", the only one kept of that batch. Name, type and attack are Claude's picks. The owner paused new characters the same day, and wants no more folklore in new designs.
+The owner's word on its look (22 December 2026): "kind of decent", the only one kept of that batch. Name, type and attack are Claude's picks. The owner paused new characters the same day.
 
 ## Ruined kinds
 

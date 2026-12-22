@@ -88,7 +88,7 @@ Things that already went wrong once:
 ## Rules for content
 
 - New characters, monsters and places need the owner's yes **before** they go into the game. Show pictures first.
-- A new monster comes from folklore, the less known the better, and gets a twist of its own such as a job or a problem (owner, 22 December 2026). The older ones are animals grown together with something people left behind. See `docs/monsters.md`.
+- A new monster is an animal grown together with something people left behind, not a creature from folklore (owner, 22 December 2026). The owner has paused new monsters for now. See `docs/monsters.md`.
 - Everything is original. Do not copy characters, names or assets from Pokémon, Fallout or other games.
 - Record the source and licence of every outside asset in `godot/showcase/README.md`, or beside the file for audio.
 - Models in `godot/showcase/` are generated. Change the script in `tools/sculpt/`, not the `.glb`.
