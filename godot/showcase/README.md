@@ -25,6 +25,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `olla_gear.glb`, `tamsin_gear.glb`, `wenna_gear.glb` | Made for this project by `tools/sculpt/villagers.py` | Project |
 | `hall.glb`, `houses.glb`, `things.glb` (the village) | Made for this project by `tools/sculpt/village.py` | Project |
 | `village_more.glb` (what surrounds the village) | Made for this project by `tools/sculpt/village_more.py` | Project |
+| `tideline.glb` (the way to the seaside) | Made for this project by `tools/sculpt/tideline.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
