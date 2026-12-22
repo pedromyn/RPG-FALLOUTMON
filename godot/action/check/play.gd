@@ -1,6 +1,6 @@
 extends SceneTree
 ## A scripted player that plays the whole game, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|sea] [sea=freed|beaten] [style=fight|run]
+##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|sea|hill] [sea=freed|beaten] [style=fight|run]
 ## skill is how often it dodges. style=run sprints past everything to the gate, which should not work. It prints one line for each run. STUCK means it got no further for 4 minutes of game time.
 
 const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 0, 8)], ["hunt", "sodger", Vector3(2, 0, 3.2)], ["go", Vector3(0.4, 0, -2.5)],
@@ -18,6 +18,11 @@ const FREE := [["sneak", Vector3(9, 0, -404.6)], ["sneak", Vector3(6.6, 0, -405.
 const FIGHT := [["crab", Vector3(12, 0, -403.4)]]
 const BACK := [["go", Vector3(11.8, 0, -398)], ["go", Vector3(10.6, 0, -382.5)], ["go", Vector3(8.5, 0, -370)], ["go", Vector3(8.5, 0, -356)], ["go", Vector3(8.5, 0, -340)], ["use", "Talk to Rook", Vector3(12.6, 0, -328.4)], ["listen"], ["rest"]]
 
+## Only the way up, from the soldiers' camp to the tunnel, in the coordinates of its layout.
+const UP := [Vector2(1, 28), Vector2(2, 10), Vector2(8, -6), Vector2(1, -17), Vector2(-7, -27), Vector2(5, -38), Vector2(14, -48), Vector2(4, -60), Vector2(-4, -71), Vector2(5, -83), Vector2(8, -96), Vector2(6, -110), Vector2(4, -121), Vector2(1, -129)]
+
+static func _up(p: Vector2) -> Array: return ["go", Vector3(116.5 - p.y, 0, p.x - 382.0)]
+
 var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start", "style": "fight", "sea": ""}
 var legs := []
 var leg := 0
@@ -31,6 +36,7 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args(): options[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	if options.sea == "": options.sea = "freed" if options.ending == "calmed" else "beaten"
 	legs = LEGS + (FREE if options.sea == "freed" else FIGHT) + BACK
+	if options.from == "hill": legs = legs.slice(0, legs.find(["shore"]) + 1) + UP.slice(0, 6).map(_up) + [["use", "Rest at the camp", Vector3(156.6, 8.8, -373.0)]] + UP.slice(6).map(_up) + [["top"]]
 	for i in int(options.runs): await _run(int(options.seed) + i)
 	quit()
 
@@ -47,7 +53,7 @@ func _run(number: int) -> void:
 	g.set_process(false)
 	g.bot = _intent
 	g.begin()
-	if options.from in ["gate", "sea"]:
+	if options.from in ["gate", "sea", "hill"]:
 		for s in ["bottlenewt", "cobblekit"]: g.partner.join(s, 80.0)
 		g.partner.xp["kilnip"] = 250.0
 		g.give("plates")
@@ -56,7 +62,7 @@ func _run(number: int) -> void:
 		g._let_in()
 		g.hero.position = Vector3(0, 0, -58)
 		while legs[leg][0] != "passed": leg += 1
-	if options.from == "sea":
+	if options.from in ["sea", "hill"]:
 		for s in ["parcoil", "candelhart"]: g.partner.join(s, 250.0)
 		g.partner.xp["kilnip"] = 420.0
 		g.quest.step = "thanked"
@@ -66,9 +72,10 @@ func _run(number: int) -> void:
 		g.hero.flasks = 4
 		g.hero.position = Vector3(0, 0, -106)
 		while legs[leg][0] != "shore": leg += 1
+		if options.from == "hill": g.hero.position = Vector3(86, 0, -381)
 	var steps := 0
 	var since := [leg, 0.0]
-	while (not g.over or g.falling) and steps < 60 * 1200 and not (options.style == "run" and g.quest.passed):
+	while (not g.over or g.falling) and not (g.won and options.from == "hill") and steps < 60 * 1200 and not (options.style == "run" and g.quest.passed):
 		g.step(1 / 60.0)
 		steps += 1
 		if since[0] != leg: since = [leg, g.stats.time]
@@ -91,8 +98,9 @@ func _intent(g) -> Dictionary:
 	match l[0]:
 		"go":
 			i.move = _steer(g, l[1])
-			next = hero.position.distance_to(l[1]) < 1.3
+			next = Vector2(hero.position.x, hero.position.z).distance_to(Vector2(l[1].x, l[1].z)) < 1.3
 		"shore": next = true
+		"top": g.won = true
 		"sneak":
 			i.crouch = not hero.crouched and hero.state == "move" and int(g.clock * 60) % 20 == 0
 			i.move = _steer(g, l[1])

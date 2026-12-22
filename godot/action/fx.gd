@@ -2,6 +2,7 @@ extends Node3D
 ## Short-lived effects: ground warnings, sparks, puffs, numbers, shots and the blade's trail.
 
 const Looks := preload("res://showcase/looks.gd")
+var world                    # to lay marks on a slope
 var live: Array = []          # {node, age, life, step}
 var trail := MeshInstance3D.new()
 var cord := MeshInstance3D.new()
@@ -97,7 +98,18 @@ func warn(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := C
 		m.mesh.size = Vector2.ONE * size * 2.0
 		m.position = p
 	m.position.y = p.y + 0.09
+	if world and world.hill.here(Vector2(p.x, p.z)): _lay(m)
 	return _keep(m, time, func(_n, t): mat.set_shader_parameter("fill", t))
+
+## On a slope the mark lies on the ground.
+func _lay(m: MeshInstance3D) -> void:
+	var turn := Basis(Vector3.UP, m.rotation.y)
+	var at := func(v: Vector3) -> Vector3: return Vector3(v.x, world.height(Vector2(v.x, v.z)), v.z)
+	var half: Vector2 = m.mesh.size * 0.5
+	var z: Vector3 = at.call(m.position + turn.z * half.y) - at.call(m.position - turn.z * half.y)
+	var x: Vector3 = at.call(m.position + turn.x * half.x * 0.6) - at.call(m.position - turn.x * half.x * 0.6)
+	m.position = at.call(m.position) + Vector3(0, 0.12, 0)
+	m.basis = Basis(x.normalized(), z.cross(x).normalized(), z.normalized()).orthonormalized()
 
 func cancel(e) -> void:
 	if e: e.life = 0.0

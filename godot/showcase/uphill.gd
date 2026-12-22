@@ -1,7 +1,7 @@
 extends Node3D
 ## The way from the drowned town up to the mountain railway town, a design: a cove below the tram's wooden trestle, steps of tea climbing the hill
 ## with the sea behind you, then bamboo in the mist and maples, up to the tunnel that opens in the mountain town.
-## You walk along -Z, from y = 0 to y = TOP. The soldiers' camp of the seaside town (seatown.gd) lies behind the start: see SEASIDE. Not used by the game yet.
+## You walk along -Z, from y = 0 to y = TOP. The soldiers' camp of the seaside town (seatown.gd) lies behind the start: see SEASIDE. The game builds it through action/hill.gd.
 
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
@@ -27,6 +27,7 @@ var fish: Array = []
 var env: Environment
 var sun: DirectionalLight3D
 var skies := []
+var ends := 999.0                          # where the country stops towards the seaside town; the game has its own there
 
 func _ready() -> void:
 	for i in PATH.size():
@@ -167,7 +168,7 @@ func _ground() -> void:
 	var spot := func(x: float, z: float) -> Vector3:
 		var y := high(clampf(x, -57.5, 57.5), maxf(z, -153.0)) - 0.5
 		var d := maxf(maxf(x - 57.5, 0.0), -153.0 - z)
-		return Vector3(x, y + (0.42 + 0.20 * sin(x * 0.043) * sin(z * 0.037 + 1.0) + 0.10 * sin(x * 0.11 + z * 0.09)) * minf(d, 90.0) * smoothstep(-60.0, 10.0, x + 0.4 * minf(z + 153.0, 0.0) * -1.0), z)
+		return Vector3(x, y + (0.42 + 0.20 * sin(x * 0.043) * sin(z * 0.037 + 1.0) + 0.10 * sin(x * 0.11 + z * 0.09)) * minf(d, 90.0) * smoothstep(-60.0, 10.0, x + 0.4 * minf(z + 153.0, 0.0) * -1.0) * (1.0 - smoothstep(ends - 60.0, ends, z)), z)
 	for i in xs.size() - 1:
 		for j in zs.size() - 1:
 			if xs[i] >= -58.0 and xs[i + 1] <= 58.0 and zs[j + 1] >= -153.5: continue

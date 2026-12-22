@@ -30,7 +30,7 @@ In the game since 22 December 2026, except Boitawake. Places are set in `game.gd
 | Shenmira (rare) | Tide | Breathes mist and leaves two mirages of herself. Hitting a mirage makes it burst; only the real one casts a shadow |
 | Boitawake (rare, only at night if the game gets one) | Ember | Nods off, then jerks awake: every eye on its body lights up and shoots a small flame outward in a ring |
 
-Older kinds and a few of these also live along the road to the sea, placed in the coordinates of `godot/showcase/tideline.gd`.
+Older kinds and a few of these also live along the road to the sea, placed in the coordinates of `godot/showcase/tideline.gd`, and along the way up to the mountains, in those of `godot/showcase/uphill.gd`.
 
 Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are Claude's picks, open to change in play. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
 
