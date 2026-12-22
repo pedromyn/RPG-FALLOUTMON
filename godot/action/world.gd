@@ -55,13 +55,23 @@ func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
 	for i in range(1, n + 1):
 		var p := a.lerp(b, float(i) / n)
 		for s in solids:
-			if p.y > s.tall: continue
-			if s.has("r"):
-				if Vector2(p.x, p.z).distance_to(s.p) < s.r + margin: return float(i - 1) / n
-			else:
-				var l: Vector2 = (Vector2(p.x, p.z) - s.p).rotated(-s.a)
-				if absf(l.x) < s.h.x + margin and absf(l.y) < s.h.y + margin: return float(i - 1) / n
+			if _inside(s, p, margin): return float(i - 1) / n
 	return 1.0
+
+func _inside(s: Dictionary, p: Vector3, margin: float) -> bool:
+	if p.y > s.tall + margin: return false
+	if s.has("r"): return Vector2(p.x, p.z).distance_to(s.p) < s.r + margin
+	var l: Vector2 = (Vector2(p.x, p.z) - s.p).rotated(-s.a)
+	return absf(l.x) < s.h.x + margin and absf(l.y) < s.h.y + margin
+
+## Ruins between the camera and the explorer are left out of the picture, but keep their shadow.
+func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
+	for s in solids:
+		if not s.has("node"): continue
+		var blocks := false
+		for i in 16: blocks = blocks or _inside(s, eye.lerp(to, i / 17.0), 0.35)
+		s.gone = 0.3 if blocks else maxf(s.gone - dt, 0.0)
+		s.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if s.gone > 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func in_tall_grass(p: Vector3) -> bool:
 	for t in TALL:
@@ -161,6 +171,8 @@ func _ruins() -> void:
 		m.mesh = parts.get(r[0])
 		m.material_override = stone
 		m.position = Vector3(r[1], 0, r[2])
+		solids[-1].node = m
+		solids[-1].gone = 0.0
 		m.rotation.y = r[3]
 		m.scale = Vector3.ONE * r[4]
 		add_child(m)

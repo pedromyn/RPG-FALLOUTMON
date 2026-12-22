@@ -38,7 +38,6 @@ var pitch := 0.20
 var zoom := 4.7
 var tip := ""
 var low := 1.4
-var reach := 4.7
 var wide := 0.0              # the camera steps back and up in a fight
 var lighting := 0.0          # 0..1 while you light the beacon
 var stats := {"time": 0.0, "beaten": 0, "sneaks": 0, "dodges": 0, "hurt": 0.0, "seen": {}}
@@ -299,11 +298,8 @@ func _follow(dt: float) -> void:
 	low = move_toward(low, 1.05 if hero.crouched else 1.40, dt * 1.6)
 	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.4, 1.0, w), 0, 0)
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
-	var free := maxf(world.clear(at, at + back * far, 0.25) * far - 0.1, 1.1)
-	# pull in at once, ease back out
-	reach = free if free < reach else minf(reach + dt * 5.0, free)
-	free = reach
-	var p := at + back * free
-	p.y = maxf(p.y + (far - free) * 0.30, 0.35)     # look over the shoulder when a wall is close
+	var p := at + back * far
+	p.y = maxf(p.y, 0.35)
+	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)
 	cam.position = p + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.35
 	cam.look_at(at)
