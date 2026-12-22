@@ -110,7 +110,7 @@ func _materials() -> Dictionary:
 			var wool := _c("1f6a5c", Color(0.42, 0.44, 0.68), {}, 2.0)
 			var soot := _c("3a3040", Color(0.52, 0.44, 0.64), {}, 1.0)
 			var steam := _c("fff6ea", Color(0.76, 0.70, 0.84), {"rim": 0.1}, 1.4)
-			return {"fur": pelt, "fur_b": pelt, "fur_c": pelt, "fur_d": pelt, "fur_e": pelt, "claw": claw, "claw_b": claw, "claw_c": claw, "mask": _c("f6deb4", Color(0.70, 0.56, 0.68), {"rim": 0.0}, 0.0), "stripe": _c("704230", Color(0.56, 0.40, 0.56), {"rim": 0.0}, 0.0), "nose": _c("3a2230", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.8), "grin": _c("4a2a30", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0),
+			return {"fur": pelt, "fur_b": pelt, "fur_c": pelt, "fur_d": pelt, "fur_e": pelt, "claw": claw, "claw_b": claw, "claw_c": claw, "mask": _c("f6deb4", Color(0.70, 0.56, 0.68), {"rim": 0.0}, 0.0), "stripe": _c("704230", Color(0.56, 0.40, 0.56), {"rim": 0.0}, 0.0), "orb": _c("fff6e6", Color(0.80, 0.72, 0.82), {"rim": 0.0, "receive": 0.0}, 0.0), "iris": _c("0f4a52", Color(0.6, 0.6, 0.8), {"rim": 0.0, "receive": 0.0}, 0.0), "iris_b": _c("1b8f90", Color(0.66, 0.70, 0.86), {"rim": 0.0, "receive": 0.0}, 0.0), "iris_c": _c("6fe0c0", Color(0.70, 0.76, 0.88), {"rim": 0.0, "receive": 0.0}, 0.0), "pupil": _c("10181f", Color(0.6, 0.6, 0.8), {"rim": 0.0}, 0.0), "glint": Looks.shader("glow.gdshader", {"tint": Color("ffffff"), "power": 1.0}), "lid": pelt, "lid_b": pelt, "lash": _c("2c1a22", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0), "lash_b": _c("2c1a22", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0), "nose": _c("3a2230", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.8), "grin": _c("4a2a30", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0),
 				"throat": _c("5a1a24", Color(0.60, 0.34, 0.44), {"rim": 0.0, "receive": 0.0}, 0.0), "rim": iron, "rivet": brass, "tooth": _c("fff4dc", Color(0.76, 0.62, 0.66), {"gloss": 0.4, "receive": 0.0}, 1.2), "coal": soot, "coal_b": soot, "ember": ember, "ember_b": ember, "blaze": fire, "blaze_b": fire, "door": iron, "hinge": iron, "bolt": brass,
 				"vest": wool, "piping": _c("eaa63a", Color(0.66, 0.46, 0.50), {"rim": 0.0}, 0.8), "crest": _c("eaa63a", Color(0.66, 0.46, 0.50), {"rim": 0.0}, 0.0), "button": brass, "scarf": _c("dc3f35", Color(0.60, 0.36, 0.54), {}, 1.7), "hat": wool, "band": brass, "visor": _c("2a2838", Color(0.50, 0.46, 0.68), {"gloss": 0.9}, 1.3), "badge": brass, "case": brass, "dial": _c("fffaf0", Color(0.76, 0.70, 0.84), {"rim": 0.0}, 0.0), "hand": _c("2c2430", Color(0.5, 0.5, 0.6), {"rim": 0.0}, 0.0),
 				"shaft": _c("b9804e", Color(0.60, 0.46, 0.56), {}, 1.4), "blade": iron, "stack": iron, "hoop": brass, "moss": _c("86ab48", Color(0.48, 0.56, 0.60), {"rim": 0.0}, 1.0), "twig": _c("6a4a44", Color(0.54, 0.44, 0.60), {}, 1.3), "leaf": _c("e8502c", Color(0.70, 0.40, 0.50), {}, 1.7), "shroom": _c("f2a63c", Color(0.72, 0.50, 0.50), {"gloss": 0.5}, 1.2), "stem": claw, "smoke_0": steam, "smoke_1": steam, "smoke_2": steam, "smoke_3": steam}
@@ -389,6 +389,9 @@ func animate(dt: float) -> void:
 			_bone("fore_l", Vector3(0.04 * sin(t * 0.9 - 0.7) - 0.3 * wind, 0, 0))
 			_bone("door", Vector3(0, 0.10 * sin(t * 1.2) + 0.25 * strike, 0))
 			_bone("flame", Vector3(0, 0, 0.04 * sin(t * 3.1)), Vector3(1, 1.0 + 0.10 * sin(t * 8.0) + 0.06 * sin(t * 13.0) + 0.45 * wind, 1.0 + 0.5 * strike))
+			var shut := 1.0 if asleep or dizzy or fmod(t, 3.7) < 0.14 else (0.45 if happy else 0.12 + 0.10 * sin(t * 0.6) + 0.18 * strike - 0.30 * wind)      # its one eye
+			_bone("lid_a", Vector3(0.95 * shut, 0, 0))
+			_bone("lid_b", Vector3(-0.18 * shut - (0.35 if happy else 0.0), 0, 0))
 			_bone("tree", Vector3(0.03 * sin(t * 1.3), 0, 0.05 * sin(t * 1.0)))
 			_bone("scarf", Vector3(0.02 * b, 0, 0))
 			for i in 4:                                # smoke from the chimney on its back

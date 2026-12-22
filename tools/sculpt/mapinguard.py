@@ -1,6 +1,6 @@
 """Sculpts Mapinguard, the guardian of the mountain railway town: the Mapinguari of Brazilian folklore, a giant sloth with one eye, feet that point backwards and a mouth in its belly.
 Here it is the railway's last stoker. When the engines went cold it swallowed their fire to keep the town warm, and it has been hungry ever since.
-Writes godot/showcase/mapinguard.glb with a face sheet.
+Writes godot/showcase/mapinguard.glb .
 Usage: python tools/sculpt/mapinguard.py
 """
 from ruined import rough
@@ -29,15 +29,23 @@ hollow = lambda p, g=0.: np.maximum(mouth(p, g), .12 - p[..., 2])
 body = lambda p: smax(torso(p) - fur(turn_(p), p[..., 1]) * (mouth(p) > .10), -hollow(p, .02), .03)
 throat = lambda p: np.maximum(np.maximum(np.abs(hollow(p, .03)) - .025, torso(p) + .01), .05 - p[..., 2])
 def front(x, y, off=0.): return next((z for z in np.linspace(1.3, 0, 500) if torso(V(x, y, z)[None])[0] < off), .1)
-skull = lambda p: smin(ell(p, (0, 2.42, .56), (.47, .41, .42)), ell(p, (0, 2.24, .86), (.235, .165, .190)), .14)
+skull = lambda p: smin(ell(p, (0, 2.46, .56), (.48, .46, .43)), ell(p, (0, 2.215, .86), (.235, .160, .190)), .14)
 nape = lambda p: smin(skull(p), cap(p, (0, 2.25, .30), (0, 2.05, -.05), .44, .52), .18)
 mask_at = lambda p: np.hypot(p[..., 0] / .37, (p[..., 1] - 2.40) / .33) - 1
-head = lambda p: nape(p) - fur(turn_(p, 0, .4, .5), p[..., 1], .22, .32, .085) * np.clip(np.maximum(mask_at(p) * 4 - .2, (.62 - p[..., 2]) * 4), 0, 1)
+head = lambda p: nape(p) - (hat_(p)[..., 1] < -.12) * fur(turn_(p, 0, .4, .5), p[..., 1], .22, .32, .085) * np.clip(np.maximum(mask_at(p) * 4 - .2, (.62 - p[..., 2]) * 4), 0, 1)
 mask = paint(skull, lambda p: most(mask_at(p) * .33 + .018 * np.sin(np.arctan2(p[..., 0], p[..., 1] - 2.4) * 17), .62 - p[..., 2]), .016)
 def stripes(p):                                    # the dark marks beside a sloth's eye; with one eye they meet
-    x, y = np.abs(p[..., 0]), p[..., 1]; return most(np.abs(skull(p)) - .024, np.minimum(np.hypot(x / .245, (y - 2.515) / .225) - 1, np.maximum(np.abs(y - 2.50 + 1.0 * (x - .12) + 1.2 * (x - .12) ** 2) - .075 + .10 * (x - .15), np.abs(x - .20) - .165)) * .22, .5 - p[..., 2])
-nose = lambda p: smax(ell(p, (0, 2.305, 1.030), (.105, .070, .060)), -np.minimum(ell(sx(p), (.045, 2.290, 1.085), (.022, .016, .03)), 9.), .01)
-grin = lambda p: np.maximum(np.abs(skull(p)) - .016, np.maximum(np.abs(p[..., 1] - 2.145 - .55 * p[..., 0] ** 2) - .011, np.maximum(np.abs(p[..., 0]) - .17, .7 - p[..., 2])))
+    x, y = np.abs(p[..., 0]), p[..., 1]; return most(np.abs(skull(p)) - .024, np.minimum(np.hypot(x / .300, (y - 2.520) / .290) - 1, np.maximum(np.abs(y - 2.50 + 1.0 * (x - .12) + 1.2 * (x - .12) ** 2) - .075 + .10 * (x - .15), np.abs(x - .20) - .165)) * .22, .5 - p[..., 2])
+EYE, ER = V(0, 2.520, .800), .250                  # one real eyeball, with lids that slide over it
+orb = lambda p: L(p - EYE) - ER
+def eye_ring(r0, r1, out, up=0., side=0.): return lambda p: np.maximum(np.abs(orb(p)) - out, (lambda r: np.maximum(np.maximum(r - r1, r0 - r), .1 - (p[..., 2] - EYE[2])))(np.hypot(p[..., 0] - side, p[..., 1] - EYE[1] - up)))
+iris, iris_b, iris_c, pupil = eye_ring(-1, .150, .008), eye_ring(-1, .130, .0125), eye_ring(-1, .112, .017, -.012), eye_ring(-1, .072, .0215)
+def glint(p): return np.minimum(ell(p, (-.055, EYE[1] + .062, EYE[2] + .238), (.036, .042, .018)), ell(p, (.060, EYE[1] - .066, EYE[2] + .236), (.019, .021, .014)))
+lid_up = lambda p: smax(np.abs(orb(p) - .024) - .020, (.150 - 1.3 * p[..., 0] ** 2 - (p[..., 1] - EYE[1])) * .9, .012); lid_low = lambda p: smax(np.abs(orb(p) - .022) - .018, ((p[..., 1] - EYE[1]) + .165 - 1.5 * p[..., 0] ** 2) * .9, .012)
+lash = lambda p: np.maximum(np.abs(orb(p) - .030) - .024, np.maximum(np.abs(.150 - 1.3 * p[..., 0] ** 2 - (p[..., 1] - EYE[1])) - .0135, EYE[2] - .02 - p[..., 2]))
+rim_low = lambda p: np.maximum(np.abs(orb(p) - .024) - .022, np.maximum(np.abs((p[..., 1] - EYE[1]) + .165 - 1.5 * p[..., 0] ** 2) - .0085, EYE[2] - .02 - p[..., 2]))
+nose = lambda p: ell(p, (0, 2.245, 1.035), (.105, .070, .060))
+grin = lambda p: np.maximum(np.abs(skull(p)) - .016, np.maximum(np.abs(p[..., 1] - 2.115 - .55 * p[..., 0] ** 2) - .011, np.maximum(np.abs(p[..., 0]) - .17, .7 - p[..., 2])))
 # the right arm holds the shovel up; the left one hangs to the ground
 AR = [(-.72, 2.02, -.05), (-1.34, 1.60, .06), (-1.30, 1.36, .62)]; AL = [(.72, 2.02, -.05), (1.36, 1.42, .02), (1.42, .72, .44)]
 def limb(A, r):
@@ -107,12 +115,12 @@ def scarf(p):                                      # a red kerchief against the 
     q = p - V(0, 2.08, .22); r = np.hypot(q[..., 0] * .92, q[..., 2]); d = smin(smax(np.hypot(r - .52, q[..., 1] + .16 * q[..., 2]) - .105 - .016 * np.sin(np.arctan2(q[..., 0], q[..., 2]) * 13 + q[..., 1] * 20), -FAR(p), .001), ell(p, (.10, 1.93, .80), (.10, .085, .08)), .04)
     for x, l, k in ((.02, .34, -.10), (.20, .28, .16)): u, v = p[..., 0] - x - k * (1.93 - p[..., 1]), 1.93 - p[..., 1]; d = np.minimum(d, smax(most(np.abs(u) - .035 - .30 * v, -v, v - l - .5 * np.abs(u)), np.abs(p[..., 2] - .86 - .08 * v - .015 * np.sin(u * 40)) - .022, .01))
     return d
-CAP = (.05, 2.84, .47); hat_ = lambda p: tilt(p, CAP, .16, -.13)
-hat = lambda p: (lambda q: (lambda r, y: least(smax(r - .345 - .015 * np.sin(y * 20), np.abs(y - .02) - .13, .02), smax(np.hypot(q[..., 0], q[..., 2] - .03) - np.interp(y, [.10, .16, .27, .33], [.35, .45, .47, .40]).astype(np.float32), np.abs(y - .22) - .12, .05) - .012 * np.sin(np.arctan2(q[..., 0], q[..., 2]) * 9)))(np.hypot(q[..., 0], q[..., 2]), q[..., 1]))(hat_(p))
-band = lambda p: (lambda q: np.maximum(np.abs(np.hypot(q[..., 0], q[..., 2]) - .358) - .018, np.minimum(np.abs(np.abs(q[..., 1] - .03) - .062) - .016, 9.)))(hat_(p))
-visor = lambda p: (lambda q: smax(np.maximum(np.hypot(q[..., 0], (q[..., 2] - .20) * .95) - .37, .12 - q[..., 2]), np.abs(q[..., 1] + .09 + .38 * (q[..., 2] - .30) + .35 * q[..., 0] ** 2) - .020, .012))(hat_(p))
+CAP = (.01, 2.925, .47); hat_ = lambda p: tilt(p, CAP, -.10, -.06)
+hat = lambda p: (lambda q: (lambda r, y: least(smax(r - .415, np.abs(y) - .15, .02), smax(np.hypot(q[..., 0], q[..., 2] - .03) - np.interp(y, [.10, .17, .28, .36], [.42, .54, .57, .47]).astype(np.float32), np.abs(y - .24) - .13, .05)))(np.hypot(q[..., 0], q[..., 2]), q[..., 1]))(hat_(p))
+band = lambda p: (lambda q: np.maximum(np.abs(np.hypot(q[..., 0], q[..., 2]) - .425) - .020, np.abs(np.abs(q[..., 1] - .02) - .075) - .019))(hat_(p))
+visor = lambda p: (lambda q: smax(np.maximum(np.hypot(q[..., 0], (q[..., 2] - .27) * .95) - .43, .405 - np.hypot(q[..., 0], q[..., 2])), np.maximum(np.abs(q[..., 1] + .085 + .22 * (q[..., 2] - .40) + .42 * q[..., 0] ** 2) - .026, .06 - q[..., 2]), .014))(hat_(p))
 def badge(p):                                      # a winged wheel
-    q = hat_(p); x, y, z = np.abs(q[..., 0]), q[..., 1] - .175, q[..., 2] - .475; r, a = np.hypot(x, y), np.arctan2(x, y); wheel = least(np.abs(r - .070) - .018, r - .024, np.maximum(np.abs(every(a, np.pi / 3)) * r - .009, r - .07)); wing = least(*[most(np.abs(y - .035 + .035 * i) - .014, x - .24 + .045 * i, .08 - x) for i in range(3)]); return np.maximum(np.minimum(wheel, wing), np.abs(z + .5 * x * x) - .030)
+    q = hat_(p); x, y, z = np.abs(q[..., 0]), q[..., 1] - .225, q[..., 2] - .585; r, a = np.hypot(x, y), np.arctan2(x, y); wheel = least(np.abs(r - .070) - .018, r - .024, np.maximum(np.abs(every(a, np.pi / 3)) * r - .009, r - .07)); wing = least(*[most(np.abs(y - .035 + .035 * i) - .014, x - .24 + .045 * i, .08 - x) for i in range(3)]); return np.maximum(np.minimum(wheel, wing), np.abs(z + .85 * x * x) - .045)
 # a station watch pinned to the waistcoat; it stopped long ago
 WC = V(-.71, 1.80, front(-.71, 1.80, .15)); WN = unit(-.52, .10, .85); WU = unit(.85, 0, .52)
 def watch(p): q = p - WC; w = q @ WN; return np.sqrt(np.maximum((q * q).sum(-1) - w * w, 0)), w, q @ WU, q[..., 1]
@@ -147,11 +155,12 @@ SH = [(-.82, 2.40, .02, .13), (-.98, 2.26, .12, .095), (-.72, 2.47, -.16, .085)]
 caps = lambda p: least(*[smax(ell(p, (x, y, z), (r, r * .72, r)), y - .01 - p[..., 1], .02) for x, y, z, r in SH]); stems = lambda p: least(*[cap(p, (x * .92, y - r * 1.5, z), (x, y, z), r * .36, r * .30) for x, y, z, r in SH])
 
 def build_():
-    at = lambda c: tuple(map(float, c)); B = [("root", None, (0, 0, 0)), ("body", 0, (0, .75, 0)), ("head", 1, (0, 2.10, .15)), ("reach_l", 1, AL[0]), ("fore_l", 3, AL[1]), ("reach_r", 1, AR[0]), ("fore_r", 5, AR[1]), ("door", 1, at(DC - DU * .33)), ("cap", 2, CAP), ("tree", 1, (.74, 2.30, -.30)), ("leg_l", 0, (.52, .78, 0)), ("leg_r", 0, (-.52, .78, 0)), ("flame", 1, (0, .90, .55)), ("scarf", 1, (.10, 1.95, .82))] + [(f"puff_{i}", 1, at(TIP)) for i in range(4)]
-    T = ((-1.20, .22, -1.05), (1.20, 2.80, 1.10)); H = ((-.72, 1.60, -.65), (.72, 2.98, 1.10)); M = ((-.90, .60, .05), (.90, 1.75, 1.12)); D = ((.60, .70, .50), (1.45, 1.55, 1.30)); S = ((-2.35, 1.95, .30), (-1.35, 3.35, 1.10)); C = ((-.55, 2.60, -.10), (.65, 3.30, 1.10)); K = ((-.95, 2.15, -1.15), (.05, 3.55, -.05)); W = ((-1.0, 1.55, .3), (-.45, 2.10, 1.0))
+    at = lambda c: tuple(map(float, c)); B = [("root", None, (0, 0, 0)), ("body", 0, (0, .75, 0)), ("head", 1, (0, 2.10, .15)), ("reach_l", 1, AL[0]), ("fore_l", 3, AL[1]), ("reach_r", 1, AR[0]), ("fore_r", 5, AR[1]), ("door", 1, at(DC - DU * .33)), ("cap", 2, CAP), ("lid_a", 2, tuple(map(float, EYE))), ("lid_b", 2, tuple(map(float, EYE))), ("tree", 1, (.74, 2.30, -.30)), ("leg_l", 0, (.52, .78, 0)), ("leg_r", 0, (-.52, .78, 0)), ("flame", 1, (0, .90, .55)), ("scarf", 1, (.10, 1.95, .82))] + [(f"puff_{i}", 1, at(TIP)) for i in range(4)]
+    T = ((-1.20, .22, -1.05), (1.20, 2.80, 1.10)); H = ((-.72, 1.60, -.65), (.72, 3.04, 1.10)); M = ((-.90, .60, .05), (.90, 1.75, 1.12)); D = ((.60, .70, .50), (1.45, 1.55, 1.30)); S = ((-2.35, 1.95, .30), (-1.35, 3.35, 1.10)); C = ((-.72, 2.50, -.20), (.72, 3.52, 1.45)); K = ((-.95, 2.15, -1.15), (.05, 3.55, -.05)); W = ((-1.0, 1.55, .3), (-.45, 2.10, 1.0))
     P = {"fur": (body, *T, .021, "body"), "fur_b": (head, *H, .016, "head"), "fur_c": (arm_r, (-1.80, 1.00, -.55), (-.35, 2.50, 1.00), .018, bend(AR, "r")), "fur_d": (arm_l, (.35, .35, -.55), (1.90, 2.50, .85), .018, bend(AL, "l")), "fur_e": (legs, (-1.10, -.01, -.60), (1.10, 1.25, .60), .018, "leg_"),
         "claw": (claws_l, (1.05, -.02, .45), (1.85, .85, 1.15), .012, "fore_l"), "claw_b": (claws_r, (-1.65, 1.05, .45), (-.90, 1.75, 1.15), .012, "fore_r"), "claw_c": (toes, (-1.0, -.02, -.92), (1.0, .32, -.25), .012, "leg_"),
-        "mask": (mask, (-.45, 1.98, .55), (.45, 2.80, 1.10), .010, "head"), "stripe": (stripes, (-.45, 2.05, .50), (.45, 2.80, 1.08), .0095, "head"), "nose": (nose, (-.14, 2.20, .92), (.14, 2.40, 1.12), .008, "head"), "grin": (grin, (-.20, 2.05, .75), (.20, 2.20, 1.10), .0065, "head"),
+        "mask": (mask, (-.45, 1.96, .55), (.45, 2.92, 1.10), .010, "head"), "stripe": (stripes, (-.45, 2.02, .50), (.45, 2.92, 1.08), .0095, "head"), **{k: (g, (-.29, 2.23, .80), (.29, 2.81, 1.09), .0075, "head") for k, g in (("iris", iris), ("iris_b", iris_b), ("iris_c", iris_c), ("pupil", pupil), ("glint", glint))}, "orb": (orb, (-.29, 2.23, .50), (.29, 2.81, 1.09), .0110, "head"), "lid": (lid_up, (-.33, 2.19, .46), (.33, 2.85, 1.12), .0100, "lid_a"), "lid_b": (lid_low, (-.33, 2.19, .46), (.33, 2.85, 1.12), .0100, "lid_b"),
+        "lash": (lash, (-.33, 2.19, .46), (.33, 2.85, 1.12), .0070, "lid_a"), "lash_b": (rim_low, (-.33, 2.19, .46), (.33, 2.85, 1.12), .0070, "lid_b"), "nose": (nose, (-.14, 2.15, .92), (.14, 2.35, 1.13), .008, "head"), "grin": (grin, (-.20, 2.02, .75), (.20, 2.18, 1.10), .0065, "head"),
         "throat": (throat, *M, .018, "body"), "rim": (rim, *M, .0140, "body"), "rivet": (rivets, *M, .0110, "body"), "tooth": (teeth, *M, .0120, "body"), "coal": (coals, *M, .0130, "body"), "ember": (bed, *M, .0160, "body"), "blaze": (fire, *M, .0130, "flame"),
         "door": (door, *D, .0110, "door"), "hinge": (hinge, *D, .0110, "body"), "bolt": (gold, *D, .0085, "door"),
         "vest": (cloth, (-1.30, .42, -1.15), (1.30, 2.50, 1.15), .0150, "body"), "piping": (piping, (-1.32, .42, -1.18), (1.32, 2.50, 1.18), .0140, "body"), "crest": (crest, (-.95, 1.10, -1.20), (.95, 1.95, -.20), .0110, "body"), "button": (buttons, (-1.10, .80, .10), (1.10, 1.75, 1.05), .0110, "body"),
@@ -160,8 +169,7 @@ def build_():
         "shaft": (shaft, (-1.80, .40, .50), (-.90, 2.55, .95), .0120, "fore_r"), "blade": (blade, *S, .0130, "fore_r"), "coal_b": (heap, *S, .0120, "fore_r"), "ember_b": (glow_, *S, .0130, "fore_r"), "blaze_b": (spark, *S, .0130, "fore_r"),
         "stack": (stack, *K, .0140, "body"), "hoop": (hoop, *K, .0110, "body"), "moss": (moss, *T, .0190, "body"), "twig": (twig, (.30, 2.20, -.60), (1.25, 3.30, -.10), .0120, "tree"), "leaf": (leaves, (.15, 2.85, -.80), (1.50, 3.62, .20), .0140, "tree"), "shroom": (caps, (-1.15, 2.20, -.30), (-.60, 2.62, .30), .0100, "body"), "stem": (stems, (-1.15, 2.05, -.30), (-.55, 2.62, .30), .0100, "body"),
         **{f"smoke_{i}": (puff(i), tuple(TIP - V(.36, .20, .36)), tuple(TIP + V(.36, .36, .36)), .020, f"puff_{i}") for i in range(4)}}
-    look = dict(eye=(0., 2.515, .165, .170), iris=((14, 96, 104), (120, 246, 206)), ink=(44, 24, 30), lid=((112, 66, 46, 255), .46), tilt=0., mouth=(1., "none"), depth=(.60, 1.20))
-    return B, P, (skull, (-.230, .230), (2.320, 2.710), look, "head", .030)
+    return B, P, None
 if __name__ == "__main__":
     import multiprocessing as mp, seaside, sys
     B, P, F = build_(); only = sys.argv[1:]
