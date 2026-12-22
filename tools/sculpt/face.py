@@ -3,10 +3,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 from sculpt import V, L
 
-def patch(f, x, y, nx, ny, off):
-    """A grid laid over the front of shape f, with UVs for a face picture."""
+def patch(f, x, y, nx, ny, off, depth=(0, .7)):
+    """A grid laid over the front of shape f, with UVs for a face picture. The front is looked for between the two depths."""
     gx, gy = np.meshgrid(np.linspace(*x, nx), np.linspace(*y, ny)); X = np.stack([gx, gy], -1).reshape(-1, 2).astype(np.float32)
-    lo, hi = np.zeros(len(X), np.float32), np.full(len(X), .7, np.float32)
+    lo, hi = np.full(len(X), depth[0], np.float32), np.full(len(X), depth[1], np.float32)
     for _ in range(26):
         m = (lo + hi) / 2; ins = f(np.column_stack([X, m])) < 0; lo, hi = np.where(ins, m, lo), np.where(ins, hi, m)
     v = np.column_stack([X, lo]).astype(np.float32); e = .003
@@ -64,7 +64,8 @@ def _frame(kind, W, H, x, y, s):
         if s.get("brow"):
             c, by, sl, bw = s["brow"]; line([(cx - rx * .5, by - m * sl * -1 * -1), (cx + rx * .5, by + m * sl)], c, bw)
     my, mk = s["mouth"]
-    if kind == "happy":
+    if mk == "none": pass
+    elif kind == "happy":
         z = s.get("grin", .036); a, b = P(-z, my + z), P(z, my - z * 1.15); d.pieslice([*a, *b], 0, 180, fill=ink); a, b = P(-z * .74, my + z * .8), P(z * .74, my - z * .86); d.pieslice([*a, *b], 0, 180, fill=(196, 48, 60)); E(0, my - z * .60, z * .42, z * .24, (255, 140, 126))
     elif mk == "cat":
         for m in (-1, 1): arc(m * .0185, my, .019, .018, 5, 175, .009)

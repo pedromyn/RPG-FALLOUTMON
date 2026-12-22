@@ -23,7 +23,7 @@ def build(name, bones, parts, skin, face):
     names = [b[0] for b in bones]; made, bind = {}, {}
     for k, (f, lo, hi, h, bone) in parts.items():
         made[k] = f if isinstance(f, tuple) else mesh(f, lo, hi, h); bind[k] = bone
-    head, x, y, look, bone, off = face; made["face"] = patch(head, x, y, 40, 28, off); bind["face"] = bone
+    head, x, y, look, bone, off = face; made["face"] = patch(head, x, y, 40, 28, off, look.get("depth", (0, .7))); bind["face"] = bone
     def weights(part, v):
         W = np.zeros((len(v), len(bones)), np.float32); b = bind[part]
         def put(bone, amount):
@@ -254,4 +254,5 @@ def tinhorn():
     look = dict(eye=(.122, .795, .058, .070), iris=((170, 40, 60), (255, 200, 80)), ink=(40, 18, 44), brow=((52, 24, 58), .887, .017, .021), cheek=(.200, .718, (236, 110, 140)), mouth=(.708, "smirk"), fang=(-.030,), grin=.036)
     build("tinhorn", B, P, dict(core=lambda v: np.full(len(v), .5, np.float32), limbs=[("leg_", legs, .05, lambda v: (np.abs(v[:, 0]) < .25) * 1.), ("arm_", arms, .05, always)], neck=(.6, .7)), (shellhead, (-.24, .24), (.655, .925), look, "head", .004))
 
-for n in sys.argv[1:] or ("filamoth", "bottlenewt", "sodger", "tinhorn"): globals()[n]()
+if __name__ == "__main__":
+    for n in sys.argv[1:] or ("filamoth", "bottlenewt", "sodger", "tinhorn"): globals()[n]()

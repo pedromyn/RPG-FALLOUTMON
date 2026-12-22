@@ -13,6 +13,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `hero_body.glb` | VRoid sample "HairSample_Male" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `hero_*.png` | The sample's clothes and eyes, repainted by `tools/sculpt/hero.py` | CC0 source |
 | `hero_gear.glb` | Made for this project by `tools/sculpt/hero.py` | Project |
+| `brollibat`, `cobblekit`, `lamperon`, `basinback` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/newcomers.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |

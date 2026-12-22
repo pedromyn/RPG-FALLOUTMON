@@ -20,6 +20,7 @@ var strike := 0.0    # 1 at the moment of the attack, falling to 0
 var asleep := false
 var dizzy := false
 var steps := 0.0
+var wet: Array = []    # the fountain's water: [mesh, surface, material]
 
 func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 	var p := {"tint": Color(tint), "shade": shade, "rim": 0.3}
@@ -45,6 +46,24 @@ func _materials() -> Dictionary:
 			"skin": _c("5fb4d8", Color(0.50, 0.52, 0.76), {}, 1.8), "belly": _c("fbeccb", Color(0.70, 0.66, 0.80), {"rim": 0.0}, 0.0), "fin": _c("f58ca6", Color(0.70, 0.48, 0.68), {}, 1.3), "gill": _c("f7799a", Color(0.70, 0.46, 0.66), {}, 1.3),
 			"glass": Looks.shader("glass.gdshader", {"tint": Color(0.80, 0.97, 1.0, 0.16), "ink": Color("24405e")}), "water": Looks.shader("glass.gdshader", {"tint": Color(0.20, 0.74, 0.80, 0.50), "ink": Color("2a8fa8"), "shine": 0.0}), "cork": _c("c99a62", Color(0.66, 0.50, 0.56)),
 			"fish": _c("ff8a3c", Color(0.76, 0.52, 0.50), {}, 1.0), "weed": _c("5fae4a", Color(0.5, 0.6, 0.6), {}, 0.0), "lily": _c("7cc45a", Color(0.5, 0.6, 0.6), {}, 1.0), "cradle": _c("8a5636", Color(0.60, 0.46, 0.56), {}, 1.3), "strap": _c("8a5636", Color(0.60, 0.46, 0.56), {}, 1.0)}
+		"brollibat": return {
+			"fur": _c("8d86b8", Color(0.56, 0.52, 0.74), {}, 1.7), "ear": _c("8d86b8", Color(0.56, 0.52, 0.74), {}, 1.5), "inner": _c("f6a6b4", Color(0.74, 0.56, 0.70), {}, 0.0), "torso": _c("6f689c", Color(0.54, 0.50, 0.72)), "ruff": _c("f3ecff", Color(0.70, 0.66, 0.84)), "feet": _c("4d466e", Color(0.60, 0.54, 0.72), {}, 1.0),
+			"panel_a": _c("2f8f9a", Color(0.48, 0.52, 0.74), {}, 1.6), "panel_b": _c("f0e3c4", Color(0.68, 0.60, 0.76), {}, 1.6), "hem": _c("24586e", Color(0.50, 0.50, 0.72), {"rim": 0.0}, 0.0), "patch": _c("e8743c", Color(0.68, 0.46, 0.58), {"rim": 0.0}, 0.0), "rib": _c("c9ced6", steel, {"gloss": 0.7}, 1.0),
+			"handle": _c("a8622e", Color(0.60, 0.44, 0.54), {"gloss": 0.7}, 1.3), "band": _c("ffce5a", Color(0.72, 0.52, 0.48), {"gloss": 0.9}, 0.8), "hat": _c("2f8f9a", Color(0.48, 0.52, 0.74), {}, 1.4), "tip": _c("ffce5a", Color(0.72, 0.52, 0.48), {"gloss": 0.9}, 0.9)}
+		"cobblekit": return {
+			"stone": _c("d6cfc0", Color(0.62, 0.58, 0.74), {}, 1.8), "ear": _c("d6cfc0", Color(0.62, 0.58, 0.74), {}, 1.6), "tail_a": _c("c2b9a8", Color(0.60, 0.56, 0.72)), "tail_b": _c("c2b9a8", Color(0.60, 0.56, 0.72)), "carved": _c("8f8698", Color(0.60, 0.56, 0.74), {"rim": 0.0}, 0.0), "toes": _c("7d7486", Color(0.60, 0.56, 0.74), {"rim": 0.0}, 0.0),
+			"gold": _c("ffc94a", Color(0.78, 0.56, 0.44), {"gloss": 0.8, "rim": 0.0}, 0.0), "moss": _c("7fb14a", Color(0.48, 0.60, 0.62), {"rim": 0.15}, 1.2), "stem": _c("5f9e3c", Color(0.5, 0.6, 0.6), {}, 0.8), "petal": _c("ffb3c8", Color(0.78, 0.62, 0.78), {}, 0.9), "pollen": _c("ffd84a", Color(0.8, 0.6, 0.5), {}, 0.0), "inner": _c("e3a79e", Color(0.70, 0.56, 0.68), {"rim": 0.0}, 0.0), "collar": _c("a99fb4", Color(0.60, 0.56, 0.74)), "bell": _c("ffc94a", Color(0.78, 0.56, 0.44), {"gloss": 0.9}, 1.0), "nose": _c("e08a8a", Color(0.70, 0.52, 0.62), {}, 0.0)}
+		"lamperon":
+			var lamp := Looks.shader("glow.gdshader", {"tint": Color("ffdf7a")})
+			glowing = [lamp]
+			var iron := _c("3a4258", Color(0.56, 0.56, 0.76), {"gloss": 0.5}, 1.2)
+			return {
+				"feather": _c("4f79a8", Color(0.48, 0.50, 0.76), {}, 1.7), "wing": _c("35598a", Color(0.48, 0.50, 0.76), {}, 1.6), "quill": _c("243a63", Color(0.54, 0.54, 0.78), {}, 1.3), "plume": _c("f7efdc", Color(0.70, 0.66, 0.82), {}, 1.0), "beak": _c("f0a63c", Color(0.70, 0.50, 0.52), {"gloss": 0.6}, 1.2),
+				"leg": iron, "iron": iron, "collar": _c("e9b44c", Color(0.66, 0.48, 0.50), {"gloss": 0.7}, 1.0), "pane": Looks.shader("glass.gdshader", {"tint": Color(1.0, 0.86, 0.45, 0.42), "ink": Color("5a3a2a")}), "lamp": lamp}
+		"basinback": return {
+			"skin": _c("8fb59c", Color(0.52, 0.54, 0.72), {}, 1.9), "spot": _c("6d9684", Color(0.52, 0.54, 0.72), {"rim": 0.0}, 0.0), "claw": _c("fbeed2", Color(0.62, 0.55, 0.72), {}, 1.0), "beak": _c("d8c79a", Color(0.64, 0.56, 0.68), {}, 1.0),
+			"basin": _c("e2d8c4", Color(0.62, 0.58, 0.74), {}, 1.9), "column": _c("e2d8c4", Color(0.62, 0.58, 0.74), {}, 1.6), "petal": _c("cdbfa4", Color(0.62, 0.56, 0.72), {}, 1.0), "crack": _c("7a6f80", Color(0.62, 0.58, 0.74), {"rim": 0.0}, 0.0), "moss": _c("7fb14a", Color(0.48, 0.60, 0.62), {"rim": 0.15}, 1.4),
+			"water": _c("5cc8dc", Color(0.60, 0.72, 0.84), {"gloss": 0.6}, 0.0), "falls": _c("d8f7fb", Color(0.70, 0.80, 0.90), {"gloss": 0.4}, 0.0)}
 		"sodger": return {
 			"skull": _c("fff8ea", Color(0.70, 0.66, 0.80), {}, 1.8), "coat": _c("8a7f86", Color(0.56, 0.52, 0.70), {}, 1.8), "bib": _c("e8dccb", Color(0.68, 0.62, 0.76), {"rim": 0.0}, 0.0), "ear": _c("54474f", Color(0.60, 0.54, 0.72), {}, 1.4), "inner": _c("f2a9a0", Color(0.74, 0.58, 0.68), {}, 0.0),
 			"mask": _c("5c4e54", Color(0.60, 0.54, 0.72), {"rim": 0.0}, 0.0), "nose": _c("3a2a32", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "claws": _c("fbeed2", Color(0.62, 0.55, 0.72), {}, 0.9),
@@ -60,16 +79,21 @@ func _ready() -> void:
 	face = Looks.toon({"tex": load(DIR + species + "_face.png"), "cut": 0.5, "uv_scale": Vector2(1, 1.0 / 3.0), "shade": Color(0.86, 0.80, 0.84), "rim": 0.0, "receive": 0.0}, false)
 	var looks := _materials()
 	looks["face"] = face
-	if looks.has("water"): looks["glass"].render_priority = 1  # the bottle is drawn over its water
+	if looks.has("water") and looks.has("glass"): looks["glass"].render_priority = 1  # the bottle is drawn over its water
 	for k in looks:
 		if looks[k].shader.resource_path.ends_with("toon.gdshader"): skins.append(looks[k])
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		for s in m.mesh.get_surface_count(): m.set_surface_override_material(s, looks[m.mesh.surface_get_material(s).resource_name])
-	if species in ["kilnip", "filamoth"]:
+		for s in m.mesh.get_surface_count():
+			var part := m.mesh.surface_get_material(s).resource_name
+			m.set_surface_override_material(s, looks[part])
+			if part in ["water", "falls"] and species == "basinback": wet.append([m, s, looks[part]])
+	flow(false)
+	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 0.32, 0.55), 1.6], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6]}
+	if lamps.has(species):
 		light = OmniLight3D.new()
-		light.light_color = Color("ff9440") if species == "kilnip" else Color("ffd060")
-		light.omni_range = 1.6
-		light.position = Vector3(0, 0.32, 0.55) if species == "kilnip" else Vector3(0, 0.10, 0.35)
+		light.light_color = lamps[species][0]
+		light.position = lamps[species][1]
+		light.omni_range = lamps[species][2]
 		add_child(light)
 
 func _bone(n: String, r := Vector3.ZERO, s := Vector3.ONE, move := Vector3.ZERO) -> void:
@@ -78,6 +102,10 @@ func _bone(n: String, r := Vector3.ZERO, s := Vector3.ONE, move := Vector3.ZERO)
 	bones.set_bone_pose_rotation(b, Quaternion.from_euler(r))
 	bones.set_bone_pose_scale(b, s)
 	bones.set_bone_pose_position(b, bones.get_bone_rest(b).origin + move)
+
+## Turns the water in Basinback's fountain on or off.
+func flow(on: bool) -> void:
+	for w in wet: w[0].set_surface_override_material(w[1], w[2] if on else Looks.shader("none.gdshader"))
 
 func _pair(n: String, r: Vector3) -> void:
 	_bone(n + "_l", r)
@@ -116,6 +144,32 @@ func animate(dt: float) -> void:
 			_pair("ant", Vector3(0.10 * sin(t * 3.1), 0, 0.09 * sin(t * 2.3)))
 			_bone("tail", Vector3(0.12 + 0.12 * sin(t * 2.2 - 0.8), 0, 0.10 * sin(t * 1.5)))
 			arms *= 0.6
+		"brollibat":
+			h = 0.34 + 0.09 * sin(t * 4.4) + h * 0.8
+			q *= 0.4
+			var flap := sin(t * (13.0 if happy else 8.0))
+			_pair("wing", Vector3(0, 0.05 + 0.34 * flap, 0.10 + 0.34 * flap))
+			_pair("ear", Vector3(0, 0, 0.10 * maxf(0.0, sin(t * 1.7)) * sin(t * 13.0)))
+			_bone("tail", Vector3(0.16 + 0.16 * sin(t * 4.4 - 1.0), 0, 0.12 * sin(t * 1.5)))
+		"cobblekit":
+			q *= 0.4          # stone barely squashes
+			nod = Vector3(0.03 * b, 0.12 * sin(t * 0.6), 0.10 * sin(t * 0.9))
+			_bone("tail_1", Vector3(0, 0.25 * sin(t * 2.0), 0))
+			_bone("tail_2", Vector3(0, 0.45 * sin(t * 2.0 - 0.9), 0))
+			_pair("ear", Vector3(0, 0, 0.12 * maxf(0.0, sin(t * 1.3)) * maxf(0.0, sin(t * 10.0))))
+			arms *= 0.3
+		"lamperon":
+			q *= 0.35
+			nod = Vector3(0.05 * sin(t * 0.8), 0.18 * sin(t * 0.55), 0.03 * sin(t * 1.3))
+			sway *= 0.5
+			arms *= 0.5
+		"basinback":
+			q *= 0.25
+			h *= 0.3
+			nod = Vector3(0.05 * sin(t * 0.9), 0.10 * sin(t * 0.4), 0.05 * sin(t * 0.6))
+			sway *= 0.3
+			arms = 0.0
+			_bone("tail_1", Vector3(0, 0.25 * sin(t * 1.1), 0))
 		"bottlenewt":
 			_pair("gill", Vector3(0, 0.20 * sin(t * 2.0), 0.10 * sin(t * 2.0 + 0.6) + h * 0.8))
 			_bone("tail_1", Vector3(0, 0.22 * sin(t * 2.0), 0))
@@ -148,7 +202,7 @@ func animate(dt: float) -> void:
 	_bone("body", Vector3(-0.22 * wind + 0.40 * strike, 0, sway))
 	_bone("head", nod)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))
-	if species != "filamoth":
+	if not species in ["filamoth", "brollibat"]:
 		_bone("leg_l", Vector3(-h * 1.4 + stride * 0.75, 0, 0))
 		_bone("leg_r", Vector3(h * 1.4 - stride * 0.75, 0, 0))
 	var frame := 2 if happy else (1 if asleep or dizzy or fmod(t, 2.9) < 0.12 else 0)
