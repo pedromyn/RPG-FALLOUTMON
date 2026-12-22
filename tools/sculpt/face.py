@@ -37,6 +37,7 @@ def _frame(kind, W, H, x, y, s):
         if s.get("cheek"):
             a, b, c = s["cheek"]; E(m * a, b, .036, .020, c)
             for i in (-1, 0, 1): line([(m * a + i * .016 - .004, b - .007), (m * a + i * .016 + .004, b + .007)], tuple(int(v * .82) for v in c), .003)
+        if s.get("bag"): E(cx, cy - ry * (.42 if kind == "open" else .34), rx * (1.10 if kind == "open" else .92), ry * (.92 if kind == "open" else .50), s["bag"])      # a tired shadow under the eye
         if s.get("style"): eyes.draw(im, P, u, m, kind, s); d = ImageDraw.Draw(im)
         elif kind == "open":
             eye = Image.new("RGBA", im.size); g = ImageDraw.Draw(eye); E(cx, cy, rx, ry, ink, g); E(cx, cy - ry * .07, rx * .86, ry * .86, (255, 251, 244), g)

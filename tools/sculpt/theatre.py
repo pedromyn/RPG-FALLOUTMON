@@ -1,4 +1,4 @@
-"""Sculpts the monsters of the old theatre into godot/showcase/<name>.glb: Candelhart (with a face sheet) and Reeleon.
+"""Sculpts the monsters of the old theatre into godot/showcase/<name>.glb: Candelhart and Reeleon, with a face sheet each.
 Usage: python tools/sculpt/theatre.py [name ...]
 """
 from seaside import *
@@ -75,58 +75,66 @@ def candelhart():
     look = dict(eye=(.088, 1.525, .036, .048), iris=((150, 80, 20), (255, 226, 120)), ink=(20, 14, 36), lash=2, cheek=(.112, 1.462, (214, 110, 150)), mouth=(1.40, "none"), depth=(.36, .70))
     make("candelhart", B, P, (head, (-.142, .142), (1.435, 1.600), look, "head", .003))
 
-# ---- Reeleon: a chameleon whose tail is a film reel and whose eyes are projectors
+# ---- Reeleon: a chameleon that still shows people to their seats --------
 def reeleon():
-    head = lambda p: smin(smin(ell(p, (0, .720, .420), (.185, .170, .215)), ell(p, (0, .660, .580), (.135, .098, .135)), .07), chain(p, [(0, .82, .36), (0, .98, .16)], [.095, .040], .03), .07)
-    trunk = lambda p: smin(ell(p, (0, .570, -.02), (.170, .245, .360)), cap(p, (0, .62, .18), (0, .69, .36), .135, .130), .10)
-    RC = V(0, .640, -.800); T = [(0, .520, -.30), (0, .405, -.50), (0, .330, -.700), (0, .330, -.860)]; tail = lambda p: rope(p, T, [.130, .090, .060, .040], .05, 5)
-    L4 = [(.120, .47, .22, .275, .40, .30, .245, .10, .33), (.125, .47, -.24, .290, .42, -.27, .255, .10, -.20)]
-    limbs = lambda p: np.minimum.reduce([chain(sx(p), [l[:3], l[3:6], l[6:]], [.068, .050, .040], .03) for l in L4])
-    feet = lambda p: np.minimum.reduce([smin(smin(ell(sx(p), (x, .060, z), (.050, .048, .050)), smin(cap(sx(p), (x + .02, .050, z + .02), (x + .040, .030, z + .115), .034, .028), cap(sx(p), (x - .03, .050, z + .02), (x - .050, .030, z + .105), .034, .028), .008), .02), cap(sx(p), (x, .050, z), (x + .005, .030, z - .095), .036, .028), .02) for x, z in ((.245, .34), (.255, -.19))])
-    claws = lambda p: np.minimum.reduce([cap(sx(p), (x + dx, .030, z + dz), (x + dx * 1.15, .012, z + dz * 1.42), .020, .004) for x, z in ((.245, .34), (.255, -.19)) for dx, dz in ((.042, .128), (-.052, .118), (.005, -.108))])
-    base = lambda p: smin(smin(smin(trunk(p), head(p), .08), tail(p), .08), smin(limbs(p), feet(p), .03), .05)
-    lipy = lambda p: .652 + .050 * np.clip((.60 - p[..., 2]) / .25, 0, 1) ** 1.5 + .010 * np.cos(p[..., 0] * 22); mouth = lambda p: np.maximum(np.abs(p[..., 1] - lipy(p)) - .0075, .365 - p[..., 2])
-    body = lambda p: smax(base(p), -np.maximum(mouth(p), -(head(p) + .025)), .005); lip = lambda p: np.maximum(mouth(p) - .004, np.abs(head(p) + .020) - .008)
-    # eyes: two turrets that end in a projector's lens
-    EN = V(.80, .12, .58); EN = EN / np.linalg.norm(EN); EC = V(.135, .765, .470); eq = lambda p: (lambda q: ((q @ EN), np.sqrt(np.maximum((q * q).sum(-1) - (q @ EN) ** 2, 0))))(sx(p) - EC)
-    turret = lambda p: (lambda u, r: smax(np.hypot(np.maximum(u, 0) * .85, r) - .108 - .003 * np.sin(u * 150), np.maximum(u - .085, -.05 - u), .010))(*eq(p)); barrel = lambda p: (lambda u, r: np.minimum(smax(np.abs(r - .062) - .010, np.abs(u - .105) - .034, .004), smax(np.abs(r - .068) - .012, np.abs(u - .138) - .010, .004)))(*eq(p)); lens = lambda p: (lambda u, r: smax(np.hypot(u - .060, r) - .070, r - .054, .004))(*eq(p)); pupil = lambda p: (lambda u, r: np.maximum(np.abs(np.hypot(u - .060, r) - .071) - .005, np.minimum(r - .022, np.abs(r - .040) - .0045)))(*eq(p))
-    # the crest is a clapperboard: a fixed stick on the head and a loose one that snaps
-    CB = V(0, .985, .115); cq = lambda p: (lambda q: np.stack([q[..., 0], *turn(q[..., 1], q[..., 2], .30)], -1))(p - CB)
-    fixed = lambda p: block(cq(p), (0, -.010, .250), (.034, .034, .275), .006); loose = lambda p: block(cq(p), (0, .066, .250), (.034, .034, .275), .006)
-    stripes = lambda f, s: (lambda p: (lambda q: np.maximum(np.abs(f(p)) - .0045, np.maximum(np.abs((((q[..., 2] + s * q[..., 1]) / .125) % 1) - .5) * .125 - .031, np.maximum(q[..., 2] - .505, .035 - q[..., 2]))))(cq(p))); bolts = lambda p: (lambda q: smax(np.hypot(q[..., 1] - .028, q[..., 2] - .012) - .028, np.abs(q[..., 0]) - .046, .006))(cq(p))
-    # the reel the tail winds up into
-    def rq(p): q = p - RC; return np.abs(q[..., 0]), np.hypot(q[..., 1], q[..., 2]), np.arctan2(q[..., 1], q[..., 2])
-    def reel(p): x, r, a = rq(p); k = ((a / (2 * np.pi / 5) + .5) % 1 - .5) * 2 * np.pi / 5; hole = np.hypot(r * np.cos(k) - .185, r * np.sin(k)) - .070; return np.minimum(smax(np.maximum(r - .325, -hole), np.abs(x - .088) - .009, .005), np.minimum(np.hypot(r - .325, x - .088) - .014, np.maximum(np.abs(r - .070) - .012, np.abs(x - .098) - .010)))
-    def hub(p): x, r, a = rq(p); return np.maximum(r - .048, x - .112)
-    def film(p): x, r, a = rq(p); return np.maximum(np.maximum(r - .275 - .008 * a / np.pi - .003 * np.sin(r * 400), .06 - r), x - .076)
-    TP = smooth([(0, .905, -.690), (0, .955, -.560), (0, .905, -.400), (0, .955, -.220), (0, .915, -.060), (0, .985, .070)], 6)      # the loose end runs along its back
-    LT = smooth([(0, .335, -.960), (.02, .200, -1.060), (-.01, .090, -1.150), (.05, .030, -1.300), (-.01, .055, -1.440)], 6)
+    dome = lambda p: ell(sx(p), (.142, 1.060, .140), (.104, .104, .112)); muzzle = lambda p: ell(p, (0, .925, .185), (.172, .108, .160))
+    skull = lambda p: smin(smin(ell(p, (0, 1.000, .010), (.225, .185, .205)), muzzle(p), .06), chain(p, [(0, 1.08, -.06), (0, 1.22, -.19), (0, 1.29, -.29)], [.135, .070, .016], .04), .07)
+    head = lambda p: smin(skull(p), dome(p), .025); torso = lambda p: smin(ell(p, (0, .550, -.01), (.160, .205, .142)), cap(p, (0, .66, -.01), (0, .90, -.01), .112, .105), .06)
+    lipy = lambda p: .902 + .055 * np.clip((.24 - p[..., 2]) / .22, 0, 1) ** 1.5 + .007 * np.cos(p[..., 0] * 24); gap = lambda p: np.maximum(np.abs(p[..., 1] - lipy(p)) - .0075, .045 - p[..., 2])
+    whole = lambda p: smin(torso(p), head(p), .05); body = lambda p: smax(whole(p), -np.maximum(gap(p), -(head(p) + .025)), .005); lip = lambda p: np.maximum(gap(p) - .004, np.abs(head(p) + .020) - .008)
+    throat = paint(whole, lambda p: np.maximum(p[..., 1] - lipy(p) + .012, np.maximum(np.abs(p[..., 0]) - .15, .02 - p[..., 2])), .006); belly = paint(torso, lambda p: np.maximum(np.abs(p[..., 0]) - .105, -p[..., 2]), .006)
+    EN = V(.42, .05, .90); EN = EN / np.linalg.norm(EN); along = lambda p: (sx(p) - V(.142, 1.060, .140)) @ EN; turret = lambda p: np.maximum(np.abs(dome(p) - .002 - .003 * np.sin(along(p) * 210)) - .007, np.maximum(along(p) - .050, skull(p) * -1 - .01))
+    stripe_h = paint(whole, lambda p: np.maximum(np.abs(((p[..., 2] + .55 * p[..., 1]) / .078) % 1 - .5) * .078 - .017, np.maximum.reduce([p[..., 2] + .02 - .25 * np.abs(p[..., 0]), .93 - p[..., 1], dome(p) * -1 + .012])), .0055)
+    legs = lambda p: smin(chain(sx(p), [(.095, .42, -.01), (.135, .245, .045), (.128, .075, -.005)], [.088, .058, .043], .03), np.minimum.reduce([cap(sx(p), (.128, .050, .0), (.128 + x, .032, z), .046, r) for x, z, r in ((.045, .135, .034), (-.042, .135, .034), (0, -.105, .030))]), .02)
+    claws = lambda p: np.minimum.reduce([cap(sx(p), (.128 + x, .032, z), (.128 + x * 1.2, .012, z * 1.36), .021, .003) for x, z in ((.046, .150), (-.043, .150), (0, -.115))]); stripe_l = paint(legs, lambda p: np.maximum(np.abs((p[..., 1] / .070) % 1 - .5) * .070 - .015, np.maximum(p[..., 1] - .36, .09 - p[..., 1])), .0055)
+    # the tail winds up into a reel, and the end of the film has come loose
+    RC = V(-.455, .610, -.33); tail = lambda p: rope(p, [(0, .46, -.07), (-.05, .285, -.25), (-.22, .165, -.33), (-.40, .210, -.335), (-.452, .37, -.33)], [.120, .092, .066, .050, .036], .03, 6); stripe_t = paint(tail, lambda p: np.maximum(np.abs(((p[..., 0] + .5 * p[..., 1]) / .080) % 1 - .5) * .080 - .017, np.maximum(p[..., 2] + .12, p[..., 1] - .36)), .0055)
+    def rq(p): q = p - RC; return np.abs(q[..., 2]), np.hypot(q[..., 1], q[..., 0]), np.arctan2(q[..., 1], q[..., 0])
+    def reel(p): x, r, a = rq(p); k = ((a / (2 * np.pi / 5) + .5) % 1 - .5) * 2 * np.pi / 5; hole = np.hypot(r * np.cos(k) - .158, r * np.sin(k)) - .060; return np.minimum(smax(np.maximum(r - .275, -hole), np.abs(x - .070) - .009, .005), np.minimum(np.hypot(r - .275, x - .070) - .013, np.maximum(np.abs(r - .060) - .011, np.abs(x - .080) - .010)))
+    def hub(p): x, r, a = rq(p); return np.maximum(r - .042, x - .092)
+    def film(p): x, r, a = rq(p); return np.maximum(np.maximum(r - .235 - .003 * np.sin(r * 400), .05 - r), x - .060)
+    LT = smooth([(-.688, .640, -.33), (-.705, .470, -.33), (-.665, .300, -.33), (-.735, .140, -.33), (-.850, .040, -.33), (-.970, .050, -.33), (-1.035, .140, -.33)], 6)
     def strip(part):
         def f(p):
-            out = FAR(p)
-            for pts in (TP, LT):
-                best, U, S_ = FAR(p) * 9, FAR(p), FAR(p); run = 0.
-                for a, b in zip(pts, pts[1:]):
-                    a, b = V(*a), V(*b); t = b - a; l = np.linalg.norm(t); t = t / l; u = V(1, 0, 0); u = u - t * (u @ t); u /= np.linalg.norm(u); q = p - a; s = q @ t; c = np.clip(s, 0, l); w = q @ u; e = np.sqrt((s - c) ** 2 + (q @ np.cross(t, u)) ** 2 + np.maximum(np.abs(w) - .084, 0) ** 2); m = e < best; best = np.where(m, e, best); U = np.where(m, w, U); S_ = np.where(m, run + c, S_); run += l
-                if part == 1: best = np.maximum(best - .003, np.maximum(np.abs(np.abs(U) - .068) - .0085, np.abs(((S_ / .050) % 1) - .5) * .050 - .0130))
-                if part == 2: best = np.maximum(best - .003, np.maximum(np.abs(U) - .046, np.abs(((S_ / .115) % 1) - .5) * .115 - .044))
-                out = np.minimum(out, best - .0075)
-            return out
+            best, U, S_ = FAR(p) * 9, FAR(p), FAR(p); run = 0.
+            for a, b in zip(LT, LT[1:]):
+                a, b = V(*a), V(*b); t = b - a; l = np.linalg.norm(t); t = t / l; q = p - a; s = q @ t; c = np.clip(s, 0, l); w = q[..., 2]; e = np.sqrt((s - c) ** 2 + (q @ np.cross(t, V(0, 0, 1))) ** 2 + np.maximum(np.abs(w) - .068, 0) ** 2); m = e < best; best = np.where(m, e, best); U = np.where(m, w, U); S_ = np.where(m, run + c, S_); run += l
+            if part == 1: best = np.maximum(best - .003, np.maximum(np.abs(np.abs(U) - .055) - .0075, np.abs(((S_ / .044) % 1) - .5) * .044 - .0115))
+            if part == 2: best = np.maximum(best - .003, np.maximum(np.abs(U) - .037, np.abs(((S_ / .098) % 1) - .5) * .098 - .037))
+            return best - .0075
         return f
-    belly = paint(base, lambda p: smax(p[..., 1] - .455 - .28 * np.clip(p[..., 2] - .10, 0, .5) - .05 * np.cos(p[..., 2] * 5), np.maximum(np.abs(p[..., 0]) - .125, np.maximum(-.42 - p[..., 2], np.where(p[..., 2] > .36, p[..., 1] - lipy(p) + .012, -9.))), .01), .0065)
-    band = paint(base, lambda p: np.maximum((np.abs((((p[..., 2] + .16 * np.sin(p[..., 1] * 7)) / .150) % 1) - .5) - .5 + .20 * np.clip((p[..., 1] - .38) / .4, 0, 1)) * .150, np.maximum(p[..., 2] - .20, np.maximum(-.62 - p[..., 2], .40 - p[..., 1]))), .0060)
-    def rim_(y, z):                                # where the flank is at this height
-        lo, hi = 0., .5
-        for _ in range(22): m = (lo + hi) / 2; lo, hi = (m, hi) if trunk(V(m, y, z)[None])[0] < 0 else (lo, m)
-        return lo
-    BL = [(rim_(y, z), y, z) for z, y in ((.17, .640), (.075, .670), (-.02, .680), (-.115, .668), (-.205, .632), (-.285, .575))]; bulbs = lambda p: np.minimum.reduce([L(sx(p) - V(x + .006, y, z)) - .024 for x, y, z in BL]); sockets = lambda p: np.minimum.reduce([smax(L(sx(p) - V(x, y, z)) - .036, sx(p)[..., 0] - x - .008, .004) for x, y, z in BL])
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .45, 0)), ("head", 1, (0, .66, .26)), ("leg_l", 0, (.12, .46, 0)), ("leg_r", 0, (-.12, .46, 0)), ("tail_1", 1, (0, .44, -.40)), ("reel", 5, tuple(map(float, RC))), ("clap", 2, tuple(map(float, CB + V(0, .040, .0)))), ("eye_l", 2, (.135, .765, .47)), ("eye_r", 2, (-.135, .765, .47))]
-    def skin(v): h = ss(.20, .36, v[:, 2]) * (v[:, 1] > .46) * (np.abs(v[:, 0]) < .20); g = np.clip(.5 + (trunk(v) - np.minimum(limbs(v), feet(v)) - .02) / .06, 0, 1) * (1 - h) * (v[:, 2] > -.42); s = ss(-.02, .02, v[:, 0]) * (v[:, 2] > 0) + (1 - ss(-.02, .02, v[:, 0])) * (v[:, 2] <= 0); t = ss(.34, .52, -v[:, 2]) * (1 - g); return {"head": h * 1., "leg_l": g * s, "leg_r": g * (1 - s), "tail_1": t, "body": np.clip(1 - h - g - t, 0, 1)}
-    R = ((-.13, .28, -1.16), (.13, 1.0, -.44)); EB = ((-.31, .62, .36), (.31, .90, .66)); ST = ((-.05, .92, .06), (.05, 1.32, .68)); FS = ((-.12, .0, -1.48), (.13, 1.02, .10)); follow = lambda v: (lambda t: {"tail_1": t, "body": 1 - t})(ss(.34, .60, -v[:, 2]))
-    P = {"skin": (body, (-.37, -.01, -.92), (.37, 1.05, .74), .0092, skin), "belly": (belly, (-.16, .28, -.46), (.16, .70, .74), .0075, skin), "band": (band, (-.20, .38, -.64), (.20, .86, .24), .0070, skin), "bulb": (bulbs, (-.22, .52, -.34), (.22, .73, .22), .0050, "body"), "socket": (sockets, (-.23, .51, -.35), (.23, .74, .24), .0055, "body"), "lip": (lip, (-.20, .62, .35), (.20, .74, .72), .0052, "head"), "claw": (claws, (-.35, .0, -.36), (.35, .06, .54), .0050, skin),
-         "turret": (turret, *EB, .0062, "eye_"), "barrel": (barrel, *EB, .0052, "eye_"), "lens": (lens, *EB, .0055, "eye_"), "pupil": (pupil, *EB, .0042, "eye_"), "stripe": (stripes(fixed, .9), *ST, .0050, "head"), "stick": (fixed, *ST, .0062, "head"), "stick_b": (loose, *ST, .0062, "clap"), "stripe_b": (stripes(loose, -.9), *ST, .0050, "clap"), "bolt": (bolts, *ST, .0052, "head"),
-         "reel": (reel, *R, .0062, "reel"), "hub": (hub, *R, .0060, "reel"), "film": (film, *R, .0075, "reel"), "film_b": (strip(0), *FS, .0068, follow), "hole": (strip(1), *FS, .0052, follow), "frame": (strip(2), *FS, .0058, follow)}
-    make("reeleon", B, P)
+    # the usher's jacket: open collar, two rows of buttons, longer at the back
+    neckline = lambda p: np.where(p[..., 2] > 0, np.abs(p[..., 0]) - .46 * (p[..., 1] - .560), 9.); hem = lambda p: .425 - .085 * np.clip(-p[..., 2] / .15, -.2, 1)
+    cloth = lambda p, t: smax(torso(p) - t, np.maximum(hem(p) - p[..., 1], p[..., 1] - .775), .010); jacket = lambda p: smax(cloth(p, .026), -neckline(p), .006)
+    shirt = lambda p: np.maximum(cloth(p, .012), neckline(p) - .02); trim = lambda p: np.maximum(np.abs(cloth(p, .026)) - .0085, np.minimum(np.maximum(np.abs(neckline(p) - .010) - .009, .43 - p[..., 1]), np.maximum(np.abs(p[..., 1] - hem(p) - .012) - .011, -neckline(p))))
+    front = lambda x, y: next(z for z in np.linspace(.35, 0, 500) if torso(V(x, y, z)[None])[0] < .026)
+    buttons = lambda p: union(p, *[lambda q, x=x, y=y: ell(q, (x, y, front(x, y)), (.0165, .0165, .011)) for y in (.555, .505, .455) for x in (-.052, .052)])
+    bow = lambda p: smin(np.minimum.reduce([smax(ell(p, (m * .046, .760, .152), (.046, .046, .026)), np.abs(p[..., 1] - .760) - .012 - .60 * np.abs(p[..., 0]), .008) for m in (-1, 1)]), ell(p, (0, .760, .166), (.017, .019, .017)), .004)
+    AL, AR = [(.140, .690, -.01), (.290, .560, .020), (.318, .500, .180)], [(-.140, .690, -.01), (-.290, .545, .020), (-.300, .555, .175)]; both = lambda p, f: np.minimum(f(p, AL), f(p, AR))
+    sleeve = lambda p: both(p, lambda p, a: smax(chain(p, a, [.082, .068, .064], .02), (p - V(*a[2])) @ ((V(*a[2]) - V(*a[1])) / np.linalg.norm(V(*a[2]) - V(*a[1]))) + .035, .006))
+    def cuff_(p, a): t = V(*a[2]) - V(*a[1]); t = t / np.linalg.norm(t); q = p - V(*a[2]); u = q @ t; return smax(np.sqrt(np.maximum((q * q).sum(-1) - u * u, 0)) - .073, np.abs(u + .048) - .017, .008)
+    pads = lambda p: ell(tilt(sx(p), (.158, .748, -.01), 0, -.45), (0, 0, 0), (.078, .020, .066))
+    hand = lambda p: np.minimum.reduce([chain(p, [AL[1], AL[2]], [.044, .046]), smin(ell(p, (.312, .498, .215), (.050, .058, .060)), np.minimum(cap(p, (.305, .520, .245), (.225, .530, .388), .030, .026), cap(p, (.305, .470, .245), (.220, .468, .378), .030, .026)), .015),
+        chain(p, [AR[1], AR[2]], [.044, .046]), smin(ell(p, (-.300, .560, .225), (.052, .058, .058)), np.minimum(cap(p, (-.335, .585, .235), (-.275, .610, .275), .029, .025), cap(p, (-.335, .545, .245), (-.270, .528, .280), .029, .025)), .015)])
+    KC = V(.208, 0, .285); kr = lambda y: .072 + .16 * np.clip(y - .385, 0, 1); kq = lambda p: (np.hypot(p[..., 0] - KC[0], p[..., 2] - KC[2]), np.arctan2(p[..., 0] - KC[0], p[..., 2] - KC[2]))
+    tub = lambda p: smax(kq(p)[0] - kr(p[..., 1]), np.abs(p[..., 1] - .490) - .105, .004); tub_s = lambda p: np.maximum(np.maximum(np.abs(kq(p)[0] - kr(p[..., 1])) - .0055, np.abs(p[..., 1] - .490) - .104), (np.abs(((kq(p)[1] / (2 * np.pi / 9)) % 1) - .5) - .25) * .06)
+    rng = np.random.default_rng(4); PC = [(KC[0] + r * np.sin(a), .598 + .050 * (1 - (r / .10) ** 2) + rng.uniform(-.006, .012), KC[2] + r * np.cos(a)) for r, n in ((0, 1), (.045, 6), (.088, 11)) for a in np.arange(n) * 2 * np.pi / n + r * 9] + [(.120, .690, .330), (.262, .720, .270)]
+    puffs = [(c, [tuple(V(*c) + rng.uniform(-.018, .018, 3).astype(np.float32)) for _ in range(3)]) for c in PC]
+    def corn(p): d = FAR(p); return np.minimum.reduce([d] + [L(p - V(*b)) - .0205 for _, bs in puffs for b in bs])
+    TD = V(-.16, .10, 1.); TD = TD / np.linalg.norm(TD); TO = V(-.292, .568, .255); tq = lambda p: (lambda q: (q @ TD, np.sqrt(np.maximum((q * q).sum(-1) - (q @ TD) ** 2, 0))))(p - TO)
+    torch = lambda p: (lambda u, r: smax(r - np.interp(u, [-.10, .085, .125, .20], [.029, .029, .056, .060]).astype(np.float32), np.abs(u - .05) - .15, .006))(*tq(p)); tring = lambda p: (lambda u, r: np.minimum(np.hypot(r - .060, u - .196) - .011, np.hypot(r - .030, u + .092) - .008))(*tq(p)); lens = lambda p: (lambda u, r: smax(np.hypot(u - .165, r) - .062, r - .052, .004))(*tq(p))
+    # a clapperboard for a hat
+    CB = V(0, 1.232, .035); cq = lambda p: tilt(p, CB, .10, .10); fixed = lambda p: block(cq(p), (0, 0, 0), (.235, .036, .034), .006); loose = lambda p: block(cq(p), (0, .075, 0), (.235, .036, .034), .006)
+    stripes = lambda f, s, y: (lambda p: (lambda q: np.maximum(np.abs(f(p)) - .0045, np.maximum(np.abs((((q[..., 0] + s * (q[..., 1] - y)) / .118) % 1) - .5) * .118 - .029, np.abs(q[..., 0]) - .225)))(cq(p))); bolts = lambda p: (lambda q: smax(np.hypot(q[..., 0] + .212, q[..., 1] - .036) - .026, np.abs(q[..., 2]) - .046, .006))(cq(p))
+    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .40, 0)), ("head", 1, (0, .80, 0)), ("arm_l", 1, AL[0]), ("arm_r", 1, AR[0]), ("leg_l", 0, (.095, .42, -.01)), ("leg_r", 0, (-.095, .42, -.01)), ("tail_1", 1, (0, .44, -.10)), ("reel", 7, tuple(map(float, RC))), ("clap", 2, (-.212, 1.247, .035))]
+    up = rise(.78, .90); E = ((-.27, .94, .0), (.27, 1.18, .28)); A = ((-.42, .40, -.12), (.42, .80, .42)); R = ((-.76, .30, -.45), (-.15, .92, -.21)); K = ((-.24, .30, -.22), (.24, .82, .22)); ST = ((-.28, 1.14, -.03), (.28, 1.39, .11)); FS = ((-1.07, .0, -.41), (-.62, .68, -.25)); T_ = ((-.54, .08, -.42), (.14, .60, .08)); G = ((-.24, -.01, -.17), (.24, .53, .22)); H = ((-.27, .70, -.33), (.27, 1.34, .36)); U = ((.09, .37, .16), (.33, .74, .41)); F = ((-.42, .50, .13), (-.22, .69, .48))
+    P = {"skin": (body, (-.27, .31, -.33), (.27, 1.34, .36), .0090, up), "skin_b": (hand, A[0], (.42, .70, .42), .0068, "arm_"), "skin_c": (legs, *G, .0080, "leg_"), "skin_d": (tail, *T_, .0085, "tail_1"), "band": (stripe_h, *H, .0065, up), "band_b": (stripe_l, *G, .0060, "leg_"), "band_c": (stripe_t, *T_, .0062, "tail_1"), "throat": (throat, *H, .0065, up), "belly": (belly, (-.13, .33, .0), (.13, .47, .16), .0065, "body"), "lip": (lip, (-.23, .85, .02), (.23, 1.0, .36), .0052, "head"), "claw": (claws, (-.23, .0, -.19), (.23, .06, .23), .0048, "leg_"), "turret": (turret, *E, .0050, "head"),
+         "jacket": (jacket, *K, .0072, "body"), "shirt": (shirt, *K, .0070, "body"), "trim": (trim, *K, .0052, "body"), "button": (buttons, (-.08, .43, .05), (.08, .58, .20), .0045, "body"), "bow": (bow, (-.10, .70, .11), (.10, .82, .20), .0048, "body"), "sleeve": (sleeve, *A, .0070, "arm_"), "cuff": (lambda p: both(p, cuff_), *A, .0060, "arm_"), "pad": (pads, (-.26, .68, -.10), (.26, .82, .08), .0055, "body"),
+         "tub": (tub, *U, .0060, "arm_l"), "tub_s": (tub_s, *U, .0045, "arm_l"), "corn": (corn, *U, .0058, "arm_l"), "torch": (torch, *F, .0055, "arm_r"), "torch_b": (tring, *F, .0045, "arm_r"), "lens": (lens, *F, .0050, "arm_r"),
+         "stripe": (stripes(fixed, .9, 0), *ST, .0050, "head"), "stick": (fixed, *ST, .0062, "head"), "stick_b": (loose, *ST, .0062, "clap"), "stripe_b": (stripes(loose, -.9, .075), *ST, .0050, "clap"), "bolt": (bolts, *ST, .0052, "head"),
+         "reel": (reel, *R, .0060, "reel"), "hub": (hub, *R, .0060, "reel"), "film": (film, *R, .0075, "reel"), "film_b": (strip(0), *FS, .0065, "tail_1"), "hole": (strip(1), *FS, .0048, "tail_1"), "frame": (strip(2), *FS, .0055, "tail_1")}
+    look = dict(eye=(.146, 1.066, .062, .070), iris=((206, 70, 24), (255, 222, 84)), ink=(48, 20, 44), mouth=(1., "none"), depth=(.02, .40))
+    make("reeleon", B, P, (head, (-.238, .238), (.948, 1.158), look, "head", .004))
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or ("candelhart", "reeleon"): globals()[n]()

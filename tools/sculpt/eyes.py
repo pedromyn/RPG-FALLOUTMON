@@ -16,7 +16,6 @@ SHAPES = {
 # swirl: no iris, only a line that winds to the middle. sides: the size of the eye at the viewer's left and right.
 STYLES = {
     "bellopus": dict(eye=(.098, .748, .062, .066), shape="round", swirl=(150, 34, 84), sides=(1.22, .92), lash=[]),
-    "beakerbill": dict(eye=(.108, 1.062, .050, .050), shape="round", iris=((36, 120, 60), (190, 255, 90)), small=.62, sides=(.98, 1.22), pupil="round", lash=[], lights="round"),
     "boilpup": dict(eye=(.104, .890, .045, .054), shape="fierce", iris=((206, 66, 24), (255, 196, 66)), pupil="gauge", lash=[(1.04, .80, .28, .26, .24)], lights="slab", size=1.06),
 }
 

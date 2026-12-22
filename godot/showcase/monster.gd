@@ -94,16 +94,23 @@ func _materials() -> Dictionary:
 				"fur": _c("424a68", Color(0.48, 0.46, 0.70), {"gloss": 0.35}, 1.9), "hull": _c("d8433c", Color(0.58, 0.38, 0.54), {"rim": 0.0}, 0.0), "stripe": _c("fff2dc", Color(0.68, 0.62, 0.78), {"rim": 0.0}, 0.0), "mask": _c("fbead4", Color(0.70, 0.62, 0.76), {"rim": 0.0}, 0.0), "nose": _c("241e30", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "smile": _c("2e2436", Color(0.6, 0.5, 0.7), {"rim": 0.0}, 0.0), "tusk": _c("fffaf0", Color(0.72, 0.68, 0.82), {}, 0.9), "whisker": _c("2e2436", Color(0.6, 0.5, 0.6), {}, 0.0), "whistle": brass,
 				"door": brass, "coal": hot, "wheel": _c("d8433c", Color(0.58, 0.38, 0.54), {"gloss": 0.5}, 1.2), "paddle": _c("f3dcb0", Color(0.66, 0.54, 0.64), {}, 1.2), "cover": brass, "axle": _c("3a3a4c", Color(0.54, 0.50, 0.70), {}, 1.0), "stud": _c("ffe08a", Color(0.76, 0.58, 0.50), {"gloss": 0.9}, 0.7),
 				"funnel": _c("d8433c", Color(0.58, 0.38, 0.54), {"gloss": 0.7, "rim": 0.4}, 1.6), "band": _c("fff2dc", Color(0.68, 0.62, 0.78), {"rim": 0.0}, 0.0), "top": _c("2c2a3a", Color(0.56, 0.50, 0.70), {"gloss": 0.5}, 1.3), "foot": brass, "glow": hot, "smoke_0": puff, "smoke_1": puff, "smoke_2": puff, "smoke_3": puff}
-		"kilnip_hound", "kilnip_phoenix", "kilnip_djinn":     # design ideas for Kilnip
-			var ember := Looks.shader("glow.gdshader", {"tint": Color("ff7a1f")})
+		"kilnip_hound", "kilnip_porcelain", "kilnip_pup", "kilnip_hunter", "kilnip_potter":     # design ideas for Kilnip
+			var china := species == "kilnip_porcelain"
+			var ember := Looks.shader("glow.gdshader", {"tint": Color("ff4a1a" if species == "kilnip_hunter" else "ff7a1f")})
 			glowing = [ember]
 			var blaze := Looks.shader("blaze.gdshader")
-			var coal := _c("b8362c" if species == "kilnip_djinn" else "2c2430", Color(0.50, 0.38, 0.58), {"gloss": 0.35, "rim": 0.5}, 2.0)
+			if china: blaze = Looks.shader("blaze.gdshader", {"deep": Color("2f5cff"), "mid": Color("4fc4ff"), "hot": Color("e6ffff")})
+			if species == "kilnip_hunter": blaze = Looks.shader("blaze.gdshader", {"deep": Color("8a0f2a"), "mid": Color("f0331c"), "hot": Color("ffb03a")})
+			var coal := _c("f6f3ee", Color(0.62, 0.66, 0.88), {"gloss": 0.9, "rim": 0.4}, 1.9) if china else _c("2c2430", Color(0.50, 0.38, 0.58), {"gloss": 0.35, "rim": 0.5}, 2.0)
 			var clay := _c("e08a54", Color(0.62, 0.42, 0.58), {"gloss": 0.3}, 1.6)
-			var cream := _c("fff0d4", Color(0.72, 0.60, 0.72), {}, 1.2)
 			var gold := _c("ffc94a", Color(0.78, 0.56, 0.44), {"gloss": 0.9, "rim": 0.0}, 0.0)
-			var glaze := _c("1f6f78", Color(0.42, 0.44, 0.68), {"gloss": 1.0, "rim": 0.45}, 1.4)
-			return {"coal": coal, "coal_b": coal, "ember": ember, "ember_b": ember, "blaze": blaze, "blaze_b": blaze, "blaze_c": blaze, "clay": clay, "cream": cream, "gold": gold, "gold_b": gold, "glaze": glaze, "glaze_b": glaze, "pattern_b": _c("8a3a2c", Color(0.58, 0.40, 0.56), {"rim": 0.0}, 0.0), "shard_c": _c("fff3dc", Color(0.70, 0.60, 0.74), {"gloss": 0.7}, 1.1), "claw": _c("ffb45a", Color(0.70, 0.46, 0.52), {"gloss": 0.6}, 0.8), "nose": _c("120c14", Color(0.5, 0.4, 0.6), {"gloss": 0.9}, 0.0), "pattern": _c("8a3a2c", Color(0.58, 0.40, 0.56), {"rim": 0.0}, 0.0), "horn": _c("f0d2a0", Color(0.68, 0.54, 0.66), {"gloss": 0.3}, 1.3), "shard": _c("fff3dc", Color(0.70, 0.60, 0.74), {"gloss": 0.7}, 1.1), "shard_b": _c("c9573a", Color(0.60, 0.40, 0.56), {"gloss": 0.7}, 1.1)}
+			var glaze := _c("1f8a8c", Color(0.42, 0.46, 0.70), {"gloss": 1.0, "rim": 0.45}, 1.4)
+			var ink := _c("2448b8" if china else "8a3a2c", Color(0.58, 0.40, 0.56), {"rim": 0.0}, 0.0)
+			var leather := _c("9a5a38", Color(0.58, 0.42, 0.56), {"gloss": 0.2}, 1.5)
+			var cream := _c("fff0d4", Color(0.72, 0.60, 0.72), {}, 1.2)
+			return {"coal": coal, "ember": gold if china else ember, "ember_b": ember, "blaze": blaze, "blaze_b": blaze, "blaze_c": blaze, "blaze_h": blaze, "clay": clay, "clay_b": _c("e9b48a", Color(0.66, 0.50, 0.62), {"rim": 0.0}, 0.0), "pot": clay, "pot_b": glaze, "pot_c": ink, "glaze": glaze, "gold": gold, "cream": cream, "cream_b": _c("f3d9b4", Color(0.68, 0.56, 0.66), {"rim": 0.0}, 0.0),
+				"pattern": _c("ffc94a", Color(0.78, 0.56, 0.44), {"rim": 0.0}, 0.0) if china else ink, "pattern_b": ink, "pattern_c": ink, "pattern_d": ink, "apron": leather, "apron_b": leather, "apron_c": leather, "apron_d": _c("7f4629", Color(0.58, 0.42, 0.56), {}, 1.1), "claw": gold if china else _c("ffb45a", Color(0.70, 0.46, 0.52), {"gloss": 0.6}, 0.8), "nose": _c("120c14", Color(0.5, 0.4, 0.6), {"gloss": 0.9}, 0.0),
+				"horn": gold if china else _c("f0d2a0", Color(0.68, 0.54, 0.66), {"gloss": 0.3}, 1.3), "horn_b": _c("f0d2a0", Color(0.68, 0.54, 0.66), {"gloss": 0.3}, 0.9), "shard": _c("2a4fc0", Color(0.44, 0.42, 0.72), {"gloss": 1.0}, 1.1) if china else _c("fff3dc", Color(0.70, 0.60, 0.74), {"gloss": 0.7}, 1.1)}
 		"candelhart":
 			var lit := Looks.shader("glow.gdshader", {"tint": Color("ffd86a")})
 			glowing = [lit]
@@ -116,8 +123,17 @@ func _materials() -> Dictionary:
 			glowing = [beam]
 			var tin := _c("c4ccda", steel, {"gloss": 0.8}, 1.3)
 			var celluloid := _c("2a2132", Color(0.50, 0.42, 0.66), {"gloss": 0.7}, 1.0)
-			return {"skin": _c("6d2a5e", Color(0.52, 0.36, 0.62), {"gloss": 0.35, "rim": 0.4}, 1.9), "belly": _c("ffdcae", Color(0.72, 0.56, 0.68), {"rim": 0.0}, 0.0), "bulb": beam, "socket": _c("ffce5a", Color(0.74, 0.54, 0.48), {"gloss": 0.9}, 0.7), "band": _c("e8703c", Color(0.60, 0.40, 0.58), {"rim": 0.0}, 0.0), "lip": _c("3a1430", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "reel": tin, "hub": _c("e03a3e", Color(0.60, 0.38, 0.56), {"gloss": 0.6}, 0.9), "film": celluloid, "hole": _c("fff6e0", Color(0.74, 0.68, 0.80), {"rim": 0.0}, 0.0), "frame": _c("ffb45e", Color(0.76, 0.56, 0.60), {"rim": 0.0}, 0.0),
-				"stick": _c("20202c", Color(0.50, 0.46, 0.68), {"gloss": 0.4}, 1.3), "stick_b": _c("20202c", Color(0.50, 0.46, 0.68), {"gloss": 0.4}, 1.3), "stripe": _c("fbf6ea", Color(0.70, 0.66, 0.80), {"rim": 0.0}, 0.0), "stripe_b": _c("fbf6ea", Color(0.70, 0.66, 0.80), {"rim": 0.0}, 0.0), "film_b": celluloid, "turret": _c("9a4468", Color(0.54, 0.38, 0.62), {}, 1.4), "barrel": _c("3a3a4c", Color(0.54, 0.50, 0.70), {"gloss": 0.7}, 1.1), "lens": beam, "pupil": _c("7a2a10", Color(0.6, 0.4, 0.5), {"rim": 0.0}, 0.0), "claw": _c("ffe9c8", Color(0.70, 0.60, 0.72), {}, 0.8), "bolt": _c("ffce5a", Color(0.74, 0.54, 0.48), {"gloss": 0.9}, 0.7)}
+			var skin := _c("2f9e88", Color(0.44, 0.50, 0.72), {"gloss": 0.35, "rim": 0.4}, 1.8)
+			var band := _c("ff8f3c", Color(0.70, 0.46, 0.58), {"rim": 0.0}, 0.0)
+			var cream := _c("ffeccb", Color(0.72, 0.62, 0.74), {"rim": 0.0}, 0.0)
+			var red := _c("c22a3c", Color(0.56, 0.34, 0.56), {"rim": 0.35}, 1.6)
+			var gold := _c("ffc94e", Color(0.74, 0.52, 0.48), {"gloss": 0.9}, 0.8)
+			var board := _c("20202c", Color(0.50, 0.46, 0.68), {"gloss": 0.4}, 1.3)
+			var chalk := _c("fbf6ea", Color(0.70, 0.66, 0.80), {"rim": 0.0}, 0.0)
+			return {"skin": skin, "skin_b": skin, "skin_c": skin, "skin_d": skin, "band": band, "band_b": band, "band_c": band, "throat": cream, "belly": cream, "turret": _c("1f7a74", Color(0.44, 0.46, 0.70), {}, 0.9), "lip": _c("14403f", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "claw": _c("ffe9c8", Color(0.70, 0.60, 0.72), {}, 0.8),
+				"jacket": red, "sleeve": red, "shirt": _c("fffaf0", Color(0.70, 0.68, 0.86), {}, 0.9), "trim": gold, "button": gold, "cuff": gold, "pad": gold, "bow": _c("241f30", Color(0.50, 0.44, 0.68), {"gloss": 0.6}, 0.9),
+				"tub": _c("fff8ec", Color(0.72, 0.66, 0.80), {}, 1.1), "tub_s": _c("e23b42", Color(0.60, 0.38, 0.56), {"rim": 0.0}, 0.0), "corn": _c("ffe9a0", Color(0.78, 0.62, 0.62), {}, 0.9), "torch": _c("3a3a4c", Color(0.54, 0.50, 0.70), {"gloss": 0.7}, 1.1), "torch_b": gold, "lens": beam,
+				"stick": board, "stick_b": board, "stripe": chalk, "stripe_b": chalk, "bolt": gold, "reel": tin, "hub": _c("e03a3e", Color(0.60, 0.38, 0.56), {"gloss": 0.6}, 0.9), "film": celluloid, "film_b": celluloid, "hole": _c("fff6e0", Color(0.74, 0.68, 0.80), {"rim": 0.0}, 0.0), "frame": _c("ffb45e", Color(0.76, 0.56, 0.60), {"rim": 0.0}, 0.0)}
 		"filamoth":
 			var tube := func(c: String) -> ShaderMaterial: return Looks.shader("glow.gdshader", {"tint": Color(c)})
 			glowing = [tube.call("2ee6ff"), tube.call("ff3fa4"), tube.call("ffe14a")]
@@ -329,14 +345,11 @@ func animate(dt: float) -> void:
 			_pair("ear", Vector3(0, 0, 0.14 * maxf(0.0, sin(t * 1.7)) * maxf(0.0, sin(t * 11.0))))
 			_bone("tail_1", Vector3(0.10 * sin(t * 1.8), 0, 0.14 * sin(t * 1.4)))
 		"reeleon":
-			q *= 0.6
-			nod = Vector3(0.03 * b, 0.10 * sin(t * 0.6), 0.03 * sin(t * 1.1))
-			_bone("clap", Vector3((-0.12 - 0.10 * maxf(0.0, sin(t * 1.4)) - 0.6 * wind + 0.12 * strike) * (absf(cos(t * 9.0)) if happy else 1.0), 0, 0))
-			_bone("reel", Vector3(t * 1.1 + steps * 0.8 * minf(walk, 1.0), 0, 0))
-			_bone("tail_1", Vector3(0.05 * sin(t * 1.3), 0.10 * sin(t * 1.0), 0))
-			_bone("eye_l", Vector3(0.25 * sin(t * 1.9), 0.35 * sin(t * 1.3), 0))      # each eye looks where it wants
-			_bone("eye_r", Vector3(0.25 * sin(t * 1.5 + 2.0), 0.35 * sin(t * 0.9 + 1.0), 0))
-			sway *= 0.4
+			nod = Vector3(0.03 * b, 0.16 * sin(t * 0.7), 0.05 * sin(t * 1.2))
+			_bone("clap", Vector3(0, 0, (0.10 + 0.14 * maxf(0.0, sin(t * 1.4)) + 0.5 * wind - 0.1 * strike) * (absf(cos(t * 9.0)) if happy else 1.0)))
+			_bone("reel", Vector3(0, 0, t * 1.1 + steps * 0.8 * minf(walk, 1.0)))
+			_bone("tail_1", Vector3(0.03 * sin(t * 1.3), 0.08 * sin(t * 1.0), 0))
+			arms *= 0.35
 		"parcoil":
 			q *= 1.2
 			_pair("stalk", Vector3(0.10 * sin(t * 1.5), 0, 0.10 * sin(t * 1.1) - (0.5 if asleep else 0.0)))

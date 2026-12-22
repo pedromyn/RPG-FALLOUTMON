@@ -35,9 +35,9 @@ def caret_sheet(x, y, s):
             for a, b in q: d.ellipse([a - r, b - r, a + r, b + r], fill=s["ink"])
         out.paste(f.resize((W, H), Image.LANCZOS), (0, H * i))
     return out
-def make(name, bones, parts, face=None, keep=.45):
+def make(name, bones, parts, face=None, keep=.45, warp=None):
     """parts: name -> (shape, low corner, high corner, step, bone). The bone is a name, a name ending in _ (left or right by side),
-    or a function that takes the points and returns {bone: weight}."""
+    or a function that takes the points and returns {bone: weight}. warp moves the finished points (and the bones), for another build of the same body."""
     names = [b[0] for b in bones]; made, bind = {}, {}
     for k, (f, lo, hi, h, bone) in parts.items(): made[k] = thin(f, mesh(f, lo, hi, h), keep); bind[k] = bone
     if face: head, x, y, look, bone, off = face; made["face"] = patch(head, x, y, 44, 30, off, look.get("depth", (0, .7))); bind["face"] = bone
@@ -48,6 +48,9 @@ def make(name, bones, parts, face=None, keep=.45):
         else: b = {b: 1.}
         for bone, w in b.items(): W[:, names.index(bone)] += w
         o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); return o.astype(np.uint8), (w / np.maximum(w.sum(1, keepdims=True), 1e-6)).astype(np.float32)
+    if warp:
+        W_ = {k: weights(k, m[0]) for k, m in made.items()}; weights = lambda part, v: W_[part]
+        made = {k: (warp(m[0], k), *m[1:]) for k, m in made.items()}; bones = [(n, i, tuple(map(float, warp(V(*c)[None], n)[0]))) for n, i, c in bones]
     write_glb(OUT / f"{name}.glb", name.capitalize(), made, bones, weights)
     if face: (caret_sheet if "caret" in look else sheet)(x, y, styled(name, look)).save(OUT / f"{name}_face.png")
 def rise(lo, hi, low="body", high="head"): return lambda v: (lambda h: {low: 1 - h, high: h})(ss(lo, hi, v[:, 1]))
@@ -94,7 +97,7 @@ def beakerbill():
     P = {"feather": (body, (-.30, .20, -.52), (.30, 1.24, .34), .010, rise(.66, .92)), "wing": (wings, (-.32, .28, -.44), (.32, .72, .26), .0085, "arm_"), "glove": (gloves, (-.33, .16, -.58), (.33, .62, -.10), .0070, "arm_"), "leg": (legs, (-.26, -.005, -.09), (.26, .32, .22), .0065, "leg_"),
          "coat": (coat, *K, .0075, "body"), "lapel": (lapel, (-.25, .48, .0), (.25, .73, .34), .0058, "body"), "collar": (collar, (-.24, .64, -.16), (.24, .79, .13), .0060, "body"), "button": (buttons, (.03, .30, .10), (.09, .50, .38), .0042, "body"), "pocket": (pocket, (.09, .42, .0), (.23, .53, .30), .0050, "body"), "tube_a": (tubes[0], (.10, .44, .0), (.22, .64, .35), .0042, "body"), "tube_b": (tubes[1], (.10, .44, .0), (.22, .64, .35), .0042, "body"), "tube_c": (tubes[2], (.10, .44, .0), (.22, .64, .35), .0042, "body"),
          "bill": (bill, (-.14, .88, .18), (.14, 1.05, .93), .0058, "head"), "nares": (nares, (-.06, .97, .31), (.06, 1.02, .41), .0040, "head"), "rim": (rim, (-.14, .895, .18), (.14, .955, .92), .0052, "jaw"), "flask": (flask, *J, .0085, "jaw"), "brew": (brew, *J, .0085, "jaw"), "mark": (marks, *J, .0045, "jaw"), "bubble": (bubbles, (-.14, .61, .50), (.14, .87, .70), .0050, "bubble")}
-    look = dict(eye=(.112, 1.078, .054, .060), iris=((60, 170, 70), (206, 255, 110)), ink=(34, 36, 60), brow=((44, 48, 84), 1.166, -.014, .016), mouth=(1., "none"), depth=(.10, .40))
+    look = dict(eye=(.110, 1.066, .062, .068), iris=((214, 92, 20), (255, 226, 90)), ink=(34, 36, 60), lid=((136, 146, 190, 255), .30), tilt=-.010, bag=(112, 86, 150), brow=((44, 48, 84), 1.166, -.012, .016), mouth=(1., "none"), depth=(.10, .40))
     make("beakerbill", B, P, (head, (-.198, .198), (.985, 1.190), look, "head", .004))
 
 # ---- Bellopus: an octopus that never gave the diving helmet back --------

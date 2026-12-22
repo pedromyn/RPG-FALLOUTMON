@@ -11,7 +11,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `kilnip.glb`, `kilnip_face.png` | Made for this project by `tools/sculpt/kilnip.py` | Project |
 | `sodger` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/monsters.py` | Project |
 | `filamoth` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/filamoth.py` | Project |
-| `candelhart`, `reeleon` (`.glb`, and `_face.png` for `candelhart`) | Made for this project by `tools/sculpt/theatre.py` | Project |
+| `candelhart`, `reeleon` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/theatre.py` | Project |
 | `bottlenewt` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/bottlenewt.py` | Project |
 | `tinhorn`, `brollibat` (`.glb`, `_face.png`, `tinhorn_label.png`) | Made for this project; dropped from the design, only here until `godot/action` stops using them | Project |
 | `kilnip_*` (`.glb`, `_face.png`) | Design ideas made for this project by `tools/sculpt/ideas.py`; the ones not chosen go away | Project |
