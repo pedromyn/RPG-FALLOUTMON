@@ -24,6 +24,11 @@ Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and plac
 | Barbotter | Ember | Flips hot coals from its grill in a fan |
 | Boilpup | Scrap | Builds up steam, then a long straight charge that ends in a cloud |
 | Flukejaw (rare, large) | Tide | Circles you, then lunges with its jaws open; a miss leaves it stuck for a moment |
+| Umisento (large) | Tide | Tips its ladle: a wave rolls out in a straight line and pushes you back. Up close it slams the tub down in a small circle |
+| Shenmira (rare) | Tide | Breathes mist and leaves two mirages of herself. Hitting a mirage makes it burst; only the real one casts a shadow |
+| Boitawake (rare, only at night if the game gets one) | Ember | Nods off, then jerks awake: every eye on its body lights up and shoots a small flame outward in a ring |
+
+Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are proposals from Claude. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
 
 ## Ruined kinds
 
