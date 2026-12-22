@@ -141,7 +141,7 @@ def tint(img, dark, light, gain=1.):
     a = np.asarray(img.convert("RGBA")).astype(np.float32); y = np.clip((a[..., :3] @ V(.3, .59, .11)) / 255 * gain, 0, 1)[..., None]
     a[..., :3] = V(*dark) * (1 - y) + V(*light) * y; return Image.fromarray(a.astype(np.uint8))
 
-def slim(j, blob, repainted):
+def slim(j, blob, repainted, out_name="explorer_body.glb"):
     """Writes the body without the VRM extras, normal maps and pictures the game replaces."""
     keep, images, textures = {}, [], []
     for m in j["materials"]:
@@ -167,7 +167,15 @@ def slim(j, blob, repainted):
     for k in ("extensions", "extensionsUsed", "samplers"): j.pop(k, None)
     out.extend(b"\0" * (-len(out) % 4)); j.update(images=images, textures=textures, bufferViews=views, buffers=[{"byteLength": len(out)}])
     js = json.dumps(j).encode(); js += b" " * (-len(js) % 4)
-    (OUT / "explorer_body.glb").write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(out)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(out), 0x004E4942) + out)
+    (OUT / out_name).write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(out)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(out), 0x004E4942) + out)
+
+def read_vrm(src):
+    """Returns the glTF description, its data and its pictures by name."""
+    data = pathlib.Path(src).read_bytes(); n = struct.unpack("<I", data[12:16])[0]; j = json.loads(data[20:20 + n]); blob = data[28 + n:]
+    img = {}
+    for i in j["images"]:
+        b = j["bufferViews"][i["bufferView"]]; o = b.get("byteOffset", 0); img[i["name"]] = Image.open(io.BytesIO(blob[o:o + b["byteLength"]]))
+    return j, blob, img
 
 def main(src):
     parts = {"scarf": mesh(scarf, (-.18, 1.47, -.18), (.18, 1.69, .15), .006),
@@ -182,10 +190,7 @@ def main(src):
     for k, top in (("tails", 1.52), ("coat", 1.0), ("trim", 1.0)):   # how far each point hangs, for the wind
         v = parts[k][0]; parts[k] += (np.column_stack([v[:, 0], np.maximum(top - v[:, 1], 0)]).astype(np.float32),)
     write_glb(OUT / "explorer_gear.glb", "Gear", parts, BONES, weights)
-    data = pathlib.Path(src).read_bytes(); n = struct.unpack("<I", data[12:16])[0]; j = json.loads(data[20:20 + n]); blob = data[28 + n:]
-    img = {}
-    for i in j["images"]:
-        b = j["bufferViews"][i["bufferView"]]; o = b.get("byteOffset", 0); img[i["name"]] = Image.open(io.BytesIO(blob[o:o + b["byteLength"]]))
+    j, blob, img = read_vrm(src)
     top = img["M00_001_Tops_01"].convert("RGBA"); a = np.asarray(top).astype(np.float32); s = a[..., :3]
     knit = ((s.max(-1) < 92) & (np.arange(a.shape[0])[:, None] > a.shape[0] * .34))[..., None]
     vest = np.asarray(tint(top, (14, 34, 44), (120, 214, 214), 1.5)).astype(np.float32)[..., :3]; shirt = np.asarray(tint(top, (112, 84, 70), (252, 242, 220))).astype(np.float32)[..., :3]
@@ -194,4 +199,4 @@ def main(src):
     tint(img["M00_001_Shoes_01"], (44, 26, 20), (240, 160, 100), 1.6).save(OUT / "explorer_boots.png")
     tint(img["M00_000_EyeIris_00"], (64, 18, 14), (255, 214, 72), 1.9).save(OUT / "explorer_iris.png")
     slim(j, blob, {"M00_001_Tops_01", "M00_001_Bottoms_01", "M00_001_Shoes_01", "M00_000_EyeIris_00"})
-main(sys.argv[1])
+if __name__ == "__main__": main(sys.argv[1])

@@ -1,13 +1,19 @@
 extends Node3D
-## The meadow: scenery, tall grass to hide in, and simple collision on flat ground.
+## The meadow, the grove, the scrapyard and the plaza: scenery, tall grass to hide in, and simple collision on flat ground.
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
-const WIDE := 12.5
-const NORTH := -24.5
-const SOUTH := 21.5
-const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3.2), Vector3(-6.8, -4.6, 2.4), Vector3(8.0, 2.6, 3.0), Vector3(9.0, -3.2, 3.0), Vector3(8.8, -9.2, 3.2), Vector3(8.0, -15.5, 3.0), Vector3(-8.0, -12.0, 3.0)]
-const POND := Vector3(7.6, 11.6, 2.9)  # x, z, radius
+## Where you can walk: these rectangles together. x, z, width, depth.
+const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
+const GROVE := Rect2(-35, -17, 19, 22)
+const YARD := Rect2(16, -23, 19, 21)
+const PLAZA := Rect2(-15, -61, 30, 33)
+const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3.2), Vector3(-6.8, -4.6, 2.4), Vector3(8.0, 2.6, 3.0), Vector3(9.0, -3.2, 3.0), Vector3(8.8, -9.2, 3.2), Vector3(8.0, -15.5, 3.0), Vector3(-8.0, -12.0, 3.0),
+	Vector3(-20.5, -8.5, 3.0), Vector3(-25.5, -13.5, 3.2), Vector3(-31.5, -5.5, 2.8), Vector3(-21, 2, 2.6), Vector3(20.5, -13.5, 2.8), Vector3(25.5, -19.5, 2.8), Vector3(-10.5, -51, 3.4), Vector3(11, -42, 3.2), Vector3(10, -54, 3.0)]
+const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
+const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
+const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0)]
+const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"]]     # place, turn, what is inside
 
 ## kind, x, z, turn, size
 const RUINS := [
@@ -15,23 +21,53 @@ const RUINS := [
 	["wall", -5.6, -1.6, 1.25, 0.75], ["column", 3.4, 0.4, 1.0, 1.0], ["column", -2.6, -3.0, 2.6, 0.8], ["column", 5.4, -6.6, 0.2, 1.1], ["wall", 1.8, -9.6, 0.1, 0.9], ["rubble", -3.4, -7.4, 2.0, 1.1],
 	["column", -4.4, -10.6, 1.7, 1.0], ["column", 3.2, -16.2, 0.9, 1.1], ["wall", -5.4, -17.2, 0.6, 0.8], ["rubble", 5.6, -19.0, 0.3, 1.2],
 	["wall", -13.6, 16, 1.57, 1.2], ["wall", -13.9, 4, 1.5, 1.3], ["wall", -13.5, -9, 1.62, 1.2], ["wall", -13.8, -20, 1.5, 1.2], ["wall", 13.7, 13, 1.6, 1.2], ["wall", 13.9, 1, 1.52, 1.3], ["wall", 13.5, -12, 1.6, 1.25], ["wall", 13.8, -22, 1.5, 1.1],
-	["wall", -8.2, -26.2, 0.08, 1.25], ["wall", 8.4, -26.4, -0.1, 1.25], ["wall", -7.6, 24.0, 0.05, 1.1], ["wall", 7.2, 24.2, -0.06, 1.1]]
+	["wall", -8.2, -26.2, 0.08, 1.25], ["wall", 8.4, -26.4, -0.1, 1.25], ["wall", -7.6, 24.0, 0.05, 1.1], ["wall", 7.2, 24.2, -0.06, 1.1],
+	["wall", -27.6, -8.6, 0.7, 0.7], ["rubble", -29.4, 1.6, 0.4, 1.1], ["column", -33.6, -11.4, 0.5, 0.9], ["column", -30.6, -15.8, 1.5, 0.8],
+	["column", -5.4, -38.6, 0.4, 1.2], ["column", 5.0, -38.4, 1.2, 1.1], ["column", -7.4, -44.6, 2.0, 1.0], ["column", 6.6, -45.0, 0.7, 1.25], ["column", -4.8, -50.2, 1.4, 1.15], ["column", 4.4, -50.4, 0.1, 1.0], ["wall", 10.6, -35.0, 0.9, 0.85], ["wall", -11.0, -44.6, 1.3, 0.8], ["rubble", 8.6, -49.0, 0.8, 1.2], ["rubble", -2.8, -33.4, 2.0, 0.9],
+	["wall", -10.6, -62.4, 0.04, 1.2], ["wall", 0.0, -63.0, -0.03, 1.35], ["wall", 10.6, -62.2, -0.05, 1.2], ["wall", -16.4, -34, 1.6, 1.15], ["wall", -16.8, -44, 1.53, 1.3], ["wall", -16.4, -55, 1.6, 1.25], ["wall", 16.4, -34, 1.54, 1.2], ["wall", 16.8, -45, 1.6, 1.3], ["wall", 16.4, -56, 1.55, 1.2]]
+## The same for the props: trees, bushes, cars, pipes and crates.
+const PROPS := [
+	["tree", -23.4, -5.6, 0.3, 1.0], ["tree", -27.8, 0.4, 1.9, 1.15], ["tree", -30.4, -8.8, 3.1, 0.95], ["tree", -19.6, -13.6, 4.0, 1.1], ["bush", -25.2, -10.4, 0.5, 0.8], ["bush", -22.0, -1.2, 2.2, 0.7], ["tree", 9.4, -20.8, 1.0, 0.9], ["tree", -10.4, 18.4, 2.0, 1.0],
+	["car", 22.6, -5.4, 0.35, 1.0], ["car", 28.4, -11.8, 2.3, 1.05], ["car", 21.4, -18.6, 1.2, 0.95], ["pipe", 25.4, -8.4, 0.2, 1.0], ["pipe", 31.6, -6.2, 1.4, 1.0], ["pipe", 29.4, -17.0, 0.1, 1.05], ["crate", 24.0, -14.8, 0.3, 1.0], ["crate", 24.9, -14.4, 0.9, 0.85], ["crate", 30.4, -20.6, 0.2, 1.0], ["crate", 33.6, -17.8, 0.6, 1.1], ["crate", 18.4, -9.0, 0.5, 0.9]]
 
 var solids: Array = []        # {p, r} for round things, {p, h, a} for walls
 var grasses: Array[ShaderMaterial] = []
 var tufts: Array[MultiMeshInstance3D] = []
 var beacon_light: OmniLight3D
 var lamp: ShaderMaterial
-var goal := Vector3(path_x(-22.0), 0, -22.0)
+var goal := Vector3(path_x(-57.0), 0, -57.0)
+var lids: Array = []          # one for each chest
+var parts := {}
+
+static func _to_side(p: Vector3) -> float:
+	var best := 99.0
+	for s in SIDE_PATHS:
+		var a := Vector2(s.x, s.y)
+		var ab := Vector2(s.z, s.w) - a
+		var q := Vector2(p.x, p.z) - a
+		best = minf(best, (q - ab * clampf(q.dot(ab) / ab.length_squared(), 0.0, 1.0)).length())
+	return best
+
+## The nearest place you can stand to a point.
+static func on_land(p: Vector2) -> Vector2:
+	var best := p
+	var gap := INF
+	for r in LAND:
+		var q := p.clamp(r.position, r.end)
+		if q.distance_squared_to(p) < gap:
+			gap = q.distance_squared_to(p)
+			best = q
+	return best
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
 
 ## Moves a round body out of everything solid. The second result says whether it touched something.
 func settle(p: Vector3, r: float) -> Array:
-	var q := Vector2(clampf(p.x, -WIDE, WIDE), clampf(p.z, NORTH, SOUTH))
+	var q := on_land(Vector2(p.x, p.z))
 	var hit := q.distance_to(Vector2(p.x, p.z)) > 0.001
 	for s in solids:
+		if absf(s.p.x - q.x) > 5.5 or absf(s.p.y - q.y) > 5.5: continue
 		if s.has("r"):
 			var d: Vector2 = q - s.p
 			var gap: float = r + s.r - d.length()
@@ -52,9 +88,12 @@ func settle(p: Vector3, r: float) -> Array:
 ## How much of the way from a to b is free, 0 to 1. Low rubble does not block a view.
 func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
 	var n := maxi(2, int(a.distance_to(b) / 0.2))
+	var middle := Vector2(a.x + b.x, a.z + b.z) * 0.5
+	var wide := a.distance_to(b) * 0.5 + 5.0
+	var near := solids.filter(func(s): return s.p.distance_squared_to(middle) < wide * wide)
 	for i in range(1, n + 1):
 		var p := a.lerp(b, float(i) / n)
-		for s in solids:
+		for s in near:
 			if _inside(s, p, margin): return float(i - 1) / n
 	return 1.0
 
@@ -67,11 +106,13 @@ func _inside(s: Dictionary, p: Vector3, margin: float) -> bool:
 ## Ruins between the camera and the explorer are left out of the picture, but keep their shadow.
 func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
 	for s in solids:
-		if not s.has("node"): continue
+		if not s.has("node") or s.p.distance_squared_to(Vector2(eye.x, eye.z)) > 200.0: continue
 		var blocks := false
-		for i in 16: blocks = blocks or _inside(s, eye.lerp(to, i / 17.0), 0.35)
+		for i in 16:
+			var p := eye.lerp(to, i / 17.0)
+			blocks = blocks or _inside(s, p, 0.35) or (s.has("crown") and p.distance_to(Vector3(s.p.x, 3.4 * s.crown, s.p.y)) < 2.3 * s.crown)
 		s.gone = 0.3 if blocks else maxf(s.gone - dt, 0.0)
-		s.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if s.gone > 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		for m in s.node: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if s.gone > 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func in_tall_grass(p: Vector3) -> bool:
 	for t in TALL:
@@ -91,16 +132,19 @@ func _ready() -> void:
 	var ground := MeshInstance3D.new()
 	ground.mesh = PlaneMesh.new()
 	ground.mesh.size = Vector2(200, 200)
-	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35})
+	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35, "side_a": SIDE_PATHS[0], "side_b": SIDE_PATHS[1], "plaza": Vector4(PLAZA.position.x, PLAZA.position.y, PLAZA.end.x, PLAZA.end.y)})
+	ground.position = Vector3(0, 0, -20)
 	add_child(ground)
-	var pond := MeshInstance3D.new()
-	pond.mesh = PlaneMesh.new()
-	pond.mesh.size = Vector2(POND.z, POND.z) * 2.3
-	pond.position = Vector3(POND.x, 0.02, POND.y)
-	pond.material_override = ShaderMaterial.new()
-	pond.material_override.shader = load("res://action/water.gdshader")
-	add_child(pond)
+	for w in PONDS:
+		var pond := MeshInstance3D.new()
+		pond.mesh = PlaneMesh.new()
+		pond.mesh.size = Vector2(w.z, w.z) * 2.3
+		pond.position = Vector3(w.x, 0.02, w.y)
+		pond.material_override = ShaderMaterial.new()
+		pond.material_override.shader = load("res://action/water.gdshader")
+		add_child(pond)
 	_ruins()
+	_props()
 	_beacon()
 	_plant()
 
@@ -141,25 +185,99 @@ func _sky() -> void:
 		far.mesh = box
 		far.material_override = Looks.shader("skyline.gdshader", {"haze": Color("9fb6c6").lerp(Color("e6cfb8"), rng.randf_range(0.2, 0.7)), "seed": rng.randf() * 50.0, "size": Vector2(box.size.x, tall)})
 		var a := i * TAU / 40.0 + rng.randf_range(-0.06, 0.06)
-		far.position = Vector3(sin(a), 0, cos(a)) * rng.randf_range(78, 95) + Vector3(0, tall * 0.42, 0)
+		far.position = Vector3(sin(a), 0, cos(a)) * rng.randf_range(84, 100) + Vector3(0, tall * 0.42, -20)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(far)
 
-func _ruins() -> void:
-	var scene: Node = load(DIR + "ruins.glb").instantiate()
-	var mesh: Mesh = scene.find_children("*", "MeshInstance3D", true, false)[0].mesh
-	var parts := {}
-	for s in mesh.get_surface_count():
-		var a := mesh.surface_get_arrays(s)
-		if a.is_empty(): continue                 # no graphics, as in the automatic tests
-		a[Mesh.ARRAY_BONES] = null
-		a[Mesh.ARRAY_WEIGHTS] = null
-		var part := ImporterMesh.new()
-		part.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
-		part.generate_lods(25, 60, [])
-		parts[mesh.surface_get_material(s).resource_name] = part.get_mesh()
+func _load_parts() -> void:
+	var scene: Node = load(DIR + "props.glb").instantiate()
+	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false): parts[String(m.name)] = m.mesh
 	scene.free()
+
+func _put(names: Array, at: Vector3, turn: float, size: float, looks: Dictionary, under: Node3D = null) -> Array:
+	var made := []
+	for n in names:
+		var m := MeshInstance3D.new()
+		m.mesh = parts.get(n)
+		m.material_override = looks[n]
+		m.position = at
+		m.rotation.y = turn
+		m.scale = Vector3.ONE * size
+		(under if under else self).add_child(m)
+		made.append(m)
+	return made
+
+func _props() -> void:
+	var c := func(tint: String, shade: Color, more := {}) -> ShaderMaterial:
+		var p := {"tint": Color(tint), "shade": shade, "rim": 0.0}
+		p.merge(more, true)
+		return Looks.toon(p, true, 1.6)
+	var leaf := Color(0.44, 0.58, 0.62)
+	var wood := Color(0.56, 0.46, 0.60)
+	var looks := {"trunk": c.call("8a5f42", wood), "crown": c.call("8cb944", leaf), "bush": c.call("71a43c", leaf), "berries": c.call("f0563a", wood), "car": c.call("7fb8ab", Color(0.48, 0.50, 0.68), {"moss": 0.8, "gloss": 0.2}), "car_glass": c.call("44586a", wood, {"gloss": 0.7}), "car_trim": c.call("8a6a5c", wood),
+		"pipe": c.call("c0ab95", Color(0.54, 0.52, 0.70), {"moss": 0.7}), "crate": c.call("c08a4c", wood), "chest": c.call("3f8f86", Color(0.46, 0.48, 0.68), {"gloss": 0.3}), "lid": c.call("3f8f86", Color(0.46, 0.48, 0.68), {"gloss": 0.3}), "bands": c.call("e8b040", Color(0.62, 0.48, 0.52), {"gloss": 0.5}), "lid_bands": c.call("e8b040", Color(0.62, 0.48, 0.52), {"gloss": 0.5}), "lock": c.call("c9d0d0", wood, {"gloss": 0.5}),
+		"stones": c.call("b8aa9a", Color(0.54, 0.52, 0.70)), "logs": c.call("8a5f42", wood)}
+	var place := func(what: String, x: float, z: float, turn: float, size: float) -> void:
+		var at := Vector3(x, 0, z)
+		var s := {"p": Vector2(x, z), "gone": 0.0}
+		match what:
+			"tree":
+				s.merge({"r": 0.32 * size, "tall": 3.0 * size, "crown": size})
+				s.node = _put(["trunk", "crown"], at, turn, size, looks)
+			"bush":
+				s.merge({"h": Vector2(1.25, 0.6) * size, "a": -turn, "tall": 1.15 * size})
+				s.node = _put(["bush", "berries"] if fmod(turn * 7.0, 1.0) > 0.6 else ["bush"], at, turn, size, looks)
+			"car":
+				s.merge({"h": Vector2(1.85, 0.78) * size, "a": -turn, "tall": 1.45 * size})
+				s.node = _put(["car", "car_glass", "car_trim"], at, turn, size, looks)
+			"pipe":
+				s.merge({"h": Vector2(1.38, 0.80) * size, "a": -turn, "tall": 1.5 * size})
+				s.node = _put(["pipe"], at, turn, size, looks)
+			"crate":
+				s.merge({"h": Vector2(0.42, 0.42) * size, "a": -turn, "tall": 0.85 * size})
+				s.node = _put(["crate"], at, turn, size, looks)
+		solids.append(s)
+	for p in PROPS: place.call(p[0], p[1], p[2], p[3], p[4])
+	# hedges, trees and scrap close off the grove, the yard and the ways in
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var edge := func(ax: float, az: float, bx: float, bz: float, kinds: Array) -> void:
+		var a := Vector2(ax, az)
+		var b := Vector2(bx, bz)
+		var n := maxi(1, roundi(a.distance_to(b) / 3.0))
+		for i in n:
+			var p := a.lerp(b, (i + 0.5) / n)
+			var k: String = kinds[i % kinds.size()]
+			place.call(k, p.x, p.y, -(b - a).angle() + rng.randf_range(-0.15, 0.15), rng.randf_range(1.1, 1.4) if k in ["bush", "tree"] else rng.randf_range(1.0, 1.15))
+	var hedge := ["bush", "tree", "bush", "bush"]
+	var scrap := ["pipe", "bush", "car", "bush", "crate", "pipe"]
+	for e in [[-36.2, 5.6, -16, 5.9], [-36.0, -18.2, -16, -18.0], [-36.2, -17, -36.2, 5], [-14.9, -17.5, -14.9, -5.6], [-14.9, 0.9, -14.9, 5.4]]: edge.call(e[0], e[1], e[2], e[3], hedge)
+	for e in [[17.4, -0.8, 36, -0.8], [16, -24.2, 36, -24.2], [36.2, -23, 36.2, -2], [14.9, -23.5, 14.9, -8.5], [15.2, -2.9, 17.0, -1.2]]: edge.call(e[0], e[1], e[2], e[3], scrap)
+	for e in [[-5.2, -26, -15, -27], [5.2, -26, 15, -27]]: edge.call(e[0], e[1], e[2], e[3], hedge)
+	for ch in CHESTS:
+		_put(["chest", "bands"], ch[0], ch[1], 1.1, looks)
+		var lid := Node3D.new()
+		lid.position = ch[0] + Basis(Vector3.UP, ch[1]) * Vector3(0, 0.48, -0.32) * 1.1
+		lid.rotation.y = ch[1]
+		lid.scale = Vector3.ONE * 1.1
+		add_child(lid)
+		_put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
+		lids.append(lid)
+		solids.append({"p": Vector2(ch[0].x, ch[0].z), "h": Vector2(0.57, 0.36), "a": -ch[1], "tall": 0.8})
+	for p in CAMPS:
+		_put(["stones", "logs"], p, 0.0, 1.0, looks)
+		_put(["fire"], p, 0.0, 1.0, {"fire": Looks.shader("flame.gdshader")})[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var fire := OmniLight3D.new()
+		fire.light_color = Color("ff9a40")
+		fire.omni_range = 5.0
+		fire.light_energy = 0.7
+		fire.position = p + Vector3(0, 0.9, 0)
+		add_child(fire)
+		solids.append({"p": Vector2(p.x, p.z), "r": 0.62, "tall": 0.3})
+
+func _ruins() -> void:
+	_load_parts()
 	var stone := Looks.toon({"tint": Color("c9bba4"), "shade": Color(0.52, 0.52, 0.72), "moss": 1.0, "rim": 0.0}, true, 1.6)
 	for r in RUINS:
 		var at := Vector2(r[1], r[2])
@@ -171,7 +289,7 @@ func _ruins() -> void:
 		m.mesh = parts.get(r[0])
 		m.material_override = stone
 		m.position = Vector3(r[1], 0, r[2])
-		solids[-1].node = m
+		solids[-1].node = [m]
 		solids[-1].gone = 0.0
 		m.rotation.y = r[3]
 		m.scale = Vector3.ONE * r[4]
@@ -233,17 +351,23 @@ func _plant() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	const CELL := 7.0
-	for cx in range(-3, 3):
-		for cz in range(-5, 4):
+	for cx in range(-6, 6):
+		for cz in range(-10, 4):
+			var cell := Rect2(cx * CELL, cz * CELL, CELL, CELL)
+			if not LAND.any(func(r): return r.grow(3.5).intersects(cell)): continue
 			var short_ones: Array[Transform3D] = []
 			var tall_ones: Array[Transform3D] = []
 			for i in 1300:
 				var p := Vector3((cx + rng.randf()) * CELL, 0, (cz + rng.randf()) * CELL)
-				if Vector2(p.x - POND.x, p.z - POND.y).length() < POND.z * 0.98: continue
+				if PONDS.any(func(w): return Vector2(p.x - w.x, p.z - w.y).length() < w.z * 0.98): continue
+				var paved := PLAZA.grow(-1.0).has_point(Vector2(p.x, p.z))
 				var patch := 9.0
 				for t in TALL: patch = minf(patch, Vector2(p.x - t.x, p.z - t.y).length() - t.z)
-				var off := absf(p.x - path_x(p.z)) - 1.3
+				var off := minf(absf(p.x - path_x(p.z)), _to_side(p) + 0.25) - 1.3
 				var turn := Basis(Vector3.UP, rng.randf() * TAU)
+				if paved and patch > 0.0:              # only between the slabs
+					var g := Vector2(fposmod(p.x, 1.6), fposmod(p.z, 1.6))
+					if minf(g.x, g.y) > 0.16 or rng.randf() < 0.3: continue
 				if patch < 0.0 and off > 0.0:
 					if i % 2 == 0: tall_ones.append(Transform3D(turn.scaled(Vector3(1, rng.randf_range(0.75, 1.15) * clampf(0.5 - patch, 0.5, 1.0), 1)), p))
 				elif off > 0.0 or rng.randf() < 0.05:
@@ -269,6 +393,8 @@ func _plant() -> void:
 				add_child(g)
 				tufts.append(g)
 
-## How far feet go under in the pond.
+## How far feet go under in the ponds.
 func sink(p: Vector3) -> float:
-	return -0.16 * smoothstep(0.2, -0.5, Vector2(p.x - POND.x, p.z - POND.y).length() - POND.z)
+	var deep := 0.0
+	for w in PONDS: deep = minf(deep, -0.16 * smoothstep(0.2, -0.5, Vector2(p.x - w.x, p.z - w.y).length() - w.z))
+	return deep

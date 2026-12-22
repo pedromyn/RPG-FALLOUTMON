@@ -53,6 +53,23 @@ def mesh(f, lo, hi, h):
     return v, nr / np.maximum(L(nr)[:, None], 1e-9), np.concatenate(tris)
 
 # ---- glb ---------------------------------------------------------------
+def write_scenery(path, parts):
+    """Like write_glb, but without a skeleton and with one named mesh for each part."""
+    blob = bytearray(); views, accs, meshes, total = [], [], [], 0
+    def acc(a, ty, ct, target, mm=False):
+        while len(blob) % 4: blob.append(0)
+        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": a.nbytes, "target": target}); blob.extend(a.tobytes())
+        accs.append({"bufferView": len(views) - 1, "componentType": ct, "count": len(a), "type": ty, **({"min": a.min(0).tolist(), "max": a.max(0).tolist()} if mm else {})}); return len(accs) - 1
+    for name, (v, n, t, *uv) in parts.items():
+        n = np.where(np.isfinite(n), n, 0); n[L(n) < .5] = (0, 1, 0); total += len(t)
+        meshes.append({"name": name, "primitives": [{"attributes": {"POSITION": acc(v.astype(np.float32), "VEC3", 5126, 34962, True), "NORMAL": acc(n.astype(np.float32), "VEC3", 5126, 34962)}, "indices": acc(t.astype(np.uint32).ravel(), "SCALAR", 5125, 34963)}]})
+        if uv: meshes[-1]["primitives"][0]["attributes"]["TEXCOORD_0"] = acc(uv[0].astype(np.float32), "VEC2", 5126, 34962)
+    while len(blob) % 4: blob.append(0)
+    g = {"asset": {"version": "2.0", "generator": "tools/sculpt"}, "scene": 0, "scenes": [{"nodes": list(range(len(meshes)))}], "nodes": [{"name": m["name"], "mesh": i} for i, m in enumerate(meshes)], "meshes": meshes, "accessors": accs, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
+    js = json.dumps(g).encode(); js += b" " * (-len(js) % 4)
+    path.write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(blob)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(blob), 0x004E4942) + blob)
+    print(path.name, total, "triangles")
+
 def write_glb(path, name, parts, bones, weights):
     """parts: name -> (vertices, normals, triangles[, uv]); bones: (name, parent index, rest position)."""
     blob = bytearray(); views, accs = [], []

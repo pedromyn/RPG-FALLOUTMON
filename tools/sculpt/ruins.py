@@ -31,5 +31,5 @@ def rubble(p):
         q = np.stack([q[..., 0] * ca - q[..., 1] * sa, q[..., 0] * sa + q[..., 1] * ca, q[..., 2]], -1); d = np.minimum(d, box(q, (0, 0, 0), s, .05))
     return d + noise(p * 1.7) * .03
 one = lambda _, v: (np.zeros((len(v), 4), np.uint8), np.tile(V(1, 0, 0, 0), (len(v), 1)))
-write_glb(OUT, "Ruins", {"wall": mesh(wall, (-3.5, -.1, -.4), (3.5, 3.7, .4), .024), "column": mesh(column, (-.6, -.05, -.6), (.6, 3.2, .6), .022),
+if __name__ == "__main__": write_glb(OUT, "Ruins", {"wall": mesh(wall, (-3.5, -.1, -.4), (3.5, 3.7, .4), .024), "column": mesh(column, (-.6, -.05, -.6), (.6, 3.2, .6), .022),
                          "rubble": mesh(rubble, (-1.5, -.2, -1), (1.5, .6, 1), .03)}, [("root", None, (0, 0, 0))], one)

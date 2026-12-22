@@ -2,6 +2,7 @@ extends Node3D
 ## The explorer you play: running, sneaking, dodging and the scrap blade.
 
 const Explorer := preload("res://showcase/explorer.gd")
+const Dex := preload("res://action/dex.gd")
 ## Each swing plays a stretch of the library's sword move. Times are in that move.
 const SWINGS := [
 	{"from": 0.28, "hit": 0.39, "stop": 0.52, "end": 0.66, "speed": 1.25, "damage": 12.0, "lunge": 2.6, "push": 1.2},
@@ -15,7 +16,7 @@ var body := Explorer.new()
 var hp := 100.0
 var stamina := 100.0
 var flasks := 3
-var state := "move"       # move, swing, charge, roll, hurt, heal, down
+var state := "move"       # move, swing, charge, roll, hurt, heal, tether, open, down
 var timer := 0.0          # time in the state; for swings, time in the sword move
 var facing := 0.0
 var velocity := Vector3.ZERO
@@ -31,9 +32,47 @@ var safe := 0.0           # cannot be hurt for this long
 var edge := 0.0           # bonus time after a perfect dodge
 var noise := 0.0          # how far away you can be heard
 var step_in := 0.0
+var shield := 0.0         # Sodger's turf wall: seconds left
+var bubble := MeshInstance3D.new()
+var weapon := "blade"
+var outfit := "coat"
+var weapons := ["blade"]
+var outfits := ["coat"]
+var catching              # the monster on the line
 
 func _ready() -> void:
 	add_child(body)
+	bubble.mesh = SphereMesh.new()
+	bubble.mesh.radius = 1.05
+	bubble.mesh.height = 2.3
+	bubble.position.y = 0.95
+	bubble.material_override = preload("res://showcase/looks.gd").shader("glass.gdshader", {"tint": Color(0.55, 0.85, 0.35, 0.22), "ink": Color("4d7a2a")})
+	bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bubble.visible = false
+	add_child(bubble)
+
+func equip(what: String) -> void:
+	if what in weapons: weapon = what
+	if what in outfits: outfit = what
+	body.wear(weapon, outfit)
+
+func heal(amount: float) -> void:
+	hp = minf(hp + amount, 100.0)
+	game.fx.ring(position + Vector3(0, 0.2, 0), Color("8ff0a0"), 1.2)
+	game.fx.number(position + Vector3(0, 1.9, 0), "+%d" % roundi(amount), Color("9ff5a8"))
+	game.sound("heal", -6.0)
+
+## The weakened monster you would throw your line at, if any.
+func in_reach():
+	var best = null
+	var score := 6.0
+	for w in game.wilds:
+		if not w.catchable(): continue
+		var d: float = w.position.distance_to(position)
+		if d < 5.5 and d - (2.0 if w == game.locked else 0.0) < score:
+			score = d
+			best = w
+	return best
 
 func forward() -> Vector3:
 	return Vector3(sin(facing), 0, cos(facing))
@@ -72,12 +111,12 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 	struck.clear()
 	crouched = false
 	_aim(want)
-	body.restart("Sword_Attack", 0.07, s.speed, s.from)
-	game.sound("attack_neutral" if s != HEAVY else "attack_scrap", -9.0, randf_range(0.9, 1.15))
+	body.restart("Sword_Attack", 0.07, s.speed * Dex.WEAPONS[weapon].speed, s.from)
+	game.sound("attack_neutral" if s != HEAVY else "attack_scrap", -9.0, randf_range(0.9, 1.15) * Dex.WEAPONS[weapon].speed)
 
 func _roll(want: Vector3) -> void:
 	if stamina < 12.0: return
-	stamina = maxf(stamina - 24.0, 0.0)
+	stamina = maxf(stamina - Dex.OUTFITS[outfit].roll, 0.0)
 	rest = 0.55
 	_enter("roll")
 	crouched = false
@@ -90,8 +129,10 @@ func _roll(want: Vector3) -> void:
 func tick(dt: float) -> void:
 	var i: Dictionary = game.intent
 	var want: Vector3 = i.move
-	timer += dt * (swing.speed if state == "swing" else 1.0)
+	timer += dt * (swing.speed * Dex.WEAPONS[weapon].speed if state == "swing" else 1.0)
 	safe = maxf(safe - dt, 0.0)
+	shield = maxf(shield - dt, 0.0)
+	bubble.visible = shield > 0.0
 	edge = maxf(edge - dt, 0.0)
 	rest = maxf(rest - dt, 0.0)
 	if rest <= 0.0 and state != "charge": stamina = minf(stamina + 34.0 * dt, 100.0)
@@ -132,6 +173,14 @@ func tick(dt: float) -> void:
 			elif i.attack:
 				combo = 0
 				_start_swing(SWINGS[0], want)
+			elif i.use:
+				if not game.use():
+					catching = in_reach()
+					if catching:
+						_enter("tether")
+						crouched = false
+						body.restart("Spell_Simple_Shoot", 0.1, 1.2)
+						game.sound("turn", -6.0, 0.8)
 			elif i.heal and flasks > 0 and hp < 100.0:
 				_enter("heal")
 				body.restart("Interact", 0.15, 1.6)
@@ -181,12 +230,28 @@ func tick(dt: float) -> void:
 			if i.dodge: _roll(want)
 			elif timer > 0.75:
 				flasks -= 1
-				hp = minf(hp + 45.0, 100.0)
-				game.fx.ring(position + Vector3(0, 0.2, 0), Color("8ff0a0"), 1.2)
-				game.fx.number(position + Vector3(0, 1.9, 0), "+45", Color("9ff5a8"))
-				game.sound("heal", -6.0)
+				heal(45.0)
 				_enter("move")
+		"tether":
+			goal = want * 1.6
+			if i.dodge: _roll(want)
+			elif not i.use_held or not catching.catchable() or catching.position.distance_to(position) > 6.5: _enter("move")
+			else:
+				var d: Vector3 = catching.position - position
+				_turn(atan2(d.x, d.z), 12.0, dt)
+				if timer > 0.25:
+					body.play("Spell_Simple_Idle", 0.2)
+					var weak: float = 1.0 - catching.hp / (catching.kind.hp * catching.WEAK)
+					catching.held = 0.12
+					catching.bond += dt * (0.40 + 0.35 * weak) * (1.6 if catching.state in ["stunned", "tired"] else 1.0)
+					game.fx.rope(body.hand_place(), catching.position + Vector3(0, catching.middle(), 0), Color("ffe27a"))
+					if catching.bond >= 1.0:
+						game.catch_it(catching)
+						_enter("move")
+		"open":
+			if timer > 0.9: _enter("move")
 		"down": pass
+	noise *= Dex.OUTFITS[outfit].noise
 	velocity = velocity.lerp(goal, 1.0 - exp(-(16.0 if state != "roll" else 30.0) * dt)) if state != "hurt" else velocity
 	var to := position + velocity * dt
 	for w in game.wilds:                          # monsters are solid too, except while you roll
@@ -206,14 +271,16 @@ func _cut(s: Dictionary) -> void:
 		if w in struck or not w.alive(): continue
 		var d: Vector3 = w.position - position
 		d.y = 0
-		if d.length() > REACH + w.radius or absf(forward().angle_to(d)) > (1.75 if s == HEAVY or s == SWINGS[2] else 1.25): continue
+		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (1.75 if s == HEAVY or s == SWINGS[2] else 1.25): continue
 		struck.append(w)
 		var damage: float = s.damage
-		var how := {"type": "", "stagger": 0.35 if s == SWINGS[2] else 0.0, "breaks": false}
+		var tool: Dictionary = Dex.WEAPONS[weapon]
+		var how := {"type": "", "stagger": 0.35 + tool.stagger if s == SWINGS[2] else 0.0, "breaks": tool.breaks}
 		if s == HEAVY:
 			damage += 22.0 * charge
 			how.stagger = 0.5 + charge * 0.7
-			how.breaks = charge > 0.75
+			how.breaks = tool.breaks or charge > 0.75
+		damage *= tool.damage
 		if edge > 0.0:
 			damage *= 1.5
 			how.crit = true
@@ -233,6 +300,14 @@ func hurt(damage: float, push: Vector3) -> bool:
 			game.sound("confirm", -4.0, 1.3)
 			game.stats.dodges += 1
 		return false
+	if shield > 0.0:
+		shield = 0.0
+		safe = 0.5
+		game.fx.burst(position + Vector3(0, 1.1, 0), Color("a8e07a"), 16)
+		game.fx.number(position + Vector3(0, 2.0, 0), "Blocked!", Color("b8f07a"), 0.9)
+		game.sound("hit_resist", -3.0)
+		return true
+	damage *= Dex.OUTFITS[outfit].guard
 	hp = maxf(hp - damage, 0.0)
 	game.stats.hurt += damage
 	game.fx.number(position + Vector3(0, 1.8, 0), str(roundi(damage)), Color("ff7a66"))

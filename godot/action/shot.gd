@@ -10,6 +10,8 @@ var size := 0.16
 var life := 2.0
 var tint := Color("5fd0ea")
 var stagger := 0.0
+var type := "Ember"
+var own_idea := false    # a partner's own attack, which never knocks a wild monster out
 
 func _ready() -> void:
 	for k in [1.0, 0.6]:
@@ -34,7 +36,7 @@ func tick(dt: float) -> bool:
 	else:
 		for w in game.wilds:
 			if not hit and w.alive() and _touches(w.position, w.radius):
-				w.hurt(damage, velocity.normalized() * (1.0 + stagger * 3.0), {"type": "Ember", "stagger": stagger})
+				w.hurt(damage, velocity.normalized() * (1.0 + stagger * 3.0), {"type": type, "stagger": stagger, "own_idea": own_idea})
 				hit = true
 	if not hit and game.world.clear(position - velocity * dt, position) < 1.0: hit = true
 	if hit: game.fx.burst(position, tint, 7 + int(size * 30.0), 3.0, size * 0.45)

@@ -4,6 +4,8 @@ extends Node3D
 const Looks := preload("res://showcase/looks.gd")
 var live: Array = []          # {node, age, life, step}
 var trail := MeshInstance3D.new()
+var cord := MeshInstance3D.new()
+var held := 0.0
 var ribbon: Array = []        # [base, tip, age]
 var glow: StandardMaterial3D
 
@@ -18,6 +20,10 @@ func _ready() -> void:
 	trail.material_override = glow
 	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(trail)
+	cord.mesh = ImmediateMesh.new()
+	cord.material_override = glow
+	cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(cord)
 
 func _keep(n: Node3D, life: float, step: Callable) -> Dictionary:
 	add_child(n)
@@ -27,6 +33,8 @@ func _keep(n: Node3D, life: float, step: Callable) -> Dictionary:
 	return e
 
 func tick(dt: float) -> void:
+	held -= dt
+	cord.visible = held > 0.0
 	for e in live.duplicate():
 		e.age += dt
 		if e.age >= e.life:
@@ -45,6 +53,26 @@ func tick(dt: float) -> void:
 			im.surface_add_vertex(r[0])
 			im.surface_set_color(Color(r[3], a * 0.95))
 			im.surface_add_vertex(r[1])
+		im.surface_end()
+
+## A glowing cord from the hand to a monster. Call it every step while it holds.
+func rope(a: Vector3, b: Vector3, tint: Color) -> void:
+	held = 0.08
+	var im: ImmediateMesh = cord.mesh
+	im.clear_surfaces()
+	var ahead := (b - a).normalized()
+	var beat := Time.get_ticks_msec() * 0.012
+	for across in [Vector3.UP, ahead.cross(Vector3.UP).normalized()]:      # two crossed bands look round from any side
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for k in 25:
+			var t := k / 24.0
+			var bow := sin(t * PI)
+			var p := a.lerp(b, t) + Vector3(0, bow * (0.30 + 0.05 * sin(beat + t * 14.0)), 0) + ahead.cross(Vector3.UP) * bow * 0.07 * sin(beat * 1.3 - t * 17.0)
+			var w: float = 0.028 + 0.022 * maxf(0.0, sin(t * 26.0 - beat * 2.0))
+			im.surface_set_color(tint)
+			im.surface_add_vertex(p - across * w)
+			im.surface_set_color(tint.lerp(Color.WHITE, 0.4))
+			im.surface_add_vertex(p + across * w)
 		im.surface_end()
 
 func swing(base: Vector3, tip: Vector3, tint := Color(1.0, 0.97, 0.85)) -> void:

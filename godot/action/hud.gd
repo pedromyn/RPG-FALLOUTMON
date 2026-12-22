@@ -3,6 +3,7 @@ extends Control
 
 const INK := Color("2a1c26")
 const CREAM := Color("fff1d2")
+const Dex := preload("res://action/dex.gd")
 var game
 var font: Font
 var shown := 100.0
@@ -26,8 +27,17 @@ func bar(r: Rect2, amount: float, tint: Color, ghost := 0.0) -> void:
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(amount, 0, 1), r.size.y)), tint)
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(amount, 0, 1), r.size.y * 0.35)), Color(1, 1, 1, 0.25))
 
+## A monster's face on a tile of its type's colour.
+func face(r: Rect2, species: String, frame := 0) -> void:
+	var tex: Texture2D = load("res://showcase/%s_face.png" % species)
+	draw_rect(r.grow(3), INK)
+	draw_rect(r, Dex.TINT[Dex.MONSTERS[species].type].lerp(CREAM, 0.35))
+	var part := Rect2(0, tex.get_height() / 3.0 * frame, tex.get_width(), tex.get_height() / 3.0)
+	var tall := r.size.x * part.size.y / part.size.x
+	draw_texture_rect_region(tex, Rect2(r.position + Vector2(0, (r.size.y - tall) * 0.5), Vector2(r.size.x, tall)), part)
+
 func _draw() -> void:
-	if game == null: return
+	if game == null or game.looking: return
 	var hero = game.hero
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
 	if game.red > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.9, 0.1, 0.05, game.red * 0.22))
@@ -40,44 +50,92 @@ func _draw() -> void:
 			draw_circle(p, 12, INK)
 			draw_circle(p, 9, Color("8ff0a0") if i < hero.flasks else Color("5a4552"))
 		say(Vector2(134, 107), "Q", 16)
-		# Kilnip's big cinder
-		var c := Vector2(66, size.y - 70)
-		var ready: float = 1.0 - game.partner.burst / game.partner.WAIT
+		var team: Array = game.partner.team
+		var kind: Dictionary = game.partner.kind
+		for i in team.size():
+			var on: bool = team[i] == game.partner.species
+			var r := Rect2(34 + i * 62, size.y - 172, 50, 50)
+			if on: draw_rect(r.grow(7), Color("ffd45a"))
+			face(r, team[i])
+			if not on: draw_rect(r, Color(0.16, 0.11, 0.15, 0.45))
+			say(r.position + Vector2(38, 50), str(i + 1), 18)
+		var c := Vector2(66, size.y - 66)
+		var ready: float = game.partner.ready_part()
 		draw_circle(c, 37, INK)
 		draw_circle(c, 32, Color("5a4552"))
-		if ready >= 1.0: draw_circle(c, 32, Color("ff8a34"))
-		else: draw_arc(c, 24, -PI / 2, -PI / 2 + TAU * ready, 40, Color("ff8a34"), 14)
+		if ready >= 1.0: draw_circle(c, 32, Dex.TINT[kind.type])
+		else: draw_arc(c, 24, -PI / 2, -PI / 2 + TAU * ready, 40, Dex.TINT[kind.type], 14)
 		say(c + Vector2(0, 9), "E", 26, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-		say(c + Vector2(48, 7), "Kilnip: big cinder", 20)
-		say(Vector2(size.x - 34, 48), "Reach the old beacon", 24, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		say(c + Vector2(48, 7), "%s: %s" % [kind.name, kind.special], 20)
+		say(Vector2(size.x - 34, 48), "Light the old beacon" if not game.won else "The beacon is lit", 24, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 74), "%d m" % roundi(hero.position.distance_to(game.world.goal)), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
+		say(Vector2(size.x - 34, 104), "I  bag", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		if game.duel == "on":
+			say(Vector2(size.x * 0.5, 42), "Rook", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+			bar(Rect2(size.x * 0.5 - 220, 54, 440, 16), game.rival.hp / game.rival.kind.hp, Color("a05ac0"))
+		var use: String = game.usable()
+		if use == "" and hero.state != "tether" and hero.in_reach(): use = "Hold: catch it"
+		if use != "":
+			var w := font.get_string_size(use, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+			var r := Rect2(size.x * 0.5 - w * 0.5 - 40, size.y - 150, w + 72, 42)
+			draw_rect(r.grow(3), CREAM)
+			draw_rect(r, Color("3a2834"))
+			say(r.position + Vector2(14, 30), "F", 24, Color("ffd45a"))
+			say(r.position + Vector2(44, 30), use, 24)
+		if game.toast.get("time", 0.0) > 0.0: _strip(game.toast.text)
+		if game.speech.get("time", 0.0) > 0.0: _speech()
 		if game.lighting > 0.0: bar(Rect2(size.x * 0.5 - 130, size.y - 96, 260, 14), game.lighting, Color("ffd45a"))
 		if hero.crouched and game.lighting == 0.0: say(Vector2(size.x * 0.5, size.y - 44), "Hidden in the grass" if hero.hidden else "Sneaking", 22, Color("a8e07a") if hero.hidden else CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		elif game.tip != "": say(Vector2(size.x * 0.5, size.y - 44), game.tip, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		if game.paused: _card("Paused", [], "Click to go on")
-	elif not game.started: _card("Falloutmon: action test", ["Reach the old beacon at the end of the path.", "Monsters you see can be fought, or avoided.", "",
-		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  Kilnip's big cinder          Tab  lock on", "", "Gamepad works too.   Esc  pause   F2  faster graphics"], "Click or press Enter to start")
+	elif not game.started: _card("Falloutmon: action test", ["Light the old beacon far to the north. Fight, catch or avoid what you meet.", "Side paths lead west and east. Both hide a chest.", "",
+		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  use, and hold to catch a weakened monster", "1 to 5  switch monster          I  bag: monsters and gear", "", "Gamepad works too.   Esc  pause   F2  faster graphics"], "Click or press Enter to start")
 	else:
 		var s: Dictionary = game.stats
 		var time := "%d:%02d" % [int(s.time) / 60, int(s.time) % 60]
-		if game.won: _card("The beacon is lit!", ["Time  " + time, "Monsters beaten  %d of %d" % [s.beaten, game.wilds.size()], "Never noticed you  %d" % (game.wilds.size() - s.seen.size()), "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Press R to play again")
-		else: _card("You were knocked out", ["Time  " + time, "Monsters beaten  %d of %d" % [s.beaten, game.wilds.size()], "", "Every attack is drawn on the ground first: roll through it.", "Or crouch in the tall grass and go round."], "Press R to try again")
+		if game.won: _card("The beacon is lit!", ["Time  " + time, "Monsters knocked out  %d" % s.beaten, "Monsters caught  %d" % s.caught, "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
+		else: _card("You were knocked out", ["Time  " + time, "Monsters knocked out  %d" % s.beaten, "", "Every attack is drawn on the ground first: roll through it.", "Or crouch in the tall grass and go round."], "Press R to wake up at the camp. You keep everything you found.")
+
+func _strip(text: String) -> void:
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var r := Rect2(size.x * 0.5 - w * 0.5 - 24, 98, w + 48, 46)
+	draw_rect(r.grow(3), Color("ffd45a"))
+	draw_rect(r, Color("3a2834"))
+	say(r.position + Vector2(24, 32), text, 24, Color("ffe9a8"))
+
+func _speech() -> void:
+	var lines: PackedStringArray = [""]
+	for word in game.speech.text.split(" "):
+		if font.get_string_size(lines[-1] + word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x > 640: lines.append("")
+		lines[-1] += word + " "
+	var r := Rect2(size.x * 0.5 - 350, size.y - 236 - lines.size() * 30, 700, 30 + lines.size() * 30)
+	draw_rect(r.grow(4), INK)
+	draw_rect(r, CREAM)
+	var tag := Rect2(r.position + Vector2(18, -24), Vector2(96, 34))
+	draw_rect(tag.grow(3), INK)
+	draw_rect(tag, Color("7a3b63"))
+	say(tag.position + Vector2(48, 25), game.speech.who, 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	for i in lines.size(): draw_string(font, r.position + Vector2(28, 40 + i * 30), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, INK)
 
 func _monsters() -> void:
 	var cam: Camera3D = game.cam
 	for w in game.wilds:
 		if not w.alive(): continue
-		var top: Vector3 = w.position + Vector3(0, 2.05 if w.species in ["filamoth", "tinhorn", "bottlenewt"] else 1.5, 0)
+		var top: Vector3 = w.position + Vector3(0, w.height(), 0)
 		if cam.is_position_behind(top) or w.position.distance_to(game.hero.position) > 24.0: continue
 		var p := cam.unproject_position(top)
 		if w.fighting():
-			bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("e8543c"))
+			if w == game.rival: pass
+			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("ffd45a") if w.catchable() else Color("e8543c"))
+			if w.bond > 0.0:
+				draw_arc(p + Vector2(0, -40), 20, 0, TAU, 40, INK, 14)
+				draw_arc(p + Vector2(0, -40), 20, -PI / 2, -PI / 2 + TAU * minf(w.bond, 1.0), 40, Color("ffe27a"), 9)
 			if w.state == "chase" and w.timer < 0.9 and w.lost == 0.0 and w.hp == w.kind.hp: say(p + Vector2(0, -18), "!", 44, Color("ff5a3a"), HORIZONTAL_ALIGNMENT_CENTER)
 		elif w.notice > 0.05:
 			draw_circle(p, 17, INK)
 			draw_arc(p, 11, -PI / 2, -PI / 2 + TAU * w.notice, 28, Color("ffd45a"), 7)
 			say(p + Vector2(0, -20), "?", 28, Color("ffd45a"), HORIZONTAL_ALIGNMENT_CENTER)
-		elif w.body.asleep: say(p + Vector2(sin(game.clock * 2.0) * 5.0, 0), "z z z", 20, Color("d5e4f2"), HORIZONTAL_ALIGNMENT_CENTER)
+		elif w.napping(): say(p + Vector2(sin(game.clock * 2.0) * 5.0, 0), "z z z", 20, Color("d5e4f2"), HORIZONTAL_ALIGNMENT_CENTER)
 		if game.locked == w:
 			var m: Vector2 = cam.unproject_position(w.position + Vector3(0, w.middle(), 0))
 			for i in 4:

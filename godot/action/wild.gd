@@ -3,18 +3,20 @@ extends Node3D
 
 const Monster := preload("res://showcase/monster.gd")
 const Shot := preload("res://action/shot.gd")
+const Dex := preload("res://action/dex.gd")
+const WEAK := 0.4            # below this part of its health it can be caught
 const KINDS := {
 	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
 	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
 	"tinhorn": {"name": "Tinhorn", "type": "Scrap", "hp": 140.0, "speed": 2.8, "radius": 0.42, "near": 3.0, "far": 6.0, "rest": 1.5},
 	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6}}
-const EMBER := {"Bloom": 1.5, "Scrap": 1.5, "Tide": 0.5}   # same type chart as the grid game
 const LEASH := 13.0
 
 var game
 var species := "sodger"
 var route: Array = []        # places it wanders between
 var naps := false
+var first_naps := false
 var kind: Dictionary
 var body := Monster.new()
 var hp := 1.0
@@ -36,6 +38,10 @@ var white := 0.0
 var lost := 0.0
 var count := 0
 var touched := false
+var bond := 0.0              # how far along you are with catching it
+var held := 0.0              # it is on the line right now
+var out := false             # not in play: caught, or waiting beside its trainer
+var trainer = null           # belongs to the rival
 
 func _ready() -> void:
 	kind = KINDS[species]
@@ -45,11 +51,16 @@ func _ready() -> void:
 	if route.is_empty(): route = [position]
 	body.species = species
 	body.asleep = naps
+	first_naps = naps
 	body.clock = randf() * 3.0
 	add_child(body)
 
-func alive() -> bool: return state != "faint"
-func fighting() -> bool: return state in ["chase", "wind", "act", "tired", "stunned"]
+func alive() -> bool: return not out and state != "faint"
+func napping() -> bool: return body.asleep
+func height() -> float: return 1.5 if species == "sodger" else 2.05
+## Weak enough, wild, and not a kind you already have.
+func catchable() -> bool: return alive() and trainer == null and fighting() and hp <= kind.hp * WEAK and not species in game.partner.team
+func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
 func middle() -> float: return 0.95 if species == "filamoth" else 0.65
 func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
 
@@ -95,8 +106,50 @@ func wake() -> void:
 	for w in game.wilds:                          # friends close by hear the alarm
 		if w != self and w.state in ["calm", "look"] and w.position.distance_to(position) < 4.5: w.notice = maxf(w.notice, 0.6)
 
+## Back at home, rested, as if nothing had happened.
+func reset() -> void:
+	_clear_marks()
+	if out and trainer == null: return
+	position = home
+	velocity = Vector3.ZERO
+	hp = kind.hp
+	notice = 0.0
+	bond = 0.0
+	visible = true
+	body.scale = Vector3.ONE
+	body.rotation = Vector3.ZERO
+	body.dizzy = false
+	body.asleep = first_naps
+	naps = first_naps
+	_enter("calm")
+
+func caught() -> void:
+	_clear_marks()
+	out = true
+	visible = false
+	body.dizzy = false
+
+func _beside_trainer(dt: float) -> void:
+	var p: Vector3 = trainer.position + Basis(Vector3.UP, trainer.facing) * Vector3(-1.3, 0, 0.1)
+	var d: Vector3 = p - position
+	d.y = 0
+	position += d.limit_length(3.0 * dt)
+	facing = lerp_angle(facing, trainer.facing if d.length() < 0.2 else atan2(d.x, d.z), 1.0 - exp(-6.0 * dt))
+	body.walk = 1.0 if d.length() > 0.2 else 0.0
+	body.wind = 0.0
+	body.strike = 0.0
+	body.flash(0.0)
+	rotation.y = facing
+	body.animate(dt)
+
 func tick(dt: float) -> void:
+	if out:
+		if trainer and visible: _beside_trainer(dt)
+		return
+	if position.distance_squared_to(game.hero.position) > 900.0 and state in ["calm", "look"]: return   # too far away to matter
 	timer += dt
+	held = maxf(held - dt, 0.0)
+	if held <= 0.0: bond = maxf(bond - 0.15 * dt, 0.0)
 	var hero = game.hero
 	var to: Vector3 = hero.position - position
 	to.y = 0
@@ -143,11 +196,12 @@ func tick(dt: float) -> void:
 				last_seen = hero.position
 				lost = 0.0
 			else: lost += dt
-			if lost > 3.5 or position.distance_to(home) > LEASH + 4.0 or (far > LEASH and lost > 1.0):
+			if trainer: lost = 0.0
+			elif lost > 3.5 or position.distance_to(home) > LEASH + 4.0 or (far > LEASH and lost > 1.0):
 				notice = 0.3
 				_enter("home")
 				game.fx.number(position + Vector3(0, 1.7, 0), "...", Color("cfd6e0"))
-			else:
+			if state == "chase":
 				stop = false
 				cooldown -= dt
 				if not sees:
@@ -174,12 +228,12 @@ func tick(dt: float) -> void:
 		"faint":
 			body.dizzy = timer < 1.0
 			body.rotation.z = lerpf(body.rotation.z, 1.35, 1.0 - exp(-6.0 * dt))
-			if timer > 1.3: body.scale = Vector3.ONE * maxf(1.0 - (timer - 1.3) * 4.0, 0.01)
-			if timer > 1.55 and visible:
+			if timer > 1.3 and trainer == null: body.scale = Vector3.ONE * maxf(1.0 - (timer - 1.3) * 4.0, 0.01)
+			if timer > 1.55 and visible and trainer == null:
 				visible = false
 				game.fx.puff(position + Vector3(0, 0.2, 0), Color("fff3dc"), 0.34, 9)
 	if stop: velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-7.0 * dt))
-	var p := position + velocity * dt
+	var p := position + velocity * dt * (0.35 if held > 0.0 and state == "chase" else 1.0)
 	for w in game.wilds:
 		if w == self or not w.alive(): continue
 		var d: Vector3 = p - w.position
@@ -307,8 +361,8 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	var note := ""
 	var tint := Color.WHITE
 	var sound := "hit_normal"
-	if how.type == "Ember":
-		var m: float = EMBER.get(kind.type, 1.0)
+	if how.type != "":
+		var m: float = Dex.power(how.type, kind.type)
 		damage *= m
 		if m > 1.0: tint = Color("ffa03a")
 		if m < 1.0: tint = Color("a9bccb")
@@ -326,16 +380,17 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		sound = "hit_resist"
 	if how.get("crit", false): tint = Color("ffe27a")
 	hp -= damage
+	if how.get("own_idea", false) and trainer == null: hp = maxf(hp, 1.0)
 	white = 1.0
 	velocity += push * (0.3 if species == "sodger" else 1.0)
 	game.fx.number(position + Vector3(0, 1.5, 0), note + str(roundi(damage)), tint, 1.15 if note else 1.0)
-	game.fx.burst(position + Vector3(0, middle(), 0), Color("ff9a3a") if how.type == "Ember" else Color("fff0c0"))
+	game.fx.burst(position + Vector3(0, middle(), 0), Dex.TINT[how.type] if how.type != "" else Color("fff0c0"))
 	game.sound(sound, -5.0, randf_range(0.92, 1.1))
 	if hp <= 0.0:
 		_clear_marks()
 		_enter("faint")
 		notice = 0.0
-		game.stats.beaten += 1
+		if trainer == null: game.stats.beaten += 1
 		game.freeze(0.12)
 		game.sound("faint", -4.0)
 		if game.locked == self: game.locked = null
