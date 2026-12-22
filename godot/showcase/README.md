@@ -14,6 +14,8 @@ Open `showcase.tscn` in Godot and press F6.
 | `hero_*.png` | The sample's clothes and eyes, repainted by `tools/sculpt/hero.py` | CC0 source |
 | `hero_gear.glb` | Made for this project by `tools/sculpt/hero.py` | Project |
 | `brollibat`, `cobblekit`, `lamperon`, `basinback` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/newcomers.py` | Project |
+| `letterbill`, `bellopus`, `barbotter`, `terracoil`, `flukejaw` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/seaside.py` | Project |
+| `tinhorn_armour.glb`, `sodger_armour.glb`, `cobblekit_armour.glb` | Made for this project by `tools/sculpt/harness.py` | Project |
 | `olla_body.glb`, `tamsin_body.glb`, `wenna_body.glb` | VRoid samples "Vivi", "Sendagaya Shibu" and "Sendagaya Shino" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `olla_*.png`, `tamsin_*.png`, `wenna_*.png` | The samples' clothes and eyes, repainted by `tools/sculpt/villagers.py` | CC0 source |
 | `olla_gear.glb`, `tamsin_gear.glb`, `wenna_gear.glb` | Made for this project by `tools/sculpt/villagers.py` | Project |
@@ -23,4 +25,4 @@ Open `showcase.tscn` in Godot and press F6.
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
 | `AnimationLibrary_Godot_Standard.*` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) by Quaternius | CC0 |
 
-The sculpting scripts need Python with `numpy` and `pillow`; the village and the villagers also need `fast-simplification`.
+The sculpting scripts need Python with `numpy` and `pillow`; the village the villagers, the seaside monsters and the soldiers' armour also need `fast-simplification`.
