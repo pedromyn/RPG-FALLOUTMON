@@ -1,6 +1,6 @@
 # Look test
 
-One anime character and one monster with anime shading. It is separate from the combat demo and changes nothing in it.
+The anime explorer and the five monsters with anime shading. It is separate from the combat demo and changes nothing in it.
 Open `showcase.tscn` in Godot and press F6.
 
 | File | Source | Licence |
@@ -9,6 +9,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `explorer_*.png` | The sample's clothes and eyes, repainted by `tools/sculpt/explorer.py` | CC0 source |
 | `explorer_gear.glb` | Made for this project by `tools/sculpt/explorer.py` | Project |
 | `kilnip.glb`, `kilnip_face.png` | Made for this project by `tools/sculpt/kilnip.py` | Project |
+| `filamoth`, `bottlenewt`, `sodger`, `tinhorn` (`.glb`, `_face.png`, `tinhorn_label.png`) | Made for this project by `tools/sculpt/monsters.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
 | `AnimationLibrary_Godot_Standard.*` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) by Quaternius | CC0 |
 

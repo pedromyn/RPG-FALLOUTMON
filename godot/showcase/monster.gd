@@ -1,0 +1,135 @@
+extends Node3D
+## One monster: loads its sculpt, gives each part a colour and moves it.
+
+const Looks := preload("res://showcase/looks.gd")
+const DIR := "res://showcase/"
+
+@export var species := "kilnip"
+var clock := 0.0
+var hop := 0.0       # seconds of happy hopping left
+var bones: Skeleton3D
+var face: ShaderMaterial
+var light: OmniLight3D
+var glowing: Array[ShaderMaterial] = []
+
+func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
+	var p := {"tint": Color(tint), "shade": shade, "rim": 0.3}
+	p.merge(more, true)
+	return Looks.toon(p, width > 0.0, width)
+
+func _materials() -> Dictionary:
+	var steel := Color(0.50, 0.50, 0.68)
+	match species:
+		"kilnip": return {
+			"clay": _c("dd8a5c", Color(0.66, 0.44, 0.50), {"rim": 0.35}, 1.9), "glaze": _c("8fd6b8", Color(0.42, 0.56, 0.72), {"gloss": 0.9, "rim": 0.5}),
+			"brick": _c("8c4632", Color(0.62, 0.42, 0.50), {}, 1.2), "gold": _c("ffd25a", Color(0.80, 0.56, 0.40), {"gloss": 0.8}, 0.0), "claws": _c("fbeed2", Color(0.62, 0.55, 0.72), {}, 1.0),
+			"flame": Looks.shader("flame.gdshader"), "fire": Looks.shader("flame.gdshader", {"inside": true})}
+		"filamoth":
+			var spark := Looks.shader("glow.gdshader", {"tint": Color("ffd84a")})
+			glowing = [spark]
+			return {
+				"fur": _c("fff3dc", Color(0.74, 0.64, 0.76), {}, 1.6), "ruff": _c("ffe2a8", Color(0.76, 0.58, 0.62)), "torso": _c("e9b98a", Color(0.68, 0.50, 0.60)),
+				"brass": _c("c98f3c", Color(0.58, 0.42, 0.50), {"gloss": 0.8}, 1.2), "bulb": Looks.shader("glass.gdshader", {"tint": Color(1.0, 0.90, 0.55, 0.30), "ink": Color("5a3a2a")}), "filament": spark,
+				"wing": _c("f6b23c", Color(0.74, 0.50, 0.56), {}, 1.7), "wing_band": _c("33407c", Color(0.52, 0.48, 0.70), {"rim": 0.0}, 0.0), "spot_ring": _c("33407c", Color(0.52, 0.48, 0.70), {"rim": 0.0}, 0.0), "spot": spark,
+				"hind": _c("f08a4a", Color(0.70, 0.46, 0.56), {}, 1.7), "hind_band": _c("33407c", Color(0.52, 0.48, 0.70), {"rim": 0.0}, 0.0), "hind_spot": spark, "antenna": _c("8a5a4a", Color(0.6, 0.48, 0.6), {}, 1.0), "tip": spark}
+		"bottlenewt": return {
+			"skin": _c("5fb4d8", Color(0.50, 0.52, 0.76), {}, 1.8), "belly": _c("fbeccb", Color(0.70, 0.66, 0.80), {"rim": 0.0}, 0.0), "fin": _c("f58ca6", Color(0.70, 0.48, 0.68), {}, 1.3), "gill": _c("f7799a", Color(0.70, 0.46, 0.66), {}, 1.3),
+			"glass": Looks.shader("glass.gdshader", {"tint": Color(0.80, 0.97, 1.0, 0.16), "ink": Color("24405e")}), "water": Looks.shader("glass.gdshader", {"tint": Color(0.20, 0.74, 0.80, 0.50), "ink": Color("2a8fa8"), "shine": 0.0}), "cork": _c("c99a62", Color(0.66, 0.50, 0.56)),
+			"fish": _c("ff8a3c", Color(0.76, 0.52, 0.50), {}, 1.0), "weed": _c("5fae4a", Color(0.5, 0.6, 0.6), {}, 0.0), "lily": _c("7cc45a", Color(0.5, 0.6, 0.6), {}, 1.0), "cradle": _c("8a5636", Color(0.60, 0.46, 0.56), {}, 1.3), "strap": _c("8a5636", Color(0.60, 0.46, 0.56), {}, 1.0)}
+		"sodger": return {
+			"skull": _c("fff8ea", Color(0.70, 0.66, 0.80), {}, 1.8), "coat": _c("8a7f86", Color(0.56, 0.52, 0.70), {}, 1.8), "bib": _c("e8dccb", Color(0.68, 0.62, 0.76), {"rim": 0.0}, 0.0), "ear": _c("54474f", Color(0.60, 0.54, 0.72), {}, 1.4), "inner": _c("f2a9a0", Color(0.74, 0.58, 0.68), {}, 0.0),
+			"mask": _c("5c4e54", Color(0.60, 0.54, 0.72), {"rim": 0.0}, 0.0), "nose": _c("3a2a32", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "claws": _c("fbeed2", Color(0.62, 0.55, 0.72), {}, 0.9),
+			"soil": _c("7a5238", Color(0.56, 0.46, 0.56), {"rim": 0.0}, 1.3), "turf": _c("5f9e3c", Color(0.46, 0.58, 0.62), {"rim": 0.0}, 1.3), "blades": _c("86c24a", Color(0.52, 0.62, 0.56), {"cloth": 0.9, "rim": 0.0, "bias": 0.2}, 0.0), "petal": _c("ffffff", Color(0.76, 0.74, 0.88), {}, 1.0), "pollen": _c("ffc93c", Color(0.8, 0.6, 0.5), {}, 0.8)}
+		_: return {
+			"beetle": _c("8a5598", Color(0.50, 0.42, 0.68), {"gloss": 0.75, "rim": 0.5}, 1.8), "neck": _c("5b3a6c", Color(0.5, 0.42, 0.66)), "limb": _c("744586", Color(0.50, 0.42, 0.68), {"gloss": 0.5}, 1.5),
+			"tin": _c("c3c7c6", steel, {"gloss": 0.6}, 1.6), "lid": _c("d2d6d4", steel, {"gloss": 0.4}, 1.6), "label": _c("ffffff", Color(0.62, 0.48, 0.62), {"tex": load(DIR + "tinhorn_label.png"), "rim": 0.0}, 0.0), "bolt": _c("d8a640", Color(0.6, 0.46, 0.5), {"gloss": 0.9}, 1.0)}
+
+func _ready() -> void:
+	var body: Node3D = load(DIR + species + ".glb").instantiate()
+	add_child(body)
+	bones = body.find_children("*", "Skeleton3D", true, false)[0]
+	face = Looks.toon({"tex": load(DIR + species + "_face.png"), "cut": 0.5, "uv_scale": Vector2(1, 1.0 / 3.0), "shade": Color(0.86, 0.80, 0.84), "rim": 0.0, "receive": 0.0}, false)
+	var looks := _materials()
+	looks["face"] = face
+	if looks.has("water"): looks["glass"].render_priority = 1  # the bottle is drawn over its water
+	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		for s in m.mesh.get_surface_count(): m.set_surface_override_material(s, looks[m.mesh.surface_get_material(s).resource_name])
+	if species in ["kilnip", "filamoth"]:
+		light = OmniLight3D.new()
+		light.light_color = Color("ff9440") if species == "kilnip" else Color("ffd060")
+		light.omni_range = 1.6
+		light.position = Vector3(0, 0.32, 0.55) if species == "kilnip" else Vector3(0, 0.10, 0.35)
+		add_child(light)
+
+func _bone(n: String, r := Vector3.ZERO, s := Vector3.ONE, move := Vector3.ZERO) -> void:
+	var b := bones.find_bone(n)
+	if b < 0: return
+	bones.set_bone_pose_rotation(b, Quaternion.from_euler(r))
+	bones.set_bone_pose_scale(b, s)
+	bones.set_bone_pose_position(b, bones.get_bone_rest(b).origin + move)
+
+func _pair(n: String, r: Vector3) -> void:
+	_bone(n + "_l", r)
+	_bone(n + "_r", Vector3(r.x, -r.y, -r.z))
+
+func animate(dt: float) -> void:
+	clock += dt
+	hop = maxf(hop - dt, 0.0)
+	var t := clock
+	var b := sin(t * 2.6)
+	var h := 0.0        # height of the hop
+	var q := b * 0.018  # squash and stretch
+	var arms := 0.10 * sin(t * 2.6 + 0.6)
+	var happy := hop > 0.0
+	if happy:
+		var u := fmod(1.4 - hop, 0.7) / 0.7
+		if u < 0.2: q = -0.16 * sin(u / 0.2 * PI)
+		elif u < 0.8:
+			h = sin((u - 0.2) / 0.6 * PI) * 0.34
+			q = 0.10 * cos((u - 0.2) / 0.6 * TAU)
+			arms = 1.3 * sin((u - 0.2) / 0.6 * PI)
+		else: q = -0.13 * sin((u - 0.8) / 0.2 * PI)
+	var sway := 0.03 * sin(t * 1.3)
+	var nod := Vector3(0.03 * b, 0.10 * sin(t * 0.7), 0.07 * sin(t * 1.3 + 0.5))
+	match species:
+		"filamoth":
+			h = 0.36 + 0.06 * sin(t * 2.2) + h * 0.8
+			q *= 0.4
+			var beat := sin(t * (22.0 if happy else 13.0))
+			_pair("wing", Vector3(0, 0.12 + 0.50 * beat, 0.10 * beat))
+			_pair("hind", Vector3(0, 0.10 + 0.42 * sin(t * (22.0 if happy else 13.0) - 0.7), 0.06 * beat))
+			_pair("ant", Vector3(0.10 * sin(t * 3.1), 0, 0.09 * sin(t * 2.3)))
+			_bone("tail", Vector3(0.12 + 0.12 * sin(t * 2.2 - 0.8), 0, 0.10 * sin(t * 1.5)))
+			arms *= 0.6
+		"bottlenewt":
+			_pair("gill", Vector3(0, 0.20 * sin(t * 2.0), 0.10 * sin(t * 2.0 + 0.6) + h * 0.8))
+			_bone("tail_1", Vector3(0, 0.22 * sin(t * 2.0), 0))
+			_bone("tail_2", Vector3(0, 0.36 * sin(t * 2.0 - 0.9), 0.10 * b))
+			_bone("pack", Vector3(0.02 * b, 0, -0.05 * sin(t * 1.3 - 0.5)))
+			nod.z *= 1.4
+		"sodger":
+			q *= 1.3
+			nod = Vector3(0.05 + 0.05 * sin(t * 1.2), 0.08 * sin(t * 0.5), 0.05 * sin(t * 0.8))
+			_bone("tail_1", Vector3(0, 0.4 * sin(t * (9.0 if happy else 2.0)), 0))
+			_pair("ear", Vector3(0, 0, 0.16 * maxf(0.0, sin(t * 1.9)) * maxf(0.0, sin(t * 11.0))))
+			arms *= 0.7
+		"tinhorn":
+			nod = Vector3(-0.05 + 0.03 * b, 0.16 * sin(t * 0.9), 0.04 * sin(t * 1.7))
+			_bone("lid", Vector3(0.05 * b - h * 1.0, 0, 0))
+			sway = 0.05 * sin(t * 2.6)
+		_:
+			_bone("tail_1", Vector3(0, 0.35 * sin(t * 3.2), 0))
+			_bone("tail_2", Vector3(0, 0.30 * sin(t * 3.2 - 0.8), 0))
+			_pair("ear", Vector3(0, 0, 0.06 * sin(t * 5.0)))
+	_bone("root", Vector3.ZERO, Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
+	_bone("body", Vector3(0, 0, sway))
+	_bone("head", nod)
+	_pair("arm", Vector3(0, 0, 0.12 + arms))
+	if species != "filamoth":
+		_bone("leg_l", Vector3(-h * 1.4, 0, 0))
+		_bone("leg_r", Vector3(h * 1.4, 0, 0))
+	var frame := 2 if happy else (1 if fmod(t, 2.9) < 0.12 else 0)
+	face.set_shader_parameter("uv_offset", Vector2(0, frame / 3.0))
+	var flicker := 0.30 + 0.08 * sin(t * 11.0) + 0.05 * sin(t * 17.0)
+	if light: light.light_energy = flicker
+	for g in glowing: g.set_shader_parameter("power", 1.15 + flicker + (0.5 if happy else 0.0))
