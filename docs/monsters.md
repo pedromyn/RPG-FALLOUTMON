@@ -1,6 +1,6 @@
 # New monsters: where they live and how they fight
 
-The looks are approved by the owner (2026-12-22). Types, attacks, places and the names Delfang, Candelhart and Reeleon are proposals from Claude, open to change in play.
+The looks are approved by the owner (2026-12-22). The first area's monsters are in the game since 22 December 2026. Types, attacks, places and the names Delfang, Candelhart and Reeleon are Claude's picks, open to change in play.
 Models: `godot/showcase/<name>.glb`, shown by `godot/showcase/monster.gd` with `species = "<name>"`. `wind` and `strike` drive the attack pose of all of them.
 
 ## First area
@@ -8,10 +8,10 @@ Models: `godot/showcase/<name>.glb`, shown by `godot/showcase/monster.gd` with `
 | Monster | Type | Where | Attack in the wild | Its special beside you |
 | --- | --- | --- | --- | --- |
 | Kilnip (new model) | Ember | your first partner | as before | Big cinder, as before |
-| Reeleon, takes Tinhorn's places | Scrap | path, scrapyard (levels 2 and 3) | Spins its film reel out in a line and pulls it back: two chances to be hit. When you stand close it flashes its torch, a short cone that stuns | Spotlight: marks one enemy, which takes more damage for a few seconds |
-| Parcoil, takes Brollibat's places outside the plaza | Bloom | meadow, grove (levels 1 and 2) | Slow. Lobs a parcel that lands on a marked circle and bursts; hides in its shell when hit from the front | Special delivery: heals you a little and refills the roll |
+| Reeleon, takes Tinhorn's places | Scrap | path, scrapyard (levels 2 and 3) | Spins its film reel out in a line and pulls it back: two chances to be hit. When you stand close it flashes its torch, a circle in front of it that drains your stamina | Spotlight: marks one enemy, which takes more damage for a few seconds |
+| Parcoil, takes Brollibat's places outside the plaza | Bloom | meadow, the way into the grove (levels 1 and 2) | Slow. Lobs a parcel that lands on a marked circle and bursts; hides in its shell when hit from the front | Special delivery: heals you a little and refills the roll |
 | Candelhart, takes Brollibat's places on the plaza (one is enough) | Volt | plaza (level 4) | Lowers its antlers and charges in a line, leaving a trail of candle flames that burn for 2 seconds | Candlelight: a ring of flames around you that hurts what comes near |
-| Delfang | Ember | one only, rare, by the grove's chest (level 4) | Leaps, lands with a ring of blue fire, then leaps once more when angry | Blue blaze: a wave of fire that goes through armour |
+| Delfang | Ember | one only, rare, asleep by the grove's chest (level 4) | Leaps, lands with a ring of blue fire, then leaps once more when angry | Blue blaze: a wave of fire that goes through armour |
 
 Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and places and only look different. Filamoth is now a neon-sign moth.
 
@@ -29,4 +29,4 @@ Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and plac
 
 Ruined Sodger, Cobblekit and Lamperon (`sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined`) can be caught and have another type than the healthy ones. Where they come from is still an open question for the owner, so they are not placed yet.
 
-Tinhorn and Brollibat leave the game. Once nothing in `godot/action` uses them, delete their `.glb`, face and label files and their cases in `monster.gd`.
+Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parcoil instead (`NOW` in `dex.gd`).

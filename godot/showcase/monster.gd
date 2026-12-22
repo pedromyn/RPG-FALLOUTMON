@@ -20,6 +20,8 @@ var wind := 0.0      # 0 relaxed, 1 fully wound up for an attack
 var strike := 0.0    # 1 at the moment of the attack, falling to 0
 var asleep := false
 var dizzy := false
+var tuck := 0.0      # Parcoil: 1 inside its shell
+var empty := false   # Reeleon: its reel is in the air
 var steps := 0.0
 var wet: Array = []    # the fountain's water: [mesh, surface, material]
 
@@ -39,10 +41,6 @@ func _materials() -> Dictionary:
 				"glass": Looks.shader("glass.gdshader", {"tint": Color(0.80, 0.97, 1.0, 0.16), "ink": Color("24405e")}), "water": Looks.shader("glass.gdshader", {"tint": Color(0.20, 0.74, 0.90, 0.60), "ink": Color("2a8fa8"), "shine": 0.0}), "tonic": Looks.shader("glass.gdshader", {"tint": Color(0.30, 0.86, 0.62, 0.60), "ink": Color("2f9c74"), "shine": 0.0}), "cork": _c("c99a62", Color(0.66, 0.50, 0.56), {}, 1.1),
 				"fish": _c("ff8a3c", Color(0.76, 0.52, 0.50), {}, 0.8), "scroll": _c("fff0cc", Color(0.74, 0.66, 0.74), {}, 0.8), "tie": _c("e0423c", Color(0.62, 0.40, 0.56), {}, 0.0), "star": _c("ffb23c", Color(0.76, 0.52, 0.50), {}, 0.7),
 				"web": coral, "spike": coral, "fin": coral, "gill": coral, "teeth": bone, "claw": bone, "nostril": _c("124650", Color(0.5, 0.5, 0.7), {"rim": 0.0}, 0.0)}
-		"brollibat": return {
-			"fur": _c("8d86b8", Color(0.56, 0.52, 0.74), {}, 1.7), "ear": _c("8d86b8", Color(0.56, 0.52, 0.74), {}, 1.5), "inner": _c("f6a6b4", Color(0.74, 0.56, 0.70), {}, 0.0), "torso": _c("6f689c", Color(0.54, 0.50, 0.72)), "ruff": _c("f3ecff", Color(0.70, 0.66, 0.84)), "feet": _c("4d466e", Color(0.60, 0.54, 0.72), {}, 1.0),
-			"panel_a": _c("2f8f9a", Color(0.48, 0.52, 0.74), {}, 1.6), "panel_b": _c("f0e3c4", Color(0.68, 0.60, 0.76), {}, 1.6), "hem": _c("24586e", Color(0.50, 0.50, 0.72), {"rim": 0.0}, 0.0), "patch": _c("e8743c", Color(0.68, 0.46, 0.58), {"rim": 0.0}, 0.0), "rib": _c("c9ced6", steel, {"gloss": 0.7}, 1.0),
-			"handle": _c("a8622e", Color(0.60, 0.44, 0.54), {"gloss": 0.7}, 1.3), "band": _c("ffce5a", Color(0.72, 0.52, 0.48), {"gloss": 0.9}, 0.8), "hat": _c("2f8f9a", Color(0.48, 0.52, 0.74), {}, 1.4), "tip": _c("ffce5a", Color(0.72, 0.52, 0.48), {"gloss": 0.9}, 0.9)}
 		"cobblekit": return {
 			"stone": _c("d6cfc0", Color(0.62, 0.58, 0.74), {}, 1.8), "ear": _c("d6cfc0", Color(0.62, 0.58, 0.74), {}, 1.6), "tail_a": _c("c2b9a8", Color(0.60, 0.56, 0.72)), "tail_b": _c("c2b9a8", Color(0.60, 0.56, 0.72)), "carved": _c("8f8698", Color(0.60, 0.56, 0.74), {"rim": 0.0}, 0.0), "toes": _c("7d7486", Color(0.60, 0.56, 0.74), {"rim": 0.0}, 0.0),
 			"china": _c("fffaf2", Color(0.68, 0.68, 0.88), {"gloss": 0.9, "rim": 0.45}, 1.8), "ear_c": _c("fffaf2", Color(0.68, 0.68, 0.88), {"gloss": 0.9}, 1.6), "joint": _c("ffc94a", Color(0.78, 0.56, 0.44), {"gloss": 0.9, "rim": 0.0}, 0.0), "patch": _c("f08a3c", Color(0.72, 0.48, 0.54), {"gloss": 0.8, "rim": 0.0}, 0.0), "ink": _c("3a3448", Color(0.56, 0.52, 0.72), {"gloss": 0.8, "rim": 0.0}, 0.0), "pad": _c("ff9aa8", Color(0.78, 0.58, 0.70), {}, 0.0), "nail": _c("d8433c", Color(0.6, 0.4, 0.5), {}, 0.0), "whisker": _c("ffc94a", Color(0.78, 0.56, 0.44), {}, 0.0),
@@ -231,9 +229,7 @@ func _materials() -> Dictionary:
 			"cloak": _c("3f7048", Color(0.42, 0.50, 0.66), {}, 1.7), "lining": _c("c2703a", Color(0.60, 0.44, 0.58), {"rim": 0.0}, 0.0), "cape": _c("5a9150", Color(0.44, 0.54, 0.64), {}, 1.4), "hem": _c("f0c24e", Color(0.70, 0.54, 0.50), {"rim": 0.0}, 0.0), "leafvein": _c("8fc268", Color(0.48, 0.60, 0.62), {"rim": 0.0}, 0.0), "collar": _c("9ccb58", Color(0.48, 0.60, 0.60), {"rim": 0.15}, 1.3),
 			"clasp": _c("ffce5a", Color(0.74, 0.54, 0.48), {"gloss": 0.9}, 1.1), "gem": _c("ff7a3c", Color(0.74, 0.44, 0.52), {"gloss": 0.9}, 0.6), "bark": _c("8a5c3e", Color(0.56, 0.44, 0.56), {}, 1.5), "cap": _c("e2483e", Color(0.62, 0.40, 0.56), {"gloss": 0.6}, 1.2), "stalk": _c("fff0dc", Color(0.70, 0.64, 0.78), {}, 0.9), "dot": _c("fff8ec", Color(0.76, 0.70, 0.84), {"rim": 0.0}, 0.0),
 			"soil": _c("7a5238", Color(0.56, 0.46, 0.56), {"rim": 0.0}, 1.3), "turf": _c("5f9e3c", Color(0.46, 0.58, 0.62), {"rim": 0.0}, 1.3), "blades": _c("86c24a", Color(0.52, 0.62, 0.56), {"cloth": 0.9, "rim": 0.0, "bias": 0.2}, 0.0), "petal": _c("ffffff", Color(0.76, 0.74, 0.88), {}, 1.0), "pollen": _c("ffc93c", Color(0.8, 0.6, 0.5), {}, 0.8)}
-		_: return {
-			"beetle": _c("8a5598", Color(0.50, 0.42, 0.68), {"gloss": 0.75, "rim": 0.5}, 1.8), "neck": _c("5b3a6c", Color(0.5, 0.42, 0.66)), "limb": _c("744586", Color(0.50, 0.42, 0.68), {"gloss": 0.5}, 1.5),
-			"tin": _c("c3c7c6", steel, {"gloss": 0.6}, 1.6), "lid": _c("d2d6d4", steel, {"gloss": 0.4}, 1.6), "label": _c("ffffff", Color(0.62, 0.48, 0.62), {"tex": load(DIR + "tinhorn_label.png"), "rim": 0.0}, 0.0), "bolt": _c("d8a640", Color(0.6, 0.46, 0.5), {"gloss": 0.9}, 1.0)}
+	return {}
 
 func _ready() -> void:
 	kind = species.get_slice("_", 0)       # lamperon_ruined moves like lamperon
@@ -319,13 +315,6 @@ func animate(dt: float) -> void:
 			_pair("ant", Vector3(0.10 * sin(t * 3.1), 0, 0.09 * sin(t * 2.3)))
 			_bone("tail", Vector3(0.12 + 0.12 * sin(t * 2.2 - 0.8), 0, 0.10 * sin(t * 1.5)))
 			arms *= 0.6
-		"brollibat":
-			h = 0.34 + 0.09 * sin(t * 4.4) + h * 0.8
-			q *= 0.4
-			var flap := sin(t * (13.0 if happy else 8.0))
-			_pair("wing", Vector3(0, 0.05 + 0.34 * flap, 0.10 + 0.34 * flap))
-			_pair("ear", Vector3(0, 0, 0.10 * maxf(0.0, sin(t * 1.7)) * sin(t * 13.0)))
-			_bone("tail", Vector3(0.16 + 0.16 * sin(t * 4.4 - 1.0), 0, 0.12 * sin(t * 1.5)))
 		"cobblekit":
 			q *= 0.4          # stone barely squashes
 			nod = Vector3(0.03 * b, 0.12 * sin(t * 0.6), 0.10 * sin(t * 0.9))
@@ -401,7 +390,7 @@ func animate(dt: float) -> void:
 		"reeleon":
 			nod = Vector3(0.03 * b, 0.16 * sin(t * 0.7), 0.05 * sin(t * 1.2))
 			_bone("clap", Vector3(0, 0, (0.10 + 0.14 * maxf(0.0, sin(t * 1.4)) + 0.5 * wind - 0.1 * strike) * (absf(cos(t * 9.0)) if happy else 1.0)))
-			_bone("reel", Vector3(0, 0, t * 1.1 + steps * 0.8 * minf(walk, 1.0)))
+			_bone("reel", Vector3(0, 0, t * 1.1 + steps * 0.8 * minf(walk, 1.0)), Vector3.ONE * (0.01 if empty else 1.0))
 			_bone("tail_1", Vector3(0.03 * sin(t * 1.3), 0.08 * sin(t * 1.0), 0))
 			arms *= 0.35
 		"parcoil":
@@ -460,10 +449,6 @@ func animate(dt: float) -> void:
 			_bone("tail_1", Vector3(0, 0.4 * sin(t * (9.0 if happy else 2.0)), 0))
 			_pair("ear", Vector3(0, 0, 0.16 * maxf(0.0, sin(t * 1.9)) * maxf(0.0, sin(t * 11.0))))
 			arms *= 0.7
-		"tinhorn":
-			nod = Vector3(-0.05 + 0.03 * b, 0.16 * sin(t * 0.9), 0.04 * sin(t * 1.7))
-			_bone("lid", Vector3(0.05 * b - h * 1.0, 0, 0))
-			sway = 0.05 * sin(t * 2.6)
 		_:
 			_bone("tail_1", Vector3(0, 0.35 * sin(t * 3.2), 0))
 			_bone("tail_2", Vector3(0, 0.30 * sin(t * 3.2 - 0.8), 0))
@@ -480,10 +465,10 @@ func animate(dt: float) -> void:
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
 	_bone("root", Vector3.ZERO, Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
 	_bone("body", Vector3(-0.22 * wind + 0.40 * strike, 0, sway))
-	_bone("head", nod)
+	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))
 	if kind == "cobblekit": _bone("arm_r", Vector3(0.30 * maxf(0.0, sin(t * 3.0)) - 0.9 * wind + 0.8 * strike, 0, 0))      # beckons
-	if not kind in ["filamoth", "brollibat"]:
+	if kind != "filamoth":
 		_bone("leg_l", Vector3(-h * 1.4 + stride * 0.75, 0, 0))
 		_bone("leg_r", Vector3(h * 1.4 - stride * 0.75, 0, 0))
 	var frame := 2 if happy else (1 if asleep or dizzy or fmod(t, 2.9) < 0.12 else 0)

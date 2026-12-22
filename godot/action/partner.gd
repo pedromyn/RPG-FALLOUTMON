@@ -19,12 +19,15 @@ var burst := {}            # species -> time until its special is ready
 var aiming := 0.0
 var big := false
 var target
-var dash := 0.0            # Tinhorn's run-up
+var dash := 0.0            # Candelhart's run-up
 var struck: Array = []
 var swap := 0.0
 var jump := 0.0            # Cobblekit's leap
 var from: Vector3
 var spot: Vector3
+var candles := 0.0         # Candelhart's ring of flames: seconds left
+var burns := 0.0           # what the ring does to an enemy each time
+var ring: Node3D
 
 func has(which: String) -> bool: return which in team or which in box
 func level(which := "") -> int: return Dex.level(xp.get(which if which else species, 0.0))
@@ -104,7 +107,7 @@ func ready_part() -> float:
 
 func ask() -> void:
 	if burst[species] > 0.0 or aiming > 0.0 or dash > 0.0 or jump > 0.0: return
-	if species in ["bottlenewt", "sodger", "basinback"]: target = null     # these help you, no enemy needed
+	if species in ["bottlenewt", "sodger", "parcoil", "candelhart", "basinback"]: target = null     # these help you, no enemy needed
 	else:
 		target = game.locked if game.locked else _nearest(11.0, false)
 		if target == null:
@@ -130,6 +133,7 @@ func tick(dt: float) -> void:
 	for k in burst: burst[k] = maxf(burst[k] - dt, 0.0)
 	swap = maxf(swap - dt, 0.0)
 	spit -= dt
+	_candles(dt)
 	var to: Vector3 = hero.position + Basis(Vector3.UP, hero.facing) * Vector3(1.35, 0, -0.35) - position
 	to.y = 0
 	var speed := clampf((to.length() - 0.35) * 2.6, 0.0, 7.0)
@@ -167,13 +171,38 @@ func tick(dt: float) -> void:
 	body.walk = 1.8 if dash > 0.0 else clampf(speed / 3.0, 0.0, 1.8)
 	position = game.world.settle(position + to.normalized() * minf(speed * dt, to.length()), 0.3)[0]
 	rotation.y = facing
-	body.position.y = lerpf(body.position.y, game.world.sink(position) if not species in ["filamoth", "brollibat"] else 0.0, 1.0 - exp(-10.0 * dt))
+	body.position.y = lerpf(body.position.y, game.world.sink(position) if species != "filamoth" else 0.0, 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
-func _hit(w, damage: float, stagger: float) -> void:
+func _hit(w, damage: float, stagger: float, breaks := false) -> void:
+	_strike(w, damage * might() * (punch() if big else 1.0), stagger, kind.type, not big, breaks)
+
+## Also for what lands later, when another monster may be out already.
+func _strike(w, damage: float, stagger: float, type: String, own_idea: bool, breaks := false) -> void:
 	var d: Vector3 = w.position - position
 	d.y = 0
-	w.hurt(damage * might() * (punch() if big else 1.0), d.normalized() * (1.0 + stagger * 2.0), {"type": kind.type, "stagger": stagger, "own_idea": not big})
+	w.hurt(damage, d.normalized() * (1.0 + stagger * 2.0), {"type": type, "stagger": stagger, "own_idea": own_idea, "breaks": breaks})
+
+## The flames of Candlelight walk with you and burn what comes close.
+func _candles(dt: float) -> void:
+	if ring == null:
+		ring = Node3D.new()
+		ring.top_level = true
+		add_child(ring)
+		for k in 9:
+			var f: Node3D = game.fx.fire(0.75, false)
+			f.position = Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 9.0) * 2.3
+			ring.add_child(f)
+	var was := candles
+	candles = maxf(candles - dt, 0.0)
+	ring.visible = candles > 0.0
+	if candles <= 0.0: return
+	ring.position = game.hero.position
+	ring.rotation.y += dt * 1.6
+	ring.scale = Vector3.ONE * minf(minf((6.0 - candles) * 5.0, candles * 4.0), 1.0) + Vector3.ONE * 0.001
+	if ceilf(was / 0.6) == ceilf(candles / 0.6): return
+	for w in game.wilds:
+		if w.alive() and w.fighting() and w.position.distance_to(ring.position) < 2.5 + w.radius: _strike(w, burns, 0.0, "Volt", true)
 
 func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	var s := Shot.new()
@@ -185,13 +214,14 @@ func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	s.size = size
 	s.type = kind.type
 	s.own_idea = not big
-	s.tint = Color("ff7a24") if species == "kilnip" else Color("5fd0ea")
+	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0")}.get(species, Color("5fd0ea"))
 	game.shots.append(s)
 	game.add_child(s)
 
 func _act() -> void:
 	body.strike = 1.0
 	body.wind = 0.0
+	var power := might()
 	match species:
 		"kilnip":
 			if big: _throw(12.0, 26.0, 0.32, 1.0)
@@ -216,10 +246,48 @@ func _act() -> void:
 				for w in game.wilds:
 					if w.alive() and w.position.distance_to(at) < 1.0 + w.radius: _hit(w, 9.0, 0.0)
 			game.sound("attack_bloom", -8.0, 1.1)
-		"tinhorn":
-			dash = 0.8 if big else 0.6
-			struck.clear()
-			game.sound("attack_scrap", -8.0, 1.1)
+		"reeleon":
+			if big:
+				game.light_up(target, 6.0 * punch())
+				_hit(target, 8.0, 0.8)
+				game.sound("attack_volt", -8.0, 1.4)
+			else:
+				_throw(13.0, 9.0, 0.15, 0.0)
+				game.sound("attack_scrap", -12.0, 1.3)
+		"parcoil":
+			if big:
+				game.hero.heal(20.0 * punch())
+				game.hero.stamina = 100.0
+				game.fx.lob(position + Vector3(0, 0.8, 0), game.hero.position + Vector3(0, 0.8, 0), 0.4)
+				game.fx.ring(game.hero.position + Vector3(0, 0.1, 0), Color("ffb3c8"), 1.6)
+			else:
+				var at: Vector3 = target.position
+				game.fx.lob(position + Vector3(0, 0.8, 0), at, 0.5)
+				game.later(0.5, func():
+					game.fx.burst(at + Vector3(0, 0.3, 0), Color("ffb3c8"), 7)
+					for w in game.wilds:
+						if w.alive() and w.position.distance_to(at) < 1.2 + w.radius: _strike(w, 10.0 * power, 0.0, "Bloom", true))
+			game.sound("attack_bloom", -9.0, 1.2)
+		"candelhart":
+			if big:
+				candles = 6.0
+				burns = 5.5 * might() * punch()
+				game.sound("tile_ignite", -4.0, 1.2)
+			else:
+				dash = 0.6
+				struck.clear()
+				game.sound("attack_volt", -11.0, 1.2)
+		"delfang":
+			var ahead := Vector3(sin(facing), 0, cos(facing))
+			if big:
+				for k in 8: game.later(k * 0.04, func(): game.fx.flame(position + ahead * (1.0 + k), 0.5, 1.3, true))
+				for w in game.wilds:
+					var d: Vector3 = w.position - position
+					d.y = 0
+					var along := d.dot(ahead)
+					if w.alive() and along > 0.0 and along < 9.0 and (d - ahead * along).length() < 1.0 + w.radius: _hit(w, 27.0, 0.9, true)
+			else: _throw(11.0, 9.0, 0.15, 0.0)
+			game.sound("attack_ember", -5.0 if big else -12.0, 0.8 if big else 1.2)
 		"filamoth":
 			var hits := [target]
 			if big:
@@ -229,15 +297,6 @@ func _act() -> void:
 				game.fx.bolt(w.position)
 				_hit(w, 20.0 if big else 8.0, 0.8 if big else 0.0)
 			game.sound("attack_volt", -8.0, 1.1)
-
-		"brollibat":
-			if big:
-				game.fx.ring(position + Vector3(0, 0.4, 0), Color("bfefff"), 4.6)
-				game.fx.puff(position + Vector3(0, 0.3, 0), Color("e6f8ff"), 0.34, 10)
-				for w in game.wilds:
-					if w.alive() and (w.fighting() or w == target) and w.position.distance_to(position) < maxf(4.6, target.position.distance_to(position) + 0.5) + w.radius: _hit(w, 17.0, 1.1)
-			else: _throw(11.0, 8.0, 0.14, 0.0)
-			game.sound("attack_tide", -8.0, 1.25)
 		"cobblekit":
 			jump = 0.45
 			from = position

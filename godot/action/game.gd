@@ -33,6 +33,8 @@ var quest := Quest.new()
 var duel := "none"           # none, asked, on, won, lost
 var speech := {}             # who, text, time, rest: what is still to be said
 var toast := {}              # text, time
+var fires: Array = []        # flames on the ground: {p, size, left, damage}
+var spot := {}               # who stands in Reeleon's spotlight, and for how long
 var opened := {}             # chests, by number
 var camp := 0                # where you wake up after a defeat: a camp, or the inn after the last one
 var looking := false         # the bag is open
@@ -97,26 +99,26 @@ func _ready() -> void:
 	partner.join("kilnip")
 	# each place has its level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza
 	_wild("bottlenewt", 1, [Vector3(4.2, 0, 9.4), Vector3(10.0, 0, 8.0)], 1.8)
-	_wild("brollibat", 1, [Vector3(5.4, 0, 12.6), Vector3(9.6, 0, 15.6)], -1.0)
+	_wild("parcoil", 1, [Vector3(5.4, 0, 12.6), Vector3(9.6, 0, 15.6)], -1.0)
 	_wild("sodger", 1, [Vector3(world.path_x(3.2), 0, 3.2)], 0.5, true)
-	_wild("tinhorn", 2, [Vector3(-4.2, 0, -6.0), Vector3(3.6, 0, -5.0)], 1.5)
+	_wild("reeleon", 2, [Vector3(-4.2, 0, -6.0), Vector3(3.6, 0, -5.0)], 1.5)
 	_wild("filamoth", 2, [Vector3(5.4, 0, -12.6), Vector3(0.4, 0, -12.4)], -1.5)
 	_wild("bottlenewt", 2, [Vector3(-1.6, 0, -17.6), Vector3(-5.4, 0, -14.2)], 0.0)
 	_wild("sodger", 2, [Vector3(1.4, 0, -19.4), Vector3(-1.2, 0, -21.6)], 0.0)
 	# the grove and the scrapyard each guard a chest
 	_wild("sodger", 2, [Vector3(-23, 0, -7.5), Vector3(-28.5, 0, -11.5)], -1.5)
-	_wild("brollibat", 2, [Vector3(-26.4, 0, -7.6), Vector3(-30.4, 0, -10.6)], 1.0)
+	_wild("parcoil", 2, [Vector3(-16.4, 0, -1.4), Vector3(-17.4, 0, -6.6)], 1.0)
 	_wild("filamoth", 2, [Vector3(-31, 0, -2.4), Vector3(-24.6, 0, 2.2)], 1.5)
-	_wild("tinhorn", 3, [Vector3(23, 0, -11), Vector3(31, 0, -9.4)], 1.5)
-	_wild("tinhorn", 3, [Vector3(30.0, 0, -13.0), Vector3(25.0, 0, -13.6)], -1.5)
+	_wild("delfang", 4, [Vector3(-34.6, 0, -11.4)], 1.2, true)      # rare, and asleep: you can take the chest and leave it alone
+	_wild("reeleon", 3, [Vector3(23, 0, -11), Vector3(31, 0, -9.4)], 1.5)
+	_wild("reeleon", 3, [Vector3(30.0, 0, -13.0), Vector3(25.0, 0, -13.6)], -1.5)
 	_wild("filamoth", 3, [Vector3(27, 0, -15.2), Vector3(31.5, 0, -14.4)], 0.0)
-	# the plaza: statue kittens asleep among the columns, umbrella bats, and one street-lamp heron
+	# the plaza: statue kittens asleep among the columns, one candle stag, and one street-lamp bird
 	_wild("bottlenewt", 4, [Vector3(-9.6, 0, -36.4), Vector3(-6.0, 0, -35.0)], 0.5)
 	_wild("filamoth", 4, [Vector3(-4.6, 0, -37.6), Vector3(-8.0, 0, -39.4)], 0.5)
 	_wild("cobblekit", 4, [Vector3(3.6, 0, -40.6)], 0.4, true)
 	_wild("cobblekit", 4, [Vector3(6.4, 0, -42.8)], -0.6, true)
-	_wild("brollibat", 4, [Vector3(-3.0, 0, -46.6), Vector3(-9.0, 0, -48.6)], 0.8)
-	_wild("brollibat", 4, [Vector3(-7.4, 0, -51.0), Vector3(-1.6, 0, -49.6)], 0.8)
+	_wild("candelhart", 4, [Vector3(-3.0, 0, -47.6), Vector3(-9.0, 0, -49.6)], 0.8)
 	_wild("cobblekit", 4, [Vector3(-12.4, 0, -44.6)], 0.9, true)
 	_wild("lamperon", 5, [Vector3(11.2, 0, -50.6), Vector3(10.6, 0, -56.8)], 0.0)
 	guardian.game = self
@@ -188,6 +190,27 @@ func sound(n: String, volume := 0.0, pitch_by := 1.0) -> void:
 func freeze(t: float) -> void: still = maxf(still, t)
 func shake(a: float) -> void: wobble = maxf(wobble, a)
 func later(t: float, f: Callable) -> void: delayed.append([t, f])
+## Leaves flames on the ground that hurt you while they burn.
+func burn(p: Vector3, size: float, time: float, damage: float, blue := false) -> void:
+	fires.append({"p": p, "size": size, "left": time, "damage": damage})
+	fx.flame(p, time, size * 1.9, blue)
+
+func _burning(dt: float) -> void:
+	for f in fires.duplicate():
+		f.left -= dt
+		if f.left <= 0.0: fires.erase(f)
+		elif hero.safe <= 0.0 and Vector2(f.p.x - hero.position.x, f.p.z - hero.position.z).length() < f.size + 0.1: hero.hurt(f.damage, Vector3.ZERO)
+	if spot:
+		spot.left -= dt
+		if spot.left <= 0.0: spot = {}
+
+func light_up(who, time: float) -> void:
+	spot = {"who": who, "left": time}
+	fx.spot(who, time)
+
+## What a hit on this one is multiplied by.
+func lit(who) -> float: return 1.5 if spot and spot.who == who else 1.0
+
 func in_fight() -> bool: return wilds.any(func(w): return w.fighting())
 ## At most two monsters attack at the same time, three where they are strong.
 func may_attack(who) -> bool: return wilds.filter(func(w): return w != who and w.state in ["wind", "act"]).size() < (3 if who.get("lv") and who.lv >= 4 else 2)
@@ -310,6 +333,7 @@ func rest() -> void:
 		if w != rival and w.trainer == null: w.reset()
 	for s in shots: s.queue_free()
 	shots.clear()
+	fires.clear()
 	delayed.clear()
 	sound("heal", -4.0)
 
@@ -419,7 +443,15 @@ func save() -> void:
 func _read_save() -> Dictionary:
 	if file == "" or not FileAccess.file_exists(file): return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(file))
-	return d if d is Dictionary and d.get("version", 0) == 1 and d.get("team") is Array and not d.team.is_empty() and d.team.all(func(m): return Dex.MONSTERS.has(m)) else {}
+	if not d is Dictionary: return {}
+	for old in Dex.NOW:                       # a save from before some monsters were replaced
+		for k in ["team", "box"]:
+			if d.get(k) is Array: d[k] = d[k].map(func(m): return Dex.NOW[old] if m == old else m)
+		if d.get("out") == old: d.out = Dex.NOW[old]
+		if d.get("xp") is Dictionary and d.xp.has(old):
+			d.xp[Dex.NOW[old]] = maxf(d.xp.get(Dex.NOW[old], 0.0), d.xp[old])
+			d.xp.erase(old)
+	return d if d.get("version", 0) == 1 and d.get("team") is Array and not d.team.is_empty() and d.team.all(func(m): return Dex.MONSTERS.has(m)) else {}
 
 func _load(d: Dictionary) -> void:
 	camp = clampi(int(d.camp), 0, world.CAMPS.size())
@@ -596,6 +628,7 @@ func step(real: float) -> void:
 		hero.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
+		_burning(dt)
 		for s in shots.duplicate():
 			if not s.tick(dt):
 				shots.erase(s)
@@ -667,6 +700,8 @@ func _lock() -> void:
 			best = s
 			locked = w
 
+const TIPS := {"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away."}
+
 func _tips() -> void:
 	tip = ""
 	for w in wilds:
@@ -676,7 +711,7 @@ func _tips() -> void:
 		elif w.catchable() and d < 9.0:
 			tip = "It's weak enough to catch. Hold F and keep it on the line."
 			break
-		elif w.fighting() and w.species == "tinhorn" and d < 10.0: tip = "Its can blocks the front. Make it charge into a wall, or hold a heavy swing."
+		elif w.fighting() and d < 10.0 and TIPS.has(w.species): tip = TIPS[w.species]
 	if guardian.upset() and not guardian.friend and quest.step == "asked" and hero.position.distance_to(guardian.position) < 11.0: tip = "Stay close to it..." if guardian.filling > 0.0 else ("Go closer, slowly. It lets you." if hero.crouched else "It's watching you. Sneak (C) to come closer without a fight.")
 	if not won and quest.step != "thanked" and hero.position.distance_to(world.goal) < 2.6: tip = "The beacon's wheel is dry. It needs the village's spring."
 	elif not won and hero.position.distance_to(world.goal) < 2.6: tip = "You can't light the beacon while something is after you!" if in_fight() else "Lighting the beacon..."

@@ -70,7 +70,7 @@ func _monster(r: Rect2, id: String, on: bool) -> void:
 	var p := r.position
 	var m: Dictionary = Dex.MONSTERS[id]
 	var tall := r.size.y - 24
-	face(Rect2(p + Vector2(12, 12), Vector2(tall, tall)), id, 2 if on else 0)
+	face(Rect2(p + Vector2(12, 12), Vector2(tall, tall)), id)
 	var x := tall + 26
 	say(p + Vector2(x, 32), m.name, 23)
 	say(p + Vector2(x, 58), m.type, 18, Dex.TINT[m.type].lerp(Color.WHITE, 0.3))

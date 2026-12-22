@@ -1,0 +1,39 @@
+extends SceneTree
+## Draws the small pictures of the monsters for the team bar and the bag. Needs a screen. Run it again when a model changes, from the repository root:
+##   godot --path godot --script action/check/icons.gd
+
+const Monster := preload("res://showcase/monster.gd")
+const Dex := preload("res://action/dex.gd")
+## Where the face is: height, how much to show, and how far to the side.
+const FRAME := {"kilnip": [1.02, 1.12, 0.0], "bottlenewt": [1.02, 1.0, 0.0], "sodger": [0.78, 0.90, 0.0], "reeleon": [1.05, 0.85, 0.0], "filamoth": [1.15, 1.30, 0.0], "parcoil": [0.80, 0.95, 0.0], "cobblekit": [0.75, 0.85, 0.0], "candelhart": [1.52, 1.15, 0.0], "lamperon": [2.05, 1.05, 0.0], "delfang": [1.06, 0.88, 0.0], "basinback": [0.72, 1.25, 0.0]}
+
+func _init() -> void:
+	var view := SubViewport.new()
+	view.size = Vector2i(192, 192)
+	view.transparent_bg = true
+	view.msaa_3d = Viewport.MSAA_8X
+	view.own_world_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(view)
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(-0.7, 0.5, 0)
+	view.add_child(sun)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	view.add_child(cam)
+	for s in Dex.ORDER:
+		var m := Monster.new()
+		m.species = s
+		view.add_child(m)
+		await process_frame
+		m.clock = 1.0
+		m.animate(0.0)
+		var f: Array = FRAME[s]
+		cam.size = f[1]
+		cam.position = Vector3(1.6, f[0] + 0.35, 4.5)
+		cam.look_at(Vector3(f[2], f[0], 0.2))
+		for i in 3: await process_frame
+		await RenderingServer.frame_post_draw
+		view.get_texture().get_image().save_png("res://action/icons/%s.png" % s)
+		m.free()
+	quit()

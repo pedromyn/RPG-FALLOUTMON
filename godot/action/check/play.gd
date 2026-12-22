@@ -140,7 +140,13 @@ func _steer(g, place: Vector3) -> Vector3:
 
 func _dodge(g) -> Vector3:
 	for w in g.wilds:
-		if not w.alive() or w.state != "wind" or w.position.distance_to(g.hero.position) > 9.5: continue
+		if w.alive() and w.state == "act" and w.move == "parcel" and w.timer > 0.5 and w.aim.distance_to(g.hero.position) < 1.8:      # out of the circle before it lands
+			var id := str(w.get_instance_id()) + "p" + str(int((g.clock - w.timer) * 4))
+			if not seen.has(id): seen[id] = randf() < float(options.skill)
+			if seen[id]:
+				seen[id] = false
+				return (g.hero.position - w.aim + Vector3(0.01, 0, 0)).normalized()
+		if not w.alive() or w.state != "wind" or w.move == "parcel" or w.position.distance_to(g.hero.position) > 9.5: continue
 		var id := str(w.get_instance_id()) + str(int((g.clock - w.timer) * 4))
 		if not seen.has(id): seen[id] = randf() < float(options.skill)
 		if seen[id] and w.timer > {"swing": 0.38, "leap": 0.72, "thorns": 0.85, "stomp": 0.88, "roll": 0.95}.get(w.move, 0.55):
@@ -172,7 +178,7 @@ func _fight(g) -> Dictionary:
 	i.heal = hero.hp < 45.0 and hero.flasks > 0 and hero.state == "move" and not g.wilds.any(func(w): return w.alive() and w.state in ["wind", "act"])
 	i.partner = true
 	if best > 2.0: i.move = _steer(g, target.position)
-	elif target.species == "tinhorn" and target.state != "stunned" and hero.weapon != "maul":      # its tin needs a heavy swing
+	elif target.species == "parcoil" and not target.state in ["stunned", "act", "tired"] and hero.weapon != "maul":      # its shell needs a heavy swing
 		i.heavy = hero.state == "move"
 		i.heavy_held = hero.charge < 1.0 or hero.state != "charge"
 	else: i.attack = randf() < 0.12

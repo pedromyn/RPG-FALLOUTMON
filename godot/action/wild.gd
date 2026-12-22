@@ -8,13 +8,15 @@ const Dex := preload("res://action/dex.gd")
 const KINDS := {
 	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "run": 5.8, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
 	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "run": 5.4, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
-	"tinhorn": {"name": "Tinhorn", "type": "Scrap", "hp": 140.0, "speed": 2.8, "run": 6.3, "radius": 0.42, "near": 3.0, "far": 6.0, "rest": 1.5},
+	"reeleon": {"name": "Reeleon", "type": "Scrap", "hp": 135.0, "speed": 3.0, "run": 6.4, "radius": 0.40, "near": 2.2, "far": 6.4, "rest": 1.5},
 	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "run": 6.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6},
-	"brollibat": {"name": "Brollibat", "type": "Tide", "hp": 100.0, "speed": 3.6, "run": 7.0, "radius": 0.40, "near": 2.6, "far": 5.5, "rest": 1.6},
+	"parcoil": {"name": "Parcoil", "type": "Bloom", "hp": 120.0, "speed": 1.7, "run": 4.8, "radius": 0.42, "near": 2.0, "far": 7.0, "rest": 2.4, "turn": 0.3},
+	"candelhart": {"name": "Candelhart", "type": "Volt", "hp": 190.0, "speed": 3.2, "run": 7.0, "radius": 0.48, "near": 3.2, "far": 6.5, "rest": 1.5},
+	"delfang": {"name": "Delfang", "type": "Ember", "hp": 170.0, "speed": 3.4, "run": 7.0, "radius": 0.42, "near": 2.4, "far": 5.4, "rest": 1.3, "weak": 0.30, "grip": 0.6, "deep": 0.3},
 	"cobblekit": {"name": "Cobblekit", "type": "Stone", "hp": 120.0, "speed": 3.3, "run": 6.8, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.3},
 	"lamperon": {"name": "Lamperon", "type": "Volt", "hp": 230.0, "speed": 3.0, "run": 6.4, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "weak": 0.28, "grip": 0.55},
 	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "weak": 0.30, "grip": 0.45}}
-const FLYERS := ["filamoth", "brollibat"]
+const FLYERS := ["filamoth"]
 const HP := 1.25               # every wild monster of level 1 has this much more than KINDS says
 const BITE := 1.1              # and hits this much harder than its attack says
 
@@ -54,6 +56,7 @@ var touched := false
 var bond := 0.0              # how far along you are with catching it
 var held := 0.0              # it is on the line right now
 var out := false             # not in play: caught, or waiting beside its trainer
+var tucked := 0.0            # Parcoil is in its shell for this long
 var trainer = null           # belongs to the rival
 
 func _ready() -> void:
@@ -74,12 +77,12 @@ func _ready() -> void:
 
 func alive() -> bool: return not out and state != "faint"
 func napping() -> bool: return body.asleep
-func height() -> float: return {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75}.get(species, 2.05)
+func height() -> float: return {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75, "reeleon": 1.75, "parcoil": 1.5, "candelhart": 2.8, "delfang": 1.9}.get(species, 2.05)
 func weak() -> float: return kind.get("weak", 0.4)
 ## Weak enough, wild, and not a kind you already have.
 func catchable() -> bool: return alive() and trainer == null and fighting() and hp <= kind.hp * weak() and not game.partner.has(species)
 func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
-func middle() -> float: return 0.95 if species in FLYERS + ["lamperon"] else 0.65
+func middle() -> float: return 0.95 if species in FLYERS + ["lamperon", "candelhart"] else 0.65
 func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
 
 func _enter(s: String) -> void:
@@ -87,7 +90,7 @@ func _enter(s: String) -> void:
 	timer = 0.0
 
 func _face(p: Vector3, speed: float, dt: float) -> void:
-	facing = rotate_toward(facing, atan2(p.x - position.x, p.z - position.z), speed * dt)
+	facing = rotate_toward(facing, atan2(p.x - position.x, p.z - position.z), speed * kind.get("turn", 1.0) * dt)
 
 func _go(p: Vector3, speed: float, dt: float, turn := true) -> void:
 	var d := p - position
@@ -105,7 +108,7 @@ func _senses() -> float:
 	var far := d.length()
 	var heard: float = 0.0
 	if far < hero.noise * (0.7 if naps and state == "calm" else 1.0) and far > 0.0: heard = 2.2 * (1.0 - far / hero.noise) + 0.45
-	if body.asleep: return heard
+	if body.asleep: return heard * kind.get("deep", 1.0)
 	var sight := 2.0 if hero.hidden else (6.5 if hero.crouched else 10.0)
 	if far < sight and absf(forward().angle_to(d)) < 1.05 and game.world.clear(position + Vector3(0, 0.9, 0), hero.position + Vector3(0, 0.9 if hero.crouched else 1.4, 0)) >= 1.0:
 		return maxf(heard, 0.6 + 3.6 * (1.0 - far / sight))
@@ -123,7 +126,7 @@ func wake() -> void:
 	game.sound("turn", -8.0, 1.2)
 	if not called and trainer == null:
 		for w in game.wilds:                      # friends close by come to help
-			if w != self and w != game.rival and w.lv > 0 and w.state in ["calm", "look"] and w.position.distance_to(position) < 6.5:
+			if w != self and w != game.rival and w.lv > 0 and w.lv <= lv + 1 and w.state in ["calm", "look"] and w.position.distance_to(position) < 6.5:
 				w.called = true
 				w.notice = 1.0
 	called = false
@@ -271,6 +274,9 @@ func tick(dt: float) -> void:
 	body.wind = move_toward(body.wind, 1.0 if state == "wind" else 0.0, dt * 4.5)
 	body.strike = move_toward(body.strike, 0.0, dt * 3.0)
 	body.walk = clampf(velocity.length() / 2.2, 0.0, 2.0) if alive() else 0.0
+	tucked = maxf(tucked - dt, 0.0)
+	body.tuck = move_toward(body.tuck, 1.0 if tucked > 0.0 else 0.0, dt * 9.0)
+	body.empty = state == "act" and move == "reel"
 	white = maxf(white - dt * 7.0, 0.0)
 	body.flash(white)
 	rotation.y = facing
@@ -291,15 +297,24 @@ func _wind_up(far: float) -> void:
 			move = "slam" if far < 2.9 else "thorns"
 			if move == "slam": marks = [game.fx.warn(position + forward() * 1.3, 1.75, 0.72)]
 			else: marks = [game.fx.warn(aim, 1.45, 1.0, Vector3.ZERO, Color("6fbf3a"))]
-		"tinhorn":
+		"reeleon":
+			move = "flash" if far < 2.7 else "reel"
+			if move == "flash": marks = [game.fx.warn(position + (aim - position).normalized() * 1.5, 1.45, 0.65, Vector3.ZERO, Color("f2b81a"))]
+			else:
+				var along := (aim - position).normalized() * 8.5
+				aim = position + along * maxf(game.world.clear(position + Vector3(0, 0.6, 0), position + along + Vector3(0, 0.6, 0)), 0.15)      # it does not go through walls
+				marks = [game.fx.warn(position, 0.6, 0.75, aim - position)]
+		"parcoil":
+			move = "parcel"
+			marks = [game.fx.warn(aim, 1.55, 1.45, Vector3.ZERO, Color("6fbf3a"))]
+		"candelhart":
 			move = "charge"
-			marks = [game.fx.warn(position, 0.62, 0.85, (aim - position).normalized() * 9.0)]
+			marks = [game.fx.warn(position, 0.66, 0.85, (aim - position).normalized() * 9.0, Color("ff9a2a"))]
+		"delfang":
+			move = "leap"
+			marks = [game.fx.warn(aim, 1.7, 1.02, Vector3.ZERO, Color("4f8cff"))]
 		"filamoth":
 			move = "bolts"
-		"brollibat":
-			move = "gust" if far < 2.8 else "swoop"
-			if move == "gust": marks = [game.fx.warn(position, 2.5, 0.75, Vector3.ZERO, Color("36b8e6"))]
-			else: marks = [game.fx.warn(position, 0.55, 0.7, (aim - position).normalized() * 9.0, Color("36b8e6"))]
 		"cobblekit":
 			move = "pounce"
 			marks = [game.fx.warn(aim, 1.3, 0.95)]
@@ -307,7 +322,7 @@ func _wind_up(far: float) -> void:
 			move = "peck" if far < 2.6 else "beam"
 			if move == "peck": marks = [game.fx.warn(position + (aim - position).normalized() * 1.7, 1.25, 0.6, Vector3.ZERO, Color("f2b81a"))]
 			else: marks = [game.fx.warn(position, 0.75, 1.0, (aim - position).normalized() * 12.0, Color("f2b81a"))]
-	game.sound({"jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt", "gust": "step_tall", "swoop": "step_water", "pounce": "attack_stone", "peck": "hover", "beam": "tile_volt"}[move], -9.0, 0.8)
+	game.sound({"jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt", "reel": "hover", "flash": "hover", "parcel": "step_tall", "leap": "tile_ignite", "pounce": "attack_stone", "peck": "hover", "beam": "tile_volt"}[move], -9.0, 0.8)
 
 ## Where it aims: at you, or ahead of you when you run past it.
 func _ahead() -> Vector3:
@@ -317,8 +332,9 @@ func _ahead() -> Vector3:
 
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer > {"jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 0.85, "bolts": 0.45, "gust": 0.75, "swoop": 0.7, "pounce": 0.60, "peck": 0.6, "beam": 1.0}[move]:
+	if timer > {"jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0}[move]:
 		_enter("act")
+		from = position
 		body.strike = 1.0
 
 func _done(tired: bool) -> void:
@@ -368,7 +384,9 @@ func _acting(dt: float) -> bool:
 			velocity = forward() * 12.0
 			if count == 0 and far_to(hero) < radius + 0.55:
 				if hero.hurt(20.0 * might, forward() * 5.0): count = 1
-			if fmod(timer, 0.12) < dt: game.fx.puff(position, Color("d9c79a"), 0.14, 2)
+			if position.distance_to(from) > 1.1:   # candles drop behind it and burn on
+				game.burn(from, 0.55, 2.0, 6.0 * might)
+				from = position
 			if touched and timer > 0.06:           # it ran into a wall
 				velocity = -forward() * 3.0
 				cooldown = 2.6
@@ -392,22 +410,52 @@ func _acting(dt: float) -> bool:
 					game.sound("attack_volt", -8.0, randf_range(0.95, 1.1))
 					_hit_circle(p, 1.15, 14.0))
 			if timer > 2.0: _done(true)
-		"gust":
+		"reel":
+			if timer <= dt:
+				marks.append(game.fx.reel(position + Vector3(0, 0.6, 0), aim + Vector3(0, 0.6, 0), 1.1))
+				game.sound("attack_scrap", -6.0, 1.3)
+			var back := timer > 0.55
+			var t := timer / 0.55 if not back else maxf(2.0 - timer / 0.55, 0.0)
+			if count < (2 if back else 1) and Vector2(hero.position.x, hero.position.z).distance_to(Vector2(lerpf(position.x, aim.x, t), lerpf(position.z, aim.z, t))) < 0.75:
+				if hero.hurt(14.0 * might, (aim - position).normalized() * (-3.0 if back else 3.0)): count = 2 if back else 1
+			if timer > 1.1: _done(true)
+		"flash":
 			if count == 0:
 				count = 1
-				game.fx.ring(position + Vector3(0, 0.5, 0), Color("bfefff"), 2.7)
-				game.sound("attack_tide", -6.0, 1.3)
-				var d: Vector3 = hero.position - position
+				var at := position + forward() * 1.5
+				game.fx.ring(at + Vector3(0, 0.6, 0), Color("fff0a8"), 1.7)
+				game.fx.burst(at + Vector3(0, 0.8, 0), Color("fff6cc"), 12)
+				game.sound("attack_volt", -8.0, 1.4)
+				var d: Vector3 = hero.position - at
 				d.y = 0
-				if d.length() < 2.65: hero.hurt(11.0 * might, d.normalized() * 7.0)
+				if d.length() < 1.6 and hero.hurt(10.0 * might, forward() * 3.0):
+					hero.stamina = maxf(hero.stamina - 45.0, 0.0)
+					game.fx.number(hero.position + Vector3(0, 2.1, 0), "Dazzled!", Color("fff0a8"), 0.9)
 			if timer > 0.35: _done(true)
-		"swoop":
-			velocity = forward() * 12.5
-			if count == 0 and far_to(hero) < radius + 0.5:
-				if hero.hurt(15.0 * might, forward() * 3.5): count = 1
-			if fmod(timer, 0.10) < dt: game.fx.burst(position + Vector3(0, 0.8, 0), Color("9fdcf2"), 2, 1.0, 0.05)
-			if timer > 0.68: _done(true)
-			return false
+		"parcel":
+			if count == 0:
+				count = 1
+				marks.append(game.fx.lob(position + Vector3(0, 0.9, 0), aim, 0.85))
+				game.sound("turn", -8.0, 0.8)
+			if timer > 0.85:
+				game.fx.ring(aim + Vector3(0, 0.1, 0), Color("ffb3c8"), 1.7)
+				game.fx.burst(aim + Vector3(0, 0.3, 0), Color("ffb3c8"), 9)
+				game.fx.thorns(aim, 1.1)
+				game.sound("attack_bloom", -5.0)
+				_hit_circle(aim, 1.55, 14.0)
+				_done(true)
+		"leap":
+			var t := clampf(timer / 0.42, 0.0, 1.0)
+			position = game.world.settle(from.lerp(aim, t), radius)[0]
+			body.position.y = sin(t * PI) * 1.7
+			if t >= 1.0:
+				body.position.y = 0.0
+				game.fx.ring(aim + Vector3(0, 0.1, 0), Color("6fd0ff"), 2.0)
+				game.sound("attack_ember", -4.0, 0.8)
+				game.shake(0.10)
+				_hit_circle(aim, 1.7, 18.0)
+				for k in 7: game.burn(aim + Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 7.0) * 1.7, 0.5, 1.3, 7.0 * might, true)
+				_done(true)
 		"pounce":
 			if count == 0:
 				count = 1
@@ -452,11 +500,13 @@ func _hit_circle(p: Vector3, size: float, damage: float) -> void:
 
 func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if not alive(): return
+	damage *= game.lit(self)
 	var note := ""
 	var tint := Color.WHITE
 	var sound := "hit_normal"
 	if how.type != "":
 		var m: float = Dex.power(how.type, kind.type)
+		if how.get("breaks", false): m = maxf(m, 1.0)
 		damage *= m
 		if m > 1.0: tint = Color("ffa03a")
 		if m < 1.0: tint = Color("a9bccb")
@@ -467,8 +517,9 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		how.stagger = maxf(how.stagger, 0.9)
 		sound = "hit_super"
 		game.stats.sneaks += 1
-	elif species == "tinhorn" and state != "stunned" and forward().dot(push.normalized()) < -0.25 and not how.get("breaks", false):
-		damage *= 0.3                               # the can takes it from the front
+	elif species == "parcoil" and not state in ["stunned", "act", "tired"] and forward().dot(push.normalized()) < -0.25 and not how.get("breaks", false):
+		damage *= 0.3                               # it ducks into its shell when hit from the front
+		tucked = 0.6
 		how.stagger = 0.0
 		tint = Color("a9bccb")
 		sound = "hit_resist"
