@@ -10,7 +10,10 @@ public sealed record HudSnapshot(
     int MaxAp,
     int PreviewApCost,
     string Info,
-    Telegraph Telegraph);
+    Telegraph Telegraph,
+    CombatState State,
+    Move? Aiming = null,
+    Unit? Inspected = null);
 
 public sealed record AssetManifest(IReadOnlyDictionary<string, CreatureAssets> Creatures);
 
