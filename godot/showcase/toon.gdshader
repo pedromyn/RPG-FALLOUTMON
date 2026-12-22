@@ -1,0 +1,54 @@
+// Anime look: a flat lit colour, a flat tinted shadow colour and a thin rim.
+shader_type spatial;
+render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, hint_default_white;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform vec3 shade : source_color = vec3(0.62, 0.55, 0.72);
+uniform float edge = 0.06;       // softness of the shadow line
+uniform float bias = 0.0;        // moves the shadow line
+uniform float receive = 1.0;     // how much cast shadows count
+uniform float rim = 0.25;
+uniform float gloss = 0.0;       // hard glazed highlight
+uniform float cut = 0.0;         // alpha cut-out
+uniform vec2 uv_scale = vec2(1.0);
+uniform vec2 uv_offset = vec2(0.0);
+uniform float moss = 0.0;
+uniform float cloth = 0.0;       // sway of hanging cloth; UV.y is how far it hangs
+varying vec3 world;
+varying vec3 world_n;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void vertex() {
+	float d = cloth > 0.0 ? UV.y : 0.0;
+	VERTEX.z += cloth * d * d * (0.5 + 0.5 * sin(TIME * 2.2 - d * 5.0 + UV.x * 9.0));
+	VERTEX.x += cloth * d * d * 0.5 * sin(TIME * 1.7 - d * 4.0);
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+void fragment() {
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }
+	vec4 c = texture(tex, UV * uv_scale + uv_offset) * tint;
+	if (cut > 0.0) { ALPHA = c.a; ALPHA_SCISSOR_THRESHOLD = cut; }
+	if (moss > 0.0) {
+		float n = n2(world.xy * 2.3 + world.z) * 0.6 + n2(world.xz * 7.0 + world.y * 5.0) * 0.4;
+		c.rgb *= mix(0.86, 1.08, step(0.52, n2(world.xy * 1.3 + world.zz * 2.0)));
+		float m = smoothstep(0.0, 0.05, world_n.y * 0.8 + n * 0.9 - 1.02 + 0.25 * smoothstep(0.7, 0.0, world.y));
+		c.rgb = mix(c.rgb, mix(vec3(0.16, 0.33, 0.07), vec3(0.36, 0.52, 0.10), step(0.5, n)), m * moss);
+	}
+	ALBEDO = c.rgb;
+	EMISSION = c.rgb * shade;
+	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	EMISSION += rim * smoothstep(0.66, 0.74, f) * (0.35 + c.rgb) * clamp(world_n.y * 0.6 + 0.5, 0.0, 1.0);
+	ROUGHNESS = 1.0;
+}
+void light() {
+	float nl = dot(NORMAL, LIGHT) + bias;
+	if (LIGHT_IS_DIRECTIONAL) {
+		float lit = smoothstep(-edge, edge, nl) * mix(1.0, smoothstep(0.35, 0.65, ATTENUATION), receive);
+		DIFFUSE_LIGHT += (vec3(1.0) - shade) * lit * LIGHT_COLOR / PI;
+		float s = dot(normalize(LIGHT + VIEW), NORMAL);
+		SPECULAR_LIGHT += gloss * smoothstep(0.972, 0.978, s) * lit * vec3(0.9) + gloss * 0.35 * smoothstep(0.90, 0.92, s) * lit;
+	} else {
+		DIFFUSE_LIGHT += smoothstep(-0.1, 0.35, nl) * ATTENUATION * LIGHT_COLOR / PI;
+	}
+}
