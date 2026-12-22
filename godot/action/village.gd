@@ -150,6 +150,7 @@ func _spring() -> void:
 
 func flow(on: bool) -> void:
 	for w in water: w.visible = on
+	world.outskirts.flow(on)
 
 func _sign(face: String, at: Vector3, turn: float, on_post := false) -> void:
 	_put(["sign", face], at, turn)

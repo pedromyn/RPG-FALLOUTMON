@@ -1,6 +1,6 @@
 extends Node3D
 ## The drowned seaside town, a design for the second region: a beach, a boardwalk between sunken houses, a square of sand with a clock tower and a tram, and the lighthouse bay.
-## You walk on y = 0 along -Z. Not used by the game yet.
+## You walk on y = 0 along -Z. The game builds it with action/seaside.gd.
 
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
@@ -8,7 +8,7 @@ const DIR := "res://showcase/"
 const SEA := -0.35           # the height of the water
 const DOWN := -3.0           # how deep the old street lies
 ## Places of dry sand: x, z, half width, half depth.
-const SAND := [Vector4(0, 9, 17, 11), Vector4(1, -34, 12.5, 7.5), Vector4(-19, -14, 5, 6), Vector4(-41, -33, 11, 8.5), Vector4(-61, -31, 10, 10), Vector4(72, -40, 12, 13), Vector4(50, -72, 10, 9), Vector4(64, -57, 4.5, 7)]
+const SAND := [Vector4(0, 9, 17, 11), Vector4(0, 24, 7.5, 12), Vector4(1, -34, 12.5, 7.5), Vector4(-19, -14, 5, 6), Vector4(-41, -33, 11, 8.5), Vector4(-61, -31, 10, 10), Vector4(72, -40, 12, 13), Vector4(50, -72, 10, 9), Vector4(64, -57, 4.5, 7)]
 ## Houses that went down to their roofs, east of the square: x, z, walls. You walk along their ridges, RIDGE above the water.
 const SUNK := [[31.0, -33.0, "f7b7a0"], [40.0, -36.5, "9fd0e6"], [48.5, -32.0, "ffd58a"], [55.5, -37.0, "a9d8c4"]]
 const RIDGE := 1.9
@@ -55,6 +55,9 @@ func _ready() -> void:
 	_cove()
 	_bunting()
 	_soldiers()
+	_guardian()
+
+func _guardian() -> void:
 	guardian = Monster.new()
 	guardian.species = "pharnacle"
 	guardian.position = Vector3(9.0, -3.0, -88.0)
@@ -98,6 +101,9 @@ func _sky() -> void:
 	sun.shadow_blur = 0.6
 	sun.directional_shadow_max_distance = 80.0
 	add_child(sun)
+	_far_city()
+
+func _far_city() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for i in 26:                                  # the city that went under, along the horizon

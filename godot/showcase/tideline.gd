@@ -1,7 +1,7 @@
 extends Node3D
 ## The way from the first village to the drowned town, a design: a sunflower meadow beside the tram line, flooded fields crossed on their banks,
 ## and a sandbar under the broken viaduct that ends on the seaside beach. You walk along -Z from the village's station; the ground you walk on is y = 0.
-## The seaside town (seatown.gd) begins at SEASIDE. Not used by the game yet.
+## The seaside town (seatown.gd) begins at SEASIDE. The game builds it through action/road.gd.
 
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
@@ -26,6 +26,7 @@ var fans: Array = []
 var floats: Array = []
 var alive: Array = []
 var along := Vector2(-52, -54).normalized()
+var ends := 999.0                                  # where the country stops towards the village; the game has its own there
 
 func _ready() -> void:
 	for i in PATH.size():
@@ -86,7 +87,7 @@ func land(p: Vector2) -> Array:
 	y = maxf(y, bank)
 	var sandy := maxf(wade, isle.y * smoothstep(-1.5, 0.0, isle.x)) if p.y < -90.0 else wade
 	var green := (1.0 - wade) * (1.0 if y > -0.28 else 0.0)
-	if p.y < -96.0 and isle.x > 2.2 and p.y > -134.0: green = 0.62
+	if p.y < -96.0 and p.y > -134.0: green = 0.66 * smoothstep(1.3, 2.8, isle.x)
 	var trod := smoothstep(1.7, 0.7, off)
 	if absf(p.x + 14.5) < 5.6 and absf(p.y + 62.6) < 4.2: trod = maxf(trod, 0.9)
 	return [y, green, trod, sandy]
@@ -130,12 +131,13 @@ func _ground() -> void:
 	for i in range(-60, 60):
 		for j in range(-12, 24):
 			var c := [Vector2(i, j), Vector2(i + 1, j), Vector2(i, j + 1), Vector2(i + 1, j + 1)].map(func(q): return q * 10.0 + Vector2(0, -84))
-			if c[0].x >= -60.0 and c[1].x <= 60.0 and c[2].y <= 26.0: continue
+			if c[0].x >= -60.0 and c[1].x <= 60.0 and c[2].y <= 26.0 or c[2].y > ends: continue
 			for k in [2, 0, 3, 3, 0, 1]:
 				var q: Vector2 = c[k]
 				var inland := smoothstep(-52.0, -40.0, q.y + 9.0 * sin(q.x * 0.05))
 				var edge := smoothstep(60.0, 90.0, absf(q.x)) + smoothstep(26.0, 50.0, q.y)
 				var y: float = lerpf(-1.4, 0.4 + minf(edge, 1.0) * (3.0 + 3.0 * sin(q.x * 0.045) * sin(q.y * 0.06 + 1.0)), inland)
+				if ends < 100.0: y *= 1.0 - smoothstep(6.0, 24.0, q.y)
 				if absf(q.x) <= 60.0: y = land(Vector2(q.x, minf(q.y, 26.0)))[0]
 				elif is_equal_approx(absf(q.x), 60.0): y = land(q)[0]
 				far.set_normal(Vector3.UP)

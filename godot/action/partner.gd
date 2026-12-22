@@ -19,7 +19,7 @@ var burst := {}            # species -> time until its special is ready
 var aiming := 0.0
 var big := false
 var target
-var dash := 0.0            # Candelhart's run-up
+var dash := 0.0            # the run-up of those that ram
 var struck: Array = []
 var swap := 0.0
 var jump := 0.0            # Cobblekit's leap
@@ -33,7 +33,7 @@ func has(which: String) -> bool: return which in team or which in box
 func level(which := "") -> int: return Dex.level(xp.get(which if which else species, 0.0))
 func might() -> float: return 1.0 + 0.12 * (level() - 1)
 ## Specials come back sooner from level 3 and hit harder from level 5.
-func wait() -> float: return kind.wait * (0.75 if level() >= 3 else 1.0)
+func wait() -> float: return kind.wait * (0.75 if level() >= 3 else 1.0) * (0.8 if "seeds" in game.hero.finds else 1.0)
 func punch() -> float: return (1.4 if level() >= 5 else 1.0)
 
 ## The monster that is out learns from every fight.
@@ -107,7 +107,7 @@ func ready_part() -> float:
 
 func ask() -> void:
 	if burst[species] > 0.0 or aiming > 0.0 or dash > 0.0 or jump > 0.0: return
-	if species in ["bottlenewt", "sodger", "parcoil", "candelhart", "basinback"]: target = null     # these help you, no enemy needed
+	if species in ["bottlenewt", "sodger", "sodger_ruined", "parcoil", "candelhart", "basinback", "barbotter", "shenmira"]: target = null     # these help you, no enemy needed
 	else:
 		target = game.locked if game.locked else _nearest(11.0, false)
 		if target == null:
@@ -177,6 +177,15 @@ func tick(dt: float) -> void:
 func _hit(w, damage: float, stagger: float, breaks := false) -> void:
 	_strike(w, damage * might() * (punch() if big else 1.0), stagger, kind.type, not big, breaks)
 
+## Hits everything in a strip before it.
+func _line(far: float, wide: float, damage: float, stagger: float, breaks := false) -> void:
+	var ahead := Vector3(sin(facing), 0, cos(facing))
+	for w in game.wilds:
+		var d: Vector3 = w.position - position
+		d.y = 0
+		var along := d.dot(ahead)
+		if w.alive() and along > 0.0 and along < far and (d - ahead * along).length() < wide + w.radius: _hit(w, damage, stagger, breaks)
+
 ## Also for what lands later, when another monster may be out already.
 func _strike(w, damage: float, stagger: float, type: String, own_idea: bool, breaks := false) -> void:
 	var d: Vector3 = w.position - position
@@ -214,7 +223,7 @@ func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	s.size = size
 	s.type = kind.type
 	s.own_idea = not big
-	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0")}.get(species, Color("5fd0ea"))
+	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "shenmira": Color("ff9ae0")}.get(species, Color("5fd0ea"))
 	game.shots.append(s)
 	game.add_child(s)
 
@@ -222,7 +231,48 @@ func _act() -> void:
 	body.strike = 1.0
 	body.wind = 0.0
 	var power := might()
-	match species:
+	match species.get_slice("_", 0):
+		"beakerbill":
+			var at: Vector3 = target.position
+			var hard := 24.0 * power * punch() if big else 9.0 * power
+			var own := not big
+			game.fx.lob(position + Vector3(0, 0.8, 0), at, 0.45, "flask")
+			game.later(0.45, func():
+				game.fx.puddle(at, 1.2, 2.0 if not own else 1.0)
+				game.fx.burst(at + Vector3(0, 0.3, 0), Color("8fff5a"), 14 if not own else 6)
+				for w in game.wilds:
+					if w.alive() and w.position.distance_to(at) < (2.4 if not own else 1.1) + w.radius: _strike(w, hard, 0.0 if own else 1.0, "Tide", own))
+			game.sound("attack_tide", -8.0, 1.3)
+		"bellopus":
+			if big:
+				_hit(target, 14.0, 2.4)
+				for k in 3: game.fx.ring(target.position + Vector3(0, 0.3 + 0.4 * k, 0), Color("ff9aa4"), 1.3)
+			else: _throw(12.0, 9.0, 0.14, 0.0)
+			game.sound("attack_tide", -7.0, 0.8)
+		"barbotter":
+			if big: game.hero.heal(35.0 * punch())
+			else: _throw(11.0, 9.0, 0.14, 0.0)
+			game.sound("attack_ember", -10.0, 1.2)
+		"boilpup", "flukejaw":
+			dash = 0.8 if big else 0.6
+			struck.clear()
+			game.sound("tile_steam" if species == "boilpup" else "attack_tide", -8.0, 1.1)
+		"umisento":
+			if big:
+				var ahead := Vector3(sin(facing), 0, cos(facing))
+				game.fx.wave(position, ahead, 10.0, 0.7)
+				_line(10.0, 1.5, 24.0, 1.2)
+			else: _throw(11.0, 10.0, 0.18, 0.0)
+			game.sound("attack_tide", -5.0 if big else -11.0, 0.7)
+		"shenmira":
+			if big:
+				game.hero.shield = 6.0
+				game.fx.puff(game.hero.position + Vector3(0, 0.4, 0), Color("f6e6f4"), 0.5, 12)
+				for w in game.wilds: if w.alive() and w.fighting() and w.position.distance_to(position) < 9.0: _hit(w, 5.0, 1.3)
+				game.sound("tile_steam", -5.0)
+			else:
+				_throw(12.0, 9.0, 0.15, 0.0)
+				game.sound("attack_tide", -11.0, 1.3)
 		"kilnip":
 			if big: _throw(12.0, 26.0, 0.32, 1.0)
 			else: _throw(10.0, 7.0, 0.13, 0.0)
@@ -281,11 +331,7 @@ func _act() -> void:
 			var ahead := Vector3(sin(facing), 0, cos(facing))
 			if big:
 				for k in 8: game.later(k * 0.04, func(): game.fx.flame(position + ahead * (1.0 + k), 0.5, 1.3, true))
-				for w in game.wilds:
-					var d: Vector3 = w.position - position
-					d.y = 0
-					var along := d.dot(ahead)
-					if w.alive() and along > 0.0 and along < 9.0 and (d - ahead * along).length() < 1.0 + w.radius: _hit(w, 27.0, 0.9, true)
+				_line(9.0, 1.0, 27.0, 0.9, true)
 			else: _throw(11.0, 9.0, 0.15, 0.0)
 			game.sound("attack_ember", -5.0 if big else -12.0, 0.8 if big else 1.2)
 		"filamoth":
@@ -305,12 +351,8 @@ func _act() -> void:
 		"lamperon":
 			var ahead := Vector3(sin(facing), 0, cos(facing))
 			if big:
-				game.fx.beam(position + Vector3(0, 0.8, 0) + ahead * 0.5, position + Vector3(0, 0.8, 0) + ahead * 12.0, Color("ffe27a"))
-				for w in game.wilds:
-					var d: Vector3 = w.position - position
-					d.y = 0
-					var along := d.dot(ahead)
-					if w.alive() and along > 0.0 and along < 12.0 and (d - ahead * along).length() < 0.8 + w.radius: _hit(w, 26.0, 0.8)
+				game.fx.beam(position + Vector3(0, 0.8, 0) + ahead * 0.5, position + Vector3(0, 0.8, 0) + ahead * 12.0, Color("ff5a4a") if species == "lamperon_ruined" else Color("ffe27a"))
+				_line(12.0, 0.8, 26.0, 0.8)
 			else:
 				game.fx.bolt(target.position)
 				_hit(target, 10.0, 0.0)
@@ -357,6 +399,6 @@ func _dash(dt: float) -> void:
 	for w in game.wilds:
 		if w.alive() and not w in struck and Vector2(w.position.x - position.x, w.position.z - position.z).length() < w.radius + 0.55:
 			struck.append(w)
-			_hit(w, 22.0 if big else 10.0, 1.7 if big else 0.0)
+			_hit(w, (38.0 if species == "flukejaw" else 22.0) if big else 10.0, (0.8 if species == "flukejaw" else 1.7) if big else 0.0)
 			if big: game.shake(0.12)
 			else: dash = 0.0

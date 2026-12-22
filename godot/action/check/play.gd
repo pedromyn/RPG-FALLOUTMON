@@ -1,7 +1,7 @@
 extends SceneTree
 ## A scripted player that plays the whole game, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate] [style=fight|run]
-## skill is how often it dodges. style=run sprints past everything to the gate, which should not work. It prints one line for each run. STUCK means it did not finish in 12 minutes of game time.
+##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|sea] [sea=freed|beaten] [style=fight|run]
+## skill is how often it dodges. style=run sprints past everything to the gate, which should not work. It prints one line for each run. STUCK means it got no further for 4 minutes of game time.
 
 const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 0, 8)], ["hunt", "sodger", Vector3(2, 0, 3.2)], ["go", Vector3(0.4, 0, -2.5)],
 	["go", Vector3(-12, 0, -2.7)], ["go", Vector3(-20, 0, -4.2)], ["go", Vector3(-26, 0, -7)], ["use", "Open the chest", Vector3(-32, 0, -13.6)], ["go", Vector3(-26, 0, -7)], ["go", Vector3(-19, 0, -4)], ["go", Vector3(-13, 0, -2.7)],
@@ -10,9 +10,16 @@ const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 
 	["use", "Accept the duel", Vector3(1.1, 0, -60.4)], ["passed"], ["go", Vector3(0, 0, -61)], ["go", Vector3(0, 0, -66)], ["go", Vector3(-2.5, 0, -77)],
 	["use", "Talk to Olla", Vector3(-6, 0, -78.4)], ["use", "Rest at the inn", Vector3(-6, 0, -78.4)], ["go", Vector3(3, 0, -80)], ["use", "Talk to Tamsin", Vector3(5.9, 0, -79.6)],
 	["go", Vector3(0, 0, -86)], ["go", Vector3(1, 0, -97)], ["use", "Talk to Wenna", Vector3(3, 0, -101)], ["listen"], ["go", Vector3(0, 0, -103)], ["go", Vector3(0, 0, -108)], ["guardian"], ["wait"],
-	["go", Vector3(0, 0, -108)], ["go", Vector3(0, 0, -103)], ["go", Vector3(1.5, 0, -99)], ["use", "Talk to Wenna", Vector3(3, 0, -101)], ["go", Vector3(0, 0, -95)], ["go", Vector3(1.3, 0, -88)]]
+	["go", Vector3(0, 0, -108)], ["go", Vector3(0, 0, -103)], ["go", Vector3(1.5, 0, -99)], ["use", "Talk to Wenna", Vector3(3, 0, -101)], ["listen"], ["go", Vector3(0, 0, -103)], ["go", Vector3(0, 0, -108)],
+	["shore"], ["go", Vector3(6.6, 0, -122)], ["go", Vector3(7.2, 0, -132)], ["go", Vector3(11.5, 0, -138)], ["go", Vector3(11.5, 0, -150)], ["go", Vector3(11.5, 0, -152)], ["go", Vector3(10.5, 0, -180)], ["go", Vector3(13.5, 0, -198)], ["go", Vector3(8.5, 0, -216)], ["go", Vector3(1.5, 0, -228)], ["use", "Rest at the camp", Vector3(-2.6, 0, -230.4)], ["go", Vector3(-0.9, 0, -239.6)], ["go", Vector3(11.9, 0, -252.4)], ["go", Vector3(16.5, 0, -262)], ["go", Vector3(12.5, 0, -274)], ["go", Vector3(16.9, 0, -288)], ["go", Vector3(10.5, 0, -302)], ["go", Vector3(8.5, 0, -320)], ["use", "Talk to Rook", Vector3(12.6, 0, -328.4)], ["listen"], ["use", "Rest at the camp", Vector3(4, 0, -325.6)], ["go", Vector3(8.5, 0, -340)], ["go", Vector3(8.5, 0, -356)], ["go", Vector3(8.5, 0, -370)],
+	["use", "Rest at the camp", Vector3(-0.2, 0, -380.2)], ["go", Vector3(10.6, 0, -382.5)], ["go", Vector3(11.8, 0, -398)]]
+const FREE := [["sneak", Vector3(9, 0, -404.6)], ["sneak", Vector3(6.6, 0, -405.4)], ["sneak", Vector3(4.2, 0, -412.6)], ["use", "Break the chain", Vector3(3.6, 0, -414)], ["sneak", Vector3(6.6, 0, -405.4)], ["sneak", Vector3(17.6, 0, -405.4)], ["sneak", Vector3(29.4, 0, -413.6)], ["use", "Break the chain", Vector3(30.6, 0, -414)],
+	["go", Vector3(17.6, 0, -405.4)], ["go", Vector3(11.8, 0, -403.6)]]
+const FIGHT := [["crab", Vector3(12, 0, -403.4)]]
+const BACK := [["go", Vector3(11.8, 0, -398)], ["go", Vector3(10.6, 0, -382.5)], ["go", Vector3(8.5, 0, -370)], ["go", Vector3(8.5, 0, -356)], ["go", Vector3(8.5, 0, -340)], ["use", "Talk to Rook", Vector3(12.6, 0, -328.4)], ["listen"], ["rest"]]
 
-var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start", "style": "fight"}
+var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start", "style": "fight", "sea": ""}
+var legs := []
 var leg := 0
 var stuck := 0
 var turning := 0
@@ -22,6 +29,8 @@ var seen := {}          # attacks it has decided about: dodge or not
 
 func _init() -> void:
 	for a in OS.get_cmdline_user_args(): options[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	if options.sea == "": options.sea = "freed" if options.ending == "calmed" else "beaten"
+	legs = LEGS + (FREE if options.sea == "freed" else FIGHT) + BACK
 	for i in int(options.runs): await _run(int(options.seed) + i)
 	quit()
 
@@ -38,7 +47,7 @@ func _run(number: int) -> void:
 	g.set_process(false)
 	g.bot = _intent
 	g.begin()
-	if options.from == "gate":
+	if options.from in ["gate", "sea"]:
 		for s in ["bottlenewt", "cobblekit"]: g.partner.join(s, 80.0)
 		g.partner.xp["kilnip"] = 250.0
 		g.give("plates")
@@ -46,13 +55,26 @@ func _run(number: int) -> void:
 		g.duel = "won"
 		g._let_in()
 		g.hero.position = Vector3(0, 0, -58)
-		while LEGS[leg][0] != "passed": leg += 1
+		while legs[leg][0] != "passed": leg += 1
+	if options.from == "sea":
+		for s in ["parcoil", "candelhart"]: g.partner.join(s, 250.0)
+		g.partner.xp["kilnip"] = 420.0
+		g.quest.step = "thanked"
+		g.quest.ending = "calmed"
+		g.guardian.calm_down()
+		g.hero.most = 4
+		g.hero.flasks = 4
+		g.hero.position = Vector3(0, 0, -106)
+		while legs[leg][0] != "shore": leg += 1
 	var steps := 0
-	while (not g.over or g.falling) and steps < 60 * 720 and not (options.style == "run" and g.quest.passed):
+	var since := [leg, 0.0]
+	while (not g.over or g.falling) and steps < 60 * 1200 and not (options.style == "run" and g.quest.passed):
 		g.step(1 / 60.0)
 		steps += 1
-	print("seed %d: %s after %d s, %d health and %d flasks left, %d damage taken, duel %s, ending %s, %d knocked out, level %d, team %s, at %s" % [number, "WON" if g.won or g.duel == "won" and options.style == "run" else ("LOST" if g.over else "STUCK"),
-		g.stats.time, g.hero.hp, g.hero.flasks, g.stats.hurt, g.duel, g.quest.ending, g.stats.beaten, g.partner.level(), g.partner.team, g.hero.position.round()])
+		if since[0] != leg: since = [leg, g.stats.time]
+		elif g.stats.time - since[1] > 240.0: break
+	print("seed %d: %s after %d s, %d health and %d flasks left, %d damage taken, duel %s, ending %s %s, %d knocked out, level %d, team %s, at %s" % [number, "WON" if g.won or g.duel == "won" and options.style == "run" else ("LOST" if g.over and not g.won else "STUCK"),
+		g.stats.time, g.hero.hp, g.hero.flasks, g.stats.hurt, g.duel, g.quest.ending, g.quest.sea_ending, g.stats.beaten, g.partner.level(), g.partner.team, g.hero.position.round()])
 	g.queue_free()
 	await process_frame
 
@@ -62,14 +84,23 @@ func _intent(g) -> Dictionary:
 	if options.style == "run" and g.duel != "on": return _run_past(g)
 	if g.in_fight(): return _fight(g)
 	var i: Dictionary = g._idle()
-	if leg >= LEGS.size(): return i
-	var l: Array = LEGS[leg]
+	if leg >= legs.size(): return i
+	var l: Array = legs[leg]
 	var hero = g.hero
 	var next := false
 	match l[0]:
 		"go":
 			i.move = _steer(g, l[1])
 			next = hero.position.distance_to(l[1]) < 1.3
+		"shore": next = true
+		"sneak":
+			i.crouch = not hero.crouched and hero.state == "move" and int(g.clock * 60) % 20 == 0
+			i.move = _steer(g, l[1])
+			next = hero.position.distance_to(l[1]) < 1.0
+		"crab":
+			if hero.crouched: i.crouch = int(g.clock * 60) % 20 == 0
+			elif hero.position.distance_to(l[1]) > 1.0: i.move = _steer(g, l[1])
+			next = g.quest.sea_ending != ""
 		"hunt":
 			var prey = g.wilds.filter(func(w): return w != g.rival and w.species == l[1] and not w.trainer and w.alive() and w.position.distance_to(l[2]) < 14.0)
 			next = prey.is_empty() or g.partner.has(l[1])
@@ -139,6 +170,16 @@ func _steer(g, place: Vector3) -> Vector3:
 	return d
 
 func _dodge(g) -> Vector3:
+	if g.crab.fighting():
+		var c = g.crab
+		var id := "crab" + str(int((g.clock - c.timer) * 4))
+		if not seen.has(id): seen[id] = randf() < float(options.skill)
+		if seen[id]:
+			var near: bool = c.move == "claw" and c.state == "wind" and c.timer > 0.85 and c.aim.distance_to(g.hero.position) < 2.4
+			if c.move == "surge" and c.state == "act": near = absf((g.hero.position.x - c.from.x) * -c.side - 17.0 * c.timer / 1.2) < 2.6
+			if near:
+				seen[id] = false
+				return Vector3(c.side, 0, 0) if c.move == "surge" else Vector3(1.0 if g.hero.position.x < 12.0 else -1.0, 0, 0)
 	for w in g.wilds:
 		if w.alive() and w.state == "act" and w.move == "parcel" and w.timer > 0.5 and w.aim.distance_to(g.hero.position) < 1.8:      # out of the circle before it lands
 			var id := str(w.get_instance_id()) + "p" + str(int((g.clock - w.timer) * 4))
@@ -146,10 +187,10 @@ func _dodge(g) -> Vector3:
 			if seen[id]:
 				seen[id] = false
 				return (g.hero.position - w.aim + Vector3(0.01, 0, 0)).normalized()
-		if not w.alive() or w.state != "wind" or w.move == "parcel" or w.position.distance_to(g.hero.position) > 9.5: continue
+		if not w.alive() or w.state != "wind" or w == g.crab or w.move in ["parcel", "brew", "mist"] or w.position.distance_to(g.hero.position) > 9.5: continue
 		var id := str(w.get_instance_id()) + str(int((g.clock - w.timer) * 4))
 		if not seen.has(id): seen[id] = randf() < float(options.skill)
-		if seen[id] and w.timer > {"swing": 0.38, "leap": 0.72, "thorns": 0.85, "stomp": 0.88, "roll": 0.95}.get(w.move, 0.55):
+		if seen[id] and w.timer > {"swing": 0.38, "leap": 0.72, "thorns": 0.85, "stomp": 0.88, "roll": 0.95, "sweep": 0.68, "coals": 0.68, "charge": 0.70, "lunge": 0.80, "tub": 0.72, "wave": 0.98}.get(w.move, 0.55):
 			seen[id] = false
 			return (g.hero.position - w.position).normalized().rotated(Vector3.UP, 1.4)
 	return Vector3.ZERO
@@ -177,8 +218,12 @@ func _fight(g) -> Dictionary:
 	if target == null: return i
 	i.heal = hero.hp < 45.0 and hero.flasks > 0 and hero.state == "move" and not g.wilds.any(func(w): return w.alive() and w.state in ["wind", "act"])
 	i.partner = true
-	if best > 2.0: i.move = _steer(g, target.position)
-	elif target.species == "parcoil" and not target.state in ["stunned", "act", "tired"] and hero.weapon != "maul":      # its shell needs a heavy swing
+	for f in g.fires:
+		if not f.slick and f.p.distance_to(hero.position) < f.size + 0.3:      # out of the flames
+			i.move = (hero.position - f.p + Vector3(0.01, 0, 0)).normalized()
+			return i
+	if best > (5.0 if target == g.crab else maxf(2.0, target.radius + 1.6)): i.move = _steer(g, target.position)
+	elif target.species in ["parcoil", "guard"] and not target.state in ["stunned", "act", "tired"] and hero.weapon != "maul":      # a shell or a sign needs a heavy swing
 		i.heavy = hero.state == "move"
 		i.heavy_held = hero.charge < 1.0 or hero.state != "charge"
 	else: i.attack = randf() < 0.12
