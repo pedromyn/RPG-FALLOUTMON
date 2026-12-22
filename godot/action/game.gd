@@ -277,6 +277,7 @@ func wake_up() -> void:
 func open_bag(on: bool) -> void:
 	if on and (not started or over or paused): return
 	looking = on
+	bag.queue_redraw()                # it draws nothing once closed, so wipe the last picture
 	locked = null if on else locked
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 	sound("confirm" if on else "cancel", -8.0)
@@ -366,7 +367,7 @@ func _process(dt: float) -> void:
 	else: step(minf(dt, 0.05))
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and started and not over: _pause()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and started and not over and not looking: _pause()
 
 func _pause() -> void:
 	paused = started and not over
