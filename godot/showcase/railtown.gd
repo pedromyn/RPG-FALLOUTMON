@@ -76,6 +76,7 @@ func _ready() -> void:
 	_homes()
 	_square()
 	_summit()
+	_guardian()
 	_gorge()
 	_cables()
 	_trees()
@@ -94,7 +95,8 @@ func animate(dt: float) -> void:
 		var t: float = fposmod(clock * 0.16 + s[2], 1.0)
 		s[0].position = s[1] + Vector3(1.6 * t * t + 0.2 * sin(t * 9.0), 3.6 * t, -0.5 * t)
 		s[0].scale = Vector3.ONE * s[3] * (0.25 + 0.95 * t) * smoothstep(1.0, 0.75, t)
-	for p in people: p.animate(dt)
+	for p in people:
+		if p.is_node_ready(): p.animate(dt)
 
 func _sky() -> void:
 	var env := Environment.new()
@@ -412,6 +414,17 @@ func _summit() -> void:
 		glow.position = p + Vector3(0, 0.90, 0)
 		glow.material_override = look["raillamp_glow"]
 		add_child(glow)
+
+## The last stoker, between the stairs and the engine he cannot light again.
+func _guardian() -> void:
+	var boss: Node3D = add_body("mapinguard", 13.0, -52.0, -1.35, 1.45)
+	boss.name = "Guardian"
+	_light(boss.position + Vector3(-2.2, 1.8, 0.4), 7.0, 0.9, "ff9a4a")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for i in 9:                                               # what he has gathered to burn
+		var at := Vector3(17.6 + rng.randf_range(-1.6, 1.6), 25.0, -50.6 + rng.randf_range(-0.9, 0.9)); var a := rng.randf_range(-0.7, 0.7)
+		_beam(at + Vector3(-1.3 * cos(a), 0.12 + 0.16 * (i / 3), -1.3 * sin(a)), at + Vector3(1.3 * cos(a), 0.14 + 0.16 * (i / 3), 1.3 * sin(a)), 0.24, "7a4e3c")
 
 func _gorge() -> void:
 	var river := MeshInstance3D.new()
