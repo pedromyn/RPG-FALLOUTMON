@@ -59,7 +59,7 @@ BA = [(-.55, .2, 7.2, .5, .070), (.25, -.35, 8.0, -.4, .078), (.6, .45, 6.4, 1.2
 def bam_at(s, t): x, z, h, a, r = s; return V(x + .9 * t ** 2.4 * np.cos(a), h * t, z + .9 * t ** 2.4 * np.sin(a))
 def bamboo(p):
     d = far(p)
-    for s in BA: pts = [tuple(bam_at(s, t)) for t in np.linspace(-.03, 1, 8)]; d = np.minimum(d, chain_(p, pts, s[4]))
+    for s in BA: pts = [tuple(bam_at(s, t)) for t in np.linspace(0, 1, 8)]; d = np.minimum(d, chain_(p, pts, s[4]))
     return d - .010 * (np.abs((Y(p) / .48) % 1 - .5) > .46)
 def chain_(p, pts, r): return least(*[cap(p, a, b, r * (1 - i * .10), r * (.9 - i * .10)) for i, (a, b) in enumerate(zip(pts, pts[1:]))])
 def bam_leaf(p):
@@ -92,8 +92,8 @@ T = {"tea": (tea, (-1.3, -.12, -.7), (1.3, .95, .7), .040), "tea_tips": (tea_tip
      "stop": (stall, (-1.3, -.08, -.6), (1.3, .55, .6), .025), "stop_cloth": (stall_cloth, (-1.0, .15, -.65), (1.0, .58, .65), .018), "stop_umbrella": (umbrella, *UB, .030), "stop_ring": (umbrella_ring, *UB, .026), "stop_pole": (umbrella_pole, *UB, .026), "stop_cups": (cups, (-.5, .48, -.35), (.7, .85, .3), .012), "stop_dango": (dango, (-.8, .48, -.2), (-.4, .62, .15), .012), "stop_stick": (dango_stick, (-.9, .48, -.3), (-.3, .6, .32), .010),
      "fish": (fish_pole, (-.15, -.65, -.15), (.35, 5.65, .15), .020), "fish_a": (streamer(0), *FB, .024), "fish_b": (streamer(1), *FB, .024), "fish_c": (streamer(2), *FB, .024), "fish_scales": (fish_scales, *FB, .016), "fish_eye": (fish_eye, *FB, .016), "fish_pupil": (fish_pupil, *FB, .014),
      "bamboo": (bamboo, *BB, .030), "bamboo_leaf": (bam_leaf, *BB, .032), "toro": (toro, *LB, .022), "toro_fire": (toro_fire, (-.2, 1.1, -.2), (.2, 1.5, .2), .025), "jizo": (jizo, *J, .016), "jizo_scarf": (jizo_scarf, *J, .014), "jizo_hat": (jizo_hat, (-.45, 1.05, -.45), (.45, 1.42, .45), .014), "jizo_case": (jizo_case, (.2, -.05, -.2), (.6, .5, .42), .014), "jizo_iron": (jizo_case_iron, (.2, -.05, -.2), (.6, .5, .42), .011),
-     "trestle": (trestle, (-2.1, -9.0, -2.6), (2.1, 0, 2.6), .048), "gate": (gate, (-.8, -.05, -.3), (.3, 1.25, .3), .022), "gate_arm": (gate_arm, (-.7, .85, .1), (4.7, 1.1, .3), .022), "gate_band": (gate_band, (-.7, .85, .1), (4.7, 1.1, .3), .020)}
-KEEP = {"tea": .08, "tea_tips": .10, "bamboo": .10, "bamboo_leaf": .12, "trestle": .10}
+     "trestle": (trestle, (-2.1, -9.0, -2.6), (2.1, 0, 2.6), .048), "boom": (gate, (-.8, -.05, -.3), (.3, 1.25, .3), .022), "boom_arm": (gate_arm, (-.7, .85, .1), (4.7, 1.1, .3), .022), "boom_band": (gate_band, (-.7, .85, .1), (4.7, 1.1, .3), .020)}
+KEEP = {"tea": .08, "tea_tips": .10, "bamboo": .10, "bamboo_leaf": .045, "trestle": .10}
 def one(k): return k, (thin(T[k][0], sculpt.mesh(*T[k]), KEEP[k]) if k in KEEP else mesh(*T[k]))
 if __name__ == "__main__":
     import multiprocessing as mp, time
