@@ -12,6 +12,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `sodger` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/monsters.py` | Project |
 | `filamoth` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/filamoth.py` | Project |
 | `candelhart`, `reeleon` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/theatre.py` | Project |
+| `pharnacle` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/pharnacle.py` | Project |
 | `bottlenewt` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/bottlenewt.py` | Project |
 | `tinhorn`, `brollibat` (`.glb`, `_face.png`, `tinhorn_label.png`) | Made for this project; dropped from the design, only here until `godot/action` stops using them | Project |
 | `hero_body.glb` | VRoid sample "HairSample_Male" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
