@@ -5,10 +5,13 @@ extends "res://action/hud.gd"
 var rows: Array = []       # where each entry of the list is drawn
 var at := 0
 var hint := ""
+var first := 0             # of the monsters that wait with Tamsin: the first one on screen
+const FIT := 7
 
 func opened() -> void:
 	at = maxi(0, _list().find(["monster", game.partner.species]))
 	hint = ""
+	first = 0
 
 func _list() -> Array:
 	var l := []
@@ -28,6 +31,9 @@ func _on(row: Array) -> bool: return row[1] in [game.partner.species, game.hero.
 
 func input(e: InputEvent) -> void:
 	var list := _list()
+	var most := maxi(game.partner.box.size() - FIT, 0) if game.keeper else 0
+	first = mini(first, most)
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: first = clampi(first + (1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1), 0, most)
 	if e is InputEventMouse:
 		for i in rows.size():
 			if rows[i].has_point(e.position):
@@ -43,6 +49,7 @@ func input(e: InputEvent) -> void:
 	elif e.is_action_pressed("ui_right") and at < n and list.size() > n: at = n + mini(at, list.size() - n - 1)
 	elif e.is_action_pressed("ui_left") and at >= n: at = mini(at - n, n - 1)
 	elif e.is_action_pressed("ui_accept"): pick()
+	if game.keeper and at >= n: first = clampi(first, maxi(at - n - FIT + 1, 0), at - n)
 	if at != was: game.sound("hover", -12.0)
 
 func pick() -> void:
@@ -97,6 +104,7 @@ func _draw() -> void:
 	say(left.position + Vector2(wide - 18, 38), "%d of %d kinds" % [team.size() + box.size(), Dex.ORDER.size()], 19, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 	say(right.position + Vector2(20, 40), "With Tamsin" if game.keeper else "Weapon", 28, Color("ffd45a"))
 	if not game.keeper: say(right.position + Vector2(20, 410), "Outfit", 28, Color("ffd45a"))
+	elif box.size() > FIT: say(right.position + Vector2(wide - 18, 38), "%d to %d of %d" % [first + 1, mini(first + FIT, box.size()), box.size()], 19, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 	elif box.is_empty(): say(right.position + Vector2(20, 90), "Nobody is waiting here yet.", 19, Color("a08c96"))
 	for i in list.size():
 		var row: Array = list[i]
@@ -104,10 +112,11 @@ func _draw() -> void:
 		var on: bool = _on(row) and row[0] != "box"
 		var r := Rect2(left.position + Vector2(14, 60 + i * 118), Vector2(wide - 28, 108))
 		var k: int = i - Dex.TEAM
-		if row[0] == "box": r = Rect2(right.position + Vector2(14, 60 + k * 84), Vector2(wide - 28, 76))
+		if row[0] == "box": r = Rect2(right.position + Vector2(14, 60 + (k - first) * 84), Vector2(wide - 28, 76)) if k >= first and k < first + FIT else Rect2()
 		if row[0] == "weapon": r = Rect2(right.position + Vector2(14, 60 + k * 102), Vector2(wide - 28, 92))
 		if row[0] == "outfit": r = Rect2(right.position + Vector2(14, 430 + (k - Dex.WEAPONS.size()) * 102), Vector2(wide - 28, 92))
 		rows.append(r)
+		if not r.has_area(): continue
 		if i == at: draw_rect(r.grow(3), Color("ffd45a"))
 		draw_rect(r, Color("6a4a5c") if on else Color("443039"))
 		var p := r.position

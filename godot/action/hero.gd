@@ -40,6 +40,7 @@ var weapon := "blade"
 var outfit := "coat"
 var weapons := ["blade"]
 var outfits := ["coat"]
+var finds := []           # things that work by themselves, see Dex.FINDS
 var catching              # the monster on the line
 
 func _ready() -> void:
@@ -118,7 +119,7 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 
 func _roll(want: Vector3) -> void:
 	if stamina < 12.0: return
-	stamina = maxf(stamina - Dex.OUTFITS[outfit].roll, 0.0)
+	stamina = maxf(stamina - Dex.OUTFITS[outfit].roll * (0.67 if "glass" in finds else 1.0), 0.0)
 	rest = 0.55
 	_enter("roll")
 	crouched = false
@@ -245,7 +246,7 @@ func tick(dt: float) -> void:
 					body.play("Spell_Simple_Idle", 0.2)
 					var weak: float = 1.0 - catching.hp / (catching.kind.hp * catching.weak())
 					catching.held = 0.12
-					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0)
+					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0) * (1.35 if "knot" in finds else 1.0)
 					game.fx.rope(body.hand_place(), catching.position + Vector3(0, catching.middle(), 0), Color("ffe27a"))
 					if catching.bond >= 1.0:
 						game.catch_it(catching)
@@ -254,7 +255,7 @@ func tick(dt: float) -> void:
 			if timer > 0.9: _enter("move")
 		"down": pass
 	noise *= Dex.OUTFITS[outfit].noise
-	velocity = velocity.lerp(goal, 1.0 - exp(-(16.0 if state != "roll" else 30.0) * dt)) if state != "hurt" else velocity
+	velocity = velocity.lerp(goal, 1.0 - exp(-((2.2 if game.slick else 16.0) if state != "roll" else 30.0) * dt)) if state != "hurt" else velocity
 	var to := position + velocity * dt
 	for w in game.wilds:                          # monsters are solid too, except while you roll
 		if not (w.alive() or w.get("friend")) or state == "roll": continue
@@ -296,7 +297,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 	if state == "down" or game.over: return false
 	if safe > 0.0:
 		if state == "roll" and edge <= 0.0:
-			edge = 2.2
+			edge = 3.3 if "lens" in finds else 2.2
 			stamina = minf(stamina + 30.0, 100.0)
 			game.slow = 0.45
 			game.fx.number(position + Vector3(0, 2.0, 0), "Perfect dodge!", Color("ffe27a"), 0.9)

@@ -1,6 +1,6 @@
 extends Node3D
 ## What the first village grows by, a design: the millside to the west, the monsters' green to the east and the tram station behind the spring.
-## Stands in the same coordinates as action/village.gd and is added beside it. Not used by the game yet.
+## Stands in the same coordinates as action/village.gd and is added beside it. The game builds it with action/outskirts.gd.
 
 const Looks := preload("res://showcase/looks.gd")
 const Village := preload("res://action/village.gd")
@@ -10,7 +10,7 @@ const DIR := "res://showcase/"
 const LAND := [Rect2(-42, -104, 27, 40), Rect2(15, -104, 27, 40), Rect2(-14, -148, 28, 21)]
 const STREAM := [Vector2(-25.4, -106.0), Vector2(-26.4, -96.0), Vector2(-25.8, -86.0), Vector2(-27.0, -76.0), Vector2(-25.6, -62.0)]
 ## x, z to x, z and half the width
-const PATHS := [[-13, -68.8, -17, -69.6, 1.1], [-17, -69.6, -24, -79.6, 1.0], [-13, -83.2, -24, -80.0, 1.0], [-24, -80, -36, -80.6, 1.0], [-31, -80.6, -31.2, -87.6, 0.9], [-36, -80.6, -37.6, -92, 0.8], [-13, -97.6, -20, -95.4, 0.9], [-20, -95.4, -21.4, -81, 0.8],
+const PATHS := [[-13, -68.8, -17, -69.6, 1.1], [-17, -69.6, -24, -79.6, 1.0], [-13, -80.0, -24, -80.0, 1.0], [-24, -80, -36, -80.6, 1.0], [-31, -80.6, -31.2, -87.6, 0.9], [-36, -80.6, -37.6, -92, 0.8], [-13, -97.6, -20, -95.4, 0.9], [-20, -95.4, -21.4, -81, 0.8],
 	[13, -78.4, 24, -81.6, 1.1], [13, -97.6, 21.4, -96.6, 1.0], [21.4, -96.6, 24, -82, 0.9], [24, -81.6, 26, -71.0, 0.9], [24, -81.6, 36, -91, 0.8], [13, -68.8, 26, -70.6, 0.9], [26, -70.6, 39, -71.6, 1.0], [6.6, -124, 7.6, -134, 1.2]]
 const YARD := Vector4(-15, -146.5, 15, -133.4)        # gravel round the station
 ## kind, x, z, turn
@@ -129,6 +129,7 @@ func _paths() -> void:
 			add_child(stone)
 	var water := MeshInstance3D.new()
 	water.mesh = st.commit()
+	water.name = "Stream"
 	water.material_override = Looks.shader("stream.gdshader")
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
@@ -179,6 +180,9 @@ func _east() -> void:
 	for p in [[23.4, -73.6, 0.9], [35.2, -88.8, 2.3]]: _made("bench", p[0], p[1], p[2])
 	for p in [[37.0, -82.4, 0.3], [32.0, -76.4, 1.2]]: _made("hay", p[0], p[1], p[2])
 	_edge([[42.5, -66, 42.5, -104], [16, -104.6, 42, -104.6], [18, -63.6, 42, -63.8]], 8)
+	_guests()
+
+func _guests() -> void:
 	for g in GUESTS:
 		var m := Monster.new()
 		m.species = g[0]
@@ -196,7 +200,7 @@ func _station() -> void:
 	all_of("tram", Vector3(4.4, 0.16, -142.6), 0.0, 1.0)
 	for p in [["bench", -3.4, -139.0, 0.0], ["barrel", 5.6, -138.4, 0.0], ["barrel", 6.4, -138.6, 0.0]]: put(Village.MADE_OF.get(p[0], [p[0]]), Vector3(p[1], 0.46, p[2]), p[3])
 	for x in [-10.6, 9.6]: _made("pot", x, -136.8, x, 1.2)
-	_edge([[-16.5, -130, -16.5, -140], [16.5, -130, 16.5, -140], [-14, -148.6, 22, -148.6], [-14, -129.4, 2.4, -129.4], [12.4, -129.4, 16, -129.4]], 13)
+	_edge([[-16.5, -130, -16.5, -140], [16.5, -130, 16.5, -140], [-14, -148.6, 8.4, -148.6], [14.6, -148.6, 22, -148.6], [-14, -129.4, 2.4, -129.4], [12.4, -129.4, 16, -129.4]], 13)
 	_glow(Vector3(-1, 3.0, -139), "ffce7a", 7.0)
 
 func _glow(at: Vector3, tint: String, far: float) -> void:
@@ -219,18 +223,20 @@ func _edge(lines: Array, seed_: int) -> void:
 			var p := a.lerp(b, (i + 0.5) / n)
 			put(["trunk", "crown"] if i % 4 == 1 else (["bush", "berries"] if i % 4 == 3 else ["bush"]), Vector3(p.x, 0, p.y), -(b - a).angle() + rng.randf_range(-0.15, 0.15), rng.randf_range(1.1, 1.45))
 
-## Takes the grass off the new paths, the stream and the floors.
+static var course: Array = []
+## Whether grass is kept off here: the new paths, the stream and the floors.
+static func bare(p: Vector2) -> bool:
+	if p.y > -62.0 or p.y < -148.0 or absf(p.x) < 13.0 and p.y > -123.0: return false
+	for r in PATHS: if Geometry2D.get_closest_point_to_segment(p, Vector2(r[0], r[1]), Vector2(r[2], r[3])).distance_to(p) < r[4] + 0.15: return true
+	if p.x < -23.0 and p.x > -29.5:
+		if course.is_empty(): course = stream()
+		for q in course: if q.distance_to(p) < 1.7: return true
+	return Rect2(19.1, -96.0, 5.0, 8.0).has_point(p) or Rect2(-23.5, -75.6, 6.4, 5.8).has_point(p) or Rect2(YARD.x, YARD.y, YARD.z - YARD.x, YARD.w - YARD.y).has_point(p)
+
+## Takes the grass off them afterwards.
 static func mow(world: Node) -> void:
-	var pts := stream()
 	for t: MultiMeshInstance3D in world.tufts:
 		var mm := t.multimesh
 		for i in mm.instance_count:
 			var x := mm.get_instance_transform(i)
-			var p := Vector2(x.origin.x + t.position.x, x.origin.z + t.position.z)
-			var gone := false
-			for r in PATHS:
-				if gone: break
-				gone = Geometry2D.get_closest_point_to_segment(p, Vector2(r[0], r[1]), Vector2(r[2], r[3])).distance_to(p) < r[4] + 0.15
-			if not gone and p.x < -23.0 and p.x > -29.5: gone = pts.any(func(q): return q.distance_to(p) < 1.7)
-			if not gone: gone = Rect2(19.1, -96.0, 5.0, 8.0).has_point(p) or Rect2(-23.5, -75.6, 6.4, 5.8).has_point(p) or Rect2(YARD.x, YARD.y, YARD.z - YARD.x, YARD.w - YARD.y).has_point(p)
-			if gone: mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), x.origin - Vector3(0, 3, 0)))
+			if bare(Vector2(x.origin.x + t.position.x, x.origin.z + t.position.z)): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), x.origin - Vector3(0, 3, 0)))

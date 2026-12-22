@@ -3,7 +3,7 @@ extends RefCounted
 
 const STRONG := {"Ember": ["Bloom", "Scrap"], "Tide": ["Ember", "Stone"], "Bloom": ["Tide", "Volt"], "Volt": ["Tide", "Scrap"], "Stone": ["Ember", "Volt"], "Scrap": ["Bloom", "Stone"]}   # same chart as the grid game
 const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color("86c24a"), "Volt": Color("ffd23a"), "Scrap": Color("a77ac0"), "Stone": Color("c2b08c"), "": Color("d8cdb8")}
-const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback"]
+const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined"]
 const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
 const TOP := 10              # the highest level
@@ -19,6 +19,16 @@ const MONSTERS := {
 	"candelhart": {"name": "Candelhart", "type": "Volt", "size": 0.66, "rest": 3.2, "wait": 14.0, "special": "Candlelight", "does": "A ring of fire that walks with you"},
 	"lamperon": {"name": "Lamperon", "type": "Volt", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Floodlight", "does": "A beam through a whole line of enemies"},
 	"delfang": {"name": "Delfang", "type": "Ember", "size": 0.80, "rest": 2.8, "wait": 10.0, "special": "Blue blaze", "does": "A wave of fire that no type resists"},
+	"beakerbill": {"name": "Beakerbill", "type": "Tide", "size": 0.80, "rest": 3.0, "wait": 9.0, "special": "Wild brew", "does": "Bursts among enemies and stuns them"},
+	"bellopus": {"name": "Bellopus", "type": "Tide", "size": 0.75, "rest": 2.8, "wait": 10.0, "special": "Big hug", "does": "Holds one enemy still for long"},
+	"barbotter": {"name": "Barbotter", "type": "Ember", "size": 0.78, "rest": 2.6, "wait": 13.0, "special": "Fresh skewer", "does": "Heals you by 35"},
+	"boilpup": {"name": "Boilpup", "type": "Scrap", "size": 0.80, "rest": 3.2, "wait": 9.0, "special": "Full steam", "does": "Rams an enemy, long stun"},
+	"flukejaw": {"name": "Flukejaw", "type": "Tide", "size": 0.50, "rest": 3.2, "wait": 11.0, "special": "Anchor bite", "does": "One very hard bite"},
+	"umisento": {"name": "Umisento", "type": "Tide", "size": 0.62, "rest": 3.4, "wait": 11.0, "special": "Big wave", "does": "Rolls over a line of enemies"},
+	"shenmira": {"name": "Shenmira", "type": "Tide", "size": 0.62, "rest": 2.8, "wait": 14.0, "special": "Sea mist", "does": "Shields you, enemies lose their way"},
+	"sodger_ruined": {"name": "Ruined Sodger", "type": "Tide", "size": 0.80, "rest": 3.2, "wait": 12.0, "special": "Sunken wall", "does": "Blocks the next hit on you"},
+	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "size": 0.86, "rest": 2.8, "wait": 9.0, "special": "Bad luck", "does": "Lands on an enemy, long stun"},
+	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Red light", "does": "A beam through a line of enemies"},
 	"basinback": {"name": "Basinback", "type": "Stone", "size": 0.80, "rest": 3.8, "wait": 18.0, "special": "High fountain", "does": "Heals you by 25 and shields you"}}
 const WEAPONS := {
 	"blade": {"name": "Scrap blade", "note": "Balanced", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false},
@@ -27,6 +37,13 @@ const WEAPONS := {
 const OUTFITS := {
 	"coat": {"name": "Field coat", "note": "Light and quiet", "guard": 1.0, "roll": 24.0, "noise": 1.0},
 	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35}}
+
+## Things you find and keep. They work by themselves.
+const FINDS := {
+	"flask": {"name": "A blue flask", "note": "You can carry one more"},
+	"glass": {"name": "Sea glass", "note": "Rolling costs a third less"},
+	"knot": {"name": "A sailor's knot", "note": "Your catching line works faster"},
+	"lens": {"name": "A lens from the lighthouse", "note": "The time after a perfect dodge lasts longer"}}
 
 ## What a level needs, counted from the one before.
 static func step_up(level: int) -> int: return 35 + 25 * level

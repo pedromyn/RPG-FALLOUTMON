@@ -227,10 +227,42 @@ func flame(p: Vector3, life: float, size := 1.0, blue := false) -> void:
 		n.rotation.y = turn
 		n.scale = Vector3.ONE * clampf(minf(t * life * 8.0, (1.0 - t) * life * 4.0), 0.01, 1.0) * (1.0 + 0.08 * sin(t * life * 22.0 + turn)))
 
-## A parcel with a ribbon, thrown in a bow from a to b.
-func lob(a: Vector3, b: Vector3, time: float) -> Dictionary:
+## A puddle of Beakerbill's brew.
+func puddle(p: Vector3, life: float, size: float) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = CylinderMesh.new()
+	m.mesh.top_radius = 0.94
+	m.mesh.bottom_radius = 1.0
+	m.mesh.height = 0.05
+	m.material_override = Looks.toon({"tint": Color("7fe04a"), "shade": Color(0.42, 0.66, 0.62), "gloss": 1.0}, false)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_keep(m, life, func(n, t):
+		n.position = p + Vector3(0, 0.06, 0)
+		n.scale = Vector3(1, 1, 1) * maxf(size * minf(minf(t * life * 6.0, (1.0 - t) * life * 2.0), 1.0), 0.01))
+
+## A wave that rolls along the ground.
+func wave(p: Vector3, along: Vector3, far: float, time: float) -> Dictionary:
 	var n := Node3D.new()
-	for k in [[Vector3(0.36, 0.30, 0.36), Color("c98f58")], [Vector3(0.375, 0.315, 0.08), Color("e0567c")], [Vector3(0.08, 0.315, 0.375), Color("e0567c")]]:
+	for k in [[0.62, 2.9, "3fa8d8", Vector3.ZERO], [0.40, 2.7, "8fe0f2", Vector3(0, 0.36, 0.16)], [0.20, 2.8, "ffffff", Vector3(0, 0.68, 0.30)]]:
+		var m := MeshInstance3D.new()
+		m.mesh = CapsuleMesh.new()
+		m.mesh.radius = k[0]
+		m.mesh.height = k[1] + k[0]
+		m.rotation.z = PI / 2
+		m.position = k[3]
+		m.material_override = Looks.toon({"tint": Color(k[2]), "shade": Color(0.56, 0.66, 0.86), "gloss": 0.6}, false)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(m)
+	n.rotation.y = atan2(along.x, along.z)
+	return _keep(n, time, func(q, t):
+		q.position = p + along * far * t
+		q.scale = Vector3(1, maxf(minf(t * 6.0, (1.0 - t) * 5.0), 0.02) if t < 0.16 or t > 0.8 else 1.0, 1))
+
+## Something thrown in a bow from a to b: a parcel with a ribbon, or a flask of brew.
+func lob(a: Vector3, b: Vector3, time: float, what := "parcel") -> Dictionary:
+	var n := Node3D.new()
+	if what != "parcel": n.add_child(_ball(0.17 if what == "flask" else 0.3, Looks.shader("glow.gdshader", {"tint": Color("8fff5a") if what == "flask" else Color("ff9a3a"), "power": 1.2})))
+	else: for k in [[Vector3(0.36, 0.30, 0.36), Color("c98f58")], [Vector3(0.375, 0.315, 0.08), Color("e0567c")], [Vector3(0.08, 0.315, 0.375), Color("e0567c")]]:
 		var m := MeshInstance3D.new()
 		m.mesh = BoxMesh.new()
 		m.mesh.size = k[0]

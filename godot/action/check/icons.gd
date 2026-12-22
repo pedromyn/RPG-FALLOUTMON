@@ -5,7 +5,8 @@ extends SceneTree
 const Monster := preload("res://showcase/monster.gd")
 const Dex := preload("res://action/dex.gd")
 ## Where the face is: height, how much to show, and how far to the side.
-const FRAME := {"kilnip": [1.02, 1.12, 0.0], "bottlenewt": [1.02, 1.0, 0.0], "sodger": [0.78, 0.90, 0.0], "reeleon": [1.05, 0.85, 0.0], "filamoth": [1.15, 1.30, 0.0], "parcoil": [0.80, 0.95, 0.0], "cobblekit": [0.75, 0.85, 0.0], "candelhart": [1.52, 1.15, 0.0], "lamperon": [2.05, 1.05, 0.0], "delfang": [1.06, 0.88, 0.0], "basinback": [0.72, 1.25, 0.0]}
+const FRAME := {"kilnip": [1.02, 1.12, 0.0], "bottlenewt": [1.02, 1.0, 0.0], "sodger": [0.78, 0.90, 0.0], "reeleon": [1.05, 0.85, 0.0], "filamoth": [1.15, 1.30, 0.0], "parcoil": [0.80, 0.95, 0.0], "cobblekit": [0.75, 0.85, 0.0], "candelhart": [1.52, 1.15, 0.0], "lamperon": [2.05, 1.05, 0.0], "delfang": [1.06, 0.88, 0.0], "basinback": [0.72, 1.25, 0.0],
+	"beakerbill": [1.0, 1.1, 0.0], "bellopus": [0.95, 1.3, 0.0], "barbotter": [1.05, 1.1, 0.0], "boilpup": [0.85, 1.1, 0.0], "umisento": [1.05, 1.7, 0.0], "flukejaw": [1.0, 1.7, 0.0], "shenmira": [1.35, 1.2, 0.0], "sodger_ruined": [0.78, 0.95, 0.0], "cobblekit_ruined": [0.75, 0.9, 0.0], "lamperon_ruined": [2.05, 1.05, 0.0]}
 
 func _init() -> void:
 	var view := SubViewport.new()

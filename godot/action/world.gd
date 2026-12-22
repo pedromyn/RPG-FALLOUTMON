@@ -3,10 +3,11 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const Village := preload("res://action/village.gd")
+const Outskirts := preload("res://action/outskirts.gd")
 const Seaside := preload("res://action/seaside.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
-const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33), Rect2(6.3, -143, 4.4, 17)]      # the last one leads from the spring to the sea
+const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
 const GROVE := Rect2(-35, -17, 19, 22)
 const YARD := Rect2(16, -23, 19, 21)
 const PLAZA := Rect2(-15, -61, 30, 33)
@@ -14,8 +15,8 @@ const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3
 	Vector3(-20.5, -8.5, 3.0), Vector3(-25.5, -13.5, 3.2), Vector3(-31.5, -5.5, 2.8), Vector3(-21, 2, 2.6), Vector3(20.5, -13.5, 2.8), Vector3(25.5, -19.5, 2.8), Vector3(-10.5, -51, 3.4), Vector3(11, -42, 3.2), Vector3(10, -54, 3.0)]
 const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
 const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
-const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0)]
-const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"]]     # place, turn, what is inside
+const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(7.0, 0, -165.6), Vector3(1.6, 0, -221.0)]
+const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(57.6, 0, -261.6), 0.5, "glass"], [Vector3(88.6, 0, -229.4), -0.6, "flask"]]     # place, turn, what is inside
 
 ## kind, x, z, turn, size
 const RUINS := [
@@ -40,7 +41,10 @@ var lamp: ShaderMaterial
 var goal := Vector3(3.4, 0, -88.0)
 var village := Village.new()
 var seaside := Seaside.new()
-var land: Array = LAND + Village.LAND
+## Out of the hall through its side arches, and from the station down to the sea.
+const WAYS := [Rect2(-15.4, -72.3, 2.8, 7.4), Rect2(-15.4, -82.0, 2.8, 7.4), Rect2(-15.4, -91.7, 2.8, 7.4), Rect2(-15.4, -101.4, 2.8, 7.4), Rect2(12.6, -72.3, 2.8, 7.4), Rect2(12.6, -82.0, 2.8, 7.4), Rect2(12.6, -91.7, 2.8, 7.4), Rect2(12.6, -101.4, 2.8, 7.4), Rect2(3.9, -128.6, 7.0, 3.0), Rect2(9.3, -165.0, 4.4, 18.0)]
+var outskirts := Outskirts.new()
+var land: Array = LAND + Village.LAND + Outskirts.LAND + WAYS
 var tall: Array = TALL.duplicate()
 var air: Environment
 var sun := DirectionalLight3D.new()
@@ -77,17 +81,19 @@ func on_land(p: Vector2) -> Vector2:
 	return best
 
 ## How high the ground is: flat, except in the seaside town.
-func height(p: Vector2) -> float: return seaside.height(p) if p.y < Seaside.EDGE else 0.0
+func height(p: Vector2) -> float: return seaside.height(p) if p.y < Seaside.EDGE else (Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
 
 ## Moves a round body out of everything solid. The second result says whether it touched something.
 func settle(p: Vector3, r: float) -> Array:
+	if outskirts.on_deck(p): return outskirts.deck(p, r)
 	var q := on_land(Vector2(p.x, p.z))
 	var hit := q.distance_to(Vector2(p.x, p.z)) > 0.001
 	for s in solids:
-		if absf(s.p.x - q.x) > 5.5 or absf(s.p.y - q.y) > 5.5: continue
+		var near: float = s.get("big", 5.5)
+		if absf(s.p.x - q.x) > near or absf(s.p.y - q.y) > near: continue
 		if s.has("r"):
 			var d: Vector2 = q - s.p
 			var gap: float = r + s.r - d.length()
@@ -140,12 +146,14 @@ func in_tall_grass(p: Vector3) -> bool:
 	return false
 
 func walker(p: Vector3) -> void:
-	seaside.visible = p.z < -104.0
-	var t := smoothstep(-128.0, -146.0, p.z)      # the air is clearer by the sea
+	seaside.visible = p.z < -112.0
+	village.visible = p.z > -178.0
+	outskirts.visible = p.z < -54.0 and p.z > -178.0
+	var t := smoothstep(-148.0, -166.0, p.z)      # the air is clearer by the sea
 	air.fog_light_color = Color("e9d5bd").lerp(Color("cfe6ea"), t)
 	air.fog_depth_begin = lerpf(14.0, 26.0, t)
 	air.fog_depth_end = lerpf(80.0, 190.0, t)
-	sun.directional_shadow_max_distance = lerpf(34.0, 50.0, t)
+	sun.directional_shadow_max_distance = lerpf(34.0, 42.0, t)
 	for g in grasses: g.set_shader_parameter("walker", p)
 
 func light_beacon() -> void:
@@ -157,9 +165,9 @@ func _ready() -> void:
 	_sky()
 	var ground := MeshInstance3D.new()
 	ground.mesh = PlaneMesh.new()
-	ground.mesh.size = Vector2(240, 234)
+	ground.mesh.size = Vector2(240, 256)
 	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35, "side_a": SIDE_PATHS[0], "side_b": SIDE_PATHS[1], "plaza": Vector4(PLAZA.position.x, PLAZA.position.y, PLAZA.end.x, PLAZA.end.y), "hall": Vector4(Village.HALL.position.x, Village.HALL.position.y, Village.HALL.end.x, Village.HALL.end.y)})
-	ground.position = Vector3(0, 0, -17)
+	ground.position = Vector3(0, 0, -28)
 	add_child(ground)
 	for w in PONDS:
 		var pond := MeshInstance3D.new()
@@ -174,7 +182,9 @@ func _ready() -> void:
 	_beacon()
 	add_child(village)
 	village.build(self)
+	outskirts.build(self)
 	seaside.build(self)
+	for m in seaside.find_children("*", "MeshInstance3D", true, false) + outskirts.find_children("*", "MeshInstance3D", true, false): m.lod_bias = 0.35      # both are large: simpler shapes from further away
 	_plant()
 
 func _sky() -> void:
@@ -217,7 +227,7 @@ func _sky() -> void:
 		far.position = Vector3(sin(a), 0, cos(a) * 1.35) * rng.randf_range(84, 100) + Vector3(0, tall * 0.42, -52)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if far.position.z > -128.0: add_child(far)      # the sea begins there
+		if far.position.z > -150.0: add_child(far)      # the sea begins there
 		else: far.free()
 
 func _load_parts() -> void:
@@ -286,7 +296,7 @@ func _props() -> void:
 	for e in [[17.4, -0.8, 36, -0.8], [16, -24.2, 36, -24.2], [36.2, -23, 36.2, -2], [14.9, -23.5, 14.9, -8.5], [15.2, -2.9, 17.0, -1.2]]: edge.call(e[0], e[1], e[2], e[3], scrap)
 	for e in [[-5.2, -26, -15, -27], [5.2, -26, 15, -27]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	var court := Village.COURT
-	for e in [[court.position.x - 1.2, -106, court.position.x - 1.2, court.position.y], [court.end.x + 1.2, -106, court.end.x + 1.2, court.position.y], [court.position.x, court.position.y - 1.2, 5.0, court.position.y - 1.2], [5.0, -129.0, 5.0, -141.0], [12.0, -128.2, 12.0, -141.0]]: edge.call(e[0], e[1], e[2], e[3], hedge)
+	for e in [[court.position.x - 1.2, -106, court.position.x - 1.2, court.position.y], [court.end.x + 1.2, -106, court.end.x + 1.2, court.position.y], [court.position.x, court.position.y - 1.2, 3.2, court.position.y - 1.2], [8.0, -150.0, 8.0, -163.0], [15.0, -150.0, 15.0, -163.0]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	for ch in CHESTS:
 		_put(["chest", "bands"], ch[0], ch[1], 1.1, looks)
 		var lid := Node3D.new()
@@ -384,13 +394,14 @@ func _plant() -> void:
 	rng.seed = 5
 	const CELL := 7.0
 	for cx in range(-6, 6):
-		for cz in range(-19, 4):
+		for cz in range(-22, 4):
 			var cell := Rect2(cx * CELL, cz * CELL, CELL, CELL)
 			if not land.any(func(r): return r.grow(3.5).intersects(cell)): continue
 			var short_ones: Array[Transform3D] = []
 			var tall_ones: Array[Transform3D] = []
 			for i in 1300:
 				var p := Vector3((cx + rng.randf()) * CELL, 0, (cz + rng.randf()) * CELL)
+				if Outskirts.bare(Vector2(p.x, p.z)): continue
 				if PONDS.any(func(w): return Vector2(p.x - w.x, p.z - w.y).length() < w.z * 0.98): continue
 				var paved := PLAZA.grow(-1.0).has_point(Vector2(p.x, p.z)) or (Village.HALL.grow(-1.5).has_point(Vector2(p.x, p.z)) and rng.randf() < 0.55 + 0.4 * smoothstep(1.0, 5.0, 13.5 - absf(p.x)))
 				var patch := 9.0

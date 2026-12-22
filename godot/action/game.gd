@@ -1,5 +1,5 @@
 extends Node3D
-## Cross the ruins to the village, fighting, catching or avoiding what lives there, and help with its spring.
+## Cross the ruins to the village and go on to the sea, fighting, catching or avoiding what lives there, and settle what troubles the guardians.
 
 const World := preload("res://action/world.gd")
 const Hero := preload("res://action/hero.gd")
@@ -11,7 +11,9 @@ const Bag := preload("res://action/bag.gd")
 const Rival := preload("res://action/rival.gd")
 const Dex := preload("res://action/dex.gd")
 const Guardian := preload("res://action/guardian.gd")
+const Pharnacle := preload("res://action/pharnacle.gd")
 const Quest := preload("res://action/quest.gd")
+const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
 const KEYS := {"up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL],
 	"dodge": [KEY_SPACE], "heal": [KEY_Q], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "bag": [KEY_I], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
@@ -29,14 +31,16 @@ var hud := Hud.new()
 var bag := Bag.new()
 var rival := Rival.new()
 var guardian := Guardian.new()
+var crab := Pharnacle.new()  # the guardian of the seaside
 var quest := Quest.new()
 var duel := "none"           # none, asked, on, won, lost
 var speech := {}             # who, text, time, rest: what is still to be said
 var toast := {}              # text, time
-var fires: Array = []        # flames on the ground: {p, size, left, damage}
+var fires: Array = []        # flames and puddles on the ground: {p, size, left, damage, slick}
+var slick := false           # you stand in a puddle of brew
 var spot := {}               # who stands in Reeleon's spotlight, and for how long
 var opened := {}             # chests, by number
-var camp := 0                # where you wake up after a defeat: a camp, or the inn after the last one
+var camp := 0                # where you wake up after a defeat: the number of a camp, or INN
 var looking := false         # the bag is open
 var keeper := false          # it shows the monsters that wait with Tamsin
 var falling := false         # you lost the duel and are getting up
@@ -62,7 +66,6 @@ var zoom := 4.7
 var tip := ""
 var low := 1.4
 var wide := 0.0              # the camera steps back and up in a fight
-var lighting := 0.0          # 0..1 while you light the beacon
 var stats := {"time": 0.0, "beaten": 0, "sneaks": 0, "dodges": 0, "hurt": 0.0, "seen": {}, "caught": 0}
 var delayed: Array = []
 var sounds := {}
@@ -121,11 +124,25 @@ func _ready() -> void:
 	_wild("candelhart", 4, [Vector3(-3.0, 0, -47.6), Vector3(-9.0, 0, -49.6)], 0.8)
 	_wild("cobblekit", 4, [Vector3(-12.4, 0, -44.6)], 0.9, true)
 	_wild("lamperon", 5, [Vector3(11.2, 0, -50.6), Vector3(10.6, 0, -56.8)], 0.0)
+	# the seaside, in the coordinates of its layout: 5 on the beach, 6 in the town, 7 at the soldiers' posts, 8 in the cove
+	for w in [["beakerbill", 5, [-9, 6.4, -12, 13.6], 0.5], ["bellopus", 5, [9.4, 6.4], -0.8, true], ["barbotter", 5, [-1.6, 3.4, 4.6, 4.4], 1.5], ["boilpup", 6, [-18.4, -16.4], 0.6, true],
+		["barbotter", 6, [-6.4, -33.4, 2.0, -36.6], 1.5], ["beakerbill", 6, [6.0, -36.0, 7.4, -31.4], 0.0], ["boilpup", 6, [-36.0, -33.4, -45.6, -33.2], 1.5], ["bellopus", 6, [-47.6, -35.6], 0.6], ["barbotter", 6, [-42.0, -35.4, -37.0, -31.4], 0.0],
+		["umisento", 7, [-55.2, -30.4, -55.0, -34.4], 1.5], ["sodger_ruined", 7, [65.6, -39.4, 68.4, -46.0], 0.0], ["lamperon_ruined", 7, [71.0, -36.8, 66.8, -35.6], -1.5], ["cobblekit_ruined", 7, [66.0, -50.0], 0.6],
+		["cobblekit_ruined", 7, [-4.4, -70.6], 0.4], ["sodger_ruined", 7, [20.6, -71.4], -0.6], ["flukejaw", 7, [64.4, -57.0, 63.4, -53.0], 0.0], ["shenmira", 8, [49.0, -74.4], 0.6, true]]:
+		var way := []
+		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Seaside.AT, 0.5)[0])
+		_wild(w[0], w[1], way, w[3], w.size() > 4)
+	var pearl = wilds[-1]
+	for k in 2: _wild("shenmira", 8, [pearl.position], 0.0, false, pearl)
 	guardian.game = self
 	guardian.species = "basinback"
 	guardian.position = Vector3(0.2, 0, -118.6)
 	add_child(guardian)
 	wilds.append(guardian)
+	crab.game = self
+	crab.species = "pharnacle"
+	add_child(crab)
+	wilds.append(crab)
 	rival.game = self
 	rival.position = Vector3(1.1, 0, -60.4)
 	rival.facing = 0.0
@@ -155,10 +172,15 @@ func _ready() -> void:
 	if wind.stream: wind.play()
 	intent = _idle()
 	saved = _read_save()
+	world.seaside.lantern.position = Vector3(-0.35, 4.1, -1.2)
+	crab.body.add_child(world.seaside.lantern)
+	world.seaside.lantern.light_energy = 0.0
+	world.seaside.hold(crab)
 	_follow(1.0)
 
-func _wild(species: String, lv: int, route: Array, facing: float, naps := false) -> void:
+func _wild(species: String, lv: int, route: Array, facing: float, naps := false, ghost_of = null) -> void:
 	var w := Wild.new()
+	w.ghost_of = ghost_of
 	w.game = self
 	w.species = species
 	w.lv = lv
@@ -190,16 +212,20 @@ func sound(n: String, volume := 0.0, pitch_by := 1.0) -> void:
 func freeze(t: float) -> void: still = maxf(still, t)
 func shake(a: float) -> void: wobble = maxf(wobble, a)
 func later(t: float, f: Callable) -> void: delayed.append([t, f])
-## Leaves flames on the ground that hurt you while they burn.
-func burn(p: Vector3, size: float, time: float, damage: float, blue := false) -> void:
-	fires.append({"p": p, "size": size, "left": time, "damage": damage})
-	fx.flame(p, time, size * 1.9, blue)
+## Leaves flames on the ground that hurt you while they burn, or slippery brew.
+func burn(p: Vector3, size: float, time: float, damage: float, look := "fire") -> void:
+	fires.append({"p": p, "size": size, "left": time, "damage": damage, "slick": look == "brew"})
+	if look == "brew": fx.puddle(p, time, size)
+	else: fx.flame(p, time, size * 1.9, look == "blue")
 
 func _burning(dt: float) -> void:
+	slick = false
 	for f in fires.duplicate():
 		f.left -= dt
 		if f.left <= 0.0: fires.erase(f)
-		elif hero.safe <= 0.0 and Vector2(f.p.x - hero.position.x, f.p.z - hero.position.z).length() < f.size + 0.1: hero.hurt(f.damage, Vector3.ZERO)
+		elif Vector2(f.p.x - hero.position.x, f.p.z - hero.position.z).length() < f.size + 0.1:
+			if f.slick: slick = true
+			elif hero.safe <= 0.0: hero.hurt(f.damage, Vector3.ZERO)
 	if spot:
 		spot.left -= dt
 		if spot.left <= 0.0: spot = {}
@@ -207,6 +233,11 @@ func _burning(dt: float) -> void:
 func light_up(who, time: float) -> void:
 	spot = {"who": who, "left": time}
 	fx.spot(who, time)
+
+## A region remembers what you did to its guardian: its monsters take longer to mind you, or are quicker to.
+func mood(who) -> float:
+	if who.species.ends_with("_ruined"): return 1.0
+	return {"calmed": 0.6, "freed": 0.6, "beaten": 1.3}.get(quest.sea_ending if who.position.z < world.Seaside.EDGE else quest.ending, 1.0)
 
 ## What a hit on this one is multiplied by.
 func lit(who) -> float: return 1.5 if spot and spot.who == who else 1.0
@@ -242,10 +273,16 @@ func usable() -> String:
 	for i in world.CHESTS.size():
 		if not opened.has(i) and hero.position.distance_to(world.CHESTS[i][0]) < 1.9: return "Open the chest"
 	if duel != "on" and not in_fight() and hero.position.distance_to(rival.position) < 3.0 and rival.state == "calm":
+		if quest.rook_news(): return "Talk to Rook"
 		return {"none": "Talk to Rook", "asked": "Accept the duel", "won": "Talk to Rook", "lost": "Ask for a rematch" if quest.step != "none" else "Talk to Rook"}[duel]
 	if quest.step == "asked" and guardian.upset() and guardian.filling <= 0.0 and hero.position.distance_to(guardian.position) < 4.4:
 		if not quest.learned: return "Look closer"
 		if partner.kind.type == "Tide": return "Give it water with " + partner.kind.name
+	if quest.sea_ending == "" and not in_fight():
+		for k in 2: if not k in quest.broken and hero.position.distance_to(world.seaside.post(k)) < 3.2: return "Break the chain"
+	if not in_fight():
+		if hero.position.distance_to(world.outskirts.foot()) < 1.5: return "Climb up"
+		if hero.position.distance_to(world.outskirts.top()) < 1.2: return "Climb down"
 	var who := quest.near()
 	if who != "" and not in_fight(): return quest.label(who)
 	if not in_fight() and _near_camp() >= 0: return "Rest at the camp"
@@ -268,7 +305,8 @@ func use() -> bool:
 			for i in world.CHESTS.size():
 				if not opened.has(i) and hero.position.distance_to(world.CHESTS[i][0]) < 1.9: _open(i)
 		"Talk to Rook":
-			if quest.passed: speak("Rook", quest.rook_line(), 7.0)
+			if quest.rook_news(): quest.rook_sea()
+			elif quest.passed: speak("Rook", quest.rook_line(), 7.0)
 			else:
 				duel = "asked"
 				talk("Rook", ["I'm Rook, and this is Fizz. The village behind me has trouble enough already.", "Nobody goes in until I know what they're made of. So you two fight the two of us. Tell me when you're ready."])
@@ -280,6 +318,29 @@ func use() -> bool:
 			speak("Rook", "Ha! Fizz, soak them!", 2.5)
 			sound("round", -4.0)
 			rival.begin()
+		"Climb up", "Climb down":
+			var up := what == "Climb up"
+			hero.position = world.outskirts.top() if up else world.outskirts.foot()
+			hero.facing = atan2(world.outskirts.TREE.x - hero.position.x, world.outskirts.TREE.z - hero.position.z) + (1.6 if up else PI)
+			hero.velocity = Vector3.ZERO
+			partner.position = world.settle(hero.position + hero.forward() * 0.9, 0.3)[0]
+			yaw = hero.facing + PI
+			sound("step_path", -4.0, 0.8)
+		"Break the chain":
+			for k in 2:
+				if k in quest.broken or hero.position.distance_to(world.seaside.post(k)) >= 3.2: continue
+				var p: Vector3 = world.seaside.post(k)
+				hero.facing = atan2(p.x - hero.position.x, p.z - hero.position.z)
+				hero.body.restart("Sword_Attack", 0.1, 1.0, 0.18)
+				hero.state = "open"
+				hero.timer = 0.0
+				hero.velocity = Vector3.ZERO
+				quest.break_chain(k)
+				fx.burst(p + Vector3(0, 2.0, 0), Color("ffe27a"), 22)
+				fx.ring(p + Vector3(0, 1.2, 0), Color("ffe27a"), 2.4)
+				sound("attack_scrap", 0.0, 0.7)
+				shake(0.2)
+				break
 		"Rest at the camp":
 			camp = _near_camp()
 			rest()
@@ -313,6 +374,14 @@ func _open(i: int) -> void:
 
 ## Adds a weapon or an outfit and puts it on.
 func give(item: String) -> void:
+	if Dex.FINDS.has(item):
+		hero.finds.append(item)
+		if item == "flask":
+			hero.most += 1
+			hero.flasks += 1
+		sound("end_victory", -9.0, 1.4)
+		tell("%s! %s." % [Dex.FINDS[item].name, Dex.FINDS[item].note], 6.0)
+		return
 	var about: Dictionary
 	if Dex.WEAPONS.has(item):
 		if not item in hero.weapons: hero.weapons.append(item)
@@ -374,12 +443,20 @@ func _duel_lost() -> void:
 
 ## A night at the inn.
 func sleep() -> void:
-	camp = world.CAMPS.size()
+	camp = INN
 	rest()
 	tell("You slept well, and the game is saved. The monsters outside have come back.", 5.0)
 	save()
 
 func _bed() -> Vector3: return world.CAMPS[camp] if camp < world.CAMPS.size() else BED
+
+## Rook has heard how it ended, and gives you something for it. Then the card at the end shows.
+func _told() -> void:
+	if quest.sea != "done" or won or more_to_say() or over: return
+	won = true
+	later(2.5, win)
+	if not hero.finds.any(func(f): return f in ["knot", "lens"]): give("knot" if quest.sea_ending == "freed" else "lens")
+	save()
 
 ## After a defeat you wake at the last camp and keep what you found.
 func wake_up() -> void:
@@ -413,9 +490,7 @@ func open_bag(on: bool, with_keeper := false) -> void:
 
 func win() -> void:
 	over = true
-	won = true
 	finished = true
-	world.light_beacon()
 	partner.body.hop = 1.4
 	sound("end_victory", -4.0)
 	_free_mouse()
@@ -436,8 +511,8 @@ func save() -> void:
 	if bot or not started or file == "": return
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f == null: return
-	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "charm": hero.charm,
-		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won,
+	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
+		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken,
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -451,10 +526,14 @@ func _read_save() -> Dictionary:
 		if d.get("xp") is Dictionary and d.xp.has(old):
 			d.xp[Dex.NOW[old]] = maxf(d.xp.get(Dex.NOW[old], 0.0), d.xp[old])
 			d.xp.erase(old)
+	if not d.has("sea"):                      # a save from before the seaside
+		d.merge({"sea": "none", "sea_ending": "", "by_sea": false, "broken": [], "finds": []})
+		d.won = false
+		if d.get("camp", 0) == 2: d.camp = INN
 	return d if d.get("version", 0) == 1 and d.get("team") is Array and not d.team.is_empty() and d.team.all(func(m): return Dex.MONSTERS.has(m)) else {}
 
 func _load(d: Dictionary) -> void:
-	camp = clampi(int(d.camp), 0, world.CAMPS.size())
+	camp = int(d.camp) if int(d.camp) in range(world.CAMPS.size()) else INN
 	for m in d.team: if not partner.has(m): partner.join(m)
 	partner.team = d.team.duplicate()
 	partner.box = d.box.duplicate()
@@ -469,6 +548,7 @@ func _load(d: Dictionary) -> void:
 	hero.most = int(d.most)
 	hero.flasks = hero.most
 	hero.charm = d.charm
+	hero.finds = d.finds.duplicate()
 	for i in d.opened: opened[int(i)] = true
 	duel = d.duel
 	quest.passed = d.passed
@@ -479,7 +559,19 @@ func _load(d: Dictionary) -> void:
 	won = d.won
 	for k in ["time", "beaten", "caught", "sneaks", "dodges"]: stats[k] = d[k]
 	if quest.passed: world.village.open_gate()
-	if won: world.light_beacon()
+	if quest.step == "thanked": world.light_beacon()
+	quest.sea = d.sea
+	quest.sea_ending = d.sea_ending
+	quest.by_sea = d.by_sea
+	quest.broken = d.broken.map(func(k): return int(k))
+	if quest.by_sea: quest.move_rook()
+	for k in 2: if k in quest.broken or quest.sea_ending != "": world.seaside.snap(k)
+	if quest.sea_ending == "freed":
+		crab.set_free()
+		world.seaside.shine()
+	elif quest.sea_ending == "beaten":
+		crab.out = true
+		crab.visible = false
 	if quest.ending != "":
 		world.village.flow(true)
 		if quest.ending == "calmed":
@@ -635,7 +727,8 @@ func step(real: float) -> void:
 				s.queue_free()
 		if started and not over:
 			stats.time += dt
-			_beacon(dt)
+			quest.tick()
+			_told()
 			_fill(dt)
 			if duel == "on" and hero.position.distance_to(rival.position) > 24.0:
 				duel = "asked"
@@ -644,7 +737,11 @@ func step(real: float) -> void:
 	fx.tick(maxf(dt, real * 0.15))
 	world.walker(hero.position)
 	for k in world.lids.size(): world.lids[k].rotation.x = lerpf(world.lids[k].rotation.x, -1.9 if opened.has(k) else 0.0, 1.0 - exp(-5.0 * real))
-	world.village.animate(real, hero.position)
+	if world.seaside.visible: world.seaside.animate(real)
+	else: world.village.animate(real, hero.position)
+	if world.outskirts.visible:
+		world.outskirts.home_for(partner.box, Dex.MONSTERS)
+		world.outskirts.live(real, hero.position)
 	if speech.get("time", 0.0) > 0.0 and speech.rest and (in_fight() or not _hears()): speech.time = 0.0
 	_tips()
 	_follow(real)
@@ -676,16 +773,6 @@ func _fill(dt: float) -> void:
 		guardian.calm_down()
 		quest.end("calmed")
 
-## The beacon needs the spring's water and a quiet moment.
-func _beacon(dt: float) -> void:
-	if won or not quest.step == "thanked": return
-	if hero.position.distance_to(world.goal) > 2.6: lighting = 0.0
-	elif in_fight(): lighting = maxf(lighting - dt, 0.0)
-	else:
-		if lighting == 0.0: sound("tile_ignite", -8.0)
-		lighting += dt / 2.0
-		if lighting >= 1.0: win()
-
 func _lock() -> void:
 	if locked:
 		locked = null
@@ -700,7 +787,9 @@ func _lock() -> void:
 			best = s
 			locked = w
 
-const TIPS := {"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away."}
+const TIPS := {"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
+	"beakerbill": "Its brew makes the ground slippery. Fight it where it's dry.", "bellopus": "After its big sweep it's dizzy. Wait for it.", "barbotter": "The coals spread. Up close you can step between them.", "boilpup": "It rams far, and ends in a cloud of steam.", "flukejaw": "Make it miss, and its anchor gets stuck.",
+	"umisento": "Roll through the wave. Up close, mind the tub.", "shenmira": "Only one of them is real. The real one has a shadow.", "pharnacle": "When its claw is stuck in the planks, hit it hard."}
 
 func _tips() -> void:
 	tip = ""
@@ -711,10 +800,9 @@ func _tips() -> void:
 		elif w.catchable() and d < 9.0:
 			tip = "It's weak enough to catch. Hold F and keep it on the line."
 			break
-		elif w.fighting() and d < 10.0 and TIPS.has(w.species): tip = TIPS[w.species]
+		elif w.fighting() and d < 10.0 and TIPS.has(w.species) and w.get("ghost_of") == null: tip = TIPS[w.species]
 	if guardian.upset() and not guardian.friend and quest.step == "asked" and hero.position.distance_to(guardian.position) < 11.0: tip = "Stay close to it..." if guardian.filling > 0.0 else ("Go closer, slowly. It lets you." if hero.crouched else "It's watching you. Sneak (C) to come closer without a fight.")
-	if not won and quest.step != "thanked" and hero.position.distance_to(world.goal) < 2.6: tip = "The beacon's wheel is dry. It needs the village's spring."
-	elif not won and hero.position.distance_to(world.goal) < 2.6: tip = "You can't light the beacon while something is after you!" if in_fight() else "Lighting the beacon..."
+	if crab.alive() and not in_fight() and crab._there(hero.position): tip = "It doesn't mind you." if hero.crouched else "Pharnacle is watching the pier. Sneak (C), or it takes you for a soldier."
 	if duel != "on" and in_fight() and hero.position.distance_to(rival.position) < 7.0: tip = "Rook won't talk while something is after you. Deal with it first."
 	if tip == "" and stats.time < 7.0: tip = "Follow the path. Tall grass hides you while you sneak (C)."
 
@@ -732,7 +820,7 @@ func _follow(dt: float) -> void:
 	wide = move_toward(wide, 1.0 if in_fight() else 0.0, dt * 1.4)
 	var w := smoothstep(0.0, 1.0, wide)
 	var tilt := pitch + 0.16 * w
-	var far := zoom + (3.4 if guardian.fighting() else 1.3) * w
+	var far := zoom + (3.4 if guardian.fighting() or crab.fighting() else 1.3) * w
 	low = move_toward(low, 1.05 if hero.crouched else 1.40, dt * 1.6)
 	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.4, 1.0, w), 0, 0)
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))

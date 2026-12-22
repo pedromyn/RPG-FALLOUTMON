@@ -8,7 +8,7 @@ const DIR := "res://showcase/"
 const SEA := -0.35           # the height of the water
 const DOWN := -3.0           # how deep the old street lies
 ## Places of dry sand: x, z, half width, half depth.
-const SAND := [Vector4(0, 9, 17, 11), Vector4(0, 21, 4.6, 9), Vector4(1, -34, 12.5, 7.5), Vector4(-19, -14, 5, 6), Vector4(-41, -33, 11, 8.5), Vector4(-61, -31, 10, 10), Vector4(72, -40, 12, 13), Vector4(50, -72, 10, 9), Vector4(64, -57, 4.5, 7)]
+const SAND := [Vector4(0, 9, 17, 11), Vector4(0, 24, 7.5, 12), Vector4(1, -34, 12.5, 7.5), Vector4(-19, -14, 5, 6), Vector4(-41, -33, 11, 8.5), Vector4(-61, -31, 10, 10), Vector4(72, -40, 12, 13), Vector4(50, -72, 10, 9), Vector4(64, -57, 4.5, 7)]
 ## Houses that went down to their roofs, east of the square: x, z, walls. You walk along their ridges, RIDGE above the water.
 const SUNK := [[31.0, -33.0, "f7b7a0"], [40.0, -36.5, "9fd0e6"], [48.5, -32.0, "ffd58a"], [55.5, -37.0, "a9d8c4"]]
 const RIDGE := 1.9

@@ -1,10 +1,10 @@
 # The game
 
-Real-time fights, avoidable monsters, catching, loot, a rival and a first village. Open `action/action.tscn` and press F6.
+Real-time fights, avoidable monsters, catching, loot, a rival, a first village and a drowned seaside town. Open `action/action.tscn` and press F6.
 The grid combat in `src/Core` is separate; only the type names and match-ups are the same.
 
-Goal: get past Rook into the village, help Wenna with the spring, then light the beacon in the square.
-On the way: a grove to the west and a scrapyard to the east with a chest each, and two camps to rest at.
+Goal: get past Rook into the village, help Wenna with the spring, then follow the road past the tram station to the sea and free or beat the crab in chains.
+On the way: a grove to the west and a scrapyard to the east with a chest each, and camps to rest at.
 Rook lets you in whether you win or lose; winning gives you his axe. If you fall you wake up where you last rested with everything you had.
 The game saves by itself. At the title, Enter goes on with your game and N starts a new one.
 
@@ -29,7 +29,8 @@ Catching: bring a monster below 40% health, then hold F close to it until the ri
 - `game.gd` runs everything in one `step(dt)`. Set `bot` to a function that returns an `intent` to play it from a script.
 - `hero.gd` moves, dodges and swings. `partner.gd` is your team and the one that is out. `wild.gd` has the wild monsters: numbers in `KINDS`, senses in `_senses`, attacks at the bottom.
 - `dex.gd` holds the content: match-ups, monsters, weapons and outfits. `rival.gd` is Rook. `bag.gd` is the bag, and Tamsin's screen.
-- `village.gd` places the village, `quest.gd` has the quest and what people say, `guardian.gd` is Basinback.
+- `village.gd` places the village, `quest.gd` has the quest and what people say, `guardian.gd` is Basinback, `pharnacle.gd` the lighthouse crab.
+- `outskirts.gd` is what surrounds the village and `seaside.gd` the town by the sea. Both build an approved layout from `../showcase/` (`village_more.gd`, `seatown.gd`) and add what is solid, how high the ground is and where you can walk.
 - `wild.gd`: `HP` and `BITE` at the top make every wild monster tougher or softer; the level of each one is set where `game.gd` places it.
 - `check/` plays the whole game from a script and tests saving; see `AGENTS.md`.
 - `world.gd` is the place, with its own simple collision. `fx.gd` holds warnings, trails and numbers. `hud.gd` draws the screen.

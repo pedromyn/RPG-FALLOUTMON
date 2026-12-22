@@ -4,7 +4,7 @@ A real-time action RPG about catching creatures, set in a world grown over old r
 
 The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-Last updated 22 December 2026, together with the first village on `action-prototype`.
+Last updated 22 December 2026, together with the seaside town and the bigger village on `action-prototype`.
 
 Every feature below is in one of four states. Do not treat one as another:
 
@@ -25,7 +25,7 @@ The grid versions are still in the repository and still pass their tests. They a
 
 Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
-**Goal of the demo.** Cross the ruins, earn your way into the village, help with its spring, then light the beacon in the village square. The beacon's wheel needs the spring's water, and it only lights when nothing is chasing you.
+**Goal of the demo.** Cross the ruins, earn your way into the village, help with its spring, then go down to the drowned seaside town and settle what happens to the crab the soldiers chained there. Guardians replace the old goal of lighting a beacon.
 
 **Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack at once (three on the plaza), and attacks that hit an area are marked on the ground first.
 
@@ -33,7 +33,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. A few kinds are harder: Lamperon, Delfang and the guardian must be weaker first, and the ring fills more slowly. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
 
-**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
+**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). The seaside is 5 on the beach, 6 in the town, 7 at the soldiers' posts and the bathhouse, and 8 in the cove. One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
 
 **Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
 
@@ -50,6 +50,14 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Delfang (rare) | Ember | A porcelain hound with blue fire | Blue blaze: a wave of fire that no type resists |
 | Lamperon (rare) | Volt | A stained-glass bird that is a street lamp | Floodlight: a beam that hits everything in line |
 | Basinback (the guardian) | Stone | A tortoise carrying a fountain | High fountain: heals and shields you |
+| Beakerbill | Tide | A platypus in a lab coat | Wild brew: bursts among enemies and stuns them |
+| Bellopus | Tide | An octopus in a diving bell | Big hug: holds one enemy still for long |
+| Barbotter | Ember | An otter living in its grill | Fresh skewer: heals you |
+| Boilpup | Scrap | A seal pup that is a boiler | Full steam: rams an enemy |
+| Umisento | Tide | A sea giant that keeps a bathhouse | Big wave: rolls over a line of enemies |
+| Flukejaw (rare) | Tide | A shark with an anchor and a bow | Anchor bite: one very hard bite |
+| Shenmira (rare) | Tide | A clam dragon who makes mirages | Sea mist: shields you, enemies lose their way |
+| Ruined Sodger, Cobblekit, Lamperon | Tide, Volt, Scrap | What the soldiers made of them | Sunken wall, Bad luck, Red light |
 
 **Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
 
@@ -66,7 +74,9 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Gear.** Three weapons: Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach). Two outfits: Field coat (quiet) and Road plates (a third less damage, louder, rolling costs more). The bag screen changes monster, weapon and outfit.
 
-**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), the plaza, and the village behind it with the spring court at its far end. Two camps and the inn restore you and bring back monsters you knocked out. If you fall, you wake where you last rested and keep everything.
+**Finds.** Things that work by themselves once you have them: a blue flask (one more flask, soldiers' camp), sea glass (rolling costs a third less, the cove), a sailor's knot (faster catching, for freeing the crab), a lens (a longer bonus after a perfect dodge, for beating it).
+
+**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), the plaza, and the village behind it with the spring court at its far end. Around the village's hall lie the millside (mill, forge, cottages, a stream) and the monsters' green (dens, a greenhouse, a treehouse you can climb). The monsters that wait with Tamsin walk about on the green. The mill and the stream run only once the spring does. Past the old tram station a road leads to the seaside: a beach, houses along a boardwalk, a square, a market, a bathhouse, a way over sunken roofs to the soldiers' wrecked ferry, a hidden cove, and the pier. Four camps and the inn restore you and bring back monsters you knocked out. If you fall, you wake where you last rested and keep everything.
 
 **Rook.** The rival stands before a fence in the village gate, with his Bottlenewt, Fizz. You have to duel him. Losing is not a defeat: he helps you up and lets you in either way. Winning, then or in a rematch, gives you the Sign axe.
 
@@ -81,6 +91,15 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Beaten | Knock it out | A charm that makes heavy swings 25% stronger |
 
 Wenna, Rook and the others speak about what you did.
+
+**The lighthouse in chains.** Rook waits on the beach. He used to be a soldier. The soldiers chained Pharnacle, a giant hermit crab living in a lighthouse, so that it holds back the sea for them. The two ways to end it:
+
+| Ending | How | What you get |
+|---|---|---|
+| Freed | Sneak along the pier and break the chain at both posts. A ruined monster guards each | A sailor's knot. Pharnacle stays and its light shines again |
+| Beaten | Fight it from the pier | A lens from the lighthouse |
+
+**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built.
 
 **Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
 
@@ -128,7 +147,8 @@ Still wanted from it: encounters you can see and avoid, and a desktop game for k
 
 1. **Real-time demo.** Built.
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
-3. **What comes after.** Open. Settle it with the owner once they have played the village.
+3. **Second playable demo.** Harder fights, new monsters, the bigger village and the drowned seaside town. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
+4. **What comes after.** Open. The soldiers have no design yet, so only their camp and what they made can be seen. Settle the next region with the owner.
 
 ## Open questions
 

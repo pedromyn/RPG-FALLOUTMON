@@ -15,7 +15,9 @@ Models: `godot/showcase/<name>.glb`, shown by `godot/showcase/monster.gd` with `
 
 Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and places and only look different. Filamoth is now a neon-sign moth.
 
-## Drowned seaside town (the next region; not built yet)
+## Drowned seaside town
+
+In the game since 22 December 2026, except Boitawake. Places are set in `game.gd`, in the coordinates of `godot/showcase/seatown.gd`.
 
 | Monster | Type | Attack in the wild |
 | --- | --- | --- |
@@ -28,10 +30,14 @@ Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and plac
 | Shenmira (rare) | Tide | Breathes mist and leaves two mirages of herself. Hitting a mirage makes it burst; only the real one casts a shadow |
 | Boitawake (rare, only at night if the game gets one) | Ember | Nods off, then jerks awake: every eye on its body lights up and shoots a small flame outward in a ring |
 
-Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are proposals from Claude. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
+Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are Claude's picks, open to change in play. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
 
 ## Ruined kinds
 
-Ruined Sodger, Cobblekit and Lamperon (`sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined`) can be caught and have another type than the healthy ones. Where they come from is still an open question for the owner, so they are not placed yet.
+Ruined Sodger, Cobblekit and Lamperon (`sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined`) can be caught and have another type than the healthy ones. The soldiers make them (owner, 22 December 2026). They stand at the soldiers' camp and guard the two posts that hold Pharnacle, and fight like the healthy ones.
+
+## Pharnacle
+
+The guardian of the seaside, in `pharnacle.gd`. It cannot be caught. At the pier it slams its claw (which then sticks in the planks: hit it), sends a wave along the pier, and throws burning lamp oil.
 
 Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parcoil instead (`NOW` in `dex.gd`).

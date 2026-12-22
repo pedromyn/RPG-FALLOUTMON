@@ -52,7 +52,7 @@ The demo:
 - `godot --path godot res://action/action.tscn` plays the demo. In the editor, open `action/action.tscn` and press F6. **F5 starts the parked grid fight instead.**
 - `godot --headless --path godot res://action/action.tscn --quit-after 120` is a quick check that the scripts load and run. Look for `SCRIPT ERROR` or `Parse Error`. Repeated `Parameter "m" is null` errors are normal without a screen.
 
-- `godot --headless --path godot --script action/check/play.gd -- ending=calmed` plays the whole game with a scripted player. The endings are `calmed`, `caught` and `beaten`. `from=gate` skips to the village and takes seconds; from the start it can take over a minute. Look for `WON`.
+- `godot --headless --path godot --script action/check/play.gd -- ending=calmed` plays the whole game with a scripted player. The endings are `calmed`, `caught` and `beaten`. `sea=freed` or `sea=beaten` chooses how the seaside ends. `from=gate` skips to the village and `from=sea` to the road to the sea; from the start it can take two minutes. Look for `WON`.
 - `godot --headless --path godot --script action/check/save.gd` saves and loads a game for each ending.
 
 - `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
@@ -71,10 +71,10 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - `game.gd` owns the world and runs everything from one `step(dt)`: input, hero, partner, wild monsters, shots, camera. It also holds the duel, chests, camps and winning or losing.
 - Input becomes an `intent` dictionary once per step. The hero reads the intent, never the keyboard. To play from a script, set `game.bot` to a function that takes the game and returns an intent, set `game.started` to true, turn off its own loop with `set_process(false)`, and call `step(dt)`.
 - `dex.gd` is the content the player reads about: type chart, monsters, specials, weapons, outfits. Wild monsters' health, speed and range are in `KINDS` in `wild.gd`.
-- `quest.gd` holds the village's quest, what everyone says and the goal shown on screen. `guardian.gd` is the quest's monster, a wild monster with its own attacks. `village.gd` places the village, its people and the gate.
+- `quest.gd` holds the village's quest, what everyone says and the goal shown on screen. `guardian.gd` is the quest's monster, a wild monster with its own attacks. `pharnacle.gd` is the crab of the seaside. `village.gd` places the village, its people and the gate, `outskirts.gd` what lies around it, and `seaside.gd` the drowned town.
 - Saving is at the bottom of `game.gd` (`save`, `_load`). Anything new that must last goes into both, and into `check/save.gd`. Nothing is saved while `bot` is set.
 - `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
-- `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing.
+- `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing. `settle` also sets the height: 0 almost everywhere, boardwalks and rooftops in `seaside.gd`, the treehouse in `outskirts.gd`.
 - `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.
 - `showcase/person.gd` and `showcase/monster.gd` show and animate the models. The game sets values such as `walk`, `wind` and `strike`; it does not move bones.
 
