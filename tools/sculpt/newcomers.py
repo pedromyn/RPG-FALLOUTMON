@@ -2,6 +2,8 @@
 Usage: python tools/sculpt/newcomers.py [name ...]
 """
 from monsters import *
+from PIL import Image, ImageDraw, ImageFont
+from scipy.ndimage import distance_transform_edt as edt
 
 def smooth(pts, n=5):
     """More points along a curve through the given ones."""
@@ -11,61 +13,14 @@ def smooth(pts, n=5):
     return [tuple(map(float, q)) for q in out + [P[-1]]]
 def rope(p, pts, radii, k=.03, n=5): q = smooth(pts, n); return chain(p, q, np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(radii)), radii).tolist(), k)
 
-# ---- Brollibat: a bat whose wings are a torn umbrella -------------------
-def brollibat():
-    head = lambda p: smin(ell(p, (0, .82, .03), (.250, .215, .220)), ell(sx(p), (.13, .755, .10), (.105, .080, .095)), .05)
-    def fur(p):
-        d = head(p); a = np.arctan2(p[..., 0], p[..., 2])
-        return smin(d, cap(p, (0, 1.00, .10), (.03, 1.075, .155), .040, .008), .04) - .004 * np.sin(a * 14) * np.clip((.74 - p[..., 1]) * 8, 0, 1)
-    def ears(p):
-        q = sx(p) - V(.205, .985, -.01); x, y = turn(q[..., 0], q[..., 1], -.42); k = np.clip((y + .10) / .40, 0, 1); w = .118 * (1 - k ** 1.7)
-        return smax(np.maximum(np.abs(x) - w, np.abs(y - .10) - .20) * .8, np.abs(q[..., 2] + 1.6 * x * x - .012) - .024 * (1 - .5 * k), .022)
-    def inner(p):
-        q = sx(p) - V(.205, .985, -.01); x, y = turn(q[..., 0], q[..., 1], -.42); k = np.clip((y + .06) / .31, 0, 1)
-        return smax(np.maximum(np.abs(x) - .076 * (1 - k ** 1.6), np.abs(y - .095) - .155) * .8, np.abs(q[..., 2] + 1.6 * x * x - .022) - .022 * (1 - .4 * k), .012)
-    def torso(p):
-        q = p - V(0, .53, 0); a = np.arctan2(q[..., 0], q[..., 2]); return ell(p, (0, .53, 0), (.165, .185, .150)) - .006 * np.abs(np.sin(a * 6 + q[..., 1] * 9))
-    ruff = lambda p: (lambda q, a: np.hypot(np.hypot(q[..., 0], q[..., 2]) - .135 - .020 * np.abs(np.sin(a * 5.5)), q[..., 1] + .020 * np.abs(np.sin(a * 5.5))) - .046)(p - V(0, .665, .02), np.arctan2(p[..., 0], p[..., 2] - .02))
-    feet = lambda p: np.minimum(cap(sx(p), (.070, .40, .04), (.075, .345, .075), .038, .034), np.minimum(cap(sx(p), (.055, .335, .09), (.050, .300, .125), .016, .006), cap(sx(p), (.095, .335, .09), (.100, .300, .125), .016, .006)))
-    A0, A1, N = 1.02, -.80, 4                       # the fan of each wing: from up to down, in four panels
-    def fan(p):
-        q = sx(p); x, y = q[..., 0] - .10, q[..., 1] - .64; r = np.hypot(x, y); a = np.arctan2(y, x); k = (A0 - a) / (A0 - A1) * N; f = k - np.floor(k)
-        rim = .80 * (1 - .20 * np.sin(np.pi * np.clip(f, 0, 1)) ** .8) * (1 - .10 * np.clip(k / N, 0, 1))
-        z = p[..., 2] + .06 + .30 * r * r - .035 * np.sin(np.pi * f)      # every panel bellies out a little between its ribs
-        return r, rim, k, z
-    def panel(odd):
-        def f(p):
-            r, rim, k, z = fan(p); d = np.maximum(np.maximum(r - rim, .05 - r), np.maximum(-k, k - N) * .32 * np.maximum(r, .1))
-            i = np.clip(np.floor(k), 0, N - 1); g = np.abs(k - i - .5) - .5; other = np.where(i % 2 == odd, g, -g) * .45 * np.maximum(r, .05) * 1.0
-            tear = np.maximum(np.abs(k - 2.55) * .45 * np.maximum(r, .1) - .10 * (r - .50), .50 - r)      # a rip in the third panel of the left wing
-            tear = np.where(p[..., 0] > 0, tear, 9.); return smax(np.maximum(np.maximum(d, other), -tear), np.abs(z) - .0095, .005)
-        return f
-    def hem(p):
-        r, rim, k, z = fan(p); return np.maximum(np.maximum(np.abs(r - rim + .030) - .010, np.maximum(-k, k - N) * .32 * np.maximum(r, .1)), np.maximum(np.abs(z) - .0135, -np.where(p[..., 0] > 0, np.maximum(np.abs(k - 2.55) * .45 * r - .10 * (r - .50), .50 - r), 9.)))
-    def patch_(p):                                 # sewn cloth on the right wing
-        r, rim, k, z = fan(p); u, v = (k - 1.5) * .26, r - .47; return np.maximum(np.where(p[..., 0] < 0, np.maximum(np.abs(u + v * .25), np.abs(v - u * .25)) - .068, 9.), np.abs(z) - .0140)
-    def ribs(p):
-        q = sx(p); d = np.full(p.shape[:-1], 9., np.float32)
-        for i in range(N + 1):
-            a = A0 - (A0 - A1) * i / N; R = .82 * (1 - .10 * i / N); pts = []
-            for t in np.linspace(0, 1, 7): r = R * t; pts.append((.10 + r * np.cos(a), .64 + r * np.sin(a), -.06 - .30 * r * r + .012))
-            for u, v in zip(pts, pts[1:]): d = np.minimum(d, cap(q, u, v, .0105))
-            d = np.minimum(d, L(q - V(*pts[-1])) - .020)
-        return d
-    H = [(0, .44, -.08), (0, .30, -.13), (0, .13, -.14), (0, .055, -.09), (0, .050, -.01), (0, .105, .04)]
-    handle = lambda p: rope(p, H, [.034, .031, .031, .033, .033, .028], .02)
-    band = lambda p: np.minimum(cap(p, (0, .305, -.129), (0, .270, -.132), .038), L(p - V(0, .118, .046)) - .034)
-    def cap_(p):                                   # the top of the umbrella, worn as a hat
-        q = p - V(0, .985, -.035); a = np.arctan2(q[..., 0], q[..., 2]); r = np.hypot(q[..., 0], q[..., 2]); f = np.abs(np.sin(a * 3)); R = .165 + .016 * f
-        return smax(np.abs(q[..., 1] - .085 + .62 * r ** 1.25 + .012 * f * (r / .16) ** 2) * .85 - .012, r - R, .008)
-    tip = lambda p: np.minimum(cap(p, (0, 1.06, -.035), (0, 1.155, -.035), .017, .011), L(p - V(0, 1.075, -.035)) - .027)
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .50, 0)), ("head", 1, (0, .69, 0)), ("wing_l", 1, (.10, .64, -.06)), ("wing_r", 1, (-.10, .64, -.06)), ("ear_l", 2, (.20, .93, -.01)), ("ear_r", 2, (-.20, .93, -.01)), ("tail", 1, (0, .44, -.08)), ("leg_l", 1, (.07, .40, .04)), ("leg_r", 1, (-.07, .40, .04))]
-    W = ((-.96, .02, -.34), (.96, 1.40, .05))
-    P = {"fur": (fur, (-.32, .58, -.24), (.32, 1.11, .31), .009, "head"), "ear": (ears, (-.46, .82, -.12), (.46, 1.34, .08), .0075, "ear_"), "inner": (inner, (-.44, .86, -.08), (.44, 1.30, .08), .006, "ear_"), "torso": (torso, (-.20, .32, -.18), (.20, .74, .18), .009, "body"),
-         "ruff": (ruff, (-.23, .58, -.19), (.23, .74, .23), .0075, "body"), "feet": (feet, (-.14, .28, -.02), (.14, .45, .15), .0055, "leg_"), "panel_a": (panel(0), *W, .0095, "wing_"), "panel_b": (panel(1), *W, .0095, "wing_"), "hem": (hem, *W, .0080, "wing_"), "patch": (patch_, *W, .0080, "wing_"), "rib": (ribs, *W, .0075, "wing_"),
-         "handle": (handle, (-.05, .0, -.19), (.05, .50, .09), .0065, "tail"), "band": (band, (-.05, .06, -.18), (.05, .36, .10), .0055, "tail"), "hat": (cap_, (-.21, .90, -.24), (.21, 1.11, .17), .0068, "head"), "tip": (tip, (-.04, 1.03, -.08), (.04, 1.18, .02), .005, "head")}
-    look = dict(eye=(.112, .815, .062, .076), iris=((30, 80, 130), (120, 236, 226)), ink=(34, 30, 58), lash=1, cheek=(.190, .735, (255, 146, 158)), mouth=(.740, "cat"), fang=(-.022, .022), grin=.034)
-    build("brollibat", B, P, dict(core=lambda v: np.zeros(len(v)), limbs=[], neck=(.6, .7)), (head, (-.235, .235), (.665, .935), look, "head", .004))
+def glyph(text, size, font="/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", bold=6):
+    """A letter as a flat shape: a function of (u, v), v up, centred on 0. size is its height."""
+    n = 400; im = Image.new("L", (n * 2, n * 2)); d = ImageDraw.Draw(im); d.text((n, n), text, font=ImageFont.truetype(font, n), fill=255, anchor="mm", stroke_width=bold)
+    a = np.asarray(im) > 127; r = np.argwhere(a); mid = (r.min(0) + r.max(0)) / 2; k = size / (r.max(0) - r.min(0))[0]; sd = (edt(~a) - edt(a)).astype(np.float32) * k
+    def f(u, v): i, j = (np.clip(np.round(c).astype(int), 0, n * 2 - 1) for c in (mid[0] - v / k, mid[1] + u / k)); return sd[i, j]
+    return f
+
+def paint_(f, region, t=.006): return lambda p: np.maximum(np.abs(f(p)) - t, region(p))
 
 # ---- Cobblekit: a garden statue of a kitten that woke up ----------------
 def cobblekit():
@@ -82,7 +37,12 @@ def cobblekit():
             q = p - V(m * .195, .905, .0); x, y = turn(q[..., 0] * m, q[..., 1], -.20); d = np.minimum(d, np.maximum(np.maximum(np.abs(x) * .87 + (y - .085) * .5, -.045 - y), np.abs(q[..., 2] - .036) - .008))
         return np.maximum(d, -chip(p))
     torso = lambda p: smax(ell(p, (0, .285, -.03), (.215, .260, .225)), .035 - p[..., 1], .03)
-    arms = lambda p: smin(cap(sx(p), (.105, .33, .12), (.115, .08, .175), .062, .062), block(sx(p), (.115, .050, .190), (.068, .050, .085), .036), .03)
+    def arms(p):                                   # one paw on the ground, the other up and beckoning
+        left = smin(cap(p, (.105, .33, .12), (.115, .08, .175), .062, .062), block(p, (.115, .050, .190), (.068, .050, .085), .036), .03)
+        up = smin(chain(p, [(-.115, .34, .10), (-.270, .385, .150), (-.352, .560, .190)], [.066, .064, .058], .03), smin(ell(p, (-.350, .655, .215), (.076, .072, .070)), ell(p, (-.345, .640, .275), (.066, .050, .046)), .03), .03); return np.minimum(left, up)
+    # half rough stone, half glazed china, joined with gold
+    def seam(p): y, z = p[..., 1], p[..., 2]; return .020 + .030 * (np.abs(((y * 7.3 + z * 2.2) % 1) - .5) * 4 - 1) + .014 * (np.abs(((y * 17.1 - z * 3.1) % 1) - .5) * 4 - 1)
+    china = lambda p: p[..., 0] - seam(p)          # negative on the china side
     legs = lambda p: smin(ell(sx(p), (.180, .140, -.06), (.095, .130, .145)), block(sx(p), (.195, .045, .050), (.062, .045, .105), .036), .03)
     def body(p): return smin(smin(smin(skull(p), torso(p), .05), arms(p), .025), legs(p), .025)
     T = [(0, .10, -.24), (.10, .11, -.34), (.215, .19, -.37), (.265, .31, -.35), (.225, .42, -.33)]
@@ -109,7 +69,7 @@ def cobblekit():
         top = np.maximum(skull(p) - .020, np.maximum(L((p - V(.085, .90, -.07)) * V(1, 1, .85)) - .185, .800 - p[..., 1] - .45 * np.clip(-p[..., 2], 0, .3)) + lump(p, 0) * 1.6)
         back = np.maximum(torso(p) - .022, L(p - V(-.05, .42, -.24)) - .155 + lump(p, 2) * 1.6); return np.minimum(top, back) - .0030 * np.sin(p[..., 0] * 75) * np.sin(p[..., 1] * 70) * np.sin(p[..., 2] * 72)
     collar = lambda p: smin(ring(p, .462, .165, .024, (0, .035)), ring(p, .432, .172, .016, (0, .035)), .01)
-    bell = lambda p: np.maximum(L(p - V(0, .405, .225)) - .034, -(np.maximum(np.abs(p[..., 1] - .393) - .0045, .215 - p[..., 2])))
+    bell = lambda p: np.maximum(L(p - V(0, .395, .248)) - .050, -(np.maximum(np.minimum(np.abs(p[..., 1] - .378) - .0055, np.hypot(p[..., 0], p[..., 1] - .372) - .011), .24 - p[..., 2])))
     stem = lambda p: chain(p, [(.060, .870, -.05), (.070, .945, -.045), (.060, 1.005, -.03)], [.008, .007, .006])
     def flower(k):
         def f(p):
@@ -118,12 +78,24 @@ def cobblekit():
         return f
     nose = lambda p: ell(p, (0, .625, .265), (.026, .018, .016))
     B = [("root", None, (0, 0, 0)), ("body", 0, (0, .08, 0)), ("head", 1, (0, .47, .02)), ("arm_l", 1, (.105, .33, .12)), ("arm_r", 1, (-.105, .33, .12)), ("leg_l", 0, (.18, .16, -.04)), ("leg_r", 0, (-.18, .16, -.04)), ("tail_1", 1, (0, .10, -.22)), ("tail_2", 7, (.18, .16, -.36)), ("ear_l", 2, (.19, .85, 0)), ("ear_r", 2, (-.19, .85, 0))]
-    limbs = [("arm_", arms, .03, lambda v: (v[:, 2] > .04) * (v[:, 1] < .40) * 1.), ("leg_", legs, .03, lambda v: (v[:, 1] < .30) * (np.abs(v[:, 0]) > .1) * 1.)]
-    whole = ((-.34, -.01, -.29), (.34, .92, .31))
+    joint = paint_(lambda p: np.minimum(body(p), 9.), lambda p: np.abs(china(p)) * .8 - .0085, .0085)
+    spots = paint_(body, lambda p: np.maximum(np.minimum(np.minimum(L((p - V(-.200, .840, .10)) * V(1, 1.15, .8)) - .130, L((p - V(-.24, .22, -.10)) * V(1, 1, .8)) - .105), 9.) + .010 * np.sin(p[..., 1] * 50) * np.sin(p[..., 2] * 44), china(p) + .014), .0062)
+    dark = paint_(body, lambda p: np.maximum(np.minimum(L((p - V(-.12, .42, -.24)) * V(1, .9, 1)) - .100, L(p - V(-.15, .80, -.17)) - .085) + .010 * np.sin(p[..., 1] * 44 + 1) * np.sin(p[..., 0] * 50), china(p) + .014), .0062)
+    pads = lambda p: np.minimum.reduce([ell(p, c, r) for c, r in (((-.345, .625, .318), (.026, .020, .010)), ((-.383, .655, .306), (.013, .014, .010)), ((-.347, .668, .312), (.013, .014, .010)), ((-.311, .655, .306), (.013, .014, .010)))])
+    nails = paint_(body, lambda p: np.maximum(np.minimum(*[np.abs(p[..., 0] + .195 - dx) - .0055 for dx in (-.022, .022)]), np.maximum(.120 - p[..., 2], p[..., 1] - .066)), .006)
+    whisk = lambda p: np.minimum.reduce([cap(p, (-.165, .600 + .014 * i, .235), (-.330, .600 + .045 * i, .170), .0055, .0022) for i in (-1, 0, 1)])
+    KC = V(.030, .190, .285); kc = lambda p: tilt_(p, KC, -.22, .16); fu = glyph("福", .118)
+    koban = lambda p: (lambda q: smax(np.hypot(q[..., 0] / .092, q[..., 1] / .138) * .092 - .092, np.abs(q[..., 2]) - .013, .006))(kc(p))
+    rimk = lambda p: (lambda q: (lambda e: np.maximum(np.minimum(np.abs(e + .010) - .0050, fu(q[..., 0], q[..., 1])), np.abs(q[..., 2] - .013) - .0045))(np.hypot(q[..., 0] / .092, q[..., 1] / .138) * .092 - .092))(kc(p))
+    bow_ = lambda p: (lambda x, y: np.maximum(np.maximum(np.abs(y) - .016 - .30 * np.clip(x - .02, 0, .08), x - .095), np.abs(p[..., 2] - .215 + .5 * x) - .020))(np.abs(p[..., 0]), p[..., 1] - .448)
+    limbs = [("arm_", arms, .03, lambda v: (v[:, 2] > .04) * ((v[:, 1] < .40) | (v[:, 0] < -.24) & (arms(v) < .012)) * 1.), ("leg_", legs, .03, lambda v: (v[:, 1] < .30) * (np.abs(v[:, 0]) > .1) * 1.)]
+    whole = ((-.45, -.01, -.29), (.34, .92, .34))
     split_tail = lambda lo: (lambda p: np.where((p[..., 0] > .155) == lo, tail(p), 9.))
-    P = {"stone": (body, *whole, .0095, "skin"), "ear": (ears, (-.38, .76, -.08), (.38, 1.13, .07), .0075, "ear_"), "tail_a": (split_tail(False), (-.10, .0, -.45), (.19, .22, -.14), .0075, "tail_1"), "tail_b": (split_tail(True), (.12, .08, -.46), (.35, .50, -.26), .0075, "tail_2"),
-         "inner": (inner, (-.34, .80, .02), (.34, 1.04, .06), .0055, "ear_"), "collar": (collar, (-.21, .39, -.17), (.21, .50, .25), .006, "body"), "bell": (bell, (-.045, .36, .18), (.045, .45, .27), .004, "body"),
-         "carved": (carved, *whole, .0062, "skin"), "toes": (toes, (-.28, .0, .08), (.28, .09, .30), .0045, "skin"), "gold": (seams, (-.31, .13, .0), (.31, .83, .32), .0055, "skin"), "moss": (moss, (-.25, .22, -.34), (.38, 1.12, .20), .0085, "skin"),
+    P = {"stone": (lambda p: np.maximum(body(p), -china(p)), *whole, .0085, "skin"), "china": (lambda p: np.maximum(body(p), china(p)), *whole, .0085, "skin"), "ear": (lambda p: np.maximum(ears(p), -p[..., 0]), (.0, .76, -.08), (.38, 1.13, .07), .0075, "ear_l"), "ear_c": (lambda p: np.maximum(ears(p), p[..., 0]), (-.38, .76, -.08), (.0, 1.13, .07), .0075, "ear_r"),
+         "joint": (joint, *whole, .0060, "skin"), "patch": (spots, *whole, .0070, "skin"), "ink": (dark, *whole, .0070, "skin"), "pad": (pads, (-.41, .59, .28), (-.28, .70, .34), .0042, "arm_r"), "nail": (nails, (-.25, .0, .08), (-.14, .09, .18), .0045, "skin"), "whisker": (whisk, (-.36, .53, .15), (-.15, .67, .26), .0038, "head"),
+         "koban": (koban, (-.09, .03, .20), (.15, .35, .36), .0055, "body"), "stamp": (rimk, (-.09, .03, .20), (.15, .35, .37), .0034, "body"), "ribbon": (bow_, (-.11, .38, .13), (.11, .51, .25), .0050, "body"), "tail_a": (split_tail(False), (-.10, .0, -.45), (.19, .22, -.14), .0075, "tail_1"), "tail_b": (split_tail(True), (.12, .08, -.46), (.35, .50, -.26), .0075, "tail_2"),
+         "inner": (inner, (-.34, .80, .02), (.34, 1.04, .06), .0055, "ear_"), "collar": (collar, (-.21, .39, -.17), (.21, .50, .25), .006, "body"), "bell": (bell, (-.060, .335, .18), (.060, .455, .31), .004, "body"),
+         "carved": (lambda p: np.maximum(carved(p), -china(p) + .012), *whole, .0062, "skin"), "toes": (toes, (.02, .0, .08), (.28, .09, .30), .0045, "skin"), "gold": (lambda p: np.maximum(seams(p), -china(p)), (-.31, .13, .0), (.31, .83, .32), .0055, "skin"), "moss": (lambda p: smax(moss(p), .010 - china(p), .01), (-.25, .22, -.34), (.38, 1.12, .20), .0085, "skin"),
          "stem": (stem, (.03, .85, -.08), (.10, 1.03, .0), .0035, "head"), "petal": (flower(0), (-.01, .95, -.09), (.13, 1.08, .05), .0045, "head"), "pollen": (flower(1), (.03, .985, -.05), (.09, 1.045, .01), .0045, "head"), "nose": (nose, (-.035, .60, .24), (.035, .65, .29), .004, "head")}
     look = dict(eye=(.132, .680, .058, .066), iris=((40, 120, 80), (206, 246, 130)), ink=(62, 54, 60), cheek=(.222, .588, (240, 170, 150)), mouth=(.588, "cat"), grin=.028)
     build("cobblekit", B, P, dict(core=lambda p: np.minimum(torso(p), skull(p)), limbs=limbs, neck=(.42, .54)), (skull, (-.25, .25), (.52, .80), look, "head", .0075))
@@ -162,10 +134,30 @@ def lamperon():
         roof = np.maximum(sq(p, .140 * (1 - np.clip((y - 2.305) / .125, 0, 1)) + .012), np.abs(y - 2.362) - .062); d = np.minimum(d, roof); return np.minimum(d, np.minimum(L(p - V(0, 2.440, .06)) - .024, cap(p, (0, 2.45, .06), (0, 2.50, .06), .011, .004)))
     glass = lambda p: np.maximum(sq(p, 0) - wide(p[..., 1]) + .006, np.abs(p[..., 1] - 2.19) - .10)
     flame = lambda p: smin(ell(p, (0, 2.165, .06), (.040, .052, .040)), cap(p, (0, 2.19, .06), (.006, 2.255, .06), .026, .004), .02)
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .92, 0)), ("head", 1, (0, 1.70, .08)), ("arm_l", 1, (.13, 1.12, .10)), ("arm_r", 1, (-.13, 1.12, .10)), ("leg_l", 0, (.085, .92, -.02)), ("leg_r", 0, (-.085, .92, -.02))]
+    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .92, 0)), ("head", 1, (0, 1.70, .08)), ("arm_l", 1, (.13, 1.12, .10)), ("arm_r", 1, (-.13, 1.12, .10)), ("leg_l", 0, (.085, .92, -.02)), ("leg_r", 0, (-.085, .92, -.02)), ("tail_1", 1, (0, 1.02, -.40)), ("lantern", 2, (0, 1.835, .575))]
+    # a tail of stained glass, spread like a peacock's, and a small lantern carried in the beak
+    FC = V(0, 1.02, -.40); FA = np.linspace(-1.32, 1.32, 9); FL = [.70 + .20 * np.cos(a) for a in FA]
+    def pane_(p, i): q = tilt_(p, FC, .20); a = -FA[i]; x, y = q[..., 0] * np.cos(a) + q[..., 1] * np.sin(a), -q[..., 0] * np.sin(a) + q[..., 1] * np.cos(a); u = np.clip((y - .20) / (FL[i] - .20), 0, 1); w = .115 * np.sin(np.pi * u ** 1.5 * .93 + .05) ** .7 + .004; return x, y, np.maximum(np.abs(x) - w, np.maximum(.20 - y, y - FL[i])) * .85, q[..., 2] + .10 * y * y + .012 * (i % 2)
+    def leads(p):
+        d = np.full(p.shape[:-1], 9., np.float32)
+        for i in range(9): x, y, e, z = pane_(p, i); l = FL[i]; d = np.minimum(d, np.minimum(np.maximum(np.minimum(np.abs(e) - .0085, np.maximum(np.minimum(np.abs(np.hypot(x, y - l + .125) - .062) - .0060, np.minimum(np.abs(np.abs(y - l + .30 - np.abs(x) * .7)) - .0055, np.abs(y - l + .42 - np.abs(x) * .7) - .0055)), e)), np.abs(z) - .012), np.maximum(np.abs(x) - .010, np.maximum(np.abs(z) - .012, np.maximum(y - .24, -y)))))
+        return np.minimum(d, L((p - FC) * V(1, 1, .9)) - .070)
+    def glaze(k):                                  # 0 to 2: three colours of glass, 3: the lit eye of each feather
+        def f(p):
+            d = np.full(p.shape[:-1], 9., np.float32)
+            for i in range(9):
+                x, y, e, z = pane_(p, i); l = FL[i]; eye = np.hypot(x, y - l + .125) - .060; v_ = y - l + .30 - np.abs(x) * .7; band = np.where(v_ > 0, 0, np.where(v_ > -.12, 1, 2)); c = (band + i) % 3
+                d = np.minimum(d, np.maximum(eye if k == 3 else np.maximum(np.where(c == k, e, np.maximum(e, .004)), -eye), np.abs(z) - .0055))
+            return d
+        return f
+    LC = V(0, 1.655, .575)
+    def carry(p):                                  # six-sided, with a post at each corner
+        q = p - LC; x, y, z = q[..., 0], q[..., 1], q[..., 2]; six = np.maximum(np.abs(x), np.abs(x) * .5 + np.abs(z) * .866); corner = ((np.arctan2(x, z) / (np.pi / 3) + .5) % 1 - .5) * .055
+        return np.minimum.reduce([np.hypot(np.hypot(x, y - .150) - .036, z) - .0075, np.maximum(six - .070 * np.clip((.118 - y) / .055, 0, 1) - .006, np.abs(y - .088) - .030), np.maximum(six - .062, np.abs(y + .078) - .012), np.maximum(np.maximum(np.abs(six - .050) - .006, np.abs(y) - .072), np.abs(corner) - .008), L(q - V(0, -.100, 0)) - .013])
+    glow_ = lambda p: ell(p - LC, (0, -.005, 0), (.036, .052, .036))
     F = ((-.17, 1.98, -.10), (.17, 2.52, .22))
     P = {"feather": (body, (-.25, .80, -.54), (.25, 2.07, .36), .0098, "skin"), "beak": (beak, (-.06, 1.82, .20), (.06, 1.96, .63), .0055, "head"), "wing": (wings, (-.28, .84, -.56), (.28, 1.32, .36), .0085, "arm_"), "quill": (tips, (-.21, .68, -.86), (.21, 1.20, -.10), .0075, "arm_"), "plume": (plume, (-.15, .86, .0), (.15, 1.54, .40), .0065, "body"),
-         "leg": (legs, (-.25, -.005, -.12), (.25, .96, .18), .0062, "leg_"), "iron": (frame, *F, .0052, "head"), "collar": (collar, (-.09, 1.58, -.02), (.09, 1.76, .19), .005, "skin"), "pane": (glass, *F, .0070, "head"), "lamp": (flame, (-.06, 2.09, .0), (.06, 2.28, .12), .0055, "head")}
+         "leg": (legs, (-.25, -.005, -.12), (.25, .96, .18), .0062, "leg_"), "iron": (frame, *F, .0052, "head"), "collar": (collar, (-.09, 1.58, -.02), (.09, 1.76, .19), .005, "skin"), "pane": (glass, *F, .0070, "head"), **{n: (g, (-.98, .80, -.62), (.98, 1.98, .06), h, "tail_1") for n, g, h in (("lead", leads, .0072), ("amber", glaze(0), .0080), ("teal", glaze(1), .0080), ("rose", glaze(2), .0080), ("eyes", glaze(3), .0070))}, "lantern": (carry, (-.09, 1.53, .48), (.09, 1.86, .67), .0045, "lantern"), "wick": (glow_, (-.05, 1.58, .52), (.05, 1.72, .63), .0055, "lantern"), "lamp": (flame, (-.06, 2.09, .0), (.06, 2.28, .12), .0055, "head")}
     look = dict(eye=(.074, 1.925, .036, .044), iris=((150, 84, 20), (255, 224, 110)), ink=(26, 28, 48), lash=2, cheek=(.108, 1.868, (255, 160, 130)), mouth=(1.86, "none"), depth=(.12, .40))
     build("lamperon", B, P, dict(core=lambda v: np.zeros(len(v)), limbs=[], neck=(1.28, 1.72)), (head, (-.135, .135), (1.82, 1.99), look, "head", .003))
 
@@ -225,4 +217,4 @@ def basinback():
     build("basinback", B, P, dict(core=lambda p: np.minimum(belly(p), neck(p)), limbs=limbs, neck=(9., 10.)), (head, (-.180, .180), (.365, .630), look, "head", .004))
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("brollibat", "cobblekit", "lamperon", "basinback"): globals()[n]()
+    for n in sys.argv[1:] or ("cobblekit", "lamperon", "basinback"): globals()[n]()

@@ -40,7 +40,7 @@ func _ready() -> void:
 	_process(0.0)
 
 func _monsters() -> void:
-	for m in [["kilnip", 0.62, 0.25, -0.18], ["tinhorn", -1.50, 0.20, 0.25], ["bottlenewt", -2.55, 0.05, 0.40], ["sodger", 1.66, 0.10, -0.25], ["filamoth", 2.85, -0.05, -0.35]]:
+	for m in [["kilnip", 0.62, 0.25, -0.18], ["cobblekit", -1.50, 0.20, 0.25], ["bottlenewt", -2.55, 0.05, 0.40], ["sodger", 1.66, 0.10, -0.25], ["filamoth", 2.85, -0.05, -0.35]]:
 		var n := Monster.new()
 		n.species = m[0]
 		n.position = Vector3(m[1], 0, m[2])

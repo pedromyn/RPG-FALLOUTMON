@@ -48,6 +48,7 @@ def _frame(kind, W, H, x, y, s):
             dark = tuple(int(v * .35) for v in s["iris"][0])
             if s.get("pupil") == "bolt":
                 g.polygon([P(ix + a * rx, iy + b * ry) for a, b in ((.12, .52), (-.34, -.06), (-.04, -.06), (-.14, -.52), (.34, .10), (.04, .10))], fill=dark)
+            elif s.get("pupil") == "slit": E(ix, iy, ax * .22, ay * .74, dark, g)
             elif s.get("pupil") == "bar": E(ix, iy, ax * .72, ay * .30, dark, g)
             else: E(ix, iy, ax * .50, ay * .52, dark, g)
             if s.get("lid"):      # a heavy eyelid in the skin's colour
@@ -74,6 +75,7 @@ def _frame(kind, W, H, x, y, s):
         for m in (-1, 1): arc(m * .0185, my, .019, .018, 5, 175, .009)
     elif mk == "wide": arc(0, my + .03, .085, .048, 25, 155, .010)
     elif mk == "small": arc(0, my + .008, .022, .018, 20, 160, .010)
+    elif mk == "wobble": line([(t, my + .010 * np.sin(t * 125)) for t in np.linspace(-.055, .055, 30)], ink, .010)
     elif mk == "smirk": line([(-.045, my - .004), (0, my - .010), (.045, my + .008)], ink, .011)
     if s.get("fang") and kind != "happy":
         for a in s["fang"]: d.polygon([P(a - .010, my - .006), P(a + .010, my - .006), P(a, my - .030)], fill=(255, 252, 240))

@@ -1,6 +1,6 @@
 """Draws an eye with a shape, a pupil and lashes of its own: thick pointed ink, an iris in two flat tones, a big light above and a small one below.
 
-Myn wants this style on Boilpup only; everyone else keeps the plain eyes of face.py.
+Only the monsters in STYLES use it; everyone else keeps the plain eyes of face.py.
 `styled(name, look)` puts the style into the face description that face.py paints.
 """
 import numpy as np
@@ -8,11 +8,15 @@ from PIL import Image, ImageDraw
 
 # The outline of an eye: points as (u, v), with u from the nose (-1) to the temple (1) and v up. A third value marks a sharp corner.
 SHAPES = {
+    "round": [(0, 1), (.71, .71), (1, 0), (.71, -.71), (0, -1), (-.71, -.71), (-1, 0), (-.71, .71)],
     "fierce": [(-1.05, -.42, 1), (-.40, .22), (.36, .62), (1.12, .86, 1), (1.0, .06), (.56, -.62), (-.10, -.84), (-.70, -.72)],
 }
 # eye: centre and half size in the head's own units, only where it differs from the sculpting script. iris: upper tone, lower tone.
 # lash: (where it starts u, v; how far it reaches du, dv; width). lights: "round", "drop" or "slab".
+# swirl: no iris, only a line that winds to the middle. sides: the size of the eye at the viewer's left and right.
 STYLES = {
+    "bellopus": dict(eye=(.098, .748, .062, .066), shape="round", swirl=(150, 34, 84), sides=(1.22, .92), lash=[]),
+    "beakerbill": dict(eye=(.108, 1.062, .050, .050), shape="round", iris=((36, 120, 60), (190, 255, 90)), small=.62, sides=(.98, 1.22), pupil="round", lash=[], lights="round"),
     "boilpup": dict(eye=(.104, .890, .045, .054), shape="fierce", iris=((206, 66, 24), (255, 196, 66)), pupil="gauge", lash=[(1.04, .80, .28, .26, .24)], lights="slab", size=1.06),
 }
 
@@ -43,7 +47,7 @@ def pupil(kind):
 
 def draw(im, P, u, m, kind, s):
     """One eye onto the picture. P turns head units into pixels, m is -1 or 1 for the side, u is pixels for one unit."""
-    st = s["style"]; cx0, cy, rx, ry = s["eye"]; z = st.get("size", 1.); rx, ry = rx * z, ry * z; cx = m * cx0; ink = (*s["ink"], 255)
+    st = s["style"]; cx0, cy, rx, ry = s["eye"]; z = st.get("size", 1.); rx, ry = rx * z, ry * z; cx = m * cx0; k_ = st.get("sides", (1, 1))[m > 0]; rx, ry = rx * k_, ry * k_; ink = (*s["ink"], 255)
     px = lambda q: [P(cx + m * a * rx, cy + b * ry) for a, b in q]          # turned with the side
     d = ImageDraw.Draw(im); shape = outline(SHAPES[st["shape"]])
     def lash(a, b, da, db, w):                                              # a thorn, bent a little upwards
@@ -60,8 +64,10 @@ def draw(im, P, u, m, kind, s):
     T = .17; thick = shape * (1 + T * .75) + np.column_stack([np.zeros(len(shape)), T * np.clip(shape[:, 1], 0, 1)]); d.polygon(px(thick), fill=ink)
     inside = Image.new("L", im.size); ImageDraw.Draw(inside).polygon(px(shape * .97), fill=255)
     eye = Image.new("RGBA", im.size, (*st.get("white", (255, 252, 246)), 255)); g = ImageDraw.Draw(eye)
+    if st.get("swirl"):
+        a = np.linspace(0, 2 * np.pi * 2.6, 200); r = .06 + .80 * a / a[-1]; c = np.column_stack([r * np.cos(a + 1), r * np.sin(a + 1)]); n = np.column_stack([np.cos(a + 1), np.sin(a + 1)]) * (.055 + .045 * a / a[-1])[:, None]; g.polygon(px(np.concatenate([c + n, (c - n)[::-1]])), fill=st["swirl"]); im.paste(eye, (0, 0), inside); return
     # the iris leans a little towards the nose, so that both eyes look at the same thing
-    lo, hi = shape[:, 1].min(), shape[:, 1].max(); ax = .78; ay = min(.92, .54 * (hi - lo) + .06); ox, oy = -.10, (lo + hi) / 2 - .02; asp = ax * rx / (ay * ry)
+    lo, hi = shape[:, 1].min(), shape[:, 1].max(); ax = .78; ay = min(.92, .54 * (hi - lo) + .06); ax, ay = ax * st.get('small', 1), ay * st.get('small', 1); ox, oy = -.10, (lo + hi) / 2 - .02; asp = ax * rx / (ay * ry)
     if asp > 1.15: ax = 1.15 * ay * ry / rx
     I = lambda q: px(np.asarray(q) * (ax, ay) + (ox, oy)); W = lambda q: [P(cx + (m * ox + a * ax) * rx, cy + (oy + b * ay) * ry) for a, b in q]      # W does not turn: the light comes from one side
     top, low = st["iris"]; edge = tuple(int(c * .42) for c in top)
