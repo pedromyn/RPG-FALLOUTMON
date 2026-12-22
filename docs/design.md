@@ -94,7 +94,7 @@ Nothing at the moment.
 
 **People** look like anime characters, in the spirit of *Pandora's Tower* and *Shin Megami Tensei*. **Monsters** are charming first: round, readable shapes, expressive faces, and each with its own way of moving.
 
-**The rule for a new monster:** an animal grown together with something people left behind. A newt and a bottle, a moth and a neon sign, a snail and a postbox. If you cannot say it in that form, it does not fit.
+**The rule for a new monster** (owner, 22 December 2026): a creature from folklore, the less known the better, with a twist of its own, such as a job or a problem. A fire serpent that cannot sleep, a sea giant that keeps a bathhouse. The first monsters followed an older rule and stay: an animal grown together with something people left behind, such as a newt and a bottle.
 
 **The world** is sunlit ruins overgrown with grass and moss, with rusted scrap and old road signs. It should feel warm rather than bleak.
 
