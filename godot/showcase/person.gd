@@ -53,7 +53,7 @@ func _ready() -> void:
 			var p := {"tex": old.albedo_texture, "cut": 0.45}
 			var ink := true
 			if soldier:
-				var cover: Array = [Color("f7f2e6"), Color(0.66, 0.64, 0.82)] if "Body" in n else [Color("26365c"), Color(0.46, 0.44, 0.72)] if "Tops" in n else [Color("2c3350"), Color(0.46, 0.44, 0.70)] if "Bottoms" in n else [Color("2a2230"), Color(0.50, 0.44, 0.66)] if "Shoes" in n else []
+				var cover: Array = [Color("3b2e30"), Color(0.50, 0.44, 0.62)] if "Body" in n else [Color("292524"), Color(0.46, 0.44, 0.72)] if "Tops" in n else [Color("2b2829"), Color(0.46, 0.44, 0.70)] if "Bottoms" in n else [Color("1f1a22"), Color(0.50, 0.44, 0.66)] if "Shoes" in n else []
 				m.set_surface_override_material(s, Looks.toon({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
 				continue
 			if local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
@@ -153,21 +153,21 @@ func _materials() -> Dictionary:
 	if SOLDIERS.has(who):
 		var night := Color(0.46, 0.44, 0.72)
 		var ivory := Color(0.70, 0.66, 0.84)
-		var navy: ShaderMaterial = c.call("2f4a7c", night)
-		var brass: ShaderMaterial = c.call("e9b44c", Color(0.62, 0.46, 0.50), {"gloss": 0.6})
-		var iron: ShaderMaterial = c.call("8f98ac", steel, {"gloss": 0.6})
-		var hide: ShaderMaterial = c.call("8a5230", Color(0.56, 0.42, 0.56))
+		var serge: ShaderMaterial = c.call("3c3634", night)
+		var brass: ShaderMaterial = c.call("b98a42", Color(0.56, 0.42, 0.50), {"gloss": 0.6})
+		var iron: ShaderMaterial = c.call("767c8c", steel, {"gloss": 0.6})
+		var hide: ShaderMaterial = c.call("54362a", Color(0.56, 0.42, 0.56))
 		var red: ShaderMaterial = c.call("d8432f", Color(0.60, 0.38, 0.54))
 		var red_flat: ShaderMaterial = c.call("d8432f", Color(0.60, 0.38, 0.54), {}, false)
-		var line: ShaderMaterial = c.call({"conductor": "e9b44c", "postman": "e2503a", "guard": "f4ecdc"}[who], ivory, {}, false)
+		var line: ShaderMaterial = c.call({"conductor": "a57c3e", "postman": "a03a2c", "guard": "c2b9a6"}[who], ivory, {}, false)
 		var glow := Looks.shader("glow.gdshader", {"tint": Color("ff5a3a"), "power": 1.2})
-		looks = {"hood": c.call("262b44", night), "mask": c.call("fffaf0", Color(0.74, 0.68, 0.84), {"gloss": 0.5}), "mask_ink": c.call("3a2a44", warm, {}, false), "mask_blush": c.call("ffb0a4", ivory, {}, false), "mask_mark": c.call("c8372f", warm, {}, false),
-			"jacket": navy, "collar": navy, "cuffs": navy, "cuff_line": line, "armband": c.call("f4c84a", Color(0.70, 0.54, 0.56)), "armband_ink": c.call("26304e", night, {}, false), "boot_l": c.call("3a2c36", Color(0.52, 0.46, 0.66), {"gloss": 0.4}), "boot_r": c.call("3a2c36", Color(0.52, 0.46, 0.66), {"gloss": 0.4}), "flapfront": navy, "flap_line": line, "buttons": brass,
-			"skirt": navy, "skirt_line": line, "skirt_patch": c.call("6f8f98", night, {}, false), "skirt_stitch": c.call("ecdcb8", warm, {}, false), "belt": hide if who != "guard" else c.call("f7f2e6", ivory), "buckle": brass, "strap": hide,
-			"cap": navy, "cap_band": c.call("7a2030", Color(0.52, 0.36, 0.56)) if who == "conductor" else line, "visor": c.call("23263a", night, {"gloss": 0.9}), "badge": brass, "flap": navy,
+		looks = {"hood": c.call("231f20", night), "mask": c.call("565a68", steel, {"gloss": 0.5}), "mask_trim": c.call("2b2c37", night, {"gloss": 0.7}), "mask_glass": Looks.shader("glow.gdshader", {"tint": Color("ff3a22"), "power": 1.35}), "mask_strap": hide, "filter": c.call("7d7f86", steel, {"gloss": 0.6}), "filter_holes": c.call("17161d", night, {}, false), "hose": c.call("2b2c37", night, {"gloss": 0.4}), "hose_box": iron, "collar_line": line,
+			"jacket": serge, "collar": serge, "cuffs": serge, "cuff_line": line, "clock": c.call("efe4c8", ivory), "clock_rim": brass, "clock_ink": c.call("2a2430", night, {}, false), "boot_l": c.call("261f27", Color(0.52, 0.46, 0.66), {"gloss": 0.4}), "boot_r": c.call("261f27", Color(0.52, 0.46, 0.66), {"gloss": 0.4}), "flapfront": serge, "flap_line": line, "buttons": brass,
+			"skirt": serge, "skirt_line": line, "skirt_patch": c.call("5a5148", night, {}, false), "skirt_stitch": c.call("a89a80", warm, {}, false), "belt": hide if who != "guard" else c.call("a89f8e", ivory), "buckle": brass, "strap": hide,
+			"cap": serge, "cap_band": c.call("5e1a26", Color(0.52, 0.36, 0.56)) if who == "conductor" else line, "visor": c.call("191a22", night, {"gloss": 0.9}), "badge": brass, "flap": serge,
 			"satchel": hide, "clips": brass, "tape": c.call("fff0cf", ivory), "changer": iron,
-			"sack": c.call("d9bd8a", Color(0.62, 0.50, 0.60)), "sack_rim": hide, "sack_ink": c.call("b04030", warm, {}, false), "letters": c.call("fffaf0", ivory), "letters_ink": red_flat, "stamps": hide,
-			"helmet": c.call("f7f2e6", ivory, {"gloss": 0.5}), "helm_line": c.call("e8622c", warm, {}, false), "crest": brass, "lamp_ring": iron, "lamp_glass": glow, "pelerine": navy, "pel_line": line, "pel_clasp": brass, "lantern": iron, "fire": glow,
+			"sack": c.call("7d6a4e", Color(0.62, 0.50, 0.60)), "sack_rim": hide, "sack_ink": c.call("b04030", warm, {}, false), "letters": c.call("fffaf0", ivory), "letters_ink": red_flat, "stamps": hide,
+			"helmet": c.call("4a4d5a", steel, {"gloss": 0.6}), "helm_line": c.call("b4502a", warm, {}, false), "crest": brass, "lamp_ring": iron, "lamp_glass": glow, "pelerine": serge, "pel_line": line, "pel_clasp": brass, "lantern": iron, "fire": glow,
 			"punch": iron, "punch_head": c.call("6a7288", steel, {"gloss": 0.7}), "punch_brass": brass, "stamp": hide, "stamp_iron": iron, "stamp_ink": red, "sign": c.call("d8432f", Color(0.60, 0.38, 0.54), {"gloss": 0.3}), "sign_ink": c.call("fffaf0", ivory, {}, false), "sign_pole": c.call("f7f2e6", ivory), "sign_stripe": red_flat, "sign_iron": iron}
 		return looks
 	if VILLAGERS.has(who):
