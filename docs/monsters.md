@@ -38,6 +38,18 @@ Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the C
 
 Ruined Sodger, Cobblekit and Lamperon (`sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined`) can be caught and have another type than the healthy ones. The soldiers make them (owner, 22 December 2026). They stand at the soldiers' camp and guard the two posts that hold Pharnacle, and fight like the healthy ones.
 
+## Soldiers
+
+People, not monsters: they cannot be caught, and no type is strong or weak against them. They hold the seaside town (square, grove, market, bathhouse), at levels 5 to 7, and their camp by the ferry. Their looks are approved (owner, 22 December 2026); names, attacks and places are Claude's picks.
+
+| Soldier | Up close | From further away |
+| --- | --- | --- |
+| Conductor | A giant ticket punch snaps shut in front | Throws three tickets in a fan |
+| Postman | Three postmarks in a row with the hammer, each further ahead | Three parcels come down around you |
+| Crossing guard | A wide swipe with the stop sign, which also stops blows from the front | Charges behind the sign; a wall stuns the guard |
+
+`soldier.gd` lets a person answer like a monster's body, so `wild.gd` runs them.
+
 ## Pharnacle
 
 The guardian of the seaside, in `pharnacle.gd`. It cannot be caught. At the pier it slams its claw (which then sticks in the planks: hit it), sends a wave along the pier, and throws burning lamp oil.

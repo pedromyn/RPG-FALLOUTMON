@@ -126,13 +126,18 @@ func _ready() -> void:
 	_wild("lamperon", 5, [Vector3(11.2, 0, -50.6), Vector3(10.6, 0, -56.8)], 0.0)
 	# the seaside, in the coordinates of its layout: 5 on the beach, 6 in the town, 7 at the soldiers' posts, 8 in the cove
 	for w in [["beakerbill", 5, [-9, 6.4, -12, 13.6], 0.5], ["bellopus", 5, [9.4, 6.4], -0.8, true], ["barbotter", 5, [-1.6, 3.4, 4.6, 4.4], 1.5], ["boilpup", 6, [-18.4, -16.4], 0.6, true],
-		["barbotter", 6, [-6.4, -33.4, 2.0, -36.6], 1.5], ["beakerbill", 6, [6.0, -36.0, 7.4, -31.4], 0.0], ["boilpup", 6, [-36.0, -33.4, -45.6, -33.2], 1.5], ["bellopus", 6, [-47.6, -35.6], 0.6], ["barbotter", 6, [-42.0, -35.4, -37.0, -31.4], 0.0],
+		["beakerbill", 6, [6.0, -36.0, 7.4, -31.4], 0.0], ["boilpup", 6, [-36.0, -33.4, -45.6, -33.2], 1.5], ["bellopus", 6, [-47.6, -35.6], 0.6], ["barbotter", 6, [-42.0, -35.4, -37.0, -31.4], 0.0],
 		["umisento", 7, [-55.2, -30.4, -55.0, -34.4], 1.5], ["sodger_ruined", 7, [65.6, -39.4, 68.4, -46.0], 0.0], ["lamperon_ruined", 7, [71.0, -36.8, 66.8, -35.6], -1.5], ["cobblekit_ruined", 7, [66.0, -50.0], 0.6],
 		["cobblekit_ruined", 7, [-4.4, -70.6], 0.4], ["sodger_ruined", 7, [20.6, -71.4], -0.6], ["flukejaw", 7, [64.4, -57.0, 63.4, -53.0], 0.0], ["shenmira", 8, [49.0, -74.4], 0.6, true]]:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Seaside.AT, 0.5)[0])
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	var pearl = wilds[-1]
+	# the soldiers who hold the town: on the square, in the market, at the bathhouse and in their camp
+	for w in [["conductor", 5, [-8.4, -39.0, -8.4, -33.0], 1.5], ["postman", 6, [-32.6, -33.4, -46.0, -33.0], 1.5], ["guard", 6, [-50.4, -37.0, -50.4, -31.0], 0.0], ["conductor", 7, [70.0, -42.0, 63.0, -44.0], 0.0], ["postman", 7, [74.0, -36.0, 74.0, -44.0], -1.5], ["guard", 6, [-20.6, -12.0, -17.0, -10.0], 1.0]]:
+		var way := []
+		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Seaside.AT, 0.5)[0])
+		_wild(w[0], w[1], way, w[3])
 	for k in 2: _wild("shenmira", 8, [pearl.position], 0.0, false, pearl)
 	# the road between them, in the coordinates of its layout: 4 among the sunflowers, 5 from the fields on
 	for w in [["parcoil", 4, [-5.0, 3.0, 7.0, -3.0], 1.5], ["filamoth", 4, [5.0, -17.0, -3.0, -21.0], 0.0], ["reeleon", 4, [-14.0, -9.0, -20.0, -20.0], 0.5], ["candelhart", 5, [-27.0, -30.0, -18.0, -41.0], 0.8], ["filamoth", 4, [2.0, -38.0, 9.0, -43.0], 1.0],
@@ -795,7 +800,8 @@ func _lock() -> void:
 			best = s
 			locked = w
 
-const TIPS := {"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
+const TIPS := {"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",
+	"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
 	"beakerbill": "Its brew makes the ground slippery. Fight it where it's dry.", "bellopus": "After its big sweep it's dizzy. Wait for it.", "barbotter": "The coals spread. Up close you can step between them.", "boilpup": "It rams far, and ends in a cloud of steam.", "flukejaw": "Make it miss, and its anchor gets stuck.",
 	"umisento": "Roll through the wave. Up close, mind the tub.", "shenmira": "Only one of them is real. The real one has a shadow.", "pharnacle": "When its claw is stuck in the planks, hit it hard."}
 

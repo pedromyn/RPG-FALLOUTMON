@@ -92,7 +92,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 Wenna, Rook and the others speak about what you did.
 
-**The lighthouse in chains.** Rook waits on the beach. He used to be a soldier. The soldiers chained Pharnacle, a giant hermit crab living in a lighthouse, so that it holds back the sea for them. The two ways to end it:
+**The lighthouse in chains.** Soldiers in old uniforms hold the town: conductors, postmen and crossing guards, whom you fight but cannot catch (see `docs/monsters.md`). Rook waits on the beach. He used to be one of them. The soldiers chained Pharnacle, a giant hermit crab living in a lighthouse, so that it holds back the sea for them. The two ways to end it:
 
 | Ending | How | What you get |
 |---|---|---|
@@ -148,7 +148,7 @@ Still wanted from it: encounters you can see and avoid, and a desktop game for k
 1. **Real-time demo.** Built.
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town and the road to it. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
-4. **What comes after.** Open. The soldiers have no design yet, so only their camp and what they made can be seen. Settle the next region with the owner.
+4. **What comes after.** The mountain railway town (owner, 22 December 2026) and the way up to it; the way's design is approved. Settle the rest with the owner.
 
 ## Open questions
 
