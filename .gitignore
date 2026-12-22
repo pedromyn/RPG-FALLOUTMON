@@ -7,3 +7,4 @@ godot/**/obj/
 *.user
 *.suo
 .vs/
+__pycache__/
