@@ -234,7 +234,7 @@ func _ramp(a: Vector3, b: Vector3, wide := 0.7, ropes := true) -> void:
 	for i in n:
 		var c := a.lerp(b, (i + 0.5) / n)
 		for m in put("deck", c, 0.0) + (put("ropes", c, 0.0) if ropes else []):
-			m.look_at_from_position(c, c + a - b, Vector3.UP)
+			m.basis = Basis.looking_at(a - b)
 			m.scale = Vector3(wide, 1.0, a.distance_to(b) / n / 3.0)
 
 ## West of the square: a market on its own bank, and the bathhouse at the end of it.
@@ -330,6 +330,6 @@ func _soldiers() -> void:
 			var p := a.lerp(s[1], t) - Vector3(0, 1.2 * 4.0 * t * (1.0 - t), 0)
 			var q := a.lerp(s[1], t + 0.02) - Vector3(0, 1.2 * 4.0 * (t + 0.02) * (0.98 - t), 0)
 			for m in put("link", p, 0.0, 1.5):
-				m.look_at_from_position(p, q, Vector3.UP)
+				m.basis = Basis.looking_at(q - p)
 				m.rotate_object_local(Vector3(0, 0, 1), PI / 2 if i % 2 else 0.0)
 				m.scale = Vector3.ONE * 1.5
