@@ -5,6 +5,7 @@ Usage: python tools/sculpt/villagers.py <folder with the samples> [olla] [tamsin
 """
 import people, sculpt
 from people import *
+from eyes import person
 mesh = lambda f, lo, hi, h: thin(f, sculpt.mesh(f, lo, hi, h), .3)
 split = lambda f, boxes, h: thin(f, people.split(f, boxes, h), .3)
 
@@ -107,7 +108,7 @@ def dress(folder, who):
     elif who == "tamsin": top = tint(img["F00_001_Tops_01"], (70, 44, 40), (246, 214, 160), 1.5)
     else: top = tint(img["F00_001_Tops_01"], (40, 74, 96), (222, 240, 236), 1.6)
     top.resize((1024, 1024), Image.LANCZOS).save(OUT / f"{who}_top.png"); shoes = [n for n in img if n.endswith("Shoes_01")][0]; tint(img[shoes], (54, 32, 26), (196, 128, 84), 1.5).save(OUT / f"{who}_boots.png")
-    eyes = {"olla": ((70, 34, 14), (255, 190, 90)), "tamsin": ((14, 60, 34), (170, 255, 130)), "wenna": ((16, 40, 90), (150, 236, 255))}[who]; iris = [n for n in img if "EyeIris" in n][0]; tint(img[iris], *eyes, 1.9).save(OUT / f"{who}_iris.png")
+    person(who)
     slim(j, blob, {n for n in img if n.endswith(("Onepiece_01", "Tops_01", "Bottoms_01", "Shoes_01", "Accessory_01")) or "EyeIris" in n}, f"{who}_body.glb")
 if __name__ == "__main__":
     for who in sys.argv[2:] or CAST: dress(sys.argv[1], who)

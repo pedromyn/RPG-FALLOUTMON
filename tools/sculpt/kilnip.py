@@ -8,6 +8,7 @@ import pathlib
 import numpy as np
 from PIL import Image, ImageDraw
 from sculpt import *
+import eyes
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "godot/showcase/kilnip.glb"
 # ---- parts -------------------------------------------------------------
@@ -103,23 +104,7 @@ def face_frame(kind):
         cx, cy = m * .137, .690
         E(m * .212, .588, .036, .021, (255, 112, 84, 255))
         for i in (-1, 0, 1): d.line([X(m * .212 + i * .016 - .004), Y(.581), X(m * .212 + i * .016 + .004), Y(.595)], fill=(214, 66, 52, 255), width=w // 3)
-        if kind == "open":
-            E(cx, cy, .066, .086, ink); E(cx, cy - .006, .056, .073, (255, 250, 240, 255))
-            ix = cx - m * .006
-            iris = Image.new("RGBA", im.size); g = ImageDraw.Draw(iris); x0, x1 = X(ix - .049), X(ix + .049); y0, y1 = Y(cy + .064), Y(cy - .076)
-            for yy in range(int(y0), int(y1)):
-                t = (yy - y0) / (y1 - y0); a, b = np.array([150, 34, 24]), np.array([255, 196, 56]); c = a + (b - a) * min(1, max(0, t * 1.25 - .15))
-                g.line([x0, yy, x1, yy], fill=(*c.astype(int), 255))
-            mk = Image.new("L", im.size); ImageDraw.Draw(mk).ellipse([x0, y0, x1, y1], fill=255); im.paste(iris, (0, 0), mk); d = ImageDraw.Draw(im)
-            E = lambda cx, cy, rx, ry, c: d.ellipse([X(cx - rx), Y(cy + ry), X(cx + rx), Y(cy - ry)], fill=c)
-            E(ix, cy + .002, .025, .038, (52, 12, 18, 255))
-            E(ix - .020, cy + .034, .019, .023, (255, 255, 255, 255)); E(ix + .021, cy - .038, .010, .012, (255, 244, 214, 255))
-            d.arc([X(cx - .072), Y(cy + .092), X(cx + .072), Y(cy - .086)], 200, 340, fill=ink, width=int(w * 1.5))
-            for k in (0, 1): d.line([X(cx + m * .060), Y(cy + .045 - k * .02), X(cx + m * (.083 - k * .004)), Y(cy + .062 - k * .028)], fill=ink, width=w)
-        elif kind == "blink":
-            d.arc([X(cx - .062), Y(cy + .03), X(cx + .062), Y(cy - .045)], 15, 165, fill=ink, width=int(w * 1.2))
-        else:
-            d.arc([X(cx - .058), Y(cy + .04), X(cx + .058), Y(cy - .075)], 195, 345, fill=ink, width=int(w * 1.4))
+        eyes.draw(im, lambda a, b: (X(a), Y(b)), X(1) - X(0), m, kind, {**eyes.styled("kilnip", {}), "ink": ink[:3]}); d = ImageDraw.Draw(im)
         # short clay-dark brow
         d.line([X(cx - .024), Y(.797 + (.002 if m < 0 else .008)), X(cx + .024), Y(.797 + (.008 if m < 0 else .002))], fill=(140, 58, 38, 255), width=int(w * 1.3))
     if kind == "happy":
@@ -161,6 +146,10 @@ def weights(v):
     o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); w /= w.sum(1, keepdims=True)
     return o.astype(np.uint8), w.astype(np.float32)
 
+def faces():
+    sheet = Image.new("RGBA", (1024, 1920))
+    for i, k in enumerate(("open", "blink", "happy")): sheet.paste(face_frame(k), (0, 640 * i))
+    sheet.save(OUT.with_name("kilnip_face.png"))
 def main():
     box = ((-.52, -.04, -.56), (.52, 1.16, .40)); parts = {}
     parts["clay"] = mesh(clay, *box, .0115)
@@ -173,8 +162,6 @@ def main():
     parts["flame"] += (np.column_stack([v[:, 0], np.where(back, (v[:, 1] - .385) * 2, v[:, 1] - 1.08)]).astype(np.float32),)
     parts["face"] = patch(core, FX, FY, 40, 26, .0035)
     parts["fire"] = patch(core, (-.10, .10), (.215, .415), 12, 12, 0, .062)
-    sheet = Image.new("RGBA", (1024, 1920))
-    for i, k in enumerate(("open", "blink", "happy")): sheet.paste(face_frame(k), (0, 640 * i))
     write_glb(OUT, "Kilnip", parts, BONES, lambda _, v: weights(v))
-    sheet.save(OUT.with_name("kilnip_face.png"))
-main()
+    faces()
+if __name__ == "__main__": main()

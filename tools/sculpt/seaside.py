@@ -48,7 +48,7 @@ def make(name, bones, parts, face=None, keep=.45):
         for bone, w in b.items(): W[:, names.index(bone)] += w
         o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); return o.astype(np.uint8), (w / np.maximum(w.sum(1, keepdims=True), 1e-6)).astype(np.float32)
     write_glb(OUT / f"{name}.glb", name.capitalize(), made, bones, weights)
-    if face: (caret_sheet if "caret" in look else sheet)(x, y, look).save(OUT / f"{name}_face.png")
+    if face: (caret_sheet if "caret" in look else sheet)(x, y, styled(name, look)).save(OUT / f"{name}_face.png")
 def rise(lo, hi, low="body", high="head"): return lambda v: (lambda h: {low: 1 - h, high: h})(ss(lo, hi, v[:, 1]))
 
 # ---- Letterbill: a pelican whose pouch is a postbox ---------------------
@@ -192,60 +192,70 @@ def barbotter():
     look = dict(caret=(.112, 1.006, .050, .048), ink=(52, 30, 30), cheek=(.178, .945, (255, 140, 120)), mouth=(.900, "none"))      # his eyes are always like this: ^^
     make("barbotter", B, P, (head, (-.222, .222), (.885, 1.125), look, "head", .004))
 
-# ---- Boilpup: a seal pup that swallowed a tugboat's boiler --------------
+# ---- Boilpup: a seal pup that grew into a paddle steamer ----------------
 def boilpup():
-    head = lambda p: smin(ell(p, (0, .665, .265), (.255, .225, .235)), ell(sx(p), (.105, .585, .345), (.120, .085, .110)), .06)
-    trunk = lambda p: chain(p, [(0, .47, .17), (0, .285, .08), (0, .235, -.20), (0, .165, -.52)], [.205, .275, .245, .115], .10)
-    def flip(p):                                   # front flippers, pressed to the ground
-        q = sx(p) - V(.235, .215, .16); x, y = turn(q[..., 0], q[..., 1], -.62); k = np.clip(x / .34, 0, 1); return smax(np.maximum(np.abs(q[..., 2] - .10 * k) - .085 - .035 * np.sin(np.pi * k), np.abs(x - .15) - .185), np.abs(y) - .038 + .018 * k, .030)
+    def head(p):                                   # flat brow, long snout, heavy jowls and tufted cheeks
+        d = smin(ell(p, (0, .865, .185), (.205, .170, .235)), cap(p, (0, .825, .33), (0, .785, .485), .125, .088), .07); q = sx(p)
+        d = smin(d, ell(q, (.078, .752, .425), (.080, .062, .088)), .04); d = smin(d, cap(q, (.165, .815, .13), (.290, .735, .015), .070, .006), .05); return smin(d, cap(q, (.150, .745, .13), (.245, .640, .035), .055, .006), .04)
+    crest = lambda p: np.minimum(np.minimum(cap(p, (0, 1.005, .20), (0, 1.115, .035), .050, .005), cap(p, (0, .985, .08), (0, 1.045, -.105), .050, .005)), cap(p, (0, .930, .0), (0, .945, -.170), .045, .005))
+    trunk = lambda p: chain(p, [(0, .72, .13), (0, .48, .13), (0, .295, .03), (0, .255, -.24), (0, .165, -.58)], [.150, .200, .260, .235, .105], .10)
+    def flip(p):                                   # front flippers, set like the feet of a figurehead
+        q = sx(p) - V(.175, .235, .23); x, y = turn(q[..., 0], q[..., 1], -.80); x, z = turn(x, q[..., 2], .55); k = np.clip(x / .32, 0, 1); return smax(np.maximum(np.abs(z) - .070 - .040 * k - .010 * np.cos(z * 70) * (k > .9), np.abs(x - .14) - .175), np.abs(y) - .042 + .020 * k, .030)
     def hind(p):
-        q = sx(p) - V(.030, .125, -.58); x, z = turn(q[..., 0], q[..., 2], .50); k = np.clip(-z / .28, 0, 1); return smax(np.maximum(np.abs(x) - .040 - .065 * k, np.abs(z + .12) - .160 - .014 * np.cos(x * 60)), np.abs(q[..., 1] + .045 * k) - .030 + .010 * k, .022)
-    def fur(p): return smax(smin(smin(smin(head(p), trunk(p), .08), flip(p), .05), hind(p), .05), .004 - p[..., 1], .015)
-    spots = (((.12, .84, .16), .075), ((-.215, .34, -.14), .060), ((.20, .30, -.30), .050), ((-.17, .27, -.33), .036), ((-.245, .42, .02), .034))
-    def sooty(p):                                  # flipper tips and a few smudges
-        d = np.minimum(np.where(p[..., 1] < .2, .385 - np.abs(p[..., 0]) - .02 * np.sin(p[..., 2] * 40), 9.), p[..., 2] + .665 + .02 * np.sin(p[..., 0] * 40))
-        for c, r in spots: d = np.minimum(d, L(p - V(*c)) - r)
-        return d
-    soot = paint(fur, sooty)
-    muzzle = lambda p: smin(ell(sx(p), (.050, .590, .475), (.076, .060, .056)), ell(p, (0, .555, .445), (.066, .040, .052)), .02)
-    nose = lambda p: smin(ell(p, (0, .640, .520), (.040, .024, .022)), ell(p, (0, .622, .522), (.018, .016, .016)), .01)
-    smile = lambda p: np.maximum(np.minimum(np.abs(np.hypot(np.abs(p[..., 0]) - .026, p[..., 1] - .584) - .026) + 9 * (p[..., 1] > .582), np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1] - .598) - .016)) - .0045, np.abs(muzzle(p)) - .006 + 9 * (p[..., 2] < .40))
-    whisk = lambda p: union(p, *[lambda q, i=i: cap(sx(q), (.105, .590 + .014 * i, .505), (.245, .592 + .048 * i, .490), .0052, .0020) for i in (-1, 0, 1)])
-    # the funnel leans back a little; rings, a pale band and a sooty mouth
-    fq = lambda p: tilt(p, (0, .40, -.13), -.16); rr = lambda q: np.hypot(q[..., 0], q[..., 2]); R = lambda y: .150 - .055 * np.clip(y, 0, .5)
-    def funnel(p): q = fq(p); return np.maximum(smax(rr(q) - R(q[..., 1]), np.abs(q[..., 1] - .19) - .235, .010), -np.maximum(rr(q) - .098, .30 - q[..., 1]))
-    stripe = lambda p: (lambda q: np.maximum(np.abs(rr(q) - R(q[..., 1])) - .008, np.abs(q[..., 1] - .235) - .036))(fq(p))
-    def top(p): q = fq(p); return np.minimum(smax(np.abs(rr(q) - .128) - .026, np.abs(q[..., 1] - .420) - .036, .010), ring(q, .165, .143, .011))
-    fire = lambda p: (lambda q: np.maximum(rr(q) - .102, np.abs(q[..., 1] - .375) - .012))(fq(p))
-    foot = lambda p: smax(trunk(p) - .030, rr(fq(p)) - .205, .012)                          # the plate that joins it to the back
-    def ports(p, glass):                           # glowing portholes along the flanks
+        q = sx(p) - V(.030, .130, -.63); x, z = turn(q[..., 0], q[..., 2], .55); k = np.clip(-z / .28, 0, 1); return smax(np.maximum(np.abs(x) - .036 - .075 * k, np.abs(z + .12) - .165 - .018 * np.cos(x * 60)), np.abs(q[..., 1] - .10 * k * k) - .030 + .012 * k, .022)
+    whole = lambda p: smin(smin(trunk(p), head(p), .06), crest(p), .025)
+    def fur(p): return smax(smin(smin(whole(p), flip(p), .05), hind(p), .05), .004 - p[..., 1], .015)
+    # painted like a ship: red below the waterline, a pale stripe, dark above
+    line = lambda p: .262 + .10 * np.clip(p[..., 2] - .10, 0, 1) - .02 * np.clip(-p[..., 2], 0, 1); side = lambda p: np.maximum(np.abs(p[..., 0]) - .285, -.60 - p[..., 2])
+    hull = paint(fur, lambda p: np.maximum(np.maximum(p[..., 1] - line(p), side(p)), -flip(p) + .010), .009); stripe = paint(fur, lambda p: np.maximum(np.maximum(np.abs(p[..., 1] - line(p) - .018) - .018, side(p)), -flip(p) + .010), .0115)
+    mask = paint(head, lambda p: np.minimum(L((p - V(0, .735, .47)) * V(.88, 1.0, .72)) - .148, np.where(p[..., 2] > .2, L((sx(p) - V(.092, .962, .30)) * V(1, 1.5, .5)) - .034, 9.)), .006)
+    nose = lambda p: smin(ell(p, (0, .822, .558), (.046, .026, .030)), ell(p, (0, .800, .570), (.018, .020, .016)), .012)
+    smile = paint(head, lambda p: np.minimum(np.abs(np.hypot(np.abs(p[..., 0]) - .034, p[..., 1] - .748) - .034) - .0050 + 9 * (p[..., 1] > .746), np.maximum(np.abs(p[..., 0]) - .0050, np.abs(p[..., 1] - .764) - .022)) + 9 * (p[..., 2] < .40), .010)
+    tusks = lambda p: cap(sx(p), (.066, .722, .488), (.074, .640, .505), .0175, .004)
+    whisk = lambda p: union(p, *[lambda q, i=i: cap(sx(q), (.120, .770 + .016 * i, .470), (.275, .775 + .055 * i, .430), .0055, .0020) for i in (-1, 0, 1)])
+    def whistle(p):                                # two brass steam whistles stand where the ears would be
+        q = tilt(sx(p), (.140, .985, .12), -.10, -.42); y, r = q[..., 1], np.hypot(q[..., 0], q[..., 2]); d = np.maximum(r - .021, np.abs(y - .03) - .06); d = np.minimum(d, smax(r - .037, np.abs(y - .115) - .042, .006)); d = np.maximum(d, -np.maximum(np.abs(y - .092) - .008, .012 - q[..., 2])); return np.minimum(d, np.minimum(L(q - V(0, .170, 0)) - .020, np.hypot(r - .037, y - .072) - .008))
+    # the furnace in the chest
+    Z = .372; fr = lambda p: np.hypot(p[..., 0], p[..., 1] - .485)
+    door = lambda p: np.minimum(np.minimum(smax(np.abs(fr(p) - .110) - .020, np.abs(p[..., 2] - Z + .02) - .034, .008), np.maximum(np.minimum(np.abs(p[..., 0]) - .0085, np.abs(np.abs(p[..., 0]) - .045) - .0085), np.maximum(fr(p) - .105, np.abs(p[..., 2] - Z) - .009))), block(sx(p) - V(.068, 0, 0), (.062, .485, Z - .02), (.018, .030, .022), .006))
+    coals = lambda p: np.maximum(fr(p) - .098, np.abs(p[..., 2] - Z + .025) - .016)
+    # paddle wheels under brass covers
+    C = V(.345, .275, -.19)
+    def wq(p): q = sx(p) - C; return q[..., 0], np.hypot(q[..., 1], q[..., 2]), np.arctan2(q[..., 2], q[..., 1])
+    def slab(p, n, half): x, r, a = wq(p); k = np.pi / n; t = np.abs(((a + k) % (2 * k)) - k); return x, r, r * np.sin(np.minimum(t, 1.5)) - half
+    def wheel(p): x, r, t = slab(p, 8, .0105); d = np.maximum(np.maximum(t, r - .19), np.abs(np.abs(x) - .036) - .010); d = np.minimum(d, np.hypot(r - .180, np.abs(x) - .036) - .0145); return np.minimum(d, smax(r - .050, np.abs(x) - .066, .008))
+    def paddle(p): x, r, t = slab(p, 8, .0125); return smax(np.maximum(t, np.abs(r - .200) - .048), np.abs(x) - .070, .006)
+    def cover(p): x, r, a = wq(p); arc = np.abs(a - .15) - 1.25; d = smax(np.maximum(np.abs(r - .276) - .010, np.abs(x) - .088), arc * r, .006); return np.minimum(d, np.minimum(smax(np.maximum(np.abs(r - .262) - .024, np.abs(x - .082) - .010), arc * r, .006), np.maximum(r - .030, np.abs(x - .080) - .016)))
+    axle = lambda p: cap(sx(p), (.18, .275, -.19), (.345, .275, -.19), .036)
+    def studs(p):
         d = FAR(p); q = sx(p)
-        for c in ((.243, .335, -.200),):
-            c = V(*c); o = V(0, .24, c[2]); n = (c - o) / np.linalg.norm(c - o); lo, hi = 0., .5
-            for _ in range(22): m = (lo + hi) / 2; lo, hi = (m, hi) if trunk((o + n * m)[None])[0] < 0 else (lo, m)
-            k = (q - o) @ n; r = L(q - o - k[..., None] * n); u = k - lo; d = np.minimum(d, np.maximum(r - .043, np.abs(u) - .016) if glass else np.hypot(r - .050, u - .010) - .015)
+        for a in np.linspace(-1.0, 1.3, 7): d = np.minimum(d, L(q - C - V(.092, .262 * np.cos(a), .262 * np.sin(a))) - .0125)
+        for a in np.arange(8) * np.pi / 4 + .39: d = np.minimum(d, L(p - V(.110 * np.sin(a), .485 + .110 * np.cos(a), Z + .014)) - .0125)
         return d
-    # a lifebelt for a collar
-    lq = lambda p: tilt(p, (0, .470, .172), -.30); belt = lambda p: (lambda q: np.hypot(rr(q) - .292, q[..., 1]) - .058)(lq(p))
-    red = paint(belt, lambda p: (lambda q: (np.abs(((np.arctan2(q[..., 0], q[..., 2]) / (np.pi / 2)) % 1) - .5) - .17) * .46)(lq(p)), .008)
-    def rope_(p): q = lq(p); a = np.arctan2(q[..., 0], q[..., 2]); s = np.abs(np.sin(a * 2)); return np.hypot(rr(q) - .345 - .030 * s, q[..., 1] + .020 + .030 * s) - .0105
-    puffs = [((.0, .930, -.205), .085), ((.035, .960, -.215), .075), ((-.030, .950, -.200), .070)]
+    # twin funnels, swept back
+    fq = lambda p: tilt(sx(p), (.092, .455, -.115), -.30, -.13); rr = lambda q: np.hypot(q[..., 0], q[..., 2]); R = lambda y: .092 - .035 * np.clip(y, 0, .5)
+    def funnel(p): q = fq(p); return np.maximum(smax(rr(q) - R(q[..., 1]), np.abs(q[..., 1] - .15) - .235, .008), -np.maximum(rr(q) - .055, .30 - q[..., 1]))
+    band = lambda p: (lambda q: np.maximum(np.abs(rr(q) - R(q[..., 1])) - .008, np.abs(q[..., 1] - .235) - .030))(fq(p))
+    def top(p): q = fq(p); y, r = q[..., 1], rr(q); a = np.arctan2(q[..., 0], q[..., 2]); return smax(np.abs(r - .070 - .10 * np.clip(y - .36, 0, .1)) - .017, np.abs(y - .392) - .048 - .010 * np.cos(a * 6) * (y > .39), .008)
+    fire = lambda p: (lambda q: np.maximum(rr(q) - .060, np.abs(q[..., 1] - .375) - .010))(fq(p))
+    foot = lambda p: (lambda q: np.minimum(smax(np.abs(rr(q) - .098) - .016, np.abs(q[..., 1] - .060) - .018, .008), np.hypot(rr(q) - R(.17), q[..., 1] - .17) - .0095))(fq(p))
+    P0 = V(.092, .455, -.115); mouth = [P0 + V(.055 * m, .445, -.145) for m in (1,)][0]; puffs = [((mouth[0], mouth[1], mouth[2]), .072), ((-mouth[0], mouth[1], mouth[2]), .072), ((mouth[0] - .01, mouth[1], mouth[2]), .058), ((-mouth[0] + .01, mouth[1], mouth[2]), .058)]
     def puff(i):
         c, r = puffs[i]
         def f(p):
             d = L(p - V(*c)) - r
-            for a in np.arange(5) * 1.2566 + i: d = smin(d, L(p - V(*c) - V(r * .75 * np.cos(a), r * .55 * np.sin(a), r * .45 * np.sin(a * 2))) - r * .62, .012)
+            for a in np.arange(5) * 1.2566 + i: d = smin(d, L(p - V(*c) - V(r * .75 * np.cos(a), r * .55 * np.sin(a), r * .55 * np.sin(a * 2 + 1))) - r * .62, .012)
             return d
         return f
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .12, 0)), ("head", 1, (0, .46, .17)), ("arm_l", 1, (.20, .23, .16)), ("arm_r", 1, (-.20, .23, .16)), ("tail_1", 1, (0, .19, -.38)), ("funnel", 1, (0, .42, -.13))] + [(f"puff_{i}", 6, puffs[i][0]) for i in range(3)]
-    def soft(v): a = ss(.20, .32, np.abs(v[:, 0])) * (v[:, 1] < .30) * (v[:, 2] > .02) * (v[:, 2] < .42); h = ss(.40, .56, v[:, 1]) * (v[:, 2] > -.1); t = 1 - ss(-.56, -.36, v[:, 2]); s = v[:, 0] > 0; return {"arm_l": a * s, "arm_r": a * ~s, "head": h * (1 - a), "tail_1": t, "body": np.clip(1 - a - h - t, 0, 1)}
-    W = ((-.62, -.005, -.90), (.62, .92, .56)); FB = ((-.19, .36, -.36), (.19, .90, .06)); LB = ((-.37, .26, -.24), (.37, .70, .55))
-    P = {"fur": (fur, *W, .0105, soft), "soot": (soot, *W, .0085, soft), "muzzle": (muzzle, (-.14, .50, .38), (.14, .66, .55), .0062, "head"), "nose": (nose, (-.05, .60, .49), (.05, .67, .55), .0042, "head"), "smile": (smile, (-.06, .545, .42), (.06, .62, .55), .0034, "head"), "whisker": (whisk, (-.26, .53, .47), (.26, .66, .53), .0038, "head"),
-         "funnel": (funnel, *FB, .0080, "funnel"), "stripe": (stripe, *FB, .0062, "funnel"), "top": (top, (-.19, .50, -.40), (.19, .94, .06), .0070, "funnel"), "glow": (lambda p: np.minimum(fire(p), ports(p, 1)), (-.34, .15, -.46), (.34, .85, .06), .0068, lambda v: (lambda k: {"funnel": k, "body": 1 - k})((v[:, 1] > .6) * 1.)), "brass": (lambda p: np.minimum(ports(p, 0), foot(p)), (-.36, .14, -.47), (.36, .62, .12), .0070, "body"),
-         "ring": (belt, *LB, .0085, "body"), "ring_red": (red, *LB, .0068, "body"), "rope": (rope_, (-.40, .20, -.30), (.40, .72, .62), .0060, "body")}
-    for i in range(3): P[f"smoke_{i}"] = (puff(i), (-.18, .80, -.36), (.18, 1.08, -.05), .0085, f"puff_{i}")
-    look = dict(eye=(.118, .700, .060, .072), iris=((70, 30, 30), (255, 150, 60)), ink=(46, 32, 44), cheek=(.190, .615, (255, 146, 140)), mouth=(.560, "none"), grin=.030, brow=((106, 92, 108), .800, -.004, .013))
-    make("boilpup", B, P, (head, (-.235, .235), (.565, .840), look, "head", .004))
+    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .12, 0)), ("head", 1, (0, .70, .13)), ("arm_l", 1, (.17, .24, .23)), ("arm_r", 1, (-.17, .24, .23)), ("tail_1", 1, (0, .19, -.42)), ("wheel_l", 1, (.345, .275, -.19)), ("wheel_r", 1, (-.345, .275, -.19)), ("funnel", 1, (0, .46, -.115))] + [(f"puff_{i}", 8, tuple(map(float, puffs[i][0]))) for i in range(4)]
+    def soft(v): a = (flip(v) < .012) * ss(.17, .26, np.abs(v[:, 0])) * (v[:, 1] < .32); h = ss(.62, .74, v[:, 1]); t = 1 - ss(-.62, -.40, v[:, 2]); s = v[:, 0] > 0; return {"arm_l": a * s, "arm_r": a * ~s, "head": h * (1 - a), "tail_1": t * (1 - h), "body": np.clip(1 - a - h - t, 0, 1)}
+    W = ((-.52, -.005, -.98), (.52, 1.13, .60)); H = ((-.31, .62, .0), (.31, 1.02, .60)); WB = ((-.45, .0, -.48), (.45, .57, .12)); FB = ((-.26, .38, -.42), (.26, .95, .03))
+    P = {"fur": (fur, *W, .0105, soft), "hull": (hull, (-.32, -.005, -.66), (.32, .42, .40), .0088, soft), "stripe": (stripe, (-.32, .20, -.66), (.32, .42, .40), .0068, soft), "mask": (mask, *H, .0065, "head"), "nose": (nose, (-.055, .77, .51), (.055, .86, .60), .0045, "head"), "smile": (smile, (-.08, .70, .38), (.08, .80, .60), .0040, "head"), "tusk": (tusks, (-.10, .63, .46), (.10, .75, .53), .0045, "head"), "whisker": (whisk, (-.29, .70, .41), (.29, .85, .49), .0038, "head"), "whistle": (whistle, (-.30, .92, .02), (.30, 1.20, .20), .0055, "head"),
+         "door": (door, (-.16, .34, .29), (.16, .63, .41), .0058, "body"), "coal": (coals, (-.11, .37, .31), (.11, .60, .38), .0070, "body"), "wheel": (wheel, *WB, .0068, "wheel_"), "paddle": (paddle, *WB, .0072, "wheel_"), "cover": (cover, *WB, .0078, "body"), "axle": (axle, (-.40, .23, -.24), (.40, .32, -.14), .0080, "body"), "stud": (studs, (-.46, .34, -.48), (.46, .62, .41), .0052, "body"),
+         "funnel": (funnel, *FB, .0072, "funnel"), "band": (band, *FB, .0058, "funnel"), "top": (top, *FB, .0060, "funnel"), "foot": (foot, *FB, .0060, "funnel"), "glow": (fire, *FB, .0060, "funnel")}
+    for i in range(4): c = puffs[i][0]; P[f"smoke_{i}"] = (puff(i), tuple(x - .15 for x in c), tuple(x + .15 for x in c), .0080, f"puff_{i}")
+    look = dict(eye=(.112, .893, .044, .056), iris=((130, 40, 20), (255, 190, 70)), ink=(24, 22, 38), lid=((66, 74, 104, 255), .46), tilt=.010, mouth=(.80, "none"), depth=(.18, .52))
+    make("boilpup", B, P, (head, (-.172, .172), (.825, .965), look, "head", .004))
 
 # ---- Terracoil: a snail that moved into a flowerpot ---------------------
 def terracoil():
@@ -372,5 +382,6 @@ def flukejaw():
     look = dict(eye=(.196, .855, .050, .050), iris=((150, 24, 24), (255, 186, 60)), ink=(26, 28, 44), lid=((74, 98, 128, 255), .30), tilt=.026, mouth=(.6, "none"), depth=(.55, 1.3))
     make("flukejaw", B, P, (head, (-.290, .290), (.770, .965), look, "head", .007))
 
+ALL = ("letterbill", "bellopus", "barbotter", "boilpup", "terracoil", "flukejaw")
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("letterbill", "bellopus", "barbotter", "boilpup", "terracoil", "flukejaw"): globals()[n]()
+    for n in sys.argv[1:] or ALL: globals()[n]()

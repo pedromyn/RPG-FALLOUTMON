@@ -24,6 +24,8 @@ var hero: Skeleton3D
 var moves: Skeleton3D
 var player: AnimationPlayer
 var face: MeshInstance3D
+var shut := 10     # numbers of the face shapes: closed eyes and a light smile; the villagers' body has them in another order
+var smile := 0
 var hand := -1
 var links: Array = []
 var hips_ratio := 1.0
@@ -63,9 +65,10 @@ func _ready() -> void:
 				p.merge({"shade": Color(0.9, 0.88, 0.92), "rim": 0.0, "receive": 0.0, "cut": 0.3}, true)
 				if "Iris" in n: p["tex"] = load(DIR + who + "_iris.png")
 				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color("5a5a62") if who == "rook" else Color("2c2438")
-				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
-				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
+				if "Eyelash" in n or "Eyeline" in n: p.merge({"tex": load(DIR + who + ("_lash.png" if "Eyelash" in n else "_line.png")), "shade": Color.WHITE}, true)
+				if "EyeExtra" in n or "Highlight" in n: p["tint"] = Color(0, 0, 0, 0)      # the lights are painted into the iris
 			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
+	if local: shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := _materials()
@@ -180,8 +183,8 @@ func _pose() -> void:
 	for i in hair.size():
 		hero.set_bone_pose_rotation(hair[i], Quaternion(Vector3.RIGHT, sin(clock * 2.1 + i) * 0.035) * Quaternion(Vector3.BACK, sin(clock * 1.6 + i * 0.7) * 0.035))
 	var blink := 1.0 if fmod(clock + 1.0, 3.7) < 0.13 else 0.0
-	face.set_blend_shape_value(10, blink)
-	face.set_blend_shape_value(0, 0.35)
+	face.set_blend_shape_value(shut, blink)
+	face.set_blend_shape_value(smile, 0.35)
 
 ## Plays a move from the library, blending from the current one. Asking for the move already playing changes nothing but its speed.
 func play(move: String, blend := 0.18, speed := 1.0) -> void:

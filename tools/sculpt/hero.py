@@ -4,6 +4,7 @@ Sculpts a long pointed cape, blade-shaped armour and boots, and repaints the clo
 The hard armour is fitted to the clothes with fitted.py. Usage: python tools/sculpt/hero.py <HairSample_Male.vrm>
 """
 from fitted import *
+from eyes import person
 DROP = .139     # his body above the knees sits this much lower than Rook's, whose measures the shapes use
 
 # ---- cloth: everything here hangs, so it is sculpted as a thin curved sheet ----
@@ -113,6 +114,6 @@ def main(src):
     tint(img["M00_006_01_Tops_01"], (96, 48, 22), (246, 190, 84), 1.05).resize((1024, 1024), Image.LANCZOS).save(OUT / "hero_top.png")
     tint(img["M00_001_01_Bottoms_01"], (26, 24, 40), (120, 114, 150), 1.7).save(OUT / "hero_trousers.png")
     tint(img["M00_001_01_Shoes_01"], (28, 22, 30), (140, 108, 112), 1.6).save(OUT / "hero_boots.png")
-    tint(img["M00_000_00_EyeIris_00"], (18, 50, 34), (150, 255, 150), 1.9).save(OUT / "hero_iris.png")
+    person("hero")
     slim(j, blob, {"M00_006_01_Tops_01", "M00_001_01_Bottoms_01", "M00_001_01_Shoes_01", "M00_000_00_EyeIris_00"}, "hero_body.glb")
 if __name__ == "__main__": main(sys.argv[1])

@@ -2,6 +2,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 from sculpt import V, L
+import eyes
 
 def patch(f, x, y, nx, ny, off, depth=(0, .7)):
     """A grid laid over the front of shape f, with UVs for a face picture. The front is looked for between the two depths."""
@@ -16,7 +17,8 @@ def patch(f, x, y, nx, ny, off, depth=(0, .7)):
     return v + nr * off, nr, np.concatenate([np.stack([i, i + 1, i + nx + 1], 1), np.stack([i, i + nx + 1, i + nx], 1)]), uv
 
 def sheet(x, y, s):
-    """s: eye (cx, cy, rx, ry), iris (top, bottom), ink, brow, cheek (x, y, colour), mouth (y, kind), lid, pupil, lash."""
+    """s: eye (cx, cy, rx, ry), iris (top, bottom), ink, brow, cheek (x, y, colour), mouth (y, kind), lid, pupil, lash.
+    With style, the eyes come from eyes.py."""
     W = 1024; H = int(W * (y[1] - y[0]) / (x[1] - x[0])) // 4 * 4; out = Image.new("RGBA", (W, H * 3))
     for i, k in enumerate(("open", "blink", "happy")): out.paste(_frame(k, W, H, x, y, s), (0, H * i))
     return out
@@ -35,7 +37,8 @@ def _frame(kind, W, H, x, y, s):
         if s.get("cheek"):
             a, b, c = s["cheek"]; E(m * a, b, .036, .020, c)
             for i in (-1, 0, 1): line([(m * a + i * .016 - .004, b - .007), (m * a + i * .016 + .004, b + .007)], tuple(int(v * .82) for v in c), .003)
-        if kind == "open":
+        if s.get("style"): eyes.draw(im, P, u, m, kind, s); d = ImageDraw.Draw(im)
+        elif kind == "open":
             eye = Image.new("RGBA", im.size); g = ImageDraw.Draw(eye); E(cx, cy, rx, ry, ink, g); E(cx, cy - ry * .07, rx * .86, ry * .86, (255, 251, 244), g)
             ix, iy, ax, ay = cx - m * rx * .08, cy - ry * .06, rx * .74, ry * .80
             iris = Image.new("RGBA", im.size); gi = ImageDraw.Draw(iris); (x0, y0), (x1, y1) = P(ix - ax, iy + ay), P(ix + ax, iy - ay); t0, t1 = map(np.array, s["iris"])

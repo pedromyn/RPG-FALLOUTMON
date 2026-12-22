@@ -85,11 +85,12 @@ func _materials() -> Dictionary:
 		"boilpup":
 			var hot := Looks.shader("glow.gdshader", {"tint": Color("ff8a34")})
 			glowing = [hot]
+			var brass := _c("e6a83e", Color(0.62, 0.46, 0.50), {"gloss": 0.9}, 1.3)
 			var puff := _c("f4ece8", Color(0.74, 0.68, 0.80), {"rim": 0.1}, 1.3)
 			return {
-				"fur": _c("efe6e0", Color(0.68, 0.62, 0.76), {}, 1.8), "soot": _c("6a5c6c", Color(0.58, 0.52, 0.70), {"rim": 0.0}, 0.0), "muzzle": _c("fffaf2", Color(0.74, 0.68, 0.80), {"rim": 0.0}, 0.7), "nose": _c("3a2a36", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "smile": _c("4a2c34", Color(0.6, 0.5, 0.7), {}, 0.0), "whisker": _c("6a5c6c", Color(0.6, 0.5, 0.6), {}, 0.0),
-				"funnel": _c("e0463e", Color(0.60, 0.38, 0.54), {"gloss": 0.7, "rim": 0.4}, 1.7), "stripe": _c("fff6e6", Color(0.70, 0.64, 0.80), {"rim": 0.0}, 0.0), "top": _c("3a3444", Color(0.56, 0.50, 0.70), {"gloss": 0.5}, 1.4), "brass": _c("e0a040", Color(0.62, 0.46, 0.50), {"gloss": 0.9}, 1.1), "glow": hot,
-				"smoke_0": puff, "smoke_1": puff, "smoke_2": puff, "ring": _c("fff6e6", Color(0.70, 0.64, 0.80), {}, 1.6), "ring_red": _c("e0463e", Color(0.60, 0.38, 0.54), {"rim": 0.0}, 0.0), "rope": _c("d8b27a", Color(0.66, 0.54, 0.62), {}, 0.8)}
+				"fur": _c("424a68", Color(0.48, 0.46, 0.70), {"gloss": 0.35}, 1.9), "hull": _c("d8433c", Color(0.58, 0.38, 0.54), {"rim": 0.0}, 0.0), "stripe": _c("fff2dc", Color(0.68, 0.62, 0.78), {"rim": 0.0}, 0.0), "mask": _c("fbead4", Color(0.70, 0.62, 0.76), {"rim": 0.0}, 0.0), "nose": _c("241e30", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "smile": _c("2e2436", Color(0.6, 0.5, 0.7), {"rim": 0.0}, 0.0), "tusk": _c("fffaf0", Color(0.72, 0.68, 0.82), {}, 0.9), "whisker": _c("2e2436", Color(0.6, 0.5, 0.6), {}, 0.0), "whistle": brass,
+				"door": brass, "coal": hot, "wheel": _c("d8433c", Color(0.58, 0.38, 0.54), {"gloss": 0.5}, 1.2), "paddle": _c("f3dcb0", Color(0.66, 0.54, 0.64), {}, 1.2), "cover": brass, "axle": _c("3a3a4c", Color(0.54, 0.50, 0.70), {}, 1.0), "stud": _c("ffe08a", Color(0.76, 0.58, 0.50), {"gloss": 0.9}, 0.7),
+				"funnel": _c("d8433c", Color(0.58, 0.38, 0.54), {"gloss": 0.7, "rim": 0.4}, 1.6), "band": _c("fff2dc", Color(0.68, 0.62, 0.78), {"rim": 0.0}, 0.0), "top": _c("2c2a3a", Color(0.56, 0.50, 0.70), {"gloss": 0.5}, 1.3), "foot": brass, "glow": hot, "smoke_0": puff, "smoke_1": puff, "smoke_2": puff, "smoke_3": puff}
 		"tinhorn_ruined":
 			var fire := Looks.shader("glow.gdshader", {"tint": Color("ff6a1e")})
 			var white := Looks.shader("glow.gdshader", {"tint": Color("ffc84a")})
@@ -145,7 +146,7 @@ func _ready() -> void:
 			m.set_surface_override_material(s, looks[part])
 			if part in ["water", "falls"] and species == "basinback": wet.append([m, s, looks[part]])
 	flow(false)
-	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 0.32, 0.55), 1.6], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.95, -0.10), 0.7],
+	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 0.32, 0.55), 1.6], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.46, 0.50), 0.45],
 		"tinhorn_ruined": [Color("ff7a30"), Vector3(0, 0.45, 0.42), 0.45], "sodger_ruined": [Color("58f0e0"), Vector3(0, 0.80, 0.55), 0.6], "cobblekit_ruined": [Color("b070ff"), Vector3(0.30, 1.0, 0.25), 0.7]}
 	if lamps.has(species):
 		light = OmniLight3D.new()
@@ -253,10 +254,11 @@ func animate(dt: float) -> void:
 		"boilpup":
 			nod = Vector3(0.05 * b, 0.14 * sin(t * 0.7), 0.08 * sin(t * 1.2))
 			_bone("tail_1", Vector3(0.10 * maxf(0.0, sin(t * (8.0 if happy else 2.0))), 0.10 * sin(t * 1.1), 0))
-			_bone("funnel", Vector3(0, 0, 0.03 * sin(t * 2.6)), Vector3(1.0 + 0.05 * b, 1.0 - 0.05 * b, 1.0 + 0.05 * b))
-			for i in 3:                      # the puffs rise out of the funnel one after another
-				var up := fmod(t * 0.45 + i / 3.0, 1.0)
-				_bone("puff_%d" % i, Vector3.ZERO, Vector3.ONE * maxf(0.02, sin(up * PI)) * (0.7 + 0.5 * up), Vector3(0.05 * sin(up * 5.0 + i), 0.42 * up, -0.10 * up))
+			_bone("funnel", Vector3(0, 0, 0.02 * sin(t * 2.6)), Vector3(1.0 + 0.04 * b, 1.0 - 0.04 * b, 1.0 + 0.04 * b))
+			for side in ["l", "r"]: _bone("wheel_" + side, Vector3(t * 0.5 + steps * 0.5 * minf(walk, 1.0), 0, 0))
+			for i in 4:                      # each funnel gives two puffs in turn
+				var up := fmod(t * 0.45 + i * 0.28, 1.0)
+				_bone("puff_%d" % i, Vector3.ZERO, Vector3.ONE * maxf(0.02, sin(up * PI)) * (0.7 + 0.5 * up), Vector3((0.06 if i % 2 == 0 else -0.06) * up, 0.42 * up, -0.16 * up))
 			arms *= 0.7
 		"terracoil":
 			q *= 1.2

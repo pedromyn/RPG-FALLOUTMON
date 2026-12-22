@@ -4,6 +4,7 @@ Sculpts the torn scarf and coat, bandages, mismatched armour and boots, and repa
 Usage: python tools/sculpt/rook.py <Sakurada_Fumiriya.vrm>
 """
 from people import *
+from eyes import person
 
 def scarf(p):
     d = np.full(p.shape[:-1], 9., np.float32)
@@ -147,6 +148,6 @@ def main(src):
     a[..., :3] = np.where(knit, vest, shirt); Image.fromarray(a.astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(OUT / "rook_top.png")
     tint(img["M00_001_Bottoms_01"], (40, 34, 36), (190, 170, 146), 1.6).save(OUT / "rook_trousers.png")
     tint(img["M00_001_Shoes_01"], (40, 26, 22), (210, 140, 96), 1.6).save(OUT / "rook_boots.png")
-    tint(img["M00_000_EyeIris_00"], (64, 18, 14), (255, 214, 72), 1.9).save(OUT / "rook_iris.png")
+    person("rook")
     slim(j, blob, {"M00_001_Tops_01", "M00_001_Bottoms_01", "M00_001_Shoes_01", "M00_000_EyeIris_00"}, "rook_body.glb", {"M00_000_Face_00": face})
 if __name__ == "__main__": main(sys.argv[1])

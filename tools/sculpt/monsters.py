@@ -5,6 +5,7 @@ import pathlib, sys
 import numpy as np
 from sculpt import *
 from face import patch, sheet
+from eyes import styled
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "godot/showcase"
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
@@ -37,7 +38,7 @@ def build(name, bones, parts, skin, face):
                 a = rest * np.clip(.5 + (c - limb(v) - k * .3) / k, 0, 1) * mask(v); put(bone, a); rest = rest - a
             lo, hi = skin["neck"]; h = ss(lo, hi, v[:, 1]); put("head", rest * h); put("body", rest * (1 - h))
         o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); return o.astype(np.uint8), (w / w.sum(1, keepdims=True)).astype(np.float32)
-    write_glb(OUT / f"{name}.glb", name.capitalize(), made, bones, weights); sheet(x, y, look).save(OUT / f"{name}_face.png")
+    write_glb(OUT / f"{name}.glb", name.capitalize(), made, bones, weights); sheet(x, y, styled(name, look)).save(OUT / f"{name}_face.png")
 always = lambda v: np.ones(len(v), np.float32)
 
 # ---- Filamoth: a fluffy moth whose belly is a light bulb ---------------
