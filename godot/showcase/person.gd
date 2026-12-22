@@ -1,6 +1,6 @@
 extends Node3D
 ## An anime character: a dressed VRoid sample, moved by the Quaternius animation library.
-## `who` picks the hero or Rook, his rival. `wear` changes the weapon and the outfit.
+## `who` picks the hero, Rook or a villager. `wear` changes the weapon and the outfit.
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
@@ -10,6 +10,8 @@ const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation 
 ## Which parts belong to which weapon and outfit; everything else is always worn.
 const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "maul_head", "maul_band", "maul_grip"], "axe": ["axe_sign", "axe_ink", "axe_grip"]}
 const PLATES := ["chest", "chest_paint", "pads", "tassets", "bolts"]
+## Villagers: hair, the shade of the hair, brows, size.
+const VILLAGERS := {"olla": ["b5673c", Color(0.62, 0.44, 0.52), "7a4028", 1.14], "tamsin": ["f08a4a", Color(0.64, 0.42, 0.52), "8a4a2a", 1.0], "wenna": ["d6e0f2", Color(0.56, 0.60, 0.82), "7f8bb0", 1.0]}
 const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66}
 
 @export var who := "hero"
@@ -32,6 +34,8 @@ func _ready() -> void:
 	var body: Node3D = load(DIR + who + "_body.glb").instantiate()
 	add_child(body)
 	body.rotation.y = PI  # face +Z, like the monsters
+	var local: bool = VILLAGERS.has(who)
+	if local: body.scale = Vector3.ONE * VILLAGERS[who][3]
 	hero = body.find_child("Skeleton3D", true, false)
 	var skin := Color(1, 0.97, 0.95)
 	var skin_shade := Color(0.80, 0.56, 0.55)
@@ -42,12 +46,15 @@ func _ready() -> void:
 			var n := old.resource_name
 			var p := {"tex": old.albedo_texture, "cut": 0.45}
 			var ink := true
-			if who == "hero" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
+			if local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
+			elif local and "HAIR" in n: p.merge({"tint": Color(VILLAGERS[who][0]) * (1.0 if who == "olla" else 1.15), "shade": VILLAGERS[who][1], "rim": 0.5, "bias": 0.1}, true)
+			elif who == "hero" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
 			elif "HAIR_02" in n: p.merge({"tint": Color("6f8f98"), "shade": Color(0.50, 0.52, 0.72), "rim": 0.5}, true)
 			elif "HAIR" in n: p.merge({"tint": Color("e6e4dc"), "shade": Color(0.56, 0.60, 0.76), "rim": 0.5, "bias": 0.1}, true)
 			elif "Face_00_SKIN" in n: p.merge({"tint": skin, "shade": Color(0.88, 0.68, 0.66), "receive": 0.0, "bias": 0.35, "rim": 0.0, "edge": 0.12}, true)
 			elif "SKIN" in n: p.merge({"tint": skin, "shade": skin_shade}, true)
 			elif "Tops" in n: p.merge({"tex": load(DIR + who + "_top.png")}, true)
+			elif "Bottoms" in n and local: p.merge({"tint": Color(0, 0, 0, 0)}, true)      # hidden under the sculpted clothes
 			elif "Bottoms" in n: p.merge({"tex": load(DIR + who + "_trousers.png")}, true)
 			elif "Shoes" in n: p.merge({"tex": load(DIR + who + "_boots.png")}, true)
 			elif "AccessoryNeck" in n: p.merge({"tint": Color(0, 0, 0, 0)}, true)
@@ -55,14 +62,14 @@ func _ready() -> void:
 				ink = false
 				p.merge({"shade": Color(0.9, 0.88, 0.92), "rim": 0.0, "receive": 0.0, "cut": 0.3}, true)
 				if "Iris" in n: p["tex"] = load(DIR + who + "_iris.png")
-				if "Brow" in n: p["tint"] = Color("5a5a62") if who == "rook" else Color("2c2438")
+				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color("5a5a62") if who == "rook" else Color("2c2438")
 				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
 				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
 			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := _materials()
-	for file in ([who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear"] if local else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
@@ -128,6 +135,17 @@ func _materials() -> Dictionary:
 			"vambrace": c.call("5b6078", steel, {"gloss": 0.6}), "bands": gold, "greave_l": c.call("5b6078", steel, {"gloss": 0.6}), "greave_r": c.call("5b6078", steel, {"gloss": 0.6}),
 			"clasp": gold, "belt": c.call("3a2830"), "buckle": gold, "boot_l": c.call("3d2c38"), "boot_r": c.call("3d2c38"),
 			"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": c.call("d8a640", steel, {"gloss": 0.7})})
+		return looks
+	if VILLAGERS.has(who):
+		var brick := Color(0.60, 0.40, 0.52)
+		var teal := Color(0.44, 0.50, 0.72)
+		var hide: ShaderMaterial = c.call("a8683c", Color(0.58, 0.44, 0.56))
+		var brass: ShaderMaterial = c.call("e6b04a", Color(0.62, 0.48, 0.52), {"gloss": 0.6})
+		looks = {"skirt": c.call("b84a34", brick), "hem": c.call("f6e2b4", warm, {}, false), "scarf": c.call("d9543a", brick), "ladle": brass,
+			"trousers": c.call("5a6b52", Color(0.48, 0.48, 0.64)), "apron": hide, "pocket": c.call("8a5230", Color(0.56, 0.42, 0.56), {}, false), "straps": c.call("6b3f28", warm), "gloves": c.call("e0a04a", Color(0.62, 0.46, 0.54)), "bag": c.call("4f8391", teal), "treats": c.call("f2c46a", warm),
+			"goggle_strap": c.call("5a3a2c", warm), "goggles": brass, "lenses": c.call("7fe0e6", teal, {"gloss": 0.9}, false), "boot_l": c.call("6d4128", warm), "boot_r": c.call("6d4128", warm),
+			"robe": c.call("f1ecdf", Color(0.62, 0.62, 0.78)), "waves": c.call("4aa3b8", teal, {}, false), "over": c.call("2f7d93", teal), "trim": c.call("f2d58a", warm, {}, false), "sash": c.call("e88a5a", brick), "sleeves": c.call("f1ecdf", Color(0.62, 0.62, 0.78)), "cuffs": c.call("4aa3b8", teal),
+			"shawl": c.call("1f5c78", teal), "fringe": c.call("f2d58a", warm, {}, false), "pendant": c.call("9fefff", teal, {"gloss": 0.9}), "brooch": brass}
 		return looks
 	var scarf := Color(0.60, 0.36, 0.50)
 	var iron: ShaderMaterial = c.call("9c9f9c", steel, {"gloss": 0.35})

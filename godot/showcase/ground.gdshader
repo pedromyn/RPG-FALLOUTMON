@@ -4,6 +4,7 @@ uniform float path = 0.0;         // half width of the trodden path, 0 for none
 uniform vec4 side_a = vec4(0.0);   // narrower paths, from x, z to x, z
 uniform vec4 side_b = vec4(0.0);
 uniform vec4 plaza = vec4(0.0);    // paved with slabs: low x, low z, high x, high z
+uniform vec4 hall = vec4(0.0);     // swept earth with old slabs in it
 varying float up;
 varying vec3 root;
 varying float kind;
@@ -30,6 +31,15 @@ void fragment() {
 			vec3 slab = mix(vec3(0.60, 0.55, 0.50), vec3(0.72, 0.67, 0.58), h(id)) * mix(0.92, 1.0, step(0.5, n2(root.xz * 2.6)));
 			c = mix(c, slab, worn);
 		}
+	}
+	if (hall.z > hall.x) {
+		vec2 in_it = min(root.xz - hall.xy, hall.zw - root.xz);
+		float inside = smoothstep(-0.05, 0.05, min(in_it.x, in_it.y) + (n2(root.xz * 0.8) - 0.75) * 1.6);
+		vec2 id = floor(root.xz / 1.9), f = fract(root.xz / 1.9);
+		float gap = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)) + (n2(root.xz * 5.0) - 0.5) * 0.06;
+		vec3 earth = mix(vec3(0.70, 0.56, 0.40), vec3(0.78, 0.65, 0.47), step(0.5, n2(root.xz * 1.3)));
+		vec3 slab = mix(vec3(0.66, 0.60, 0.53), vec3(0.76, 0.70, 0.60), h(id)) * mix(0.93, 1.0, step(0.5, n2(root.xz * 2.6)));
+		c = mix(c, mix(earth, slab, step(0.42, h(id + 7.0)) * step(0.05, gap)), inside);
 	}
 	ALBEDO = c; EMISSION = c * vec3(0.42, 0.50, 0.66);
 }

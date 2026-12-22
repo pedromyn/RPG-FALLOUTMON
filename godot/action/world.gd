@@ -2,6 +2,7 @@ extends Node3D
 ## The meadow, the grove, the scrapyard and the plaza: scenery, tall grass to hide in, and simple collision on flat ground.
 
 const Looks := preload("res://showcase/looks.gd")
+const Village := preload("res://action/village.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
 const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
@@ -24,7 +25,7 @@ const RUINS := [
 	["wall", -8.2, -26.2, 0.08, 1.25], ["wall", 8.4, -26.4, -0.1, 1.25], ["wall", -7.6, 24.0, 0.05, 1.1], ["wall", 7.2, 24.2, -0.06, 1.1],
 	["wall", -27.6, -8.6, 0.7, 0.7], ["rubble", -29.4, 1.6, 0.4, 1.1], ["column", -33.6, -11.4, 0.5, 0.9], ["column", -30.6, -15.8, 1.5, 0.8],
 	["column", -5.4, -38.6, 0.4, 1.2], ["column", 5.0, -38.4, 1.2, 1.1], ["column", -7.4, -44.6, 2.0, 1.0], ["column", 6.6, -45.0, 0.7, 1.25], ["column", -4.8, -50.2, 1.4, 1.15], ["column", 4.4, -50.4, 0.1, 1.0], ["wall", 10.6, -35.0, 0.9, 0.85], ["wall", -11.0, -44.6, 1.3, 0.8], ["rubble", 8.6, -49.0, 0.8, 1.2], ["rubble", -2.8, -33.4, 2.0, 0.9],
-	["wall", -10.6, -62.4, 0.04, 1.2], ["wall", 0.0, -63.0, -0.03, 1.35], ["wall", 10.6, -62.2, -0.05, 1.2], ["wall", -16.4, -34, 1.6, 1.15], ["wall", -16.8, -44, 1.53, 1.3], ["wall", -16.4, -55, 1.6, 1.25], ["wall", 16.4, -34, 1.54, 1.2], ["wall", 16.8, -45, 1.6, 1.3], ["wall", 16.4, -56, 1.55, 1.2]]
+	["wall", -10.6, -62.4, 0.04, 1.2], ["wall", 10.6, -62.2, -0.05, 1.2], ["wall", -16.4, -34, 1.6, 1.15], ["wall", -16.8, -44, 1.53, 1.3], ["wall", -16.4, -55, 1.6, 1.25], ["wall", 16.4, -34, 1.54, 1.2], ["wall", 16.8, -45, 1.6, 1.3], ["wall", 16.4, -56, 1.55, 1.2]]
 ## The same for the props: trees, bushes, cars, pipes and crates.
 const PROPS := [
 	["tree", -23.4, -5.6, 0.3, 1.0], ["tree", -27.8, 0.4, 1.9, 1.15], ["tree", -30.4, -8.8, 3.1, 0.95], ["tree", -19.6, -13.6, 4.0, 1.1], ["bush", -25.2, -10.4, 0.5, 0.8], ["bush", -22.0, -1.2, 2.2, 0.7], ["tree", 9.4, -20.8, 1.0, 0.9], ["tree", -10.4, 18.4, 2.0, 1.0],
@@ -35,7 +36,9 @@ var grasses: Array[ShaderMaterial] = []
 var tufts: Array[MultiMeshInstance3D] = []
 var beacon_light: OmniLight3D
 var lamp: ShaderMaterial
-var goal := Vector3(path_x(-57.0), 0, -57.0)
+var goal := Vector3(3.4, 0, -88.0)
+var village := Village.new()
+var land: Array = LAND + Village.LAND
 var lids: Array = []          # one for each chest
 var parts := {}
 
@@ -49,10 +52,10 @@ static func _to_side(p: Vector3) -> float:
 	return best
 
 ## The nearest place you can stand to a point.
-static func on_land(p: Vector2) -> Vector2:
+func on_land(p: Vector2) -> Vector2:
 	var best := p
 	var gap := INF
-	for r in LAND:
+	for r in land:
 		var q := p.clamp(r.position, r.end)
 		if q.distance_squared_to(p) < gap:
 			gap = q.distance_squared_to(p)
@@ -131,9 +134,9 @@ func _ready() -> void:
 	_sky()
 	var ground := MeshInstance3D.new()
 	ground.mesh = PlaneMesh.new()
-	ground.mesh.size = Vector2(200, 200)
-	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35, "side_a": SIDE_PATHS[0], "side_b": SIDE_PATHS[1], "plaza": Vector4(PLAZA.position.x, PLAZA.position.y, PLAZA.end.x, PLAZA.end.y)})
-	ground.position = Vector3(0, 0, -20)
+	ground.mesh.size = Vector2(240, 300)
+	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35, "side_a": SIDE_PATHS[0], "side_b": SIDE_PATHS[1], "plaza": Vector4(PLAZA.position.x, PLAZA.position.y, PLAZA.end.x, PLAZA.end.y), "hall": Vector4(Village.HALL.position.x, Village.HALL.position.y, Village.HALL.end.x, Village.HALL.end.y)})
+	ground.position = Vector3(0, 0, -50)
 	add_child(ground)
 	for w in PONDS:
 		var pond := MeshInstance3D.new()
@@ -146,6 +149,8 @@ func _ready() -> void:
 	_ruins()
 	_props()
 	_beacon()
+	add_child(village)
+	village.build(self)
 	_plant()
 
 func _sky() -> void:
@@ -185,7 +190,7 @@ func _sky() -> void:
 		far.mesh = box
 		far.material_override = Looks.shader("skyline.gdshader", {"haze": Color("9fb6c6").lerp(Color("e6cfb8"), rng.randf_range(0.2, 0.7)), "seed": rng.randf() * 50.0, "size": Vector2(box.size.x, tall)})
 		var a := i * TAU / 40.0 + rng.randf_range(-0.06, 0.06)
-		far.position = Vector3(sin(a), 0, cos(a)) * rng.randf_range(84, 100) + Vector3(0, tall * 0.42, -20)
+		far.position = Vector3(sin(a), 0, cos(a) * 1.35) * rng.randf_range(84, 100) + Vector3(0, tall * 0.42, -52)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(far)
@@ -255,6 +260,8 @@ func _props() -> void:
 	for e in [[-36.2, 5.6, -16, 5.9], [-36.0, -18.2, -16, -18.0], [-36.2, -17, -36.2, 5], [-14.9, -17.5, -14.9, -5.6], [-14.9, 0.9, -14.9, 5.4]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	for e in [[17.4, -0.8, 36, -0.8], [16, -24.2, 36, -24.2], [36.2, -23, 36.2, -2], [14.9, -23.5, 14.9, -8.5], [15.2, -2.9, 17.0, -1.2]]: edge.call(e[0], e[1], e[2], e[3], scrap)
 	for e in [[-5.2, -26, -15, -27], [5.2, -26, 15, -27]]: edge.call(e[0], e[1], e[2], e[3], hedge)
+	var court := Village.COURT
+	for e in [[court.position.x - 1.2, -106, court.position.x - 1.2, court.position.y], [court.end.x + 1.2, -106, court.end.x + 1.2, court.position.y], [court.position.x, court.position.y - 1.2, court.end.x, court.position.y - 1.2]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	for ch in CHESTS:
 		_put(["chest", "bands"], ch[0], ch[1], 1.1, looks)
 		var lid := Node3D.new()
@@ -352,15 +359,15 @@ func _plant() -> void:
 	rng.seed = 5
 	const CELL := 7.0
 	for cx in range(-6, 6):
-		for cz in range(-10, 4):
+		for cz in range(-19, 4):
 			var cell := Rect2(cx * CELL, cz * CELL, CELL, CELL)
-			if not LAND.any(func(r): return r.grow(3.5).intersects(cell)): continue
+			if not land.any(func(r): return r.grow(3.5).intersects(cell)): continue
 			var short_ones: Array[Transform3D] = []
 			var tall_ones: Array[Transform3D] = []
 			for i in 1300:
 				var p := Vector3((cx + rng.randf()) * CELL, 0, (cz + rng.randf()) * CELL)
 				if PONDS.any(func(w): return Vector2(p.x - w.x, p.z - w.y).length() < w.z * 0.98): continue
-				var paved := PLAZA.grow(-1.0).has_point(Vector2(p.x, p.z))
+				var paved := PLAZA.grow(-1.0).has_point(Vector2(p.x, p.z)) or (Village.HALL.grow(-1.5).has_point(Vector2(p.x, p.z)) and rng.randf() < 0.55 + 0.4 * smoothstep(1.0, 5.0, 13.5 - absf(p.x)))
 				var patch := 9.0
 				for t in TALL: patch = minf(patch, Vector2(p.x - t.x, p.z - t.y).length() - t.z)
 				var off := minf(absf(p.x - path_x(p.z)), _to_side(p) + 0.25) - 1.3

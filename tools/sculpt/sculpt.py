@@ -52,6 +52,12 @@ def mesh(f, lo, hi, h):
     v = v.astype(np.float32); e = .002; nr = np.stack([f(v + V(*(e * (np.arange(3) == i)))) - f(v - V(*(e * (np.arange(3) == i)))) for i in range(3)], -1)
     return v, nr / np.maximum(L(nr)[:, None], 1e-9), np.concatenate(tris)
 
+def thin(f, m, keep=.35):
+    """Drops points that flat places do not need. f is the shape that m was made from. Needs `pip install fast-simplification`."""
+    from fast_simplification import simplify
+    v, t = simplify(m[0], m[2].astype(np.int32), 1 - keep); v = v.astype(np.float32); e = .003
+    n = np.stack([f(v + V(*(e * (np.arange(3) == i)))) - f(v - V(*(e * (np.arange(3) == i)))) for i in range(3)], -1); return v, n / np.maximum(L(n)[:, None], 1e-9), t
+
 # ---- glb ---------------------------------------------------------------
 def write_scenery(path, parts):
     """Like write_glb, but without a skeleton and with one named mesh for each part."""
