@@ -1,5 +1,5 @@
 extends Node3D
-## Rook, a trainer who hangs around the plaza. He only fights if you accept his duel, with his Bottlenewt at his side.
+## Rook guards the way into the village. You must duel him and his Bottlenewt; win or lose, he lets you through.
 
 const Person := preload("res://showcase/person.gd")
 var game
@@ -90,9 +90,9 @@ func tick(dt: float) -> void:
 	match state:
 		"calm":
 			if far < 8.0: _face(hero.position, 3.0, dt)
-			if far < 9.0 and not greeted and not game.over:
+			if far < 9.0 and not greeted and not game.over and not game.quest.passed:
 				greeted = true
-				game.speak("Rook", "Hey, you with the cape! That's a fine little monster.", 4.0)
+				game.speak("Rook", "Stop right there, stranger. Nobody goes into the village just like that.", 4.0)
 			body.play("Idle_Talking" if game.speech.get("who", "") == "Rook" and game.speech.time > 0.0 else "Idle", 0.3)
 		"chase":
 			cooldown -= dt

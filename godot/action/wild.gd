@@ -4,12 +4,17 @@ extends Node3D
 const Monster := preload("res://showcase/monster.gd")
 const Shot := preload("res://action/shot.gd")
 const Dex := preload("res://action/dex.gd")
-const WEAK := 0.4            # below this part of its health it can be caught
+## weak: below this part of its health it can be caught. grip: how fast the line works. lv: its level when it joins you.
 const KINDS := {
 	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
 	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
 	"tinhorn": {"name": "Tinhorn", "type": "Scrap", "hp": 140.0, "speed": 2.8, "radius": 0.42, "near": 3.0, "far": 6.0, "rest": 1.5},
-	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6}}
+	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6},
+	"brollibat": {"name": "Brollibat", "type": "Tide", "hp": 100.0, "speed": 3.6, "radius": 0.40, "near": 2.6, "far": 5.5, "rest": 1.6, "lv": 2},
+	"cobblekit": {"name": "Cobblekit", "type": "Stone", "hp": 120.0, "speed": 3.3, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.3, "lv": 2},
+	"lamperon": {"name": "Lamperon", "type": "Volt", "hp": 230.0, "speed": 3.0, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "lv": 3, "weak": 0.28, "grip": 0.55},
+	"basinback": {"name": "Basinback", "type": "Stone", "hp": 640.0, "speed": 1.7, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.7, "lv": 4, "weak": 0.30, "grip": 0.45}}
+const FLYERS := ["filamoth", "brollibat"]
 const LEASH := 13.0
 
 var game
@@ -33,6 +38,7 @@ var leg := 0
 var side := 1.0
 var move := ""               # the attack being made
 var aim: Vector3
+var from: Vector3
 var marks: Array = []
 var white := 0.0
 var lost := 0.0
@@ -57,11 +63,12 @@ func _ready() -> void:
 
 func alive() -> bool: return not out and state != "faint"
 func napping() -> bool: return body.asleep
-func height() -> float: return 1.5 if species == "sodger" else 2.05
+func height() -> float: return {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75}.get(species, 2.05)
+func weak() -> float: return kind.get("weak", 0.4)
 ## Weak enough, wild, and not a kind you already have.
-func catchable() -> bool: return alive() and trainer == null and fighting() and hp <= kind.hp * WEAK and not species in game.partner.team
+func catchable() -> bool: return alive() and trainer == null and fighting() and hp <= kind.hp * weak() and not game.partner.has(species)
 func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
-func middle() -> float: return 0.95 if species == "filamoth" else 0.65
+func middle() -> float: return 0.95 if species in FLYERS + ["lamperon"] else 0.65
 func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
 
 func _enter(s: String) -> void:
@@ -249,7 +256,7 @@ func tick(dt: float) -> void:
 	white = maxf(white - dt * 7.0, 0.0)
 	body.flash(white)
 	rotation.y = facing
-	body.position.y = lerpf(body.position.y, game.world.sink(position) if species != "filamoth" else 0.0, 1.0 - exp(-10.0 * dt))
+	body.position.y = lerpf(body.position.y, game.world.sink(position) if not species in FLYERS else 0.0, 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
 # ---- attacks -----------------------------------------------------------
@@ -271,11 +278,22 @@ func _wind_up(far: float) -> void:
 			marks = [game.fx.warn(position, 0.62, 0.85, (aim - position).normalized() * 9.0)]
 		"filamoth":
 			move = "bolts"
-	game.sound({"jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt"}[move], -9.0, 0.8)
+		"brollibat":
+			move = "gust" if far < 2.8 else "swoop"
+			if move == "gust": marks = [game.fx.warn(position, 2.5, 0.75, Vector3.ZERO, Color("36b8e6"))]
+			else: marks = [game.fx.warn(position, 0.55, 0.7, (aim - position).normalized() * 9.0, Color("36b8e6"))]
+		"cobblekit":
+			move = "pounce"
+			marks = [game.fx.warn(aim, 1.3, 0.95)]
+		"lamperon":
+			move = "peck" if far < 2.6 else "beam"
+			if move == "peck": marks = [game.fx.warn(position + (aim - position).normalized() * 1.7, 1.25, 0.6, Vector3.ZERO, Color("f2b81a"))]
+			else: marks = [game.fx.warn(position, 0.75, 1.0, (aim - position).normalized() * 12.0, Color("f2b81a"))]
+	game.sound({"jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt", "gust": "step_tall", "swoop": "step_water", "pounce": "attack_stone", "peck": "hover", "beam": "tile_volt"}[move], -9.0, 0.8)
 
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer > {"jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 0.85, "bolts": 0.45}[move]:
+	if timer > {"jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 0.85, "bolts": 0.45, "gust": 0.75, "swoop": 0.7, "pounce": 0.60, "peck": 0.6, "beam": 1.0}[move]:
 		_enter("act")
 		body.strike = 1.0
 
@@ -346,6 +364,54 @@ func _acting(dt: float) -> bool:
 					game.sound("attack_volt", -8.0, randf_range(0.95, 1.1))
 					_hit_circle(p, 1.15, 14.0))
 			if timer > 2.0: _done(true)
+		"gust":
+			if count == 0:
+				count = 1
+				game.fx.ring(position + Vector3(0, 0.5, 0), Color("bfefff"), 2.7)
+				game.sound("attack_tide", -6.0, 1.3)
+				var d: Vector3 = hero.position - position
+				d.y = 0
+				if d.length() < 2.65: hero.hurt(11.0, d.normalized() * 7.0)
+			if timer > 0.35: _done(true)
+		"swoop":
+			velocity = forward() * 12.5
+			if count == 0 and far_to(hero) < radius + 0.5:
+				if hero.hurt(15.0, forward() * 3.5): count = 1
+			if fmod(timer, 0.10) < dt: game.fx.burst(position + Vector3(0, 0.8, 0), Color("9fdcf2"), 2, 1.0, 0.05)
+			if timer > 0.68: _done(true)
+			return false
+		"pounce":
+			if count == 0:
+				count = 1
+				from = position
+			var t := clampf(timer / 0.35, 0.0, 1.0)
+			position = game.world.settle(from.lerp(aim, t), radius)[0]
+			body.position.y = sin(t * PI) * 1.5
+			if t >= 1.0:
+				body.position.y = 0.0
+				game.fx.ring(aim + Vector3(0, 0.1, 0), Color("e2d8c4"), 1.5)
+				game.fx.puff(aim, Color("d9c79a"), 0.2, 5)
+				game.sound("attack_stone", -7.0, 1.2)
+				_hit_circle(aim, 1.3, 16.0)
+				_done(true)
+		"peck":
+			if count == 0:
+				count = 1
+				var at := position + forward() * 1.7
+				game.fx.bolt(at)
+				game.sound("attack_volt", -8.0, 1.2)
+				_hit_circle(at, 1.25, 17.0)
+			if timer > 0.35: _done(true)
+		"beam":
+			if count == 0:
+				count = 1
+				game.fx.beam(position + Vector3(0, 0.9, 0) + forward() * 0.6, position + Vector3(0, 0.9, 0) + forward() * 12.0, Color("ffe27a"))
+				game.sound("attack_volt", -4.0, 0.7)
+				var d: Vector3 = hero.position - position
+				d.y = 0
+				var along := d.dot(forward())
+				if along > 0.0 and along < 12.0 and (d - forward() * along).length() < 0.95 and game.world.clear(position + Vector3(0, 0.9, 0), hero.position + Vector3(0, 0.9, 0)) >= 1.0: hero.hurt(24.0, forward() * 4.0)
+			if timer > 0.6: _done(true)
 	return true
 
 func far_to(h) -> float:
@@ -391,6 +457,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_enter("faint")
 		notice = 0.0
 		if trainer == null: game.stats.beaten += 1
+		game.partner.gain(kind.hp / 3.0)
 		game.freeze(0.12)
 		game.sound("faint", -4.0)
 		if game.locked == self: game.locked = null

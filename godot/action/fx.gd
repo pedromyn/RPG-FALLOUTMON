@@ -149,6 +149,22 @@ func puff(p: Vector3, tint := Color("efe2c8"), size := 0.28, count := 6) -> void
 			n.position = p + Vector3(cos(a), 0.35 + 0.4 * t, sin(a)) * (0.15 + 0.75 * sqrt(t)) * (size / 0.28)
 			n.scale = Vector3.ONE * maxf(sin(PI * minf(t + 0.25, 1.0)), 0.01))
 
+## A beam of light that thins out.
+func beam(a: Vector3, b: Vector3, tint: Color) -> void:
+	for k in [[0.34, tint], [0.16, tint.lerp(Color.WHITE, 0.75)]]:
+		var m := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = k[0]
+		c.bottom_radius = k[0]
+		c.height = a.distance_to(b)
+		c.radial_segments = 12
+		m.mesh = c
+		m.material_override = Looks.shader("glow.gdshader", {"tint": k[1], "power": 1.3})
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.position = (a + b) * 0.5
+		m.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
+		_keep(m, 0.34, func(n, t): n.scale = Vector3(1.0 - t * 0.98, 1, 1.0 - t * 0.98))
+
 func ring(p: Vector3, tint: Color, size := 1.6) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = TorusMesh.new()

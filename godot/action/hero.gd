@@ -16,6 +16,8 @@ var body := Person.new()
 var hp := 100.0
 var stamina := 100.0
 var flasks := 3
+var most := 3             # flasks you can carry
+var charm := false        # a piece of the guardian's shell: stronger heavy swings
 var state := "move"       # move, swing, charge, roll, hurt, heal, tether, open, down
 var timer := 0.0          # time in the state; for swings, time in the sword move
 var facing := 0.0
@@ -241,9 +243,9 @@ func tick(dt: float) -> void:
 				_turn(atan2(d.x, d.z), 12.0, dt)
 				if timer > 0.25:
 					body.play("Spell_Simple_Idle", 0.2)
-					var weak: float = 1.0 - catching.hp / (catching.kind.hp * catching.WEAK)
+					var weak: float = 1.0 - catching.hp / (catching.kind.hp * catching.weak())
 					catching.held = 0.12
-					catching.bond += dt * (0.40 + 0.35 * weak) * (1.6 if catching.state in ["stunned", "tired"] else 1.0)
+					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0)
 					game.fx.rope(body.hand_place(), catching.position + Vector3(0, catching.middle(), 0), Color("ffe27a"))
 					if catching.bond >= 1.0:
 						game.catch_it(catching)
@@ -255,7 +257,7 @@ func tick(dt: float) -> void:
 	velocity = velocity.lerp(goal, 1.0 - exp(-(16.0 if state != "roll" else 30.0) * dt)) if state != "hurt" else velocity
 	var to := position + velocity * dt
 	for w in game.wilds:                          # monsters are solid too, except while you roll
-		if not w.alive() or state == "roll": continue
+		if not (w.alive() or w.get("friend")) or state == "roll": continue
 		var d: Vector3 = to - w.position
 		d.y = 0
 		var gap: float = 0.32 + w.radius - d.length()
@@ -278,6 +280,7 @@ func _cut(s: Dictionary) -> void:
 		var how := {"type": "", "stagger": 0.35 + tool.stagger if s == SWINGS[2] else 0.0, "breaks": tool.breaks}
 		if s == HEAVY:
 			damage += 22.0 * charge
+			if charm: damage *= 1.25
 			how.stagger = 0.5 + charge * 0.7
 			how.breaks = tool.breaks or charge > 0.75
 		damage *= tool.damage

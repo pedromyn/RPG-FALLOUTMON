@@ -34,6 +34,9 @@ var world
 var parts := {}
 var look := {}
 var people := {}
+var barrier: Array = []      # the fence Rook keeps across the gate
+var water: Array = []        # shown once the spring runs again
+var clock := 0.0
 
 func build(in_world) -> void:
 	world = in_world
@@ -54,6 +57,9 @@ func build(in_world) -> void:
 		_solid(s, made if t[0] == "stall" else [])
 	_sign("sign_moon", Vector3(-7.35, 3.05, -76.2), 0.0)
 	_sign("sign_paw", Vector3(6.4, 2.42, -76.9), -0.35, true)
+	_close()
+	_spring()
+	flow(false)
 	for s in STRINGS: _lanterns(s[0], s[1], s[2])
 	for w in WASHING: _washing(w[0], w[1])
 	for p in PEOPLE:
@@ -99,6 +105,51 @@ func _hall() -> void:
 	_put(["spring"], SPRING)
 	_solid({"p": Vector2(SPRING.x, SPRING.z), "r": 2.95, "tall": 0.7})
 	_solid({"p": Vector2(SPRING.x, SPRING.z - 2.75), "h": Vector2(1.6, 0.6), "a": 0.0, "tall": 4.0})
+
+## Fences across the gate until Rook lets you in.
+func _close() -> void:
+	for x in [-1.05, 1.05]: barrier.append_array(_put(["fence"], Vector3(x, 0, GATE.z + 0.2), 0.0, 1.05))
+	world.solids.append({"p": Vector2(0, GATE.z + 0.2), "h": Vector2(2.4, 0.25), "a": 0.0, "tall": 1.0, "gate": true})
+
+func open_gate() -> void:
+	if barrier.is_empty(): return
+	world.solids = world.solids.filter(func(s): return not s.has("gate"))
+	for i in 2:
+		barrier[i].position = Vector3([-2.15, 2.15][i], 0, GATE.z - 1.3)
+		barrier[i].rotation.y = PI / 2
+	barrier.clear()
+
+## Water falls from the stone face into the basin.
+func _spring() -> void:
+	var pool := MeshInstance3D.new()
+	pool.mesh = PlaneMesh.new()
+	pool.mesh.size = Vector2(4.7, 4.7) * 1.15
+	pool.position = SPRING + Vector3(0, 0.40, 0)
+	pool.material_override = ShaderMaterial.new()
+	pool.material_override.shader = load("res://action/water.gdshader")
+	add_child(pool)
+	water.append(pool)
+	for k in [[0.15, "bff0f8", 1.0], [0.08, "f2feff", 1.1]]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in 12:
+			var ends := []
+			for t in [i / 12.0, (i + 1) / 12.0]:
+				var c := SPRING + Vector3(0, 1.92 - 1.50 * t * t, -2.15 + 0.85 * t)
+				ends.append([c - Vector3(k[0] * (1.0 + t), 0, 0), c + Vector3(k[0] * (1.0 + t), 0, 0), c + Vector3(0, 0.04, k[0] * 0.9)])
+			for v in [[0, 0], [0, 2], [1, 0], [1, 0], [0, 2], [1, 2], [0, 2], [0, 1], [1, 2], [1, 2], [0, 1], [1, 1]]: st.add_vertex(ends[v[0]][v[1]])
+		var fall := MeshInstance3D.new()
+		fall.mesh = st.commit()
+		var look_of := Looks.shader("glow.gdshader", {"tint": Color(k[1]), "power": k[2]})
+		look_of.shader = look_of.shader.duplicate()
+		look_of.shader.code = look_of.shader.code.replace("render_mode unshaded", "render_mode cull_disabled, unshaded")
+		fall.material_override = look_of
+		fall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fall)
+		water.append(fall)
+
+func flow(on: bool) -> void:
+	for w in water: w.visible = on
 
 func _sign(face: String, at: Vector3, turn: float, on_post := false) -> void:
 	_put(["sign", face], at, turn)
