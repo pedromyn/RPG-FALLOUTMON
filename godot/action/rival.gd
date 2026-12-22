@@ -1,9 +1,9 @@
 extends Node3D
 ## Rook, a trainer who hangs around the plaza. He only fights if you accept his duel, with his Bottlenewt at his side.
 
-const Explorer := preload("res://showcase/explorer.gd")
+const Person := preload("res://showcase/person.gd")
 var game
-var body := Explorer.new()
+var body := Person.new()
 var species := "rook"
 var kind := {"name": "Rook", "type": "", "hp": 400.0}
 var hp := 400.0
@@ -34,7 +34,7 @@ var pet                      # his monster
 
 func _ready() -> void:
 	home = position
-	body.who = "rival"
+	body.who = "rook"
 	body.weapon = "axe"
 	add_child(body)
 
@@ -92,7 +92,7 @@ func tick(dt: float) -> void:
 			if far < 8.0: _face(hero.position, 3.0, dt)
 			if far < 9.0 and not greeted and not game.over:
 				greeted = true
-				game.speak("Rook", "Hey, you with the scarf! That's a fine little monster.", 4.0)
+				game.speak("Rook", "Hey, you with the cape! That's a fine little monster.", 4.0)
 			body.play("Idle_Talking" if game.speech.get("who", "") == "Rook" and game.speech.time > 0.0 else "Idle", 0.3)
 		"chase":
 			cooldown -= dt

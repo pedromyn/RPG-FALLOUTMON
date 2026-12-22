@@ -1,8 +1,8 @@
-"""Sculpts the gear you can find: the cog maul, the sign axe and the plated outfit.
+"""Sculpts the weapons (scrap blade, cog maul, sign axe) and the plated outfit.
 
 They bind to the hand and body bones by name, so any VRoid character can wear them.
 """
-from explorer import *
+from people import *
 
 def cog_r(p, z0): return np.hypot(p[..., 1] - 1.512, p[..., 2] - z0), np.arctan2(p[..., 1] - 1.512, p[..., 2] - z0)
 def maul_cog(p):
@@ -63,7 +63,7 @@ WEAR = [("J_Bip_C_Hips", None, (.001, 1.147, -.013)), ("J_Bip_C_UpperChest", 0, 
         ("J_Bip_R_UpperArm", 1, (.149, 1.543, -.007)), ("J_Bip_R_Hand", 3, (.616, 1.533, -.029))]
 def wear(part, v):
     W = np.zeros((len(v), 5), np.float32); x = v[:, 0]
-    if part[:4] in ("maul", "axe_"): W[:, 4] = 1
+    if part[:4] in ("maul", "axe_") or part in ("blade", "paint", "grip"): W[:, 4] = 1
     elif part == "tassets": W[:, 0] = 1
     elif part == "pads": W[:, 1] = .5; W[:, 2] = .5 * (x < 0); W[:, 3] = .5 * (x > 0)
     else: W[:, 1] = 1
@@ -72,6 +72,7 @@ def wear(part, v):
 if __name__ == "__main__":
     head = ((.50, 1.36, -.98), (.90, 1.66, -.66)); sign = ((.55, 1.48, -.86), (1.02, 1.545, -.36))
     write_glb(OUT / "weapons.glb", "Weapons", {
+        "blade": mesh(blade, (.64, 1.49, -1.03), (.78, 1.535, -.12), .004), "paint": mesh(paint, (.65, 1.49, -.84), (.73, 1.535, -.17), .004), "grip": mesh(grip, (.62, 1.48, -.17), (.78, 1.55, .15), .0045),
         "maul_cog": mesh(maul_cog, *head, .006), "maul_head": mesh(maul_head, *head, .006), "maul_band": mesh(maul_band, *head, .005), "maul_grip": mesh(maul_grip, (.65, 1.47, -.78), (.73, 1.555, .29), .0045),
         "axe_sign": mesh(axe_sign, *sign, .0035), "axe_ink": mesh(axe_ink, *sign, .0035), "axe_grip": mesh(axe_grip, (.65, 1.47, -.83), (.73, 1.555, .21), .0045)}, WEAR, wear)
     write_glb(OUT / "plates.glb", "Plates", {

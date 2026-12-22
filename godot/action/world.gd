@@ -103,7 +103,7 @@ func _inside(s: Dictionary, p: Vector3, margin: float) -> bool:
 	var l: Vector2 = (Vector2(p.x, p.z) - s.p).rotated(-s.a)
 	return absf(l.x) < s.h.x + margin and absf(l.y) < s.h.y + margin
 
-## Ruins between the camera and the explorer are left out of the picture, but keep their shadow.
+## Ruins between the camera and the hero are left out of the picture, but keep their shadow.
 func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
 	for s in solids:
 		if not s.has("node") or s.p.distance_squared_to(Vector2(eye.x, eye.z)) > 200.0: continue

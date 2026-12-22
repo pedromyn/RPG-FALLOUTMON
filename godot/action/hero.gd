@@ -1,7 +1,7 @@
 extends Node3D
-## The explorer you play: running, sneaking, dodging and the scrap blade.
+## The hero you play: running, sneaking, dodging and the scrap blade.
 
-const Explorer := preload("res://showcase/explorer.gd")
+const Person := preload("res://showcase/person.gd")
 const Dex := preload("res://action/dex.gd")
 ## Each swing plays a stretch of the library's sword move. Times are in that move.
 const SWINGS := [
@@ -12,7 +12,7 @@ const HEAVY := {"from": 0.30, "hit": 0.38, "stop": 0.54, "end": 0.86, "speed": 1
 const REACH := 2.35
 
 var game
-var body := Explorer.new()
+var body := Person.new()
 var hp := 100.0
 var stamina := 100.0
 var flasks := 3

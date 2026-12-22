@@ -1,14 +1,14 @@
 extends Node3D
-## Look test: the anime explorer and the five monsters, with anime shading.
-## Drag to turn the camera, wheel to zoom, 1-4 for the explorer's moves, Space to make the monsters hop, Tab to look at the next one.
+## Look test: the anime hero and the five monsters, with anime shading.
+## Drag to turn the camera, wheel to zoom, 1-4 for the hero's moves, Space to make the monsters hop, Tab to look at the next one.
 
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
-const Explorer := preload("res://showcase/explorer.gd")
+const Person := preload("res://showcase/person.gd")
 const DIR := "res://showcase/"
 const MOVES := ["Idle", "Jog_Fwd", "Sword_Attack", "Sword_Idle"]
 
-var explorer := Explorer.new()
+var hero := Person.new()
 
 var monsters: Array[Monster] = []
 var focused := 0
@@ -24,10 +24,10 @@ var look := Vector3(0.1, 0.95, 0.0)
 func _ready() -> void:
 	_monsters()
 	_world()
-	add_child(explorer)
-	explorer.position = Vector3(-0.42, 0, 0)
-	explorer.rotation.y = 0.12
-	explorer.player.animation_finished.connect(func(_n): explorer.play("Sword_Idle"))
+	add_child(hero)
+	hero.position = Vector3(-0.42, 0, 0)
+	hero.rotation.y = 0.12
+	hero.player.animation_finished.connect(func(_n): hero.play("Sword_Idle"))
 	add_child(cam)
 	cam.fov = 32
 	hint.text = "Drag: turn   Wheel: zoom   1 idle   2 run   3 attack   4 ready   Space: hop   Tab: next character"
@@ -49,7 +49,7 @@ func _monsters() -> void:
 		add_child(n)
 		monsters.append(n)
 
-## Turns the camera to the whole group (0), the explorer (1) or one monster (2 and up).
+## Turns the camera to the whole group (0), the hero (1) or one monster (2 and up).
 func focus(i: int) -> void:
 	focused = i % (monsters.size() + 2)
 	if focused == 0:
@@ -172,7 +172,7 @@ func _grass() -> void:
 
 func _process(dt: float) -> void:
 	clock += dt
-	explorer.animate(dt)
+	hero.animate(dt)
 	for m in monsters: m.animate(dt)
 	cam.position = look + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist
 	cam.look_at(look)
@@ -185,7 +185,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: dist = maxf(dist * 0.92, 1.6)
 		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: dist = minf(dist * 1.08, 9.0)
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode >= KEY_1 and e.keycode <= KEY_4: explorer.play(MOVES[e.keycode - KEY_1], 0.25)
+		if e.keycode >= KEY_1 and e.keycode <= KEY_4: hero.play(MOVES[e.keycode - KEY_1], 0.25)
 		if e.keycode == KEY_TAB: focus(focused + 1)
 		if e.keycode == KEY_SPACE:
 			for i in monsters.size():

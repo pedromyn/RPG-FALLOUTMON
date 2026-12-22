@@ -1,6 +1,6 @@
 extends Node3D
 ## An anime character: a dressed VRoid sample, moved by the Quaternius animation library.
-## `who` picks the explorer or Rook, the rival. `wear` changes the weapon and the outfit.
+## `who` picks the hero or Rook, his rival. `wear` changes the weapon and the outfit.
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
@@ -12,7 +12,7 @@ const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "mau
 const PLATES := ["chest", "chest_paint", "pads", "tassets", "bolts"]
 const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66}
 
-@export var who := "explorer"
+@export var who := "hero"
 var weapon := "blade"
 var outfit := "coat"
 var parts: Array = []      # [mesh, surface, part name, material]
@@ -42,7 +42,7 @@ func _ready() -> void:
 			var n := old.resource_name
 			var p := {"tex": old.albedo_texture, "cut": 0.45}
 			var ink := true
-			if who == "rival" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
+			if who == "hero" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
 			elif "HAIR_02" in n: p.merge({"tint": Color("6f8f98"), "shade": Color(0.50, 0.52, 0.72), "rim": 0.5}, true)
 			elif "HAIR" in n: p.merge({"tint": Color("e6e4dc"), "shade": Color(0.56, 0.60, 0.76), "rim": 0.5, "bias": 0.1}, true)
 			elif "Face_00_SKIN" in n: p.merge({"tint": skin, "shade": Color(0.88, 0.68, 0.66), "receive": 0.0, "bias": 0.35, "rim": 0.0, "edge": 0.12}, true)
@@ -55,14 +55,14 @@ func _ready() -> void:
 				ink = false
 				p.merge({"shade": Color(0.9, 0.88, 0.92), "rim": 0.0, "receive": 0.0, "cut": 0.3}, true)
 				if "Iris" in n: p["tex"] = load(DIR + who + "_iris.png")
-				if "Brow" in n: p["tint"] = Color("5a5a62") if who == "explorer" else Color("2c2438")
+				if "Brow" in n: p["tint"] = Color("5a5a62") if who == "rook" else Color("2c2438")
 				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
 				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
 			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := _materials()
-	for file in ([who + "_gear", "weapons", "plates"] if who == "explorer" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
@@ -74,7 +74,7 @@ func _ready() -> void:
 			m.skeleton = NodePath("..")
 		gear.free()
 	wear(weapon, outfit)
-	# a second, hidden skeleton plays the animation library and the explorer copies it
+	# a second, hidden skeleton plays the animation library and the character copies it
 	var lib: Node3D = load(DIR + "AnimationLibrary_Godot_Standard.gltf").instantiate()
 	add_child(lib)
 	lib.visible = false
@@ -114,19 +114,26 @@ func _materials() -> Dictionary:
 		var p := {"tint": Color(tint), "shade": shade}
 		p.merge(more, true)
 		return Looks.toon(p, ink)
+	var warm := Color(0.62, 0.55, 0.72)
 	var looks := {
+		"blade": c.call("c9d0d0", steel, {"gloss": 0.6}), "paint": c.call("f0b42a", warm, {}, false), "grip": c.call("5b3526"),
 		"maul_cog": c.call("c4642f", Color(0.56, 0.42, 0.56), {"gloss": 0.35}), "maul_head": c.call("8f989c", steel, {"gloss": 0.5}), "maul_band": c.call("f0b42a", steel, {}, false), "maul_grip": c.call("4a3330"),
 		"axe_sign": c.call("ffc53a", Color(0.70, 0.52, 0.48), {"gloss": 0.4}), "axe_ink": c.call("38303a", steel, {}, false), "axe_grip": c.call("7d4a34")}
-	if who == "rival":
-		looks.merge({"cape": c.call("7a3b63", Color(0.50, 0.40, 0.66), {"cloth": 0.30}), "cape_trim": c.call("f2c063", Color(0.62, 0.50, 0.60), {"cloth": 0.30}, false), "cords": c.call("7a3b63", Color(0.50, 0.40, 0.66)),
-			"gauntlet": c.call("8f989c", steel, {"gloss": 0.5}), "plate": c.call("8f989c", steel, {"gloss": 0.5}), "belt": c.call("4a3036"), "buckle": c.call("d8a640", steel, {"gloss": 0.6}), "pouches": c.call("7a4a44"),
-			"boot_l": c.call("4a3036"), "boot_r": c.call("4a3036"), "guard_l": c.call("8f989c", steel), "guard_r": c.call("8f989c", steel)})
+	if who == "hero":
+		var plum := Color(0.50, 0.40, 0.66)
+		var dark := Color(0.46, 0.44, 0.68)
+		var gold: ShaderMaterial = c.call("e9b44c", Color(0.62, 0.46, 0.50), {"gloss": 0.5})
+		looks.merge({"cape": c.call("6b2f5c", plum, {"cloth": 0.26}), "cape_trim": c.call("f2c063", Color(0.62, 0.50, 0.60), {"cloth": 0.26}, false), "yoke": c.call("6b2f5c", plum),
+			"skirt": c.call("35304e", dark, {"cloth": 0.10}), "skirt_trim": c.call("f2c063", Color(0.62, 0.50, 0.60), {"cloth": 0.10}, false), "shoulder": c.call("5b6078", steel, {"gloss": 0.6}), "shoulder_edge": gold,
+			"vambrace": c.call("5b6078", steel, {"gloss": 0.6}), "bands": gold, "greave_l": c.call("5b6078", steel, {"gloss": 0.6}), "greave_r": c.call("5b6078", steel, {"gloss": 0.6}),
+			"clasp": gold, "belt": c.call("3a2830"), "buckle": gold, "boot_l": c.call("3d2c38"), "boot_r": c.call("3d2c38"),
+			"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": c.call("d8a640", steel, {"gloss": 0.7})})
 		return looks
 	var scarf := Color(0.60, 0.36, 0.50)
-	looks.merge({"scarf": c.call("e2572b", scarf), "tails": c.call("e2572b", scarf, {"cloth": 0.22}), "coat": c.call("2f6f78", cloth, {"cloth": 0.10}), "trim": c.call("ead9a8", Color(0.62, 0.55, 0.72), {"cloth": 0.10}, false),
-		"belt": c.call("7a4527"), "pouches": c.call("a3683a"), "leather": c.call("8a4f2c"), "boot_l": c.call("8a4f2c"), "boot_r": c.call("8a4f2c"), "guard_l": c.call("b9bdb8", steel), "guard_r": c.call("b9bdb8", steel),
-		"metal": c.call("b9bdb8", steel, {"gloss": 0.5}), "blade": c.call("c9d0d0", steel, {"gloss": 0.6}), "paint": c.call("f0b42a", Color(0.62, 0.55, 0.72), {}, false), "grip": c.call("5b3526"),
-		"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": c.call("d8a640", steel, {"gloss": 0.7})})
+	var iron: ShaderMaterial = c.call("9c9f9c", steel, {"gloss": 0.35})
+	looks.merge({"scarf": c.call("cf4526", scarf), "tails": c.call("cf4526", scarf, {"cloth": 0.26}), "coat": c.call("4a5a63", cloth, {"cloth": 0.10}), "patch": c.call("a8713d", warm, {"cloth": 0.10}, false), "stitches": c.call("ecdcb8", warm, {"cloth": 0.10}, false),
+		"belt": c.call("5f3a26"), "pouches": c.call("8a5a34"), "strap": c.call("5f3a26"), "bandage": c.call("eadfc6", Color(0.66, 0.58, 0.68)), "teeth": c.call("f4ead0", Color(0.68, 0.58, 0.64)),
+		"boot_l": c.call("6d4128"), "boot_r": c.call("6d4128"), "guard": iron, "wraps": c.call("a07a50"), "plate": c.call("d9722e", Color(0.58, 0.42, 0.52), {"gloss": 0.3}), "plate_paint": c.call("f1e6cc", warm, {}, false), "rivets": iron})
 	return looks
 
 ## Shows one weapon and one outfit and hides the others.
@@ -138,7 +145,7 @@ func wear(new_weapon: String, new_outfit: String) -> void:
 		for w in WEAPONS:
 			if p[2] in WEAPONS[w]: on = w == weapon
 		if p[2] in PLATES: on = outfit == "plates"
-		if p[2] == "coat": p[3].set_shader_parameter("tint", Color("2f6f78") if outfit == "coat" else Color("4a4048"))
+		if who == "hero" and p[2] in ["shoulder", "shoulder_edge", "clasp"]: on = outfit != "plates"      # they would poke through the plates
 		p[0].set_surface_override_material(p[1], p[3] if on else nothing)
 
 func _pose() -> void:
