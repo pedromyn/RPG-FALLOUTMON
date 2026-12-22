@@ -41,8 +41,11 @@ public sealed class CombatSession
     {
         var result = CombatEngine.Apply(State, command, rng);
         State = result.State;
-        Publish(result.Events, null, null);
-        foreach (var ev in result.Events) _synth.Play(ev);
+        // The snapshot is already ahead of the screen: the HUD catches up when pulse publishes after playback,
+        // and pixel announces each event as it starts so sound and camera land with it.
+        _pixel.ShowTelegraph(new Telegraph("", 0, [], [], [], []));
+        _pixel.Present(State, result.Events);
+        _synth.SetAmbience(State);
         _pulse.Pace(State, result.Events);
     }
 

@@ -31,7 +31,7 @@ public partial class ArenaCameraRig : Node3D
         ArenaBoundsMax = Adopt("ArenaBoundsMax", WorldBounds.End);
         AttackerFocus = Adopt("AttackerFocus", new Vector3(0f, 0.8f, 0f));
         TargetFocus = Adopt("TargetFocus", new Vector3(0f, 0.8f, 0f));
-        DefaultShot = Adopt("DefaultShot", new Vector3(0.4f, 8.6f, 12.2f));
+        DefaultShot = Adopt("DefaultShot", new Vector3(0f, 17.6f, 12.6f));
 
         PreviewCamera = GetNodeOrNull<Camera3D>("Camera3D")
             ?? GetNodeOrNull<Camera3D>("ArenaPreviewCamera");

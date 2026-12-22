@@ -36,6 +36,31 @@ public sealed class ArenaVfx
         FlashLight(at + new Vector3(0f, 0.6f, 0f), tint, 2.4f, 0.18f);
     }
 
+    /// <summary>Damage, heal or miss text that rises off a unit and fades.</summary>
+    public void FloatText(Vector3 at, string text, Color color)
+    {
+        var label = new Label3D
+        {
+            Text = text,
+            FontSize = 72,
+            OutlineSize = 20,
+            PixelSize = 0.0085f,
+            Modulate = color,
+            OutlineModulate = new Color(0.06f, 0.05f, 0.04f),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            NoDepthTest = true,
+            RenderPriority = 20,
+            OutlineRenderPriority = 19,
+            Position = at + new Vector3(0f, 1.7f, 0f),
+        };
+        _root.AddChild(label);
+        var tween = label.CreateTween().SetParallel();
+        tween.TweenProperty(label, "position:y", label.Position.Y + 0.7f, 0.9).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+        tween.TweenProperty(label, "modulate:a", 0f, 0.3).SetDelay(0.6);
+        tween.TweenProperty(label, "outline_modulate:a", 0f, 0.3).SetDelay(0.6);
+        tween.Finished += label.QueueFree;
+    }
+
     public void Miss(Vector3 at) => Burst(at + new Vector3(0.2f, 0.55f, 0f), new Color(0.85f, 0.85f, 0.9f), 6, 0.25f);
 
     public void Heal(Vector3 at) => Burst(at + new Vector3(0f, 0.4f, 0f), new Color(0.45f, 0.95f, 0.55f), 12, 0.5f);

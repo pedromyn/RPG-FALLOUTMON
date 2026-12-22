@@ -36,6 +36,7 @@ public partial class CombatDemo : Node3D
         _session.Start();
         pulse.BindArena(pixel);
         synth.AttachTo(pixel);
+        pixel.EventStarted += synth.Play;
     }
 
     T ResolveChild<T>(string childName) where T : Node, new()

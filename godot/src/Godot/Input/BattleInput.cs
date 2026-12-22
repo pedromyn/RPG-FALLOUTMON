@@ -45,7 +45,11 @@ public partial class BattleInput : Node3D, IPulsePort
     public Pos? Cursor => _picker.Hover;
     public Move? Aiming => _aiming;
     public Telegraph? LastTelegraph => _telegraph;
-    public bool Busy => _playback.Busy || _turns.AwaitingEnemyBeat;
+    /// <summary>The arena sets the pace when there is one; the timer queue covers running without it.</summary>
+    bool Playing => _arena?.Playing ?? _playback.Busy;
+    bool _wasPlaying;
+
+    public bool Busy => Playing || _turns.AwaitingEnemyBeat;
     public ArenaGrid Grid => _grid;
     public TacticalCamera Camera => _camera;
 
@@ -118,9 +122,12 @@ public partial class BattleInput : Node3D, IPulsePort
     {
         Remember(snapshot);
         _queued = null;
-        _playback.Begin(snapshot, events);
-        if (_playback.Tick(0f, _camera, _grid) is { } first)
-            _playback.FrameEvent(first, _camera, _grid);
+        if (_arena is null)
+        {
+            _playback.Begin(snapshot, events);
+            if (_playback.Tick(0f, _camera, _grid) is { } first)
+                _playback.FrameEvent(first, _camera, _grid);
+        }
         if (_aiming is not null && !StillLegalAim(snapshot, _aiming))
             _aiming = null;
         _hoverDirty = true;
@@ -131,6 +138,8 @@ public partial class BattleInput : Node3D, IPulsePort
     /// <summary>Bind the orbit camera and pick grid to the arena rig anchors.</summary>
     public void BindArena(ArenaView arena)
     {
+        if (_arena is null)
+            arena.EventStarted += ev => { if (_snapshot is not null) _playback.FrameEvent(ev, _camera, _grid, arena.ScreenPosition); };
         _arena = arena;
         _session ??= SessionBridge.Find(this);
         if (arena.LastSnapshot is { } snap)
@@ -180,7 +189,7 @@ public partial class BattleInput : Node3D, IPulsePort
     /// <summary>HUD End Turn button and the same command the End Turn shortcut queues.</summary>
     public void RequestEndTurn()
     {
-        if (_snapshot is null || _playback.Busy || _snapshot.Winner is not null) return;
+        if (_snapshot is null || Playing || _snapshot.Winner is not null) return;
         if (_snapshot.Order.Count == 0 || _snapshot.Active.Side != Side.Player || _snapshot.Active.Hp <= 0)
             return;
         Queue(EndTurnCommand.Instance);
@@ -247,16 +256,15 @@ public partial class BattleInput : Node3D, IPulsePort
 
     void TickPlayback(float dt)
     {
-        if (!_playback.Busy) return;
-        var started = _playback.Tick(dt, _camera, _grid);
-        if (started is not null)
+        if (_arena is null && _playback.Tick(dt, _camera, _grid) is { } started)
             _playback.FrameEvent(started, _camera, _grid);
-        if (!_playback.Busy)
+        if (_wasPlaying && !Playing)
         {
             _camera.ReleasePunch();
             if (_snapshot is not null) _camera.FocusActive(_snapshot);
             _hoverDirty = true;
         }
+        _wasPlaying = Playing;
     }
 
     void TickHover()
@@ -265,7 +273,7 @@ public partial class BattleInput : Node3D, IPulsePort
 
         var viewport = GetViewport();
         var usedPointer = _mouseMoved || _picker.PointerOnGrid;
-        if (usedPointer && !_orbiting && !_playback.Busy)
+        if (usedPointer && !_orbiting && !Playing)
         {
             var world = GetWorld3D();
             if (_picker.UpdateFromPointer(viewport, _camera.Camera, _grid, world))
@@ -274,7 +282,7 @@ public partial class BattleInput : Node3D, IPulsePort
 
         _mouseMoved = false;
 
-        if (_hoverDirty)
+        if (_hoverDirty && !Playing)
         {
             PublishTelegraph(_snapshot);
             _hoverDirty = false;
@@ -313,7 +321,7 @@ public partial class BattleInput : Node3D, IPulsePort
     {
         _turns.Tick(dt);
         if (_sessionDriving || _session is null) return;
-        if (_playback.Busy) return;
+        if (Playing) return;
 
         var snapshot = _session.State;
         Remember(snapshot);
@@ -540,7 +548,7 @@ public partial class BattleInput : Node3D, IPulsePort
 
     void Queue(CombatCommand command)
     {
-        if (_playback.Busy) return;
+        if (Playing) return;
         _queued = command;
     }
 
@@ -551,14 +559,12 @@ public partial class BattleInput : Node3D, IPulsePort
         _telegraph = CombatQueries.Describe(snapshot, cursor, aiming);
         if (aiming is not null && cursor is { } at && CombatQueries.Targets(snapshot, snapshot.Active, aiming).Any(p => CombatQueries.Same(p, at)))
             _ = CombatQueries.Preview(snapshot, snapshot.Active, aiming, at.X, at.Y);
-        if (_session is not null && !_playback.Busy)
+        if (_session is not null && !Playing)
             SessionBridge.PublishHover(_session, cursor, aiming);
-        else if (_session is not null)
-            SessionBridge.PublishHover(_session, null, null);
     }
 
     bool CanAcceptPlayerCommand(CombatState snapshot) =>
-        !_playback.Busy
+        !Playing
         && snapshot.Winner is null
         && snapshot.Order.Count > 0
         && snapshot.Active.Side == Side.Player

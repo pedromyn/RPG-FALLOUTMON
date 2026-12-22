@@ -23,6 +23,12 @@ public sealed partial class ArenaView : Node3D, IPixelPort
     public Node3D? TargetFocusAnchor => Rig?.TargetFocus;
     public Aabb ArenaWorldBounds => Rig?.WorldBounds ?? ArenaLayout.Bounds();
 
+    /// <summary>True while events are still being shown. Input and the HUD wait for it.</summary>
+    public bool Playing => _playing;
+
+    /// <summary>Raised as each event starts on screen, so sound and camera stay in step.</summary>
+    public event Action<CombatEvent>? EventStarted;
+
     ArenaMaterials? _mats;
     ArenaDiorama? _diorama;
     ArenaUnits? _units;
@@ -35,6 +41,9 @@ public sealed partial class ArenaView : Node3D, IPixelPort
     bool _playing;
     bool _mountQueued;
     AttackEvent? _lastAttack;
+
+    /// <summary>Where a unit is drawn right now, which can trail the snapshot during playback.</summary>
+    public Vector3? ScreenPosition(int id) => _units?.Get(id)?.Root.Position;
 
     public override void _Ready()
     {
@@ -187,6 +196,7 @@ public sealed partial class ArenaView : Node3D, IPixelPort
         _lastAttack = null;
         foreach (var ev in events)
         {
+            EventStarted?.Invoke(ev);
             switch (ev)
             {
                 case StepEvent step:
@@ -279,6 +289,8 @@ public sealed partial class ArenaView : Node3D, IPixelPort
         view.Hp = hit.Hp;
         _units!.Flash(hit.Id);
         _vfx?.Hit(view.Root.Position, hit.Mult);
+        var note = hit.Mult > 1 ? $"{hit.Dmg} STRONG!" : hit.Mult < 1 ? $"{hit.Dmg} weak" : $"{hit.Dmg}";
+        _vfx?.FloatText(view.Root.Position, note, hit.Mult > 1 ? new Color(1f, 0.85f, 0.25f) : hit.Mult < 1 ? new Color(0.78f, 0.82f, 0.90f) : Colors.White);
         Rig?.SetTarget(view.Root.Position);
 
         var knock = view.Root.Position;
@@ -295,6 +307,7 @@ public sealed partial class ArenaView : Node3D, IPixelPort
         await TweenPosition(view.Root, knock, 0.06);
         await TweenPosition(view.Root, home, 0.08);
         view.ClearFlash();
+        await Wait(0.22);
     }
 
     async Task PlayHeal(CombatState snapshot, HealEvent heal)
@@ -303,8 +316,9 @@ public sealed partial class ArenaView : Node3D, IPixelPort
         if (view is null) return;
         view.Hp = heal.Hp;
         _vfx?.Heal(view.Root.Position);
+        _vfx?.FloatText(view.Root.Position, $"+{heal.Amount}", new Color(0.60f, 1f, 0.55f));
         Rig?.SetTarget(view.Root.Position);
-        await Wait(0.18);
+        await Wait(0.35);
         _ = snapshot;
     }
 
@@ -313,10 +327,12 @@ public sealed partial class ArenaView : Node3D, IPixelPort
         var view = _units?.Get(miss.Id);
         if (view is null) return;
         _vfx?.Miss(view.Root.Position);
+        _vfx?.FloatText(view.Root.Position, "Miss", new Color(0.78f, 0.82f, 0.90f));
         var home = ArenaLayout.UnitStand(view.X, view.Y, snapshot.Width, snapshot.Height);
         var sidestep = home + new Vector3(0.16f, 0f, 0.08f);
         await TweenPosition(view.Root, sidestep, 0.06);
         await TweenPosition(view.Root, home, 0.06);
+        await Wait(0.2);
     }
 
     async Task PlayFaint(CombatState snapshot, FaintEvent faint)

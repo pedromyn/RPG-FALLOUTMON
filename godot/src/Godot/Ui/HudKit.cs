@@ -11,6 +11,8 @@ internal static class HudPalette
     public static readonly Color PaperInk = new(0.10f, 0.07f, 0.04f);
     public static readonly Color Amber = new(0.91f, 0.64f, 0.24f);
     public static readonly Color AmberDim = new(0.62f, 0.42f, 0.16f);
+    public static readonly Color AmberSoft = new(0.85f, 0.70f, 0.46f);
+    public static readonly Color Disabled = new(0.55f, 0.50f, 0.42f);
     public static readonly Color Rust = new(0.62f, 0.30f, 0.16f);
     public static readonly Color Olive = new(0.38f, 0.44f, 0.26f);
     public static readonly Color Bone = new(0.93f, 0.88f, 0.74f);
@@ -28,7 +30,7 @@ internal static class HudPalette
         ElementType.Volt => new Color(0.92f, 0.80f, 0.22f),
         ElementType.Stone => new Color(0.66f, 0.64f, 0.58f),
         ElementType.Scrap => new Color(0.58f, 0.66f, 0.72f),
-        _ => AmberDim,
+        _ => AmberSoft,
     };
 }
 
@@ -46,6 +48,8 @@ internal static class HudFonts
 
     static Font Load(string resPath, string[] fallbacks)
     {
+        // Exported builds only have the imported resource, not the .ttf on disk.
+        if (ResourceLoader.Exists(resPath) && GD.Load<Font>(resPath) is { } imported) return imported;
         var global = ProjectSettings.GlobalizePath(resPath);
         if (System.IO.File.Exists(global))
         {
@@ -88,6 +92,17 @@ internal static class HudTextures
 
 internal static class HudChrome
 {
+    /// <summary>Solid riveted plate: readable at any size, unlike a stretched texture.</summary>
+    public static StyleBoxFlat Plate(Color fill, Color border, int width = 2, int padding = 12)
+    {
+        var box = new StyleBoxFlat { BgColor = fill, BorderColor = border, ShadowColor = new Color(0, 0, 0, 0.4f), ShadowSize = 5 };
+        box.SetBorderWidthAll(width);
+        box.SetCornerRadiusAll(8);
+        box.CornerDetail = 1; // cut corners rather than round ones
+        box.SetContentMarginAll(padding);
+        return box;
+    }
+
     public static StyleBox Panel(string texturePath, Color fallback)
     {
         var texture = HudTextures.Load(texturePath);
@@ -183,20 +198,6 @@ internal static class HudChrome
         ContentMarginBottom = 6,
     };
 
-    public static PanelContainer MetalPanel()
-    {
-        var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Stop };
-        panel.AddThemeStyleboxOverride("panel", Panel("res://assets/ui/hud/panel_metal.png", HudPalette.Metal));
-        return panel;
-    }
-
-    public static PanelContainer PaperPanel()
-    {
-        var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Stop };
-        panel.AddThemeStyleboxOverride("panel", Panel("res://assets/ui/hud/panel_paper.png", HudPalette.Paper));
-        return panel;
-    }
-
     public static PanelContainer CharcoalPanel()
     {
         var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Stop };
@@ -208,62 +209,6 @@ internal static class HudChrome
 /// <summary>Read-only mapping from the HUD snapshot and CombatData content. No combat math.</summary>
 internal static class HudRead
 {
-    public const string FightOver = "The fight is over.";
-
-    public static Species? SpeciesOf(int id)
-    {
-        var placed = CombatData.Placed;
-        return id >= 0 && id < placed.Length ? placed[id].Species : null;
-    }
-
-    public static Falloutmon.Core.Side? SideOf(int id)
-    {
-        var placed = CombatData.Placed;
-        return id >= 0 && id < placed.Length ? placed[id].Side : null;
-    }
-
-    public static bool FightEnded(HudSnapshot hud) =>
-        string.Equals(hud.Info, FightOver, StringComparison.Ordinal)
-        || string.Equals(hud.Telegraph.Text, FightOver, StringComparison.Ordinal);
-
-    public static bool LeaderStanding(HudSnapshot hud) => hud.Hp > 0;
-
-    public static Move? AimedMove(HudSnapshot hud)
-    {
-        var species = SpeciesOf(hud.ActiveId);
-        if (species is null) return null;
-        foreach (var move in species.Moves)
-        {
-            if (hud.Telegraph.Text.StartsWith(move.Name, StringComparison.Ordinal))
-                return move;
-        }
-        return null;
-    }
-
-    public static int? InspectedId(HudSnapshot hud)
-    {
-        if (hud.Telegraph.Hits.Count > 0) return hud.Telegraph.Hits[0].UnitId;
-        for (var id = 0; id < CombatData.Placed.Length; id++)
-        {
-            var name = CombatData.Placed[id].Species.Name;
-            if (hud.Telegraph.Text.StartsWith(name + ":", StringComparison.Ordinal) && id != hud.ActiveId)
-                return id;
-        }
-        return null;
-    }
-
-    public static bool TryParseInspectedHp(string text, out int hp, out int maxHp)
-    {
-        hp = 0;
-        maxHp = 0;
-        var colon = text.IndexOf(':');
-        var slash = text.IndexOf('/');
-        var hpMark = text.IndexOf(" HP", StringComparison.Ordinal);
-        if (colon < 0 || slash < colon || hpMark < slash) return false;
-        return int.TryParse(text[(colon + 1)..slash].Trim(), out hp)
-            && int.TryParse(text[(slash + 1)..hpMark].Trim(), out maxHp);
-    }
-
     public static IReadOnlyList<ElementType> WeakTo(ElementType type) =>
         CombatData.Types.Where(t => CombatData.Strong[t].Contains(type)).ToArray();
 

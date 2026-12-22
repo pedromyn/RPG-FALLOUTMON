@@ -45,6 +45,7 @@ public static class ArenaShaders
     public static Shader Fire => Load("res://assets/vfx/shaders/fire.gdshader", FireFallback);
     public static Shader Highlight => Load("res://assets/vfx/shaders/highlight.gdshader", HighlightFallback);
     public static Shader Unit => Load("res://assets/vfx/shaders/unit.gdshader", UnitFallback);
+    public static Shader HpBar => Load("res://assets/vfx/shaders/hp_bar.gdshader", HpBarFallback);
     public static Shader Steam => Load("res://assets/vfx/shaders/steam.gdshader", SteamFallback);
 
     const string TerrainFallback = """
@@ -96,16 +97,32 @@ public static class ArenaShaders
 
     const string FireFallback = """
         shader_type spatial;
-        render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
-        uniform vec4 core_color : source_color = vec4(1.0, 0.92, 0.45, 1.0);
-        uniform vec4 edge_color : source_color = vec4(1.0, 0.32, 0.08, 1.0);
-        varying vec2 v_uv;
-        void vertex() { v_uv = UV; VERTEX.x += sin(TIME * 9.0 + VERTEX.y * 6.0) * 0.04 * VERTEX.y; }
+        render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
+
+        uniform vec4 core_color : source_color = vec4(1.0, 0.86, 0.32, 1.0);
+        uniform vec4 edge_color : source_color = vec4(0.95, 0.24, 0.04, 1.0);
+
+        varying float v_seed;
+
+        void vertex() {
+        	vec3 origin = MODEL_MATRIX[3].xyz;
+        	v_seed = fract(origin.x * 3.7 + origin.z * 5.3) * 6.28;
+        	float up = 1.0 - UV.y;
+        	VERTEX.x += sin(TIME * 7.0 + v_seed + up * 4.0) * 0.10 * up;
+        }
+
         void fragment() {
-            float body = smoothstep(0.0, 0.18, v_uv.x) * smoothstep(1.0, 0.82, v_uv.x);
-            float rise = smoothstep(0.0, 0.12, v_uv.y) * smoothstep(1.0, 0.55, v_uv.y);
-            ALBEDO = mix(edge_color.rgb, core_color.rgb, rise);
-            ALPHA = body * rise;
+        	float up = 1.0 - UV.y;
+        	// A licking tongue: wide at the base, a point at the top, with a height that flickers.
+        	float tall = 0.82 + 0.16 * sin(TIME * 9.0 + v_seed * 3.0);
+        	float h = up / tall;
+        	float wobble = 0.05 * sin(up * 16.0 - TIME * 11.0 + v_seed);
+        	float half_width = 0.46 * sqrt(max(0.0, 1.0 - h)) * smoothstep(-0.15, 0.25, h);
+        	float d = abs(UV.x - 0.5 + wobble) / max(half_width, 0.001);
+        	// Hard steps instead of a soft glow keep the PS2 look and stay visible on bright grass.
+        	if (d > 1.0 || h > 1.0) discard;
+        	ALBEDO = mix(core_color.rgb, edge_color.rgb, smoothstep(0.35, 0.75, max(d, h)));
+        	ALPHA = 0.94;
         }
         """;
 
@@ -113,6 +130,7 @@ public static class ArenaShaders
         shader_type spatial;
         render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
         uniform vec4 tint : source_color = vec4(0.25, 0.55, 1.0, 0.42);
+        uniform float fill = 0.22;
         uniform float pulse_speed = 2.4;
         uniform float rim = 0.85;
         varying vec2 v_uv;
@@ -121,7 +139,7 @@ public static class ArenaShaders
             vec2 p = abs(v_uv - 0.5) * 2.0;
             float border = smoothstep(rim, 1.0, max(p.x, p.y));
             ALBEDO = tint.rgb;
-            ALPHA = mix(0.22, 0.92, border) * tint.a;
+            ALPHA = mix(fill, 0.92, border) * tint.a;
         }
         """;
 
@@ -145,6 +163,23 @@ public static class ArenaShaders
             ROUGHNESS = roughness;
             METALLIC = metallic;
             EMISSION = emission_color.rgb * emission_energy + vec3(hit_flash);
+        }
+        """;
+
+    const string HpBarFallback = """
+        shader_type spatial;
+        // Billboarded health bar, always readable over scenery.
+        render_mode unshaded, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+        uniform vec4 fill_color : source_color = vec4(0.42, 0.88, 0.36, 1.0);
+        uniform float fill : hint_range(0.0, 1.0) = 1.0;
+        void vertex() {
+        	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+        }
+        void fragment() {
+        	bool frame = UV.x < 0.03 || UV.x > 0.97 || UV.y < 0.2 || UV.y > 0.8;
+        	float along = (UV.x - 0.03) / 0.94;
+        	vec3 inside = along <= fill ? fill_color.rgb : vec3(0.20, 0.17, 0.15);
+        	ALBEDO = frame ? vec3(0.05, 0.04, 0.035) : inside;
         }
         """;
 
