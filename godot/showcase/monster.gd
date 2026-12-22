@@ -31,10 +31,6 @@ func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 func _materials() -> Dictionary:
 	var steel := Color(0.50, 0.50, 0.68)
 	match species:
-		"kilnip": return {
-			"clay": _c("dd8a5c", Color(0.66, 0.44, 0.50), {"rim": 0.35}, 1.9), "glaze": _c("8fd6b8", Color(0.42, 0.56, 0.72), {"gloss": 0.9, "rim": 0.5}),
-			"brick": _c("8c4632", Color(0.62, 0.42, 0.50), {}, 1.2), "gold": _c("ffd25a", Color(0.80, 0.56, 0.40), {"gloss": 0.8}, 0.0), "claws": _c("fbeed2", Color(0.62, 0.55, 0.72), {}, 1.0),
-			"flame": Looks.shader("flame.gdshader"), "fire": Looks.shader("flame.gdshader", {"inside": true})}
 		"bottlenewt":
 			var coral := _c("ff7b6b", Color(0.72, 0.44, 0.62), {}, 1.3)
 			var bone := _c("fff6e2", Color(0.72, 0.66, 0.78), {"gloss": 0.5}, 0.9)
@@ -94,23 +90,17 @@ func _materials() -> Dictionary:
 				"fur": _c("424a68", Color(0.48, 0.46, 0.70), {"gloss": 0.35}, 1.9), "hull": _c("d8433c", Color(0.58, 0.38, 0.54), {"rim": 0.0}, 0.0), "stripe": _c("fff2dc", Color(0.68, 0.62, 0.78), {"rim": 0.0}, 0.0), "mask": _c("fbead4", Color(0.70, 0.62, 0.76), {"rim": 0.0}, 0.0), "nose": _c("241e30", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "smile": _c("2e2436", Color(0.6, 0.5, 0.7), {"rim": 0.0}, 0.0), "tusk": _c("fffaf0", Color(0.72, 0.68, 0.82), {}, 0.9), "whisker": _c("2e2436", Color(0.6, 0.5, 0.6), {}, 0.0), "whistle": brass,
 				"door": brass, "coal": hot, "wheel": _c("d8433c", Color(0.58, 0.38, 0.54), {"gloss": 0.5}, 1.2), "paddle": _c("f3dcb0", Color(0.66, 0.54, 0.64), {}, 1.2), "cover": brass, "axle": _c("3a3a4c", Color(0.54, 0.50, 0.70), {}, 1.0), "stud": _c("ffe08a", Color(0.76, 0.58, 0.50), {"gloss": 0.9}, 0.7),
 				"funnel": _c("d8433c", Color(0.58, 0.38, 0.54), {"gloss": 0.7, "rim": 0.4}, 1.6), "band": _c("fff2dc", Color(0.68, 0.62, 0.78), {"rim": 0.0}, 0.0), "top": _c("2c2a3a", Color(0.56, 0.50, 0.70), {"gloss": 0.5}, 1.3), "foot": brass, "glow": hot, "smoke_0": puff, "smoke_1": puff, "smoke_2": puff, "smoke_3": puff}
-		"kilnip_hound", "kilnip_porcelain", "kilnip_pup", "kilnip_hunter", "kilnip_potter":     # design ideas for Kilnip
-			var china := species == "kilnip_porcelain"
-			var ember := Looks.shader("glow.gdshader", {"tint": Color("ff4a1a" if species == "kilnip_hunter" else "ff7a1f")})
+		"kilnip", "delfang":
+			var china := species == "delfang"
+			var ember := Looks.shader("glow.gdshader", {"tint": Color("ff7a1f")})
 			glowing = [ember]
-			var blaze := Looks.shader("blaze.gdshader")
-			if china: blaze = Looks.shader("blaze.gdshader", {"deep": Color("2f5cff"), "mid": Color("4fc4ff"), "hot": Color("e6ffff")})
-			if species == "kilnip_hunter": blaze = Looks.shader("blaze.gdshader", {"deep": Color("8a0f2a"), "mid": Color("f0331c"), "hot": Color("ffb03a")})
+			var blaze := Looks.shader("blaze.gdshader", {"deep": Color("2f5cff"), "mid": Color("4fc4ff"), "hot": Color("e6ffff")}) if china else Looks.shader("blaze.gdshader")
 			var coal := _c("f6f3ee", Color(0.62, 0.66, 0.88), {"gloss": 0.9, "rim": 0.4}, 1.9) if china else _c("2c2430", Color(0.50, 0.38, 0.58), {"gloss": 0.35, "rim": 0.5}, 2.0)
-			var clay := _c("e08a54", Color(0.62, 0.42, 0.58), {"gloss": 0.3}, 1.6)
 			var gold := _c("ffc94a", Color(0.78, 0.56, 0.44), {"gloss": 0.9, "rim": 0.0}, 0.0)
-			var glaze := _c("1f8a8c", Color(0.42, 0.46, 0.70), {"gloss": 1.0, "rim": 0.45}, 1.4)
 			var ink := _c("2448b8" if china else "8a3a2c", Color(0.58, 0.40, 0.56), {"rim": 0.0}, 0.0)
-			var leather := _c("9a5a38", Color(0.58, 0.42, 0.56), {"gloss": 0.2}, 1.5)
-			var cream := _c("fff0d4", Color(0.72, 0.60, 0.72), {}, 1.2)
-			return {"coal": coal, "ember": gold if china else ember, "ember_b": ember, "blaze": blaze, "blaze_b": blaze, "blaze_c": blaze, "blaze_h": blaze, "clay": clay, "clay_b": _c("e9b48a", Color(0.66, 0.50, 0.62), {"rim": 0.0}, 0.0), "pot": clay, "pot_b": glaze, "pot_c": ink, "glaze": glaze, "gold": gold, "cream": cream, "cream_b": _c("f3d9b4", Color(0.68, 0.56, 0.66), {"rim": 0.0}, 0.0),
-				"pattern": _c("ffc94a", Color(0.78, 0.56, 0.44), {"rim": 0.0}, 0.0) if china else ink, "pattern_b": ink, "pattern_c": ink, "pattern_d": ink, "apron": leather, "apron_b": leather, "apron_c": leather, "apron_d": _c("7f4629", Color(0.58, 0.42, 0.56), {}, 1.1), "claw": gold if china else _c("ffb45a", Color(0.70, 0.46, 0.52), {"gloss": 0.6}, 0.8), "nose": _c("120c14", Color(0.5, 0.4, 0.6), {"gloss": 0.9}, 0.0),
-				"horn": gold if china else _c("f0d2a0", Color(0.68, 0.54, 0.66), {"gloss": 0.3}, 1.3), "horn_b": _c("f0d2a0", Color(0.68, 0.54, 0.66), {"gloss": 0.3}, 0.9), "shard": _c("2a4fc0", Color(0.44, 0.42, 0.72), {"gloss": 1.0}, 1.1) if china else _c("fff3dc", Color(0.70, 0.60, 0.74), {"gloss": 0.7}, 1.1)}
+			return {"coal": coal, "ember": ember, "gold": gold, "blaze": blaze, "blaze_b": blaze, "blaze_c": blaze, "blaze_h": blaze, "pot": _c("e08a54", Color(0.62, 0.42, 0.58), {"gloss": 0.3}, 1.6), "pot_b": _c("1f8a8c", Color(0.42, 0.46, 0.70), {"gloss": 1.0, "rim": 0.45}, 1.4), "pot_c": ink,
+				"cream": _c("fff0d4", Color(0.72, 0.60, 0.72), {}, 1.2), "cream_b": _c("f3d9b4", Color(0.68, 0.56, 0.66), {"rim": 0.0}, 0.0), "pattern": gold, "pattern_c": ink, "pattern_d": ink, "claw": gold if china else _c("ffb45a", Color(0.70, 0.46, 0.52), {"gloss": 0.6}, 0.8),
+				"nose": _c("120c14", Color(0.5, 0.4, 0.6), {"gloss": 0.9}, 0.0), "horn": gold, "shard": _c("2a4fc0", Color(0.44, 0.42, 0.72), {"gloss": 1.0}, 1.1)}
 		"candelhart":
 			var lit := Looks.shader("glow.gdshader", {"tint": Color("ffd86a")})
 			glowing = [lit]
@@ -200,7 +190,7 @@ func _materials() -> Dictionary:
 			"tin": _c("c3c7c6", steel, {"gloss": 0.6}, 1.6), "lid": _c("d2d6d4", steel, {"gloss": 0.4}, 1.6), "label": _c("ffffff", Color(0.62, 0.48, 0.62), {"tex": load(DIR + "tinhorn_label.png"), "rim": 0.0}, 0.0), "bolt": _c("d8a640", Color(0.6, 0.46, 0.5), {"gloss": 0.9}, 1.0)}
 
 func _ready() -> void:
-	kind = species.get_slice("_", 0)       # lamperon_ruined moves like lamperon, kilnip_ram like kilnip
+	kind = species.get_slice("_", 0)       # lamperon_ruined moves like lamperon
 	var body: Node3D = load(DIR + species + ".glb").instantiate()
 	add_child(body)
 	bones = body.find_children("*", "Skeleton3D", true, false)[0]
@@ -216,7 +206,7 @@ func _ready() -> void:
 			m.set_surface_override_material(s, looks[part])
 			if part in ["water", "falls"] and species == "basinback": wet.append([m, s, looks[part]])
 	flow(false)
-	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 0.32, 0.55), 1.6], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.46, 0.50), 0.45],
+	var lamps := {"kilnip": [Color("ff9440"), Vector3(0, 1.45, 0.30), 1.6], "delfang": [Color("5fc0ff"), Vector3(0, 1.10, -0.45), 1.8], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.46, 0.50), 0.45],
 		"lamperon_ruined": [Color("ff4030"), Vector3(0, 1.93, 0.55), 0.9], "sodger_ruined": [Color("58f0e0"), Vector3(0, 0.80, 0.55), 0.6], "cobblekit_ruined": [Color("b070ff"), Vector3(0.30, 1.0, 0.25), 0.7]}
 	if lamps.has(species):
 		light = OmniLight3D.new()
