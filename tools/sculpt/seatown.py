@@ -5,6 +5,7 @@ Usage: python tools/sculpt/seatown.py [name ...]      (names of whole things; al
 """
 import sys
 from village import *
+from sculpt import thin
 from seaside import tape, ring, rope, tilt, sx, FAR
 
 def rnd(i): n = np.sin(i * 12.99 + 4.1) * 43758.5; return n - np.floor(n)
@@ -152,7 +153,7 @@ THINGS = {
 def make_one(job):
     name, part = job; (lo, hi), h, fs = THINGS[name]
     if part in ("_ink", "_tile", "_rail", "_glass", "_band", "_stain"): h = min(h, .036)
-    return name + part, mesh(fs[part], lo, hi, h)
+    return name + part, thin(fs[part], mesh(fs[part], lo, hi, h), .40)
 if __name__ == "__main__":
     import multiprocessing as mp, time
     only = sys.argv[1:]; jobs = [(n, k) for n in THINGS if not only or n in only for k in THINGS[n][2]]; t = time.time()

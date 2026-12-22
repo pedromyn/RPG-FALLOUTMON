@@ -28,7 +28,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
 | `boitawake`, `umisento`, `shenmira` (`.glb` and `_face.png`) | Made for this project by `tools/sculpt/myths.py`, after old folk tales | Project |
-| `seatown.glb` (the drowned seaside town) | Made for this project by `tools/sculpt/seatown.py` | Project |
+| `seatown.glb`, `seatown_more.glb` (the drowned seaside town) | Made for this project by `tools/sculpt/seatown.py` and `seatown_more.py` | Project |
 | `AnimationLibrary_Godot_Standard.*` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) by Quaternius | CC0 |
 
 The sculpting scripts need Python with `numpy` and `pillow`; the village the villagers, the seaside monsters and the ruined monsters also need `fast-simplification`.
