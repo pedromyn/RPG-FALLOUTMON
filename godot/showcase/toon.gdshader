@@ -14,6 +14,9 @@ uniform vec2 uv_scale = vec2(1.0);
 uniform vec2 uv_offset = vec2(0.0);
 uniform float moss = 0.0;
 uniform float flash = 0.0;       // turns the figure white when it is hit
+#ifdef FADE
+uniform float fade = 0.0;        // dissolves something big that stands before the camera
+#endif
 uniform float cloth = 0.0;       // sway of hanging cloth; UV.y is how far it hangs
 varying vec3 world;
 varying vec3 world_n;
@@ -27,6 +30,9 @@ void vertex() {
 	world_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 void fragment() {
+#ifdef FADE
+	if (fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) < fade) { discard; }
+#endif
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	vec4 c = texture(tex, UV * uv_scale + uv_offset) * tint;
 	if (cut > 0.0) { ALPHA = c.a; ALPHA_SCISSOR_THRESHOLD = cut; }

@@ -13,7 +13,7 @@ const KINDS := {
 	"brollibat": {"name": "Brollibat", "type": "Tide", "hp": 100.0, "speed": 3.6, "radius": 0.40, "near": 2.6, "far": 5.5, "rest": 1.6, "lv": 2},
 	"cobblekit": {"name": "Cobblekit", "type": "Stone", "hp": 120.0, "speed": 3.3, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.3, "lv": 2},
 	"lamperon": {"name": "Lamperon", "type": "Volt", "hp": 230.0, "speed": 3.0, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "lv": 3, "weak": 0.28, "grip": 0.55},
-	"basinback": {"name": "Basinback", "type": "Stone", "hp": 640.0, "speed": 1.7, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.7, "lv": 4, "weak": 0.30, "grip": 0.45}}
+	"basinback": {"name": "Basinback", "type": "Stone", "hp": 760.0, "speed": 1.7, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "weak": 0.30, "grip": 0.45}}
 const FLYERS := ["filamoth", "brollibat"]
 const LEASH := 13.0
 

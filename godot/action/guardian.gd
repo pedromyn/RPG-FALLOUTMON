@@ -4,11 +4,31 @@ extends "res://action/wild.gd"
 const BIG := 2.6
 var friend := false          # calm again, and staying
 var filling := 0.0           # 0..1 while your monster gives it water
-var warned := false
+var stomps := 0              # in a row
+var fade := 0.0              # see-through while it stands between you and the camera
+var veils: Array = []
 
 func _ready() -> void:
 	super()
 	body.scale = Vector3.ONE * BIG
+	var seen := {}
+	for m in body.skins:
+		for one in [m, m.next_pass]:
+			if one == null: continue
+			var from: Shader = one.shader
+			if not seen.has(from):
+				seen[from] = Shader.new()
+				seen[from].code = from.code.replace("shader_type spatial;", "shader_type spatial;\n#define FADE")
+			one.shader = seen[from]
+			veils.append(one)
+
+func veil(eye: Vector3, at: Vector3, dt: float) -> void:
+	var c := position + Vector3(0, 1.6, 0)
+	var line := at - eye
+	var t := clampf((c - eye).dot(line) / line.length_squared(), 0.0, 1.0)
+	var hidden := visible and t < 0.96 and (eye + line * t).distance_to(c) < 2.5
+	fade = move_toward(fade, 0.55 if hidden else 0.0, dt * 4.0)
+	for m in veils: m.set_shader_parameter("fade", fade)
 
 func alive() -> bool: return super() and not friend
 func height() -> float: return 4.3
@@ -62,7 +82,8 @@ func _wind_up(far: float) -> void:
 	count = 0
 	marks.clear()
 	aim = game.hero.position
-	move = "stomp" if far < 3.9 else ["roll", "rocks"].pick_random()
+	move = "stomp" if far < 3.9 and stomps < 2 else ["roll", "rocks"].pick_random()      # not only stomps for those who stay close
+	stomps = stomps + 1 if move == "stomp" else 0
 	match move:
 		"stomp": marks = [game.fx.warn(position, 3.5, 1.0)]
 		"roll": marks = [game.fx.warn(position, 1.45, 1.1, (aim - position).normalized() * 12.0)]
@@ -88,12 +109,12 @@ func _acting(dt: float) -> bool:
 				for i in 5: game.fx.puff(position + Basis(Vector3.UP, i * TAU / 5.0) * Vector3(0, 0, 2.6), Color("d9c79a"), 0.3, 3)
 				game.sound("attack_stone", -2.0, 0.7)
 				game.shake(0.25)
-				_hit_circle(position, 3.5, 24.0)
+				_hit_circle(position, 3.5, 34.0)
 			if timer > 0.5: _done(true)
 		"roll":
 			velocity = forward() * 9.5
 			if count == 0 and far_to(hero) < radius + 0.5:
-				if hero.hurt(24.0, forward() * 6.0): count = 1
+				if hero.hurt(30.0, forward() * 6.0): count = 1
 			if fmod(timer, 0.10) < dt: game.fx.puff(position, Color("d9c79a"), 0.26, 3)
 			if touched and timer > 0.12:
 				velocity = -forward() * 2.0
@@ -117,7 +138,7 @@ func _acting(dt: float) -> bool:
 					game.fx.ring(p + Vector3(0, 0.1, 0), Color("e2d8c4"), 1.7)
 					game.fx.burst(p + Vector3(0, 0.4, 0), Color("cdbfa4"), 12)
 					game.sound("attack_stone", -6.0, randf_range(0.9, 1.1))
-					_hit_circle(p, 1.5, 17.0))
+					_hit_circle(p, 1.5, 22.0))
 			if timer > many * 0.45 + 0.8: _done(true)
 	return true
 

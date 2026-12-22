@@ -124,7 +124,6 @@ func _speech() -> void:
 	draw_rect(tag.grow(3), INK)
 	draw_rect(tag, Color("7a3b63"))
 	say(tag.position + Vector2(52, 25), game.speech.who, 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-	if game.more_to_say(): say(r.end + Vector2(-16, 10), "F  go on", 19, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in lines.size(): draw_string(font, r.position + Vector2(28, 40 + i * 30), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, INK)
 
 func _monsters() -> void:

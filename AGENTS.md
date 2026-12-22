@@ -25,7 +25,7 @@ The agent building the demo works on `action-prototype` and is changing most fil
 
 | Area | Can you take it? |
 |---|---|
-| `godot/action/`, `godot/showcase/`, `tools/sculpt/` | **No**, unless the owner gives you that specific task. The village, first quest, new monsters, levels and saving are being built there now |
+| `godot/action/`, `godot/showcase/`, `tools/sculpt/` | **No**, unless the owner gives you that specific task. The village and the first quest were built there and are waiting for the owner |
 | `docs/design.md`, `AGENTS.md`, `CLAUDE.md`, `README.md` | Only to correct something your own change made untrue |
 | `godot/assets/audio/`: new sounds and music | Yes. Add new files; wiring them into the demo touches `godot/action/`, so say in your summary what should play when |
 | Written content: quest ideas, dialogue, monster concepts | Yes, as new files in `docs/ideas/`. Mark them as proposals |
@@ -52,7 +52,10 @@ The demo:
 - `godot --path godot res://action/action.tscn` plays the demo. In the editor, open `action/action.tscn` and press F6. **F5 starts the parked grid fight instead.**
 - `godot --headless --path godot res://action/action.tscn --quit-after 120` is a quick check that the scripts load and run. Look for `SCRIPT ERROR` or `Parse Error`. Repeated `Parameter "m" is null` errors are normal without a screen.
 
-The demo has no automated tests in the repository yet. Do not claim a gameplay change is tested because the check above passes: play it, or say that you did not.
+- `godot --headless --path godot --script action/check/play.gd -- ending=calmed` plays the whole game with a scripted player. The endings are `calmed`, `caught` and `beaten`. `from=gate` skips to the village and takes seconds; from the start it can take over a minute. Look for `WON`.
+- `godot --headless --path godot --script action/check/save.gd` saves and loads a game for each ending.
+
+These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
 
 The parked fights:
 
@@ -66,6 +69,8 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - `game.gd` owns the world and runs everything from one `step(dt)`: input, hero, partner, wild monsters, shots, camera. It also holds the duel, chests, camps and winning or losing.
 - Input becomes an `intent` dictionary once per step. The hero reads the intent, never the keyboard. To play from a script, set `game.bot` to a function that takes the game and returns an intent, set `game.started` to true, turn off its own loop with `set_process(false)`, and call `step(dt)`.
 - `dex.gd` is the content the player reads about: type chart, monsters, specials, weapons, outfits. Wild monsters' health, speed and range are in `KINDS` in `wild.gd`.
+- `quest.gd` holds the village's quest, what everyone says and the goal shown on screen. `guardian.gd` is the quest's monster, a wild monster with its own attacks. `village.gd` places the village, its people and the gate.
+- Saving is at the bottom of `game.gd` (`save`, `_load`). Anything new that must last goes into both, and into `check/save.gd`. Nothing is saved while `bot` is set.
 - `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
 - `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing.
 - `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.

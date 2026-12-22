@@ -4,7 +4,7 @@ A real-time action RPG about catching creatures, set in a world grown over old r
 
 The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-Last updated 22 December 2026, at commit `c81dec4` of `action-prototype`.
+Last updated 22 December 2026, together with the first village on `action-prototype`.
 
 Every feature below is in one of four states. Do not treat one as another:
 
@@ -25,13 +25,13 @@ The grid versions are still in the repository and still pass their tests. They a
 
 Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
-**Goal of the demo.** Cross the ruins and light the beacon at the north end of the plaza. It only lights when nothing is chasing you, so running past everything does not win.
+**Goal of the demo.** Cross the ruins, earn your way into the village, help with its spring, then light the beacon in the village square. The beacon's wheel needs the spring's water, and it only lights when nothing is chasing you.
 
 **Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack at once, and attacks that hit an area are marked on the ground first.
 
 **Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet, tall grass hides you while you sneak, and monsters give up if you get far enough away. Hitting one that has not seen you does 2.5 times the damage.
 
-**Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind, up to all five in the demo, and switch at any time. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
+**Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. A few kinds are harder: Lamperon and the guardian must be weaker first, and the ring fills more slowly. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
 
 **Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
 
@@ -42,6 +42,12 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Sodger | Bloom | A badger with a lawn on its back | Turf wall: blocks the next hit on you |
 | Tinhorn | Scrap | A beetle in a tin can | Full charge: rams, with a long stun |
 | Filamoth | Volt | A moth whose body is a light bulb | Chain spark: strikes up to four enemies |
+| Brollibat | Tide | A bat with umbrella wings | Updraft: a gust that throws back everything near |
+| Cobblekit | Stone | A mossy statue kitten | Statue drop: lands on an enemy, with a long stun |
+| Lamperon (rare) | Volt | A heron that is a street lamp | Floodlight: a beam that hits everything in line |
+| Basinback (the guardian) | Stone | A tortoise carrying a fountain | High fountain: heals and shields you |
+
+**Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
 
 **Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type.
 
@@ -56,33 +62,32 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Gear.** Three weapons: Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach). Two outfits: Field coat (quiet) and Road plates (a third less damage, louder, rolling costs more). The bag screen changes monster, weapon and outfit.
 
-**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), and the plaza. Two camps restore you and bring back monsters you knocked out. If you fall, you wake at the last camp you rested at and keep everything.
+**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), the plaza, and the village behind it with the spring court at its far end. Two camps and the inn restore you and bring back monsters you knocked out. If you fall, you wake where you last rested and keep everything.
 
-**Rook.** A rival trainer in the plaza with an axe and his own Bottlenewt, Fizz. In the code today his duel is optional and winning it gives you the Sign axe.
+**Rook.** The rival stands before a fence in the village gate, with his Bottlenewt, Fizz. You have to duel him. Losing is not a defeat: he helps you up and lets you in either way. Winning, then or in a rematch, gives you the Sign axe.
 
-## Next (Decided, not in the game yet)
+**The village.** Olla runs the inn, where a night heals you. Tamsin keeps the monsters you do not carry, and swaps them. Wenna gives the first quest. There is no money and no shop.
 
-The owner settled these on 22 December. They are being built on `action-prototype`; check the code before assuming any of it is still missing.
+**The troubled guardian.** Basinback lies on the spring and is upset because its own basin ran dry. The three ways to end it:
 
-| Area | Decision |
-|---|---|
-| Hero | A wandering swordsman: dark hair, yellow top, long dramatic purple cape, sharp armour, few but bold details. He has no name yet, and people call him "stranger" |
-| Rook | The silver-haired rival, wild and battle-worn: torn red scarf, bandaged arms, mismatched armour, a scar |
-| Rook's duel | He guards the way into the village and you must duel him. Win or lose, he lets you through. Winning earns his weapon and his respect |
-| First village | Small patched houses under the arches of a huge old building, with gardens, laundry and lanterns. Warm and safe |
-| Village services | An inn to rest at, and a keeper who looks after spare monsters. The team you carry stays at five. No money and no shop yet |
-| First quest | A fountain tortoise (Stone) blocks the village's spring. Its own water ran dry, which is why it is upset. You can beat it, catch it, or find out what is wrong and calm it |
-| New wild monsters | An umbrella bat (Tide), a mossy statue kitten (Stone), and a tall street-lamp heron (Volt) that is rarer and harder to catch |
-| Growth | Monsters that fight beside you level up, and their specials improve. The hero does not level |
+| Ending | How | What you get |
+|---|---|---|
+| Calmed | Sneak up, look closer, and have a Tide monster fill its basin | A fourth flask. It stays beside the spring as a friend |
+| Caught | Weaken it in a fight, then catch it | Basinback itself |
+| Beaten | Knock it out | A charm that makes heavy swings 25% stronger |
 
-The game will also save progress. That was the building agent's proposal, and the owner has not objected.
+Wenna, Rook and the others speak about what you did.
+
+**Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
 
 ## Waiting for approval
 
-These are in the repository but the owner has not said yes to them. Do not build on their details.
+These are in the code on `action-prototype`, but the owner has only seen pictures and has not said yes. The copy the owner plays does not have them yet. Do not build on their details.
 
-- The redesigned hero and Rook models.
-- The four new monster models: Brollibat (umbrella bat), Cobblekit (statue kitten), Lamperon (street-lamp heron) and Basinback (fountain tortoise). An agent made up these four names, and the owner has not commented on them.
+- The redesigned hero (a wandering swordsman with a long purple cape; no name yet, people say "stranger") and Rook (silver hair, torn red scarf, battle-worn).
+- The four new monsters and their names: Brollibat, Cobblekit, Lamperon and Basinback.
+- The village under the arches, and its people: Olla, Tamsin and Wenna.
+- The quest's rewards, the level numbers and all dialogue. The building agent chose these; the owner chose the three endings and that monsters grow.
 
 ## Look
 
@@ -121,7 +126,7 @@ Still wanted from it: encounters you can see and avoid, and a desktop game for k
 ## Build order
 
 1. **Real-time demo.** Built.
-2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. In progress.
+2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, waiting for the owner's yes to the designs.
 3. **What comes after.** Open. Settle it with the owner once they have played the village.
 
 ## Open questions
@@ -133,7 +138,7 @@ Still wanted from it: encounters you can see and avoid, and a desktop game for k
 
 ## Risks
 
-- **Scope.** The owner asked for smaller. Prefer finishing the village over adding systems.
+- **Scope.** The owner asked for smaller. Prefer polishing what is there over adding systems.
 - **Characters.** Faces and bodies come from free VRoid samples dressed by script, so other games can use the same base. A unique hero needs VRoid Studio or an artist.
 - **Balance.** The fights were tuned so that careless button mashing barely survives, dodging wins comfortably, and careful sneaking goes unseen. Keep that when changing numbers.
 

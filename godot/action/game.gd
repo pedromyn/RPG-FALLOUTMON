@@ -367,6 +367,7 @@ func open_bag(on: bool, with_keeper := false) -> void:
 	if on and (not started or over or paused): return
 	looking = on
 	keeper = on and with_keeper
+	if keeper: hero.facing += 2.2          # so that Tamsin stands beside you, not before you
 	if not on: save()
 	bag.queue_redraw()                # it draws nothing once closed, so wipe the last picture
 	locked = null if on else locked
@@ -687,12 +688,13 @@ func _follow(dt: float) -> void:
 	wide = move_toward(wide, 1.0 if in_fight() else 0.0, dt * 1.4)
 	var w := smoothstep(0.0, 1.0, wide)
 	var tilt := pitch + 0.16 * w
-	var far := zoom + 1.3 * w
+	var far := zoom + (3.4 if guardian.fighting() else 1.3) * w
 	low = move_toward(low, 1.05 if hero.crouched else 1.40, dt * 1.6)
 	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.4, 1.0, w), 0, 0)
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
 	var p := at + back * far
 	p.y = maxf(p.y, 0.35)
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)
+	guardian.veil(p, hero.position + Vector3(0, 1.0, 0), dt)
 	cam.position = p + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.35
 	cam.look_at(at)

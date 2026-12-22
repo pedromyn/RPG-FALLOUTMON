@@ -5,6 +5,9 @@ uniform float width = 1.6;       // pixels at 1080p
 uniform float cloth = 0.0;
 uniform sampler2D tex : source_color, hint_default_white;
 uniform float cut = 0.0;
+#ifdef FADE
+uniform float fade = 0.0;
+#endif
 void vertex() {
 	float d = cloth > 0.0 ? UV.y : 0.0;
 	VERTEX.z += cloth * d * d * (0.5 + 0.5 * sin(TIME * 2.2 - d * 5.0 + UV.x * 9.0));
@@ -16,6 +19,9 @@ void vertex() {
 	POSITION = clip;
 }
 void fragment() {
+#ifdef FADE
+	if (fade > 0.0) { discard; }
+#endif
 	if (cut > 0.0) { ALPHA = texture(tex, UV).a; ALPHA_SCISSOR_THRESHOLD = cut; }
 	ALBEDO = ink.rgb;
 }
