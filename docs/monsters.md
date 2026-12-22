@@ -30,6 +30,23 @@ Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and plac
 
 Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are proposals from Claude. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
 
+## Proposed: two for each region, and two ideas from the owner
+
+**Waiting for the owner's yes.** Models and movement only, on the branch `region-monsters`; none of them is in the game. Names, types and attacks are Claude's proposals. The first eight come from folklore, made by `tools/sculpt/regions.py`.
+
+| Monster | From | Region | Type | Idea | Attack in the wild |
+| --- | --- | --- | --- | --- | --- |
+| Penghewn | Penghou, China | First village | Bloom | The spirit of a camphor tree that was cut down, so it became a carpenter. It has no tail and ties on a saw instead | Hammers the ground: a line of roots comes up towards you |
+| Cucalma | Cuca, Brazil | First village | Volt | She sleeps one night in seven years, so she took the night shift with the children | Swings the moon lamp in a half circle, then throws hot coffee that leaves a puddle |
+| Curumico | Curupira, Brazil | Road to the seaside | Ember | A trail guide with his boots on backwards, his map upside down and a signpost that contradicts itself | Points one way and dashes the other, leaving burning footprints |
+| Dorotaro | Dorotabo, Japan | Road to the seaside | Stone | He got his rice field back and talks of nothing else | Spins his carrying pole, the baskets hit all around him; the mud he throws slows you |
+| Botolero | Boto, Brazil | Seaside town | Tide | A crooner whose hat floats on his blowhole's jet | Sings rings of sound that travel outward; roll through them |
+| Amabrella | Amabie, Japan | Seaside town | Volt | A weather forecaster who is always right and never believed | Predicts where lightning falls, marked circles light up in order, and it does |
+| Mulanterna | Mula sem cabeca, Brazil | Railway town | Ember | Runs the lost property office and found everything but her own head | Gallops in a line with fire behind her, then swings the suitcase |
+| Semafang | Bifang, China | Railway town | Scrap | A one-legged crane, blamed for every fire, now a signalman with a fire bucket | One wing up: a fast peck in a line. Both wings down: sand in a fan |
+| Smilastic | Owner's idea | Open | Open | A yellow blob with a smiley face | Stretches its arm and punches from far away |
+| Cubanana | Owner's idea | Open | Open | A white cube with a "-" face and a banana in its hand | Throws the banana at you. The banana has its own bone, so the game can hide it when it leaves the hand |
+
 ## Ruined kinds
 
 Ruined Sodger, Cobblekit and Lamperon (`sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined`) can be caught and have another type than the healthy ones. Where they come from is still an open question for the owner, so they are not placed yet.
