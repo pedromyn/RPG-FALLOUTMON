@@ -11,6 +11,15 @@ var bones: Skeleton3D
 var face: ShaderMaterial
 var light: OmniLight3D
 var glowing: Array[ShaderMaterial] = []
+var skins: Array[ShaderMaterial] = []
+
+# set by whoever drives the monster; all zero in the look test
+var walk := 0.0      # 0 standing, 1 walking, more for running
+var wind := 0.0      # 0 relaxed, 1 fully wound up for an attack
+var strike := 0.0    # 1 at the moment of the attack, falling to 0
+var asleep := false
+var dizzy := false
+var steps := 0.0
 
 func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 	var p := {"tint": Color(tint), "shade": shade, "rim": 0.3}
@@ -52,6 +61,8 @@ func _ready() -> void:
 	var looks := _materials()
 	looks["face"] = face
 	if looks.has("water"): looks["glass"].render_priority = 1  # the bottle is drawn over its water
+	for k in looks:
+		if looks[k].shader.resource_path.ends_with("toon.gdshader"): skins.append(looks[k])
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		for s in m.mesh.get_surface_count(): m.set_surface_override_material(s, looks[m.mesh.surface_get_material(s).resource_name])
 	if species in ["kilnip", "filamoth"]:
@@ -72,8 +83,12 @@ func _pair(n: String, r: Vector3) -> void:
 	_bone(n + "_l", r)
 	_bone(n + "_r", Vector3(r.x, -r.y, -r.z))
 
+func flash(amount: float) -> void:
+	for s in skins: s.set_shader_parameter("flash", amount)
+
 func animate(dt: float) -> void:
-	clock += dt
+	clock += dt * (0.5 if asleep else 1.0)
+	steps += dt * (6.0 + 4.0 * walk)
 	hop = maxf(hop - dt, 0.0)
 	var t := clock
 	var b := sin(t * 2.6)
@@ -121,14 +136,22 @@ func animate(dt: float) -> void:
 			_bone("tail_1", Vector3(0, 0.35 * sin(t * 3.2), 0))
 			_bone("tail_2", Vector3(0, 0.30 * sin(t * 3.2 - 0.8), 0))
 			_pair("ear", Vector3(0, 0, 0.06 * sin(t * 5.0)))
+	# walking, winding up and striking are laid over the idle
+	var stride := sin(steps) * minf(walk, 1.0)
+	h += absf(stride) * 0.05
+	sway += stride * 0.09
+	q += -0.12 * wind + 0.16 * strike
+	arms += 1.5 * wind - 0.5 * strike
+	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
+	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
 	_bone("root", Vector3.ZERO, Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
-	_bone("body", Vector3(0, 0, sway))
+	_bone("body", Vector3(-0.22 * wind + 0.40 * strike, 0, sway))
 	_bone("head", nod)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))
 	if species != "filamoth":
-		_bone("leg_l", Vector3(-h * 1.4, 0, 0))
-		_bone("leg_r", Vector3(h * 1.4, 0, 0))
-	var frame := 2 if happy else (1 if fmod(t, 2.9) < 0.12 else 0)
+		_bone("leg_l", Vector3(-h * 1.4 + stride * 0.75, 0, 0))
+		_bone("leg_r", Vector3(h * 1.4 - stride * 0.75, 0, 0))
+	var frame := 2 if happy else (1 if asleep or dizzy or fmod(t, 2.9) < 0.12 else 0)
 	face.set_shader_parameter("uv_offset", Vector2(0, frame / 3.0))
 	var flicker := 0.30 + 0.08 * sin(t * 11.0) + 0.05 * sin(t * 17.0)
 	if light: light.light_energy = flicker

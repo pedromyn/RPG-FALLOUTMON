@@ -1,0 +1,351 @@
+extends Node3D
+## A wild monster: it naps or wanders, notices you, fights in its own way, and gives up if you get away.
+
+const Monster := preload("res://showcase/monster.gd")
+const Shot := preload("res://action/shot.gd")
+const KINDS := {
+	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
+	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
+	"tinhorn": {"name": "Tinhorn", "type": "Scrap", "hp": 140.0, "speed": 2.8, "radius": 0.42, "near": 3.0, "far": 6.0, "rest": 1.5},
+	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6}}
+const EMBER := {"Bloom": 1.5, "Scrap": 1.5, "Tide": 0.5}   # same type chart as the grid game
+const LEASH := 13.0
+
+var game
+var species := "sodger"
+var route: Array = []        # places it wanders between
+var naps := false
+var kind: Dictionary
+var body := Monster.new()
+var hp := 1.0
+var radius := 0.4
+var state := "calm"          # calm, look, chase, wind, act, tired, stunned, home, faint
+var timer := 0.0
+var home: Vector3
+var facing := 0.0
+var velocity := Vector3.ZERO
+var notice := 0.0            # 0 unaware, 1 it has seen you
+var last_seen: Vector3
+var cooldown := 0.6
+var leg := 0
+var side := 1.0
+var move := ""               # the attack being made
+var aim: Vector3
+var marks: Array = []
+var white := 0.0
+var lost := 0.0
+var count := 0
+var touched := false
+
+func _ready() -> void:
+	kind = KINDS[species]
+	hp = kind.hp
+	radius = kind.radius
+	home = position
+	if route.is_empty(): route = [position]
+	body.species = species
+	body.asleep = naps
+	body.clock = randf() * 3.0
+	add_child(body)
+
+func alive() -> bool: return state != "faint"
+func fighting() -> bool: return state in ["chase", "wind", "act", "tired", "stunned"]
+func middle() -> float: return 0.95 if species == "filamoth" else 0.65
+func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
+
+func _enter(s: String) -> void:
+	state = s
+	timer = 0.0
+
+func _face(p: Vector3, speed: float, dt: float) -> void:
+	facing = rotate_toward(facing, atan2(p.x - position.x, p.z - position.z), speed * dt)
+
+func _go(p: Vector3, speed: float, dt: float, turn := true) -> void:
+	var d := p - position
+	d.y = 0
+	if d.length() < 0.15: return
+	velocity = velocity.lerp(d.normalized() * speed, 1.0 - exp(-8.0 * dt))
+	if turn: _face(p, 6.0, dt)
+
+## How quickly it is noticing you right now, per second.
+func _senses() -> float:
+	var hero = game.hero
+	if hero.state == "down": return 0.0
+	var d: Vector3 = hero.position - position
+	d.y = 0
+	var far := d.length()
+	var heard: float = 0.0
+	if far < hero.noise * (0.7 if naps and state == "calm" else 1.0) and far > 0.0: heard = 2.2 * (1.0 - far / hero.noise) + 0.45
+	if body.asleep: return heard
+	var sight := 2.0 if hero.hidden else (6.5 if hero.crouched else 10.0)
+	if far < sight and absf(forward().angle_to(d)) < 1.05 and game.world.clear(position + Vector3(0, 0.9, 0), hero.position + Vector3(0, 0.9 if hero.crouched else 1.4, 0)) >= 1.0:
+		return maxf(heard, 0.6 + 3.6 * (1.0 - far / sight))
+	return heard
+
+func wake() -> void:
+	notice = 1.0
+	body.asleep = false
+	naps = false
+	_enter("chase")
+	cooldown = randf_range(0.5, 0.9)
+	last_seen = game.hero.position
+	lost = 0.0
+	game.stats.seen[self] = true
+	game.sound("turn", -8.0, 1.2)
+	for w in game.wilds:                          # friends close by hear the alarm
+		if w != self and w.state in ["calm", "look"] and w.position.distance_to(position) < 4.5: w.notice = maxf(w.notice, 0.6)
+
+func tick(dt: float) -> void:
+	timer += dt
+	var hero = game.hero
+	var to: Vector3 = hero.position - position
+	to.y = 0
+	var far := to.length()
+	var stop := true
+	match state:
+		"calm", "look", "home":
+			var s := _senses()
+			if state == "home": s *= 0.5
+			if s > 0.0:
+				notice = minf(notice + s * dt, 1.0)
+				last_seen = hero.position
+			else: notice = maxf(notice - 0.22 * dt, 0.0)
+			if notice >= 1.0:
+				wake()
+			elif state == "home":
+				stop = false
+				_go(home, kind.speed, dt)
+				hp = minf(hp + 14.0 * dt, kind.hp)
+				if position.distance_to(home) < 0.6: _enter("calm")
+			elif notice > 0.35 and not body.asleep:
+				if state == "calm":
+					_enter("look")
+					game.sound("hover", -8.0, 0.8)
+				_face(last_seen, 3.0, dt)
+				if timer > 1.6 and position.distance_to(last_seen) > 2.5 and notice > 0.6:
+					stop = false
+					_go(last_seen, kind.speed * 0.45, dt)
+			else:
+				if state == "look" and notice < 0.1: _enter("calm")
+				if state == "calm" and route.size() > 1:
+					var p: Vector3 = route[leg]
+					if position.distance_to(p) < 0.4:
+						if timer > 2.4:
+							leg = (leg + 1) % route.size()
+							timer = 0.0
+					else:
+						stop = false
+						_go(p, kind.speed * 0.42, dt)
+						timer = 0.0
+		"chase":
+			var sees: bool = far < 12.0 and not (hero.hidden and far > 2.5)
+			if sees:
+				last_seen = hero.position
+				lost = 0.0
+			else: lost += dt
+			if lost > 3.5 or position.distance_to(home) > LEASH + 4.0 or (far > LEASH and lost > 1.0):
+				notice = 0.3
+				_enter("home")
+				game.fx.number(position + Vector3(0, 1.7, 0), "...", Color("cfd6e0"))
+			else:
+				stop = false
+				cooldown -= dt
+				if not sees:
+					_go(last_seen, kind.speed, dt)
+				elif far > kind.far: _go(hero.position, kind.speed * 1.15, dt)
+				elif far < kind.near: _go(position - to, kind.speed * 0.8, dt, false)
+				else:
+					if timer > 1.8:
+						timer = 0.0
+						side = -side
+					velocity = velocity.lerp(to.normalized().cross(Vector3.UP) * side * kind.speed * 0.5, 1.0 - exp(-5.0 * dt))
+				if sees: _face(hero.position, 7.0, dt)
+				if sees and cooldown <= 0.0 and far < 9.0 and game.may_attack(self): _wind_up(far)
+		"wind": _winding(dt)
+		"act": stop = _acting(dt)
+		"tired":
+			if timer > 0.75: _enter("chase")
+		"stunned":
+			body.dizzy = true
+			if timer > cooldown:
+				body.dizzy = false
+				cooldown = 0.5
+				_enter("chase")
+		"faint":
+			body.dizzy = timer < 1.0
+			body.rotation.z = lerpf(body.rotation.z, 1.35, 1.0 - exp(-6.0 * dt))
+			if timer > 1.3: body.scale = Vector3.ONE * maxf(1.0 - (timer - 1.3) * 4.0, 0.01)
+			if timer > 1.55 and visible:
+				visible = false
+				game.fx.puff(position + Vector3(0, 0.2, 0), Color("fff3dc"), 0.34, 9)
+	if stop: velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-7.0 * dt))
+	var p := position + velocity * dt
+	for w in game.wilds:
+		if w == self or not w.alive(): continue
+		var d: Vector3 = p - w.position
+		d.y = 0
+		var gap: float = radius + w.radius - d.length()
+		if gap > 0.0 and d.length() > 0.001: p += d.normalized() * gap * 0.5
+	var r: Array = game.world.settle(p, radius)
+	position = r[0]
+	touched = r[1]
+	body.wind = move_toward(body.wind, 1.0 if state == "wind" else 0.0, dt * 4.5)
+	body.strike = move_toward(body.strike, 0.0, dt * 3.0)
+	body.walk = clampf(velocity.length() / 2.2, 0.0, 2.0) if alive() else 0.0
+	white = maxf(white - dt * 7.0, 0.0)
+	body.flash(white)
+	rotation.y = facing
+	body.position.y = lerpf(body.position.y, game.world.sink(position) if species != "filamoth" else 0.0, 1.0 - exp(-10.0 * dt))
+	body.animate(dt)
+
+# ---- attacks -----------------------------------------------------------
+func _wind_up(far: float) -> void:
+	_enter("wind")
+	count = 0
+	marks.clear()
+	aim = game.hero.position
+	match species:
+		"bottlenewt":
+			move = "jet"
+			marks = [game.fx.warn(position, 0.34, 0.75, (aim - position).normalized() * 9.0, Color("36b8e6"))]
+		"sodger":
+			move = "slam" if far < 2.9 else "thorns"
+			if move == "slam": marks = [game.fx.warn(position + forward() * 1.3, 1.75, 0.72)]
+			else: marks = [game.fx.warn(aim, 1.45, 1.0, Vector3.ZERO, Color("6fbf3a"))]
+		"tinhorn":
+			move = "charge"
+			marks = [game.fx.warn(position, 0.62, 0.85, (aim - position).normalized() * 9.0)]
+		"filamoth":
+			move = "bolts"
+	game.sound({"jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt"}[move], -9.0, 0.8)
+
+func _winding(dt: float) -> void:
+	_face(aim, 9.0, dt)
+	if timer > {"jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 0.85, "bolts": 0.45}[move]:
+		_enter("act")
+		body.strike = 1.0
+
+func _done(tired: bool) -> void:
+	cooldown = kind.rest + randf_range(0.0, 0.8)
+	_enter("tired" if tired else "chase")
+
+## Returns whether it stands still.
+func _acting(dt: float) -> bool:
+	var hero = game.hero
+	match move:
+		"jet":
+			if count < 4 and timer > count * 0.11:
+				count += 1
+				var s := Shot.new()
+				s.game = game
+				s.from_wild = true
+				s.position = position + Vector3(0, 0.62, 0) + forward() * 0.45
+				s.velocity = (aim - position).normalized() * 13.0 + Vector3(0, 0.35, 0)
+				s.damage = 11.0
+				s.life = 0.75
+				game.shots.append(s)
+				game.add_child(s)
+				if count == 1: game.sound("attack_tide", -7.0)
+			if timer > 0.6: _done(true)
+		"slam":
+			if count == 0:
+				count = 1
+				var at := position + forward() * 1.3
+				game.fx.ring(at + Vector3(0, 0.1, 0), Color("ffe2b0"), 1.9)
+				game.fx.puff(at, Color("d9c79a"), 0.26, 7)
+				game.sound("attack_stone", -4.0)
+				game.shake(0.10)
+				_hit_circle(at, 1.75, 22.0)
+			if timer > 0.35: _done(true)
+		"thorns":
+			if count == 0:
+				count = 1
+				game.fx.thorns(aim, 1.35)
+				game.sound("attack_bloom", -5.0)
+				_hit_circle(aim, 1.45, 17.0)
+			if timer > 0.3: _done(false)
+		"charge":
+			velocity = forward() * 12.0
+			if count == 0 and far_to(hero) < radius + 0.55:
+				if hero.hurt(20.0, forward() * 5.0): count = 1
+			if fmod(timer, 0.12) < dt: game.fx.puff(position, Color("d9c79a"), 0.14, 2)
+			if touched and timer > 0.06:           # it ran into a wall
+				velocity = -forward() * 3.0
+				cooldown = 2.6
+				_enter("stunned")
+				game.fx.burst(position + forward() * 0.4 + Vector3(0, 0.8, 0), Color("ffd45a"), 12)
+				game.fx.number(position + Vector3(0, 1.7, 0), "Stunned!", Color("ffd45a"))
+				game.sound("hit_super", -4.0, 0.7)
+				game.shake(0.18)
+			elif timer > 0.75: _done(true)
+			return false
+		"bolts":
+			if count < 3 and timer > count * 0.42:
+				count += 1
+				body.strike = 0.7
+				var p: Vector3 = hero.position + hero.velocity * 0.30
+				p.y = 0
+				marks.append(game.fx.warn(p, 1.15, 0.72, Vector3.ZERO, Color("f2b81a")))
+				game.later(0.72, func():
+					if state in ["faint", "stunned"]: return
+					game.fx.bolt(p)
+					game.sound("attack_volt", -8.0, randf_range(0.95, 1.1))
+					_hit_circle(p, 1.15, 14.0))
+			if timer > 2.0: _done(true)
+	return true
+
+func far_to(h) -> float:
+	return Vector2(h.position.x - position.x, h.position.z - position.z).length()
+
+func _hit_circle(p: Vector3, size: float, damage: float) -> void:
+	var d: Vector3 = game.hero.position - p
+	d.y = 0
+	if d.length() < size + 0.15: game.hero.hurt(damage, d.normalized() * 3.0)
+
+func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
+	if not alive(): return
+	var note := ""
+	var tint := Color.WHITE
+	var sound := "hit_normal"
+	if how.type == "Ember":
+		var m: float = EMBER.get(kind.type, 1.0)
+		damage *= m
+		if m > 1.0: tint = Color("ffa03a")
+		if m < 1.0: tint = Color("a9bccb")
+	elif not fighting() and notice < 0.5:          # it never saw you coming
+		damage *= 2.5
+		note = "Sneak attack! "
+		tint = Color("ffe27a")
+		how.stagger = maxf(how.stagger, 0.9)
+		sound = "hit_super"
+		game.stats.sneaks += 1
+	elif species == "tinhorn" and state != "stunned" and forward().dot(push.normalized()) < -0.25 and not how.get("breaks", false):
+		damage *= 0.3                               # the can takes it from the front
+		how.stagger = 0.0
+		tint = Color("a9bccb")
+		sound = "hit_resist"
+	if how.get("crit", false): tint = Color("ffe27a")
+	hp -= damage
+	white = 1.0
+	velocity += push * (0.3 if species == "sodger" else 1.0)
+	game.fx.number(position + Vector3(0, 1.5, 0), note + str(roundi(damage)), tint, 1.15 if note else 1.0)
+	game.fx.burst(position + Vector3(0, middle(), 0), Color("ff9a3a") if how.type == "Ember" else Color("fff0c0"))
+	game.sound(sound, -5.0, randf_range(0.92, 1.1))
+	if hp <= 0.0:
+		_clear_marks()
+		_enter("faint")
+		notice = 0.0
+		game.stats.beaten += 1
+		game.freeze(0.12)
+		game.sound("faint", -4.0)
+		if game.locked == self: game.locked = null
+		return
+	if not fighting(): wake()
+	if how.stagger >= 0.5 and state != "stunned":
+		_clear_marks()
+		cooldown = how.stagger
+		_enter("stunned")
+
+func _clear_marks() -> void:
+	for m in marks: game.fx.cancel(m)
+	marks.clear()

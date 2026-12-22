@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+uniform vec3 walker = vec3(1000.0);
 varying float up;
 varying vec3 root;
 varying float kind;
@@ -10,6 +11,10 @@ void vertex() {
 	float gust = n2(root.xz * 0.6 - vec2(TIME * 1.1, TIME * 0.4));
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w.xz += vec2(0.8, 0.3) * up * up * (0.04 + 0.20 * gust) * VERTEX.y * 3.0;
+	vec2 away = root.xz - walker.xz;
+	float near = smoothstep(0.9, 0.1, length(away));
+	w.xz += normalize(away + 1e-4) * near * up * 0.45;
+	w.y *= 1.0 - 0.45 * near * up;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
 	NORMAL = normalize((inverse(MODEL_MATRIX) * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 }

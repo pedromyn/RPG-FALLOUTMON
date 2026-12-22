@@ -13,6 +13,7 @@ uniform float cut = 0.0;         // alpha cut-out
 uniform vec2 uv_scale = vec2(1.0);
 uniform vec2 uv_offset = vec2(0.0);
 uniform float moss = 0.0;
+uniform float flash = 0.0;       // turns the figure white when it is hit
 uniform float cloth = 0.0;       // sway of hanging cloth; UV.y is how far it hangs
 varying vec3 world;
 varying vec3 world_n;
@@ -39,6 +40,7 @@ void fragment() {
 	EMISSION = c.rgb * shade;
 	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	EMISSION += rim * smoothstep(0.66, 0.74, f) * (0.35 + c.rgb) * clamp(world_n.y * 0.6 + 0.5, 0.0, 1.0);
+	EMISSION = mix(EMISSION, vec3(1.2), flash);
 	ROUGHNESS = 1.0;
 }
 void light() {

@@ -1,0 +1,262 @@
+extends Node3D
+## The meadow: scenery, tall grass to hide in, and simple collision on flat ground.
+
+const Looks := preload("res://showcase/looks.gd")
+const DIR := "res://showcase/"
+const WIDE := 12.5
+const NORTH := -24.5
+const SOUTH := 21.5
+const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3.2), Vector3(-6.8, -4.6, 2.4), Vector3(8.0, 2.6, 3.0), Vector3(9.0, -3.2, 3.0), Vector3(8.8, -9.2, 3.2), Vector3(8.0, -15.5, 3.0), Vector3(-8.0, -12.0, 3.0)]
+const POND := Vector3(7.6, 11.6, 2.9)  # x, z, radius
+
+## kind, x, z, turn, size
+const RUINS := [
+	["wall", -2.6, 8.6, 0.25, 0.8], ["wall", 5.6, 6.6, -0.5, 0.8], ["column", -2.8, 14.6, 0.4, 1.0], ["column", 3.6, 15.4, 2.1, 0.9], ["rubble", 2.2, 9.4, 0.8, 0.9],
+	["wall", -5.6, -1.6, 1.25, 0.75], ["column", 3.4, 0.4, 1.0, 1.0], ["column", -2.6, -3.0, 2.6, 0.8], ["column", 5.4, -6.6, 0.2, 1.1], ["wall", 1.8, -9.6, 0.1, 0.9], ["rubble", -3.4, -7.4, 2.0, 1.1],
+	["column", -4.4, -10.6, 1.7, 1.0], ["column", 3.2, -16.2, 0.9, 1.1], ["wall", -5.4, -17.2, 0.6, 0.8], ["rubble", 5.6, -19.0, 0.3, 1.2],
+	["wall", -13.6, 16, 1.57, 1.2], ["wall", -13.9, 4, 1.5, 1.3], ["wall", -13.5, -9, 1.62, 1.2], ["wall", -13.8, -20, 1.5, 1.2], ["wall", 13.7, 13, 1.6, 1.2], ["wall", 13.9, 1, 1.52, 1.3], ["wall", 13.5, -12, 1.6, 1.25], ["wall", 13.8, -22, 1.5, 1.1],
+	["wall", -8.2, -26.2, 0.08, 1.25], ["wall", 8.4, -26.4, -0.1, 1.25], ["wall", -7.6, 24.0, 0.05, 1.1], ["wall", 7.2, 24.2, -0.06, 1.1]]
+
+var solids: Array = []        # {p, r} for round things, {p, h, a} for walls
+var grasses: Array[ShaderMaterial] = []
+var tufts: Array[MultiMeshInstance3D] = []
+var beacon_light: OmniLight3D
+var lamp: ShaderMaterial
+var goal := Vector3(path_x(-22.0), 0, -22.0)
+
+static func path_x(z: float) -> float:
+	return 2.2 * sin(z * 0.16 + 0.6)
+
+## Moves a round body out of everything solid. The second result says whether it touched something.
+func settle(p: Vector3, r: float) -> Array:
+	var q := Vector2(clampf(p.x, -WIDE, WIDE), clampf(p.z, NORTH, SOUTH))
+	var hit := q.distance_to(Vector2(p.x, p.z)) > 0.001
+	for s in solids:
+		if s.has("r"):
+			var d: Vector2 = q - s.p
+			var gap: float = r + s.r - d.length()
+			if gap > 0.0:
+				q += (d.normalized() if d.length() > 0.001 else Vector2.RIGHT) * gap
+				hit = true
+		else:
+			var l: Vector2 = (q - s.p).rotated(-s.a)
+			var c := Vector2(clampf(l.x, -s.h.x, s.h.x), clampf(l.y, -s.h.y, s.h.y))
+			var d := l - c
+			if d.length() < r:
+				if d.length() > 0.001: l = c + d.normalized() * r
+				else: l.y = (s.h.y + r) * (1.0 if l.y >= 0.0 else -1.0)
+				q = l.rotated(s.a) + s.p
+				hit = true
+	return [Vector3(q.x, p.y, q.y), hit]
+
+## How much of the way from a to b is free, 0 to 1. Low rubble does not block a view.
+func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
+	var n := maxi(2, int(a.distance_to(b) / 0.2))
+	for i in range(1, n + 1):
+		var p := a.lerp(b, float(i) / n)
+		for s in solids:
+			if p.y > s.tall: continue
+			if s.has("r"):
+				if Vector2(p.x, p.z).distance_to(s.p) < s.r + margin: return float(i - 1) / n
+			else:
+				var l: Vector2 = (Vector2(p.x, p.z) - s.p).rotated(-s.a)
+				if absf(l.x) < s.h.x + margin and absf(l.y) < s.h.y + margin: return float(i - 1) / n
+	return 1.0
+
+func in_tall_grass(p: Vector3) -> bool:
+	for t in TALL:
+		if Vector2(p.x - t.x, p.z - t.y).length() < t.z - 0.2: return true
+	return false
+
+func walker(p: Vector3) -> void:
+	for g in grasses: g.set_shader_parameter("walker", p)
+
+func light_beacon() -> void:
+	lamp.set_shader_parameter("tint", Color("ffd84a"))
+	lamp.set_shader_parameter("power", 2.2)
+	beacon_light.light_energy = 3.0
+
+func _ready() -> void:
+	_sky()
+	var ground := MeshInstance3D.new()
+	ground.mesh = PlaneMesh.new()
+	ground.mesh.size = Vector2(200, 200)
+	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35})
+	add_child(ground)
+	var pond := MeshInstance3D.new()
+	pond.mesh = PlaneMesh.new()
+	pond.mesh.size = Vector2(POND.z, POND.z) * 2.3
+	pond.position = Vector3(POND.x, 0.02, POND.y)
+	pond.material_override = ShaderMaterial.new()
+	pond.material_override.shader = load("res://action/water.gdshader")
+	add_child(pond)
+	_ruins()
+	_beacon()
+	_plant()
+
+func _sky() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.sky.sky_material = Looks.shader("sky.gdshader")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.glow_enabled = true
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.04
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color("e9d5bd")
+	env.fog_depth_begin = 14.0
+	env.fog_depth_end = 80.0
+	env.fog_density = 0.8
+	env.fog_sky_affect = 0.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-40, 48, 0)
+	sun.light_color = Color("fff1d6")
+	sun.shadow_enabled = true
+	sun.shadow_blur = 0.6
+	sun.directional_shadow_max_distance = 34.0
+	add_child(sun)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in 40:                                  # the drowned city, all round
+		var far := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		var tall := rng.randf_range(8, 30)
+		box.size = Vector3(rng.randf_range(4, 9), tall, 4)
+		far.mesh = box
+		far.material_override = Looks.shader("skyline.gdshader", {"haze": Color("9fb6c6").lerp(Color("e6cfb8"), rng.randf_range(0.2, 0.7)), "seed": rng.randf() * 50.0, "size": Vector2(box.size.x, tall)})
+		var a := i * TAU / 40.0 + rng.randf_range(-0.06, 0.06)
+		far.position = Vector3(sin(a), 0, cos(a)) * rng.randf_range(78, 95) + Vector3(0, tall * 0.42, 0)
+		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))
+		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(far)
+
+func _ruins() -> void:
+	var scene: Node = load(DIR + "ruins.glb").instantiate()
+	var mesh: Mesh = scene.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	var parts := {}
+	for s in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		if a.is_empty(): continue                 # no graphics, as in the automatic tests
+		a[Mesh.ARRAY_BONES] = null
+		a[Mesh.ARRAY_WEIGHTS] = null
+		var part := ImporterMesh.new()
+		part.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
+		part.generate_lods(25, 60, [])
+		parts[mesh.surface_get_material(s).resource_name] = part.get_mesh()
+	scene.free()
+	var stone := Looks.toon({"tint": Color("c9bba4"), "shade": Color(0.52, 0.52, 0.72), "moss": 1.0, "rim": 0.0}, true, 1.6)
+	for r in RUINS:
+		var at := Vector2(r[1], r[2])
+		match r[0]:
+			"wall": solids.append({"p": at, "h": Vector2(3.35, 0.32) * r[4], "a": -r[3], "tall": 2.6 * r[4]})
+			"column": solids.append({"p": at, "r": 0.46 * r[4], "tall": 2.2 * r[4]})
+			_: solids.append({"p": at, "r": 0.85 * r[4], "tall": 0.4})
+		var m := MeshInstance3D.new()
+		m.mesh = parts.get(r[0])
+		m.material_override = stone
+		m.position = Vector3(r[1], 0, r[2])
+		m.rotation.y = r[3]
+		m.scale = Vector3.ONE * r[4]
+		add_child(m)
+
+func _beacon() -> void:
+	var steel := Looks.toon({"tint": Color("a8563a"), "shade": Color(0.52, 0.46, 0.62), "gloss": 0.2})
+	var add := func(mesh: PrimitiveMesh, p: Vector3, mat: Material, turn := Vector3.ZERO) -> void:
+		var m := MeshInstance3D.new()
+		m.mesh = mesh
+		m.material_override = mat
+		m.position = goal + p
+		m.rotation = turn
+		add_child(m)
+	var pole := func(r0: float, r1: float, tall: float) -> CylinderMesh:
+		var c := CylinderMesh.new()
+		c.bottom_radius = r0
+		c.top_radius = r1
+		c.height = tall
+		return c
+	add.call(pole.call(0.75, 0.62, 0.3), Vector3(0, 0.15, 0), Looks.toon({"tint": Color("c9bba4"), "shade": Color(0.52, 0.52, 0.72)}))
+	add.call(pole.call(0.14, 0.09, 4.2), Vector3(0, 2.3, 0), steel)
+	for i in 3:
+		var a := i * TAU / 3.0
+		add.call(pole.call(0.05, 0.04, 2.5), Vector3(sin(a) * 0.33, 1.4, cos(a) * 0.33), steel, Vector3(-0.24 * cos(a), 0, 0.24 * sin(a)))
+	add.call(pole.call(0.42, 0.10, 0.34), Vector3(0, 4.15, 0), steel)
+	var bulb := SphereMesh.new()
+	bulb.radius = 0.30
+	bulb.height = 0.60
+	lamp = Looks.shader("glow.gdshader", {"tint": Color("6d6a72"), "power": 0.8})
+	add.call(bulb, Vector3(0, 4.6, 0), lamp)
+	beacon_light = OmniLight3D.new()
+	beacon_light.light_color = Color("ffd060")
+	beacon_light.omni_range = 12.0
+	beacon_light.light_energy = 0.0
+	beacon_light.position = goal + Vector3(0, 4.4, 0)
+	add_child(beacon_light)
+	solids.append({"p": Vector2(goal.x, goal.z), "r": 0.7, "tall": 0.4})
+
+func _blades(tall: float, wide: float) -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 5:
+		var a := k * 2.4
+		var o := Vector3(cos(a), 0, sin(a)) * 0.07
+		var side := Vector3(-sin(a * 1.7), 0, cos(a * 1.7)) * wide
+		var tip := o * 2.6 + Vector3(0, tall * (0.6 + 0.1 * k), 0)
+		var mid := o * 1.5 + Vector3(0, tip.y * 0.55, 0)
+		for v in [[o - side, 0.0], [o + side, 0.0], [mid + side * 0.8, 0.55], [o - side, 0.0], [mid + side * 0.8, 0.55], [mid - side * 0.8, 0.55], [mid - side * 0.8, 0.55], [mid + side * 0.8, 0.55], [tip, 1.0]]:
+			st.set_uv(Vector2(0, v[1]))
+			st.add_vertex(v[0])
+	return st.commit()
+
+func _plant() -> void:
+	var low := _blades(0.32, 0.019)
+	var high := _blades(1.15, 0.026)
+	var mat := Looks.shader("grass.gdshader")
+	grasses = [mat]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	const CELL := 7.0
+	for cx in range(-3, 3):
+		for cz in range(-5, 4):
+			var short_ones: Array[Transform3D] = []
+			var tall_ones: Array[Transform3D] = []
+			for i in 1300:
+				var p := Vector3((cx + rng.randf()) * CELL, 0, (cz + rng.randf()) * CELL)
+				if Vector2(p.x - POND.x, p.z - POND.y).length() < POND.z * 0.98: continue
+				var patch := 9.0
+				for t in TALL: patch = minf(patch, Vector2(p.x - t.x, p.z - t.y).length() - t.z)
+				var off := absf(p.x - path_x(p.z)) - 1.3
+				var turn := Basis(Vector3.UP, rng.randf() * TAU)
+				if patch < 0.0 and off > 0.0:
+					if i % 2 == 0: tall_ones.append(Transform3D(turn.scaled(Vector3(1, rng.randf_range(0.75, 1.15) * clampf(0.5 - patch, 0.5, 1.0), 1)), p))
+				elif off > 0.0 or rng.randf() < 0.05:
+					short_ones.append(Transform3D(turn.scaled(Vector3(1, rng.randf_range(0.6, 1.25) * clampf(0.45 + off * 0.4, 0.45, 1.0), 1)), p))
+			for pair in [[low, short_ones], [high, tall_ones]]:
+				var list: Array[Transform3D] = pair[1]
+				if list.is_empty(): continue
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.use_custom_data = true
+				mm.mesh = pair[0]
+				mm.instance_count = list.size()
+				var middle := Vector3((cx + 0.5) * CELL, 0, (cz + 0.5) * CELL)
+				for i in list.size():
+					mm.set_instance_transform(i, list[i].translated(-middle))
+					mm.set_instance_custom_data(i, Color(rng.randf(), 0, 0))
+				var g := MultiMeshInstance3D.new()
+				g.multimesh = mm
+				g.position = middle
+				g.material_override = mat
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				g.visibility_range_end = 40.0
+				add_child(g)
+				tufts.append(g)
+
+## How far feet go under in the pond.
+func sink(p: Vector3) -> float:
+	return -0.16 * smoothstep(0.2, -0.5, Vector2(p.x - POND.x, p.z - POND.y).length() - POND.z)

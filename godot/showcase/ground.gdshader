@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, ambient_light_disabled, specular_disabled;
+uniform float path = 0.0;         // half width of the trodden path, 0 for none
 varying float up;
 varying vec3 root;
 varying float kind;
@@ -11,6 +12,11 @@ void fragment() {
 	vec3 a = mix(vec3(0.10, 0.27, 0.09), vec3(0.16, 0.33, 0.08), n), b = mix(vec3(0.30, 0.55, 0.13), vec3(0.62, 0.70, 0.20), smoothstep(0.35, 0.7, n));
 	vec3 c = mix(a, b, 0.32);
 	if (kind > 0.985) { c = mix(c, vec3(1.0, 0.86, 0.62), step(0.86, up)); }
+	if (path > 0.0) {
+		float d = abs(root.x - 2.2 * sin(root.z * 0.16 + 0.6)) + (n2(root.xz * 1.7) - 0.5) * 0.9;
+		vec3 soil = mix(vec3(0.62, 0.50, 0.34), vec3(0.72, 0.60, 0.42), step(0.5, n2(root.xz * 3.1)));
+		c = mix(soil, c, smoothstep(path - 0.05, path + 0.05, d));
+	}
 	ALBEDO = c; EMISSION = c * vec3(0.42, 0.50, 0.66);
 }
 void light() {
