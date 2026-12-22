@@ -30,14 +30,16 @@ Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and plac
 
 Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are proposals from Claude. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
 
-## Proposed: two ideas from the owner
+## Proposed: one for each region
 
-**Waiting for the owner's yes.** Models and movement only, on the branch `region-monsters`; not in the game. Names are Claude's. Made by `tools/sculpt/smile_and_cube.py`. Type and region are still open.
+**Waiting for the owner's yes.** Models and movement only, on the branch `region-monsters`; none of them is in the game. Names, types and attacks are Claude's proposals. Made by `tools/sculpt/roadside.py`. Like the first ones, they are animals grown together with something people left behind; the owner wants no more folklore in new designs (22 December 2026).
 
-| Monster | Idea | Attack in the wild |
-| --- | --- | --- |
-| Smilastic | A round yellow ball with a smiley face | Stretches its arm and punches from far away |
-| Cubanana | A white cube in a tuxedo with a "-" face and a banana in its hand | Throws the banana at you. The banana has its own bone, so the game can hide it when it leaves the hand |
+| Monster | What it is | Region | Type | Attack in the wild |
+| --- | --- | --- | --- | --- |
+| Clucktock | A rooster and an alarm clock. It wakes everyone, never at the right time | First village | Scrap | Its bells ring louder and louder, then a ring of noise goes out on the beat. Roll through it |
+| Gumbull | A bullfrog and a gumball machine. Its throat is full of gumballs | Road to the seaside | Bloom | Blows its bubble up until it bursts in a circle, and rolls gumballs that bounce along the ground |
+| Carousea | A seahorse that still rides its carousel | Seaside town | Tide | The roof spins faster and faster and pulls you in, then throws water all around |
+| Ramophone | A ram whose horns are the bells of a gramophone, and a record on its chest | Railway town | Volt | Two waves of sound, left and right horn in turn; up close it butts you with its head |
 
 ## Ruined kinds
 
