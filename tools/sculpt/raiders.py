@@ -1,139 +1,168 @@
-"""Dresses the masked raiders of the wild. Each of them loves one monster and has built its costume from scrap:
+"""Dresses the masked raiders of the wild. They have a face, hair and an outfit like the hero and Rook, and carry the mask of the monster they love.
 
-stag    Candelhart:  a give-way sign for a face, antlers of copper pipe with light bulbs, a theatre curtain for a cape; swings a parking meter.
-peacock Lamperon:    a hubcap and a traffic cone for a head, a tail of umbrella cloth with old CDs for eyes; fights with a furled umbrella.
-moth    Filamoth:    a scooter helmet with swimming goggles, wings of kite cloth edged with party lights; fights with a carpet beater.
-They share the hero's body, like the soldiers. The first letters of a part say what carries it: h_ head, b_ back and chest, l_ legs, p_ hips; the rest bends with the body.
-Usage: python tools/sculpt/raiders.py [stag] [peacock] [moth] [tools]
+stag    Candelhart:  a tall fighter in a wine-red cape with a fur collar, the stag mask on the side of his head; swings the cog maul.
+peacock Lamperon:    a long-haired swordsman whose coat falls in feathers, a beaked mask over his mouth; fights with a feather sabre.
+moth    Filamoth:    a girl in a cape of folded moth wings, her mask pushed up on her forehead; fights with a wing glaive.
+The bodies, faces and hair are CC0 VRoid samples; the stag and the peacock wear the hair of another sample.
+Usage: python tools/sculpt/raiders.py <folder with the .vrm samples> [stag] [peacock] [moth] [tools]
 """
-import soldiers as S
-from soldiers import *
-from seaside import rope
-least = lambda *a: np.minimum.reduce(a)
+import sys, hero
+import people, sculpt, soldiers
+from people import *
+from fitted import Body, four
+from villagers import skeleton
+from wardrobe import WEAR, wear
+from soldiers import note, run, JOBS, mesh, split, X, Y, Z, far
+least = lambda *a: np.minimum.reduce(a); unit = lambda v: V(*v) / L(V(*v))
 rot = lambda u, v, a: (u * np.cos(a) + v * np.sin(a), v * np.cos(a) - u * np.sin(a))
-flat3 = lambda u, v, w: np.stack([u, v, w], -1)
-# ---- clothes they all wear in their own colours ----------------------------------------
-sweater = lambda p: jacket(p, .90) + .0016 * np.sin(Y(p) * 260)
-rib = lambda p: smax(S.layer(p, .019, .0070), least(np.abs(Y(p) - .915) - .028 + 9 * (np.abs(X(p)) > .26), np.abs(np.abs(X(p)) - .565) - .028), .004)
-def bands(p, ys, w, xs=()): return smax(S.layer(p, .0175, .0062), least(far(p), *[np.abs(Y(p) - y) - w + 9 * (np.abs(X(p)) > .19) for y in ys], *[np.abs(np.abs(X(p)) - x) - w for x in xs]), .002)
-def patch(p, c, s, turn, back=False):                # a square of other cloth, c = (x, y)
-    u, v = rot(X(p) - c[0], Y(p) - c[1], turn); return np.maximum(np.maximum(S.layer(p, .0185, .0062), np.maximum(np.abs(u), np.abs(v)) - s), Z(p) if not back else -Z(p))
-def stitch(p, c, s, turn, back=False):
-    u, v = rot(X(p) - c[0], Y(p) - c[1], turn); m = np.maximum(np.abs(u), np.abs(v)); run = np.where(np.abs(u) > np.abs(v), v, u); return np.maximum(np.maximum(S.layer(p, .021, .0066), np.maximum(np.abs(m - s) - .010, np.abs((run / .022) % 1 - .5) * .022 - .0036)), Z(p) if not back else -Z(p))
-def scarf(p):                                        # wound round the neck, one end over the shoulder
-    a = np.arctan2(X(p), -Z(p)); d = far(p)
-    for k, (y, r) in enumerate(((1.468, .104), (1.500, .094))): d = np.minimum(d, np.hypot(np.hypot(X(p), Z(p) - .004) - r, (Y(p) - y - .010 * np.sin(a + k * 2)) * .85) - .026 - .003 * np.sin(a * 14 + Y(p) * 60))
+def hang(i, top): return note(lambda: (lambda m: m[:3] + (np.column_stack([m[0][:, 0], np.maximum(top - m[0][:, 1], 0)]).astype(np.float32),))(JOBS[i]()))   # how far each point hangs, for the wind
+def pair(name, f, lo, hi, h):
+    i = mesh(f, lo, hi, h); return {f"{name}_r": i, f"{name}_l": note(lambda: mirror(JOBS[i]()))}
+# ---- masks: sculpted flat in front of the origin (u to the side, v up, w outwards), then set on the head -------------
+def on(f, at, out, up, s=1.):
+    w = unit(out); u = unit(np.cross(V(*up), w)); v = np.cross(w, u); at = V(*at); return lambda p: f(np.stack([(p - at) @ u, (p - at) @ v, (p - at) @ w], -1).astype(np.float32) / s) * s
+def face_(p):                                         # a long stag's face, thin at the back
+    x, y, z = np.abs(X(p)), Y(p), Z(p); wide = np.interp(y, [-.118, -.110, -.092, -.045, .02, .055, .080], [.001, .014, .023, .028, .056, .052, .020]).astype(np.float32)
+    front = .040 - 6 * x ** 2 + .022 * np.clip(-y / .09, 0, 1) - .25 * np.clip(y - .03, 0, 1); return smax(smax((x - wide) * .8, np.maximum(-.117 - y, y - .078), .008), np.abs(z - front) - .0075, .006)
+stag_mask = lambda p: np.maximum(face_(p), -(np.hypot((np.abs(X(p)) - .031) * 1.0 + (Y(p) - .018) * .4, (Y(p) - .018) * 2.1) - .017))
+def stag_paint(p): x, y = np.abs(X(p)), Y(p); return np.maximum(face_(p) - .0022, least(np.maximum(np.maximum(np.abs(x - .30 * (y + .09)) - .0045, y - .062), .0 - y), np.maximum(np.abs(np.hypot(x - .031, (y - .018) * 1.4) - .027) - .0032, y - .018), np.maximum(x - .02, y + .088)))
+def stag_ear(p): u, v = rot(np.abs(X(p)) - .082, Y(p) - .050, .45); return np.maximum(np.hypot(u, v * (2.2 + 9 * u)) - .036, np.abs(Z(p) - .012) - .007)
+TINES = [[(.028, .070, .02), (.052, .115, .012), (.090, .150, .0), (.100, .205, -.012)], [(.052, .115, .012), (.040, .165, .022)], [(.090, .150, 0), (.135, .168, .0)]]
+def antlers(p): q = sx(p); return least(*[cap(q, a, b, .0115 - .0022 * i, .0095 - .0024 * i) for l in TINES for i, (a, b) in enumerate(zip(l, l[1:]))]) - .001 * np.sin(Y(p) * 160)
+antler_rings = lambda p: (lambda q: least(cap(q, (.031, .078, .019), (.035, .086, .018), .0155, .0155), cap(q, (.056, .119, .011), (.062, .124, .009), .0140, .0140)))(sx(p))
+def moth_mask(p): x, y, z = np.abs(X(p)), Y(p), Z(p); f = smin(np.hypot(x - .036, y * 1.05 - .15 * x) - .036, np.hypot(x * 1.2, y + .022) - .024, .012); return smax(f, np.abs(z + 5.0 * x ** 2 - .010) - .008, .005)
+moth_eye = lambda p: (lambda x, y, z: smax(np.hypot(x - .036, y * 1.05 - .15 * x) - .025, np.abs(z + 5.0 * x ** 2 - .016 - .010 * np.clip(1 - (np.hypot(x - .036, y) / .025) ** 2, 0, 1)) - .008, .004))(np.abs(X(p)), Y(p), Z(p))
+def feelers(p):                                       # feathered antennae that sweep back
+    q = sx(p); d = far(p); pts = [(.018, .035, .012), (.040, .075, .020), (.078, .110, .014), (.120, .125, -.010)]
+    for a, b in zip(pts, pts[1:]):
+        a, b = V(*a), V(*b); t = np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); r = q - a - t[..., None] * (b - a); d = np.minimum(d, L(r) - .0040); along = (q - a) @ unit(b - a); comb = np.abs((along / .0105) % 1 - .5) * .0105 - .0026
+        d = np.minimum(d, np.maximum(np.maximum(np.hypot(X(r), Y(r)) - .020 * np.clip(1.2 - np.abs(X(q) - .065) * 9, .3, 1), np.abs(Z(r)) - .0028), np.maximum(comb, np.maximum(-along, along - L(b - a)))))
     return d
-warmer = lambda p, y0=.13, y1=.42: smax(np.abs(people.shaft(p) - people.calf(np.clip(Y(p), .13, .385)) - .010 - .006 * np.sin(Y(p) * 95)) - .009, np.maximum(y0 - Y(p), Y(p) - y1), .006)
-pair = lambda f, h=.0060, lo=.05, hi=.46: {k: note(lambda g=g, b=b: thin(g, sculpt.mesh(g, *b, h), .22)) for k, g, b in (("r", f, ((-.06, lo, -.09), (.18, hi, .18))), ("l", lambda p: f(p * V(-1, 1, 1)), ((-.18, lo, -.09), (.06, hi, .18))))}
-def legs(name, f, **k): return {f"boot_{s}{name}": i for s, i in pair(f, **k).items()}
-stripes = lambda p, n=.075: np.maximum(warmer(p) - .0055, np.abs((Y(p) / n) % 1 - .5) * n - n * .24)
-# ---- the stag -----------------------------------------------------------------------------
-sign_z = lambda p: Z(p) + .170 - 1.5 * X(p) ** 2 - .10 * (Y(p) - 1.62)
-def giveway(p, grow=0.):                              # a triangle standing on its tip, with round corners
-    x, y = np.abs(X(p)), Y(p) - 1.625; return np.maximum(y - .092, x * .885 - y * -.0 + (-y) * .466 - .0745) - .022 - grow
-def sign_(p): return np.maximum(giveway(p), np.abs(sign_z(p)) - .0050)
-sign_red = lambda p: np.maximum(np.maximum(giveway(p, .001), -giveway(p, -.027)), np.abs(sign_z(p)) - .0075)
-def reflect(p, r, t): return np.maximum(np.hypot((np.abs(X(p)) - .058) * 1.0, Y(p) - 1.655) - r, np.abs(sign_z(p) + .010) - t)
-stag_rim = lambda p: np.maximum(reflect(p, .034, .013), .025 - np.hypot(np.abs(X(p)) - .058, Y(p) - 1.655)); stag_eye = lambda p: reflect(p, .027, .013); stag_lid = lambda p: (lambda x, y: np.maximum(np.abs(y - 1.690 - .30 * (x - .058)) - .009, np.maximum(np.abs(x - .058) - .042, np.abs(sign_z(p) + .014) - .010)))(np.abs(X(p)), Y(p))
-stag_nose = lambda p: smax(ell(p, (0, 1.530, -.178), (.030, .024, .026)), -Z(p) - .21, .004); stag_grin = lambda p: np.maximum(np.abs(sign_z(p)) - .0085, least(np.maximum(np.abs(np.abs(np.hypot(np.abs(X(p)) - .020, Y(p) - 1.512)) - .017) - .0032, Y(p) - 1.511), *[np.hypot(np.abs(X(p)) - .072 - .016 * i, Y(p) - 1.603 - .012 * (i % 2)) - .0045 for i in range(2)]))
-def stag_ear(p, s=1.):                               # soles of old shoes
-    u, v = rot(np.abs(X(p)) - .155, Y(p) - 1.700, .30); return np.maximum(np.hypot(u / 1.0, v * (2.0 + 5 * u)) - .062 * s, np.abs(Z(p) + .055 - .3 * (np.abs(X(p)) - .1)) - .012 - (0 if s == 1 else .003))
-PIPE = [[(.055, 1.740, -.02), (.085, 1.830, -.01), (.165, 1.890, .0), (.235, 1.905, .0), (.270, 1.985, -.01), (.265, 2.085, -.02)], [(.150, 1.885, 0), (.150, 1.970, -.05), (.155, 2.040, -.06)], [(.235, 1.905, 0), (.320, 1.900, -.04), (.345, 1.965, -.05)], [(.085, 1.830, -.01), (.080, 1.900, -.09), (.085, 1.950, -.11)]]
-def antler(p): q = sx(p); return least(*[cap(q, a, b, .0135, .0130) for l in PIPE for a, b in zip(l, l[1:])])
-antler_joint = lambda p: (lambda q: least(*[L(q - V(*a)) - .0215 for l in PIPE for a in l[:-1]], *[np.maximum(np.hypot(X(q) - l[-1][0], Z(q) - l[-1][2]) - .019, np.abs(Y(q) - l[-1][1] - .008) - .018) for l in PIPE]))(sx(p)); bulbs = lambda p: (lambda q: least(*[smin(L(q - V(l[-1][0], l[-1][1] + .058, l[-1][2])) - .031, cap(q, (l[-1][0], l[-1][1] + .02, l[-1][2]), (l[-1][0], l[-1][1] + .045, l[-1][2]), .014, .018), .012) for l in PIPE]))(sx(p))
-HANG = [((.190, 1.893, 0), .075), ((.122, 1.862, 0), .060), ((.300, 1.900, -.03), .085)]
-strings_ = lambda p: (lambda q: least(*[cap(q, c, (c[0], c[1] - l, c[2]), .0028, .0028) for c, l in HANG]))(sx(p)); keys = lambda p: (lambda q: least(*[least(np.hypot(np.abs(np.hypot(X(q) - c[0], Y(q) - c[1] + l + .013) - .012), Z(q) - c[2]) - .0045, box(q, (c[0], c[1] - l - .050, c[2]), (.0040, .026, .0035), .001), box(q, (c[0] + .009, c[1] - l - .066, c[2]), (.008, .0045, .0035), .001)) for c, l in HANG]))(sx(p))
-# the cape: a theatre curtain with its gold fringe still on
-def fold(p): a = np.arctan2(X(p), -Z(p)); return a, np.clip((1.44 - Y(p)) / .75, 0, 1)
-def cape_e(p): a, t = fold(p); f = 1 + (.03 + .07 * t) * np.sin(a * 11 + 1.2 * np.sin(a * 2)); return np.hypot(X(p) / ((.128 + .175 * np.clip(t * 3.2, 0, 1) ** .55 + .055 * t) * f), (Z(p) - .02) / ((.110 + .080 * np.clip(t * 2.2, 0, 1) ** .7 + .11 * t) * f))
-def cape(p, t=.007): a, k = fold(p); e = (cape_e(p) - 1) * .20; hem = .765 + .012 * np.sin(a * 11); return smax(smax(np.abs(e) - t, np.maximum(hem - Y(p), Y(p) - 1.462), .005), (1.12 - np.abs(a)) * .16, .005)
-cape_gold = lambda p: (lambda a: smax(np.abs((cape_e(p) - 1) * .20) - .0115, np.maximum(least(np.abs(Y(p) - .800 - .012 * np.sin(a * 11)) - .010, np.maximum(np.abs(((a / .085) % 1 - .5)) * .085 * .26 - .0065, np.abs(Y(p) - .765 - .012 * np.sin(a * 11)) - .030)), (1.11 - np.abs(a)) * .16), .002))(fold(p)[0])
-cape_rope = lambda p: least(rope(p, [(-.150, 1.395, -.128), (-.07, 1.345, -.165), (.03, 1.335, -.165), (.150, 1.395, -.128)], [.011, .011], .01, 6), *[least(L(p - V(x, 1.330 - d, -.170)) - .017, np.maximum(np.hypot(X(p) - x, Z(p) + .170) - .012 - .12 * np.clip(1.310 - d - Y(p), 0, .1), np.maximum(Y(p) - 1.322 + d, 1.250 - d - Y(p)))) for x, d in ((-.012, .02), (.028, .0))])
-anklets = lambda p: least(*[np.hypot(people.shaft(p) - people.calf(np.clip(y, .13, .385)) - .012, Y(p) - y) - .009 for y in (.385, .35, .315)])
-# ---- the peacock ------------------------------------------------------------------------------
-dome_ = lambda p: ell(p, (0, 1.640, -.004), (.128, .138, .134)); hubcap = lambda p: smax(smax(dome_(p), -(dome_(p) + .012), .003), 1.555 + .35 * np.clip(Z(p) + .02, 0, 1) - Y(p), .004) + .0035 * (np.abs((np.arctan2(X(p), Z(p)) / .26) % 1 - .5) > .43) * (Y(p) > 1.66)
-def cone_(p): c, d = V(0, 1.612, -.115), V(0, -.22, -1) / L(V(0, -.22, -1)); q = p - c; t = q @ d; r = L(q - t[..., None] * d); return smax(r - .050 + .30 * t, np.maximum(-t, t - .135), .006), t
-beak = lambda p: cone_(p)[0]; beak_band = lambda p: np.maximum(cone_(p)[0] - .0030, np.abs(cone_(p)[1] - .062) - .013)
-def lid(p, r, t): q = sx(p) - V(.066, 1.668, -.112); n = V(.42, .10, -.90) / L(V(.42, .10, -.90)); h = q @ n; return np.maximum(L(q - h[..., None] * n) - r, np.abs(h - .008) - t)
-pea_eye = lambda p: lid(p, .036, .010); pea_ring = lambda p: np.maximum(lid(p, .041, .012), -lid(p, .034, .03)); pea_pupil = lambda p: lid(p, .017, .0145)
-pea_brow = lambda p: (lambda x: np.maximum(np.abs(Y(p) - 1.708 - .25 * (x - .066)) - .008, np.maximum(np.abs(x - .066) - .040, np.abs(dome_(p) - .012) - .012)))(np.abs(X(p))) + 9 * (Z(p) > 0)
-lampc = V(0, 1.850, -.004); pea_lamp = lambda p: (lambda q: least(np.maximum(np.hypot(X(q), Z(q)) - .046, np.abs(Y(q) + .055) - .014), np.maximum(np.hypot(X(q), Z(q)) - .052 + .55 * np.clip(Y(q) - .05, 0, 1), np.abs(Y(q) - .072) - .026), cap(q, (0, -.09, 0), (0, -.06, 0), .03, .03), *[cap(q, (.042 * np.cos(a), -.05, .042 * np.sin(a)), (.042 * np.cos(a), .05, .042 * np.sin(a)), .0045, .0045) for a in (.78, 2.35, 3.93, 5.5)], np.hypot(np.hypot(X(q), Y(q) - .108) - .020, Z(q)) - .0045))(p - lampc); pea_fire = lambda p: ell(p - lampc, (0, 0, 0), (.028, .040, .028))
-FAN = [(a, .84 if i % 2 == 0 else .72) for i, a in enumerate(np.linspace(-1.62, 1.62, 9))]
-def feather(p, i, grow=0., thick=.006):               # umbrella cloth on a rib, fanned out behind the back
-    a, l = FAN[i]; u, v = rot(Y(p) - 1.10, X(p), a); w = Z(p) - .185 - .012 * (i % 2) - .16 * np.clip(u, 0, 1) ** 1.3; s = np.clip(u / l, 0, 1); half = .165 * np.sin(np.pi * np.clip(s * .92 + .04, 0, 1) ** 1.25) ** .8 + .012; return np.maximum(np.maximum((np.abs(v) - half) * .8, np.maximum(-u + .02, u - l)) - grow, np.abs(w + .35 * v ** 2 * 3) - thick), u, v, w, l
-def feathers(k): return lambda p: least(*[feather(p, i)[0] for i in range(9) if i % 3 == k])
-def chevron(p):
+def beak(p):                                          # covers nose and mouth and runs to a point; origin at the mouth
+    x, y, z = np.abs(X(p)), Y(p), Z(p); tip = np.clip((z + .012) / .092, 0, 1); w = .058 * (1 - tip) ** .95 + .002; h = .031 * (1 - tip) ** .8 + .002; mid = .006 - .026 * tip ** 1.7
+    shell_ = (np.hypot(x / w, (y - mid) / h) - 1) * np.minimum(w, h) * .8; return smax(shell_, np.maximum(z - .084, -.055 - z), .003)
+beak_line = lambda p: np.maximum(beak(p) - .0024, least(np.abs(Y(p) - .002 + .026 * np.clip((Z(p) + .012) / .092, 0, 1) ** 1.7) - .0018, np.abs(Z(p) - .020 + .7 * np.abs(Y(p) - .01)) - .0035) + 9 * (Z(p) < -.0))
+# ---- the stag, in Rook's measures ------------------------------------------------------------------------
+def fur(p):                                           # a collar of fur over both shoulders
+    th = np.arctan2(X(p), -(Z(p) + .005)); y = 1.575 + .012 * np.cos(th * 2) - .030 * np.clip(np.cos(th), 0, 1); r = np.hypot(np.hypot(X(p) / .145, (Z(p) + .002) / .115) - 1, 0) * .122 * np.sign(np.hypot(X(p) / .145, (Z(p) + .002) / .115) - 1); drop = y - Y(p)
+    tuft = lambda n, s: np.abs(((th * n / 6.2832 + .22 * np.sin(drop * 40 + s)) % 1) - .5) * 2; k = .55 * tuft(17, 0) + .30 * tuft(29, 2) + .15 * tuft(47, 4)
+    return (np.hypot(r, drop * .82) - .050 - .017 * k * np.clip(.6 + drop * 10, .2, 1.3)) * .62
+def torn(x): k = np.abs(((x + .36) / .155) % 1 - .5) * 2; return .50 + .13 * (1 - k) + .16 * np.abs(x) + .05 * np.sin(x * 9 + 1) + .022 * np.abs(((x / .037) % 1) - .5)
+def cape(p): x, y = X(p), Y(p); t = np.clip(1.50 - y, 0, 1.2); return smax(smax(smax(hero.sheet(p) - .0080, np.abs(x) - .175 - t * .21, .008), y - 1.56 + .25 * np.abs(x), .008), torn(x) - y, .004)
+def cape_band(p): x, y = X(p), Y(p); t = np.clip(1.50 - y, 0, 1.2); return np.maximum(np.maximum(hero.sheet(p) - .0125, np.maximum(np.abs(x) - .178 - t * .21, torn(x) + .004 - y)), least(np.abs(y - .80 - .30 * np.abs(x)) - .011, np.abs(y - .765 - .30 * np.abs(x)) - .004, np.maximum(np.abs(np.abs(((x + .02) / .13) % 1 - .5) * .13 + (y - .845 - .30 * np.abs(x)) * .8 - .02) - .004, np.abs(y - .845 - .30 * np.abs(x)) - .024)))
+def sashes(p):                                        # a sash that hangs at the left hip
+    e, th = ering(p, 0, .172, .146); y = 1.150 + .030 * np.sin(th + .5); d = smax(np.abs(e) - .0085, np.abs(Y(p) - y) - .034 + .004 * np.sin(Y(p) * 200), .005); q = p - V(-.165, 1.13, -.075)
+    for a, l, z in ((.22, .40, 0.), (-.06, .31, .035)): u, v = rot(Z(q) - z, Y(q), a); d = np.minimum(d, smax(np.maximum(np.abs(u) - .030 - .05 * np.clip(-v, 0, 1), np.abs(X(q) + .05 * v * -1 + .010 * np.sin(u * 90)) - .0055), np.maximum(v, -l + .10 * np.abs(u) * 6 - v) * .7, .004))
+    return smin(d, ell(q, (-.004, .01, .01), (.026, .036, .040)), .01)
+def bracer(p, y=1.534, z=.012, r=.0465, x0=.500, half=.085): s = sx(p); a = np.hypot(Y(s) - y, Z(s) + z); x = X(s); return smax(np.abs(a - r + (x - .42) * .05 - .004 * np.abs(np.sin(x * 62))) - .0060, np.abs(x - x0) - half + .10 * np.clip(Z(s) + z, 0, 1), .005)
+bracer_rim = lambda p, y=1.534, z=.012, r=.0465, xs=(.420, .582): (lambda s: least(*[np.hypot(np.hypot(Y(s) - y, Z(s) + z) - r - .004 + (x - .42) * .05, X(s) - x) - .0065 for x in xs]))(sx(p))
+buckle = lambda p: np.maximum(np.abs(np.maximum(np.abs(X(p)), np.abs(Y(p) - 1.172)) - .024) - .006, np.abs(Z(p) + .160) - .010)
+def cross(p): e, _ = ering(p, 0, .168, .136); n = V(.776, -.630, 0); return smax(smax(np.abs(e) - .0065, np.abs((p - V(.130, 1.560, 0)) @ n) - .018, .004), np.abs(Y(p) - 1.365) - .20, .006)
+def studs(p): n = V(.776, -.630, 0); a = V(.130, 1.560, 0); t = unit((-.630, -.776, 0)); e, _ = ering(p, 0, .168, .136); q = (p - a) @ t; return smax(np.hypot((p - a) @ n, (np.abs((q / .046) % 1 - .5)) * .046) - .0085, np.maximum(np.abs(e - .008) - .006, np.maximum(np.abs(Y(p) - 1.365) - .17, Z(p))), .003)
+shin = lambda p: smax(smax(np.abs(shaft(p) - calf(Y(p)) - .014 - .05 * np.clip(Y(p) - .36, 0, 1)) - .0060, np.maximum(.15 - Y(p), Y(p) - .500 + .9 * np.abs(X(p) - .052)), .006), Z(p) - .012, .006); shin_rim = lambda p: np.maximum(np.maximum(np.abs(shaft(p) - calf(Y(p)) - .015 - .05 * np.clip(Y(p) - .36, 0, 1)) - .0095, np.abs(Y(p) - .485 + .9 * np.abs(X(p) - .052)) - .009), Z(p) - .010)
+# ---- the peacock, in the hero's measures ----------------------------------------------------------------
+PLUMES = [(-.150, .52, 0.), (.150, .52, 0.), (-.085, .64, .010), (.085, .64, .010), (0., .76, .020)]
+def plume(p, i, grow=0., thick=.0060):                # one long feather of cloth, hanging from the belt
+    x0, l, z0 = PLUMES[i]; t = np.clip(1.030 - Y(p), 0, 1); s = np.clip(t / l, 0, 1.2); u = X(p) - x0 * (1 + 1.25 * t); half = .050 + .055 * np.sin(np.pi * np.clip(s, 0, 1) ** 1.6 * .93) * (1 - .35 * np.clip(s - .8, 0, 1) * 5)
+    back = .150 + z0 + .20 * t + .06 * t * t - 1.4 * X(p) ** 2 * np.clip(1 - t, .3, 1) + .25 * u ** 2 * 4; f = np.maximum((np.abs(u) - half * np.sqrt(np.clip((1.02 - s) * 6, 0, 1))) * .8, np.maximum(t - l, Y(p) - 1.03) * .8); return smax(f - grow, np.abs(Z(p) - back) - thick, .003), u, s, l
+plumes = lambda k: lambda p: least(*[plume(p, i)[0] for i in k])
+plume_rim = lambda p: least(*[np.maximum(plume(p, i, .002, .0095)[0], -plume(p, i, -.0085, .03)[0]) for i in range(5)])
+def plume_eye(p, a, b, thick):
     d = far(p)
-    for i in range(9): f, u, v, w, l = feather(p, i, 0., .0085); d = np.minimum(d, np.maximum(f, np.abs(u - l * .42 + np.abs(v) * .8) - .028))
+    for i in range(5): f, u, s, l = plume(p, i, 0, thick); r = np.hypot(u, (s - .82) * l * .72); d = np.minimum(d, np.maximum(f, np.maximum(r - b, a - r)))
     return d
-def ribs(p):
-    d = far(p)
-    for i in range(9): f, u, v, w, l = feather(p, i, .004, .009); g = feather(p, i, -.008, .02)[0]; d = least(d, np.maximum(f, -g), np.maximum(np.hypot(v, w - .008) - .0055, np.maximum(-u, u - l - .02)))
+quill = lambda p: least(*[(lambda r: np.maximum(r[0], np.maximum(np.abs(r[1]) - .0040, r[2] - .72)))(plume(p, i, 0, .0100)) for i in range(5)])
+def tassets(p):                                       # two short feathers over each hip
+    d = far(p); q = sx(p)
+    for a, l in ((.95, .25), (1.55, .30)): t = np.clip(1.035 - Y(q), 0, 1); e, th = ering(q, 0, .196 + t * .22, .176 + t * .20); s = np.clip(t / l, 0, 1); d = np.minimum(d, smax(np.abs(e) - .0065 - .010 * (a > 1), np.maximum(np.abs(th - a) * .2 - (.030 + .040 * np.sin(np.pi * s ** 1.4 * .95)), np.maximum(t - l, Y(q) - 1.035)) * .8, .004))
     return d
-def disc(p, r0, r1, t):
-    d = far(p)
-    for i in range(9): f, u, v, w, l = feather(p, i); k = np.hypot(u - l * .74, v); d = np.minimum(d, np.maximum(np.maximum(k - r1, r0 - k), np.abs(w) - t))
-    return d
-bib = lambda p: (lambda x, y: np.maximum(np.maximum(S.layer(p, .024 + .006 * np.sin(y * 70), .010), Z(p)), np.maximum(x - .088 + .10 * np.clip(1.40 - y, 0, 1), 1.115 + .9 * x + .018 * np.abs(np.sin(X(p) * 80)) - y)))(np.abs(X(p)), Y(p))
-KILT = (1.0, .60, (.165, .140), (.255, .232)); kilt = lambda p: shell(p, *KILT, 12, .05, .0070)[0]
-def kilt_bits(k): return lambda p: (lambda r: np.maximum(np.abs(r[1]) - .0105, np.maximum(np.abs(((r[2] * 6 / np.pi + k * .5 + .25) % 1) - .5) * .09 - .012, np.maximum(.625 + .03 * k - Y(p), Y(p) - .93))))(shell(p, *KILT, 12, .05, .0070))
-sash_ = lambda p: S.belt_(p, .985, .030)
-# ---- the moth ------------------------------------------------------------------------------------
-hel = lambda p: ell(p, (0, 1.655, .004), (.140, .146, .150)); shellm = lambda p: smax(smax(hel(p), -(hel(p) + .016), .003), np.maximum(1.545 - Y(p), np.where(Z(p) < -.02, -np.maximum(np.abs(X(p)) - .108, np.abs(Y(p) - 1.612) - .058), -9.)), .006); wrap = lambda p: smax(np.abs(ell(p, (0, 1.628, -.004), (.116, .134, .124))) - .008, np.maximum(1.47 - Y(p), Y(p) - 1.72), .004) + .0022 * np.sin(Y(p) * 170 + X(p) * 20)
-def gog(p, r0, r1, t0, t1): q = sx(p) - V(.056, 1.622, -.118); n = V(.30, .04, -.95) / L(V(.30, .04, -.95)); h = q @ n; r = L((q - h[..., None] * n) * V(1, .92, 1)); return np.maximum(np.maximum(r - r1, r0 - r), np.maximum(-h + t0, h - t1))
-gog_rim = lambda p: least(gog(p, .037, .049, -.02, .022), cap(p, (-.015, 1.625, -.145), (.015, 1.625, -.145), .009, .009)); gog_glass = lambda p: gog(p, -1, .040, -.004, .013); gog_glint = lambda p: least(*[(lambda c: L(p - V(*c)) - .010)((s * .056 + .013, 1.640, -.139)) for s in (-1, 1)]); gog_pupil = lambda p: gog(p, -1, .019, .010, .0165)
-stick = lambda p: least(np.maximum(hel(p) - .003, np.maximum(np.maximum(np.abs(X(p)) - .012, 1.73 - Y(p)), -hel(p) - .004)), np.maximum(np.abs(hel(p)) - .004, np.maximum(least(*[np.abs(np.hypot(Z(p) - .03, Y(p) - 1.67) - r) - .006 for r in (.028, .055)]), .08 - np.abs(X(p)))))
-curl = lambda p: (lambda q: rope(q, [(.050, 1.785, -.03), (.090, 1.880, -.05), (.150, 1.960, -.06), (.215, 1.975, -.06), (.240, 1.925, -.06), (.205, 1.895, -.06), (.185, 1.925, -.06)], [.0095, .0085], .003, 8))(sx(p))
-def boa(p): a = np.arctan2(X(p), -Z(p)); r = np.hypot(np.hypot(X(p), Z(p) - .006) - .118 - .02 * np.cos(a) * 0, Y(p) - 1.468 + .018 * np.cos(a)); return (r - .046 - .014 * np.abs(np.sin(a * 9 + Y(p) * 60)) * np.abs(np.sin(Y(p) * 75 + a * 3))) * .7
-def wing(p, k, grow=0., t=.006):                      # k 0: the big one, 1: the small one below
-    q = np.stack([np.abs(X(p)), Y(p), Z(p)], -1); c, a, l, h = ((.400, 1.445, 0), .42, .345, .175) if k == 0 else ((.325, 1.045, 0), -.50, .240, .150); u, v = rot(X(q) - c[0], Y(q) - c[1], a); w = Z(q) - .150 - .30 * (X(q) - .04) * .55; wide = h * (1 + .30 * u / l); e = (np.hypot(u / l, v / wide) - 1) * h * .75 + .010 * np.cos(np.arctan2(v / h, u / l) * 9); return np.maximum(e - grow, np.abs(w) - t), u, v, w, e
-wings = lambda p: least(wing(p, 0)[0], wing(p, 1)[0]); wing_edge = lambda p: least(*[(lambda r: np.hypot(r[4], r[3]) - .0135)(wing(p, k)) for k in (0, 1)])
-def wing_ink(p):
-    d = far(p)
-    for k in (0, 1): f, u, v, w, e = wing(p, k, 0., .0095); d = np.minimum(d, np.maximum(f, np.abs(e + .036) - .0065))
-    f, u, v, w, e = wing(p, 0, 0., .0095); a = np.arctan2(v, u - .08); r = np.hypot(u - .08, v); return np.minimum(d, np.maximum(f, np.abs(r - .050 - .022 * np.cos(a * 5)) - .0065))
-def wing_dots(p): f, u, v, w, e = wing(p, 1, 0., .0095); g, a, b, _, _ = wing(p, 0, 0., .0095); return least(np.maximum(f, least(np.abs(np.hypot(u - .03, v) - .050) - .010, np.hypot(u + .10, v) - .022)), np.maximum(g, np.maximum(least(*[np.abs(b - k * (a + .34)) - .0065 for k in (-.22, 0, .22)]), np.abs(a + .16) - .085)))
-wing_bone = lambda p: (lambda q: least(cap(q, (.03, 1.24, .150), (.62, 1.52, .245), .009, .006), cap(q, (.03, 1.20, .150), (.47, .93, .220), .009, .006)))(np.stack([np.abs(X(p)), Y(p), Z(p)], -1)); pack = lambda p: least(box(p, (0, 1.22, .165), (.075, .110, .035), .02), smax(smax(S.layer(p, .023, .0050), np.abs(np.abs(X(p)) - .095) - .013, .003), 1.10 - Y(p), .004))
-MK = (1.0, .66, (.166, .142), (.290, .268)); tutu = lambda p: shell(p, *MK, 16, .09, .0070)[0]; tutu_line = lambda p: (lambda r: np.maximum(np.abs(r[1]) - .0110, least(np.abs(Y(p) - .690 - .012 * np.sin(r[2] * 16)) - .009, np.abs(Y(p) - .735 - .012 * np.sin(r[2] * 16)) - .006)))(shell(p, *MK, 16, .09, .0070))
-CABLE = [(.03, .985, .165), (.06, .80, .26), (.02, .62, .33), (-.06, .50, .36), (-.10, .56, .41), (-.05, .62, .44)]; cable = lambda p: rope(p, CABLE, [.013, .013], .004, 7); plug = lambda p: least(box(p, (-.040, .640, .447), (.026, .030, .020), .008), *[cap(p, (-.040 + s, .665, .447), (-.040 + s, .710, .447), .0045, .0045) for s in (-.012, .012)])
-# ---- what they fight with; measured on Rook's hand, like the soldiers' tools ---------------------------
-meter_pole = lambda p: (lambda x, y, z: least(cap(flat3(x, y, z), (0, 0, .30), (0, 0, -.66), .0185, .0185), np.maximum(np.hypot(x, y) - .030, np.abs(z + .64) - .030)))(*w(p))
-def meter(p): x, y, z = w(p); q = flat3(x, y, z); return smin(box(q, (0, 0, -.775), (.080, .056, .100), .025), smax(np.hypot(x, z + .875) - .080, np.abs(y) - .056, .02), .015)
-meter_glass = lambda p: (lambda x, y, z: np.maximum(np.maximum(np.hypot(x, z + .885) - .058, z + .872), np.abs(y) - .064))(*w(p)); meter_red = lambda p: (lambda x, y, z: least(np.maximum(np.abs(x * .9 + (z + .90) * .3) - .006, np.maximum(np.abs(z + .905) - .030, np.abs(y) - .067)), np.maximum(np.abs(np.abs(z + .745) - .020) - .008, np.maximum(np.abs(x) - .045, np.abs(y) - .062))))(*w(p))
-meter_lump = lambda p: (lambda x, y, z: ell(flat3(x, y, z), (0, 0, .33), (.070, .062, .060)) + .007 * np.sin(x * 47 + 1) * np.sin(y * 39) * np.sin(z * 43) - .004 * np.sin(x * 90) * np.sin(z * 80))(*w(p)); meter_tape = lambda p: (lambda x, y, z: np.maximum(np.hypot(x, y) - .0225 - .002 * np.sin(z * 210), np.abs(z) - .10))(*w(p))
-def brolly(p): x, y, z = w(p); r = np.hypot(x, y); a = np.arctan2(y, x); f = np.interp(z, [-1.02, -.90, -.50, -.26, -.20], [.012, .024, .058, .066, .030]).astype(np.float32); return smax(r - f * (1 + .16 * np.sin(a * 8 + z * 16)), np.maximum(-1.02 - z, z + .20), .006) * .8
-brolly_stripe = lambda p: (lambda x, y, z: np.maximum(brolly(p) - .0028, np.abs(((z + .02 * np.arctan2(y, x)) / .19) % 1 - .5) * .19 - .045))(*w(p)); brolly_iron = lambda p: (lambda x, y, z: least(cap(flat3(x, y, z), (0, 0, -.22), (0, 0, .16), .0105, .0105), cap(flat3(x, y, z), (0, 0, -1.0), (0, 0, -1.17), .012, .004), np.hypot(np.hypot(x, y) - .058, z + .335) - .008))(*w(p)); brolly_hook = lambda p: (lambda x, y, z: least(cap(flat3(x, y, z), (0, 0, -.05), (0, 0, .20), .0165, .0165), np.maximum(np.hypot(np.hypot(x - .055, z - .20) - .055, y) - .0165, .20 - z), L(flat3(x - .11, y, z - .195)) - .018))(*w(p))
-def beater(p):
-    x, y, z = w(p); ring_ = lambda cx, cz, a, b: np.hypot((np.hypot((x - cx) / a, (z - cz) / b) - 1) * min(a, b), y - .006 * np.sin(np.arctan2(x - cx, z - cz) * 6)) - .0115; return least(cap(flat3(x, y, z), (0, 0, .24), (0, 0, -.42), .0165, .0150) - .0016 * np.sin(z * 150), ring_(0, -.66, .185, .235), ring_(0, -.66, .165, .215), ring_(-.075, -.60, .085, .110), ring_(.075, -.60, .085, .110), ring_(0, -.745, .085, .105))
-beater_tie = lambda p: (lambda x, y, z: least(np.maximum(np.hypot(x, y) - .024 - .003 * np.sin(z * 230), np.abs(z + .425) - .045), np.maximum(np.hypot(x, y) - .0215, np.abs(z - .20) - .03), *[box(flat3(*rot(x, z + .40, s * .5), y)[..., [0, 2, 1]], (s * .012, 0, .075), (.012, .004, .065), .002) for s in (-1, 1)]))(*w(p))
+# ---- the moth, sculpted in Rook's measures and made smaller for her ------------------------------------------
+def wing_(p): x, y = np.abs(X(p)), Y(p); t = np.clip(1.50 - y, 0, 1.4); outer = .165 + .34 * np.clip(t, 0, .62) ** 1.1 - .55 * np.clip(t - .62, 0, 1) ** 1.35; low = 1.50 - 1.06 + 1.30 * np.clip(.17 - x, 0, 1) + .55 * np.clip(x - .20, 0, 1) + .012 * np.cos(x * 75); return np.maximum((x - outer) * .8, np.maximum((low - y) * .62, y - 1.545 + .25 * x)), x, t
+def wing(p): return smax(hero.sheet(p) - .0080, wing_(p)[0], .005)
+wing_rim = lambda p: np.maximum(hero.sheet(p) - .0125, np.maximum(wing_(p)[0] - .003, np.minimum(-wing_(p)[0] - .020, np.abs(wing_(p)[0] + .050) - .0055)) + 9 * (Y(p) > 1.43))
+def spot(a, b, t): return lambda p: (lambda r: np.maximum(np.maximum(hero.sheet(p) - t, r - b), a - r))(np.hypot(np.abs(X(p)) - .205, (Y(p) - .905) * .85))
+veins = lambda p: (lambda w, x, t: np.maximum(np.maximum(hero.sheet(p) - .0115, w + .056), np.maximum(least(*[np.abs(x - .05 - k * t) - .0034 for k in (.10, .26, .42)]), np.maximum(t - .46, .14 - t))))(*wing_(p))
+MOTH = lambda v: V(0, 1.350, .017) + (v - V(0, 1.595, .006)) * V(.84, .86, .86)
+moved = lambda i, f: note(lambda: (lambda m: (f(m[0]).astype(np.float32), *m[1:]))(JOBS[i]()))
+# ---- weapons, measured on Rook's hand ------------------------------------------------------------------------
+BX, HY = people.BX, 1.512
+def sabre_(p, r=0.): x, z = X(p) - BX, -Z(p); t = np.clip((z - .14) / .84, 0, 1); mid = .10 * t ** 2 - .035 * t; w = .034 * np.abs(np.sin(np.pi * np.clip(t * .80 + .20, 0, 1))) ** .6 + .002; return np.maximum(np.abs(x - mid) - w - .010 * (np.abs(((t * 9 + (x - mid) * 14) % 1) - .5) < .13) * (x < mid) * -1 - r, np.maximum(.14 - z, z - .98)), x - mid, w, t
+sabre = lambda p: (lambda f, x, w, t: np.maximum(f, np.abs(Y(p) - HY) - .0085 * np.clip(1.25 - np.abs(x) / w, .2, 1)))(*sabre_(p)); sabre_gold = lambda p: (lambda f, x, w, t: least(np.maximum(np.maximum(np.abs(x) - .0040, np.abs(Y(p) - HY) - .0110), np.maximum(-t + .02, t - .80)), np.maximum(np.abs(np.hypot(x, (t - .86) * .84) - .017) - .0045, np.abs(Y(p) - HY) - .0100), np.maximum(np.hypot(X(p) - BX, (Y(p) - HY)) - .050 - .010 * np.cos(np.arctan2(Y(p) - HY, X(p) - BX) * 5), np.abs(Z(p) + .130) - .007)))(*sabre_(p))
+sabre_grip = lambda p: least(cap(p, (BX, HY, .11), (BX, HY, -.13), .0150) - .002 * np.sin(Z(p) * 260 + X(p) * 90), L(p - V(BX, HY, .118)) - .021)
+glaive_pole = lambda p: least(cap(p, (BX, HY, .52), (BX, HY, -.72), .0140, .0140), cap(p, (BX, HY, -.66), (BX, HY, -.74), .021, .021), cap(p, (BX, HY, .52), (BX, HY, .60), .018, .003))
+def blade_(p): x, z = X(p) - BX, -Z(p) - .72; r = np.hypot(x + .10, (z - .10) * .62); return np.maximum(np.maximum(r - .205, .125 - np.hypot(x + .175, (z - .13) * .66)), np.maximum(-.02 - z, -.055 - x)), x, z
+glaive = lambda p: (lambda f, x, z: least(np.maximum(f, np.abs(Y(p) - HY) - np.clip(-f * .22, .0012, .0085)), np.maximum(np.maximum(np.hypot(x + .045, z - .045) - .062, .040 - np.hypot(x + .075, z - .070)), np.abs(Y(p) - HY) - .006)))(*blade_(p))
+glaive_mark = lambda p: (lambda f, x, z: np.maximum(np.maximum(np.maximum(f + .018, -f - .027), np.abs(Y(p) - HY) - .0098), .02 - z))(*blade_(p)); glaive_wrap = lambda p: least(*[np.maximum(np.hypot(X(p) - BX, Y(p) - HY) - .0180 - .002 * np.sin(Z(p) * 240), np.abs(Z(p) - c) - h) for c, h in ((0, .10), (-.56, .045), (.36, .04))])
 
-HOLD = {"h": "mask", "b": "collar", "l": "skirt", "p": "satchel"}
-def main(names):
-    j, blob, _ = read_vrm(OUT / "hero_body.glb"); B = bones(j); body = Body(OUT / "hero_body.glb"); base = weigher(B, body); files = []; write = lambda who, parts: files.append((OUT / f"{who}_gear.glb", "Gear", parts, B, lambda n, v: base(HOLD[n[0]] if n[1:2] == "_" else n[:6] if n.startswith("boot_") else n, v)))
-    dressed = body.only((body.p[:, 1] > .84) & (body.weight("Hand", "Neck", "Head", "Thumb", "Index", "Middle", "Ring", "Little") < .6)); S.SKIN = dressed.skin((-.64, .86, -.22), (.64, 1.52, .22), fill=.05, h=.0075, soft=2.2)
-    A = ((-.62, .86, -.24), (.62, 1.53, .22)); T = ((-.26, .86, -.24), (.26, 1.53, .22)); H = ((-.14, 1.43, -.17), (.14, 1.78, .14)); K = ((-.34, .55, -.32), (.34, 1.03, .32)); R = ((-.21, 1.40, -.24), (.21, 1.82, .06)); N = ((-.46, 1.70, -.18), (.46, 2.20, .06))
-    coat = {"jacket": mesh(sweater, *A, .0058, .25), "rib": mesh(rib, *A, .0050, .25), "h_hood": mesh(hood, *H, .0055)}
-    if "stag" in names:
-        PA = [((-.115, 1.13), .050, .2, False), ((.09, 1.05), .040, -.3, False)]
-        write("stag", coat | {"h_sign": mesh(sign_, *R, .0032, .25), "h_red": mesh(sign_red, *R, .0030, .25), "h_rim": mesh(stag_rim, *R, .0030, .35), "h_eye": mesh(stag_eye, *R, .0034), "h_lid": mesh(stag_lid, *R, .0030), "h_nose": mesh(stag_nose, *R, .0034), "h_ink": mesh(stag_grin, *R, .0022, .4), "h_ear": mesh(stag_ear, (-.24, 1.62, -.10), (.24, 1.80, .01), .0036), "h_ear2": mesh(lambda p: stag_ear(p, .66), (-.24, 1.62, -.10), (.24, 1.80, .01), .0034),
-            "h_pipe": mesh(antler, *N, .0046), "h_joint": mesh(antler_joint, *N, .0040), "h_bulb": mesh(bulbs, *N, .0044), "h_string": mesh(strings_, *N, .0026, .4), "h_key": mesh(keys, *N, .0026, .4), "b_cape": mesh(cape, (-.42, .72, -.30), (.42, 1.49, .36), .0068, .25), "b_gold": mesh(cape_gold, (-.42, .72, -.30), (.42, .84, .36), .0040, .35), "b_rope": mesh(cape_rope, (-.19, 1.20, -.22), (.19, 1.43, -.08), .0040),
-            "patch": note(lambda: thin(lambda p: least(*[patch(p, *a) for a in PA]), sculpt.mesh(lambda p: least(*[patch(p, *a) for a in PA]), *T, .0045), .3)), "stitch": note(lambda: thin(lambda p: least(*[stitch(p, *a) for a in PA]), sculpt.mesh(lambda p: least(*[stitch(p, *a) for a in PA]), *T, .0036), .4)), "belt": mesh(S.belt_, *T, .0045), "buckle": mesh(S.buckle_, *T, .0036)} | legs("", people.boot) | legs("_gold", anklets, h=.0045))
-    if "peacock" in names:
-        G = ((-1.02, .78, .12), (1.02, 2.0, .42)); E = ((-.16, 1.50, -.28), (.16, 1.80, .15))
-        write("peacock", coat | {"h_dome": mesh(hubcap, *E, .0042, .25), "h_beak": mesh(beak, *E, .0038), "h_band": mesh(beak_band, *E, .0030, .35), "h_eye": mesh(pea_eye, *E, .0032), "h_ring": mesh(pea_ring, *E, .0028, .4), "h_pupil": mesh(pea_pupil, *E, .0030), "h_brow": mesh(pea_brow, *E, .0030), "h_lamp": mesh(pea_lamp, (-.08, 1.74, -.08), (.08, 1.99, .08), .0032), "h_fire": mesh(pea_fire, (-.05, 1.79, -.05), (.05, 1.91, .05), .0040), "h_scarf": mesh(scarf, (-.15, 1.42, -.15), (.15, 1.55, .15), .0045),
-            **{f"b_fan{k}": mesh(feathers(k), *G, .0058, .22) for k in range(3)}, "b_chevron": mesh(chevron, *G, .0052, .25), "b_rib": mesh(ribs, *G, .0050, .3), "b_disc": mesh(lambda p: disc(p, .020, .078, .011), *G, .0046, .25), "b_shine": mesh(lambda p: disc(p, .036, .050, .0135), *G, .0042, .3), "bib": mesh(bib, *T, .0050), "l_kilt": mesh(kilt, *K, .0065), "l_bit0": mesh(kilt_bits(0), *K, .0050), "l_bit1": mesh(kilt_bits(1), *K, .0050), "belt": mesh(sash_, *T, .0045), "stripe": mesh(lambda p: bands(p, (), .020, (.30, .38, .46)), *A, .0050)} | legs("", warmer) | legs("_stripe", stripes, h=.0050))
-    if "moth" in names:
-        G = ((-.80, .74, .10), (.80, 1.78, .34)); E = ((-.17, 1.45, -.20), (.17, 1.82, .17))
-        write("moth", coat | {"h_shell": mesh(shellm, *E, .0045, .25), "h_wrap": mesh(wrap, *E, .0050, .25), "h_rim": mesh(gog_rim, *E, .0032), "h_glass": mesh(gog_glass, *E, .0036), "h_pupil": mesh(gog_pupil, *E, .0030), "h_glint": mesh(gog_glint, *E, .0030), "h_stick": mesh(stick, *E, .0036), "h_curl": mesh(curl, (-.28, 1.76, -.10), (.28, 2.01, .0), .0036), "b_boa": mesh(boa, (-.21, 1.38, -.20), (.21, 1.56, .21), .0050),
-            "b_wing": mesh(wings, *G, .0058, .2), "b_edge": mesh(wing_edge, *G, .0055, .25), "b_ink": mesh(wing_ink, *G, .0048, .3), "b_dots": mesh(wing_dots, *G, .0048, .3), "b_bone": mesh(wing_bone, *G, .0050), "b_pack": mesh(pack, *T, .0048), "l_tutu": mesh(tutu, *K, .0060), "l_line": mesh(tutu_line, *K, .0050), "belt": mesh(S.belt_, *T, .0045), "stripe": mesh(lambda p: bands(p, (1.10, 1.16), .012, (.33, .42)), *A, .0048), "p_cable": mesh(cable, (-.14, .46, .13), (.10, 1.02, .47), .0044), "p_plug": mesh(plug, (-.09, .58, .41), (.01, .73, .49), .0032)} | legs("", warmer) | legs("_stripe", lambda p: stripes(p, .10), h=.0050))
+def hair(sample, onto, skip):                        # another sample's hair, moved to this head; its picture places come along
+    j, blob, _ = read_vrm(sample); head = V(*skeleton(j)[2][2]); vs, ns, ts, uv, n = [], [], [], [], 0
+    for m in j["meshes"]:
+        for q in m["primitives"]:
+            name = j["materials"][q["material"]]["name"]
+            if "HAIR" not in name or name.endswith(skip): continue
+            i = accessor(j, blob, q["indices"]).ravel().astype(int); keep, i = np.unique(i, return_inverse=True); a = q["attributes"]
+            vs.append(accessor(j, blob, a["POSITION"])[keep]); ns.append(accessor(j, blob, a["NORMAL"])[keep]); uv.append(accessor(j, blob, a["TEXCOORD_0"])[keep]); ts.append(i.reshape(-1, 3) + n); n += len(keep)
+    return lambda s, d: (((np.concatenate(vs) - head) * V(*s) + onto + V(*d)).astype(np.float32), np.concatenate(ns), np.concatenate(ts), np.concatenate(uv))
+CHEST = ("fur", "clasp", "yoke", "cape", "cape_band", "strap", "studs", "ruff", "wing", "wing_rim", "veins", "spot", "spot_in", "spot_dot")
+def weigher(B, body=None):
+    hip, knee = B[0][2][1], B[5][2][1]; elbow = abs(B[9][2][0])
+    def weights(part, v):
+        W = np.zeros((len(v), len(B)), np.float32); x, y, z = v.T; r = np.clip(.5 + x / .10, 0, 1)
+        if body and part in ("strap", "studs"): return four(body.follow(v, B))
+        if part == "strands": k = np.clip((B[2][2][1] - .10 - y) / .22, 0, .8); W[:, 2] = 1 - k; W[:, 1] = k
+        elif part.startswith("m_"): W[:, 2] = 1
+        elif part[-2:] in ("_l", "_r"): W[:, 5 if part[-1] == "l" else 6] = 1
+        elif part.startswith("arm"): W[:, 9] = x < 0; W[:, 10] = x >= 0
+        elif part in CHEST: W[:, 1] = 1
+        else: t = np.clip((hip - .02 - y) / (hip - knee), 0, 1) * .45; W[:, 0] = 1 - t; W[:, 3] = t * (1 - r); W[:, 4] = t * r
+        return four(W)
+    return weights
+CAST = {"stag": ("Sakurada_Fumiriya", (36, 30, 38), (128, 112, 128), (38, 30, 36), (150, 128, 128), (92, 20, 16), (255, 150, 92)),
+        "peacock": ("HairSample_Male", (24, 26, 52), (96, 104, 158), (34, 32, 44), (136, 130, 146), (70, 44, 10), (255, 222, 110)),
+        "moth": ("Darkness_Shibu", (24, 18, 38), (98, 76, 124), None, None, (84, 18, 60), (255, 150, 220))}
+def main(folder, names):
+    F = pathlib.Path(folder); files = []; read = {}
+    for who in names:
+        if who == "tools": continue
+        sample = CAST[who][0]; j, blob, img = read_vrm(F / f"{sample}.vrm"); B = skeleton(j); read[who] = (j, blob, img); head = V(*B[2][2]); T = {}
+        lo, hi = head + V(-.26, -.10, -.27), head + V(.26, .44, .24); put = lambda f, h, *a, **k: mesh(on(f, *a, **k), lo, hi, h, .3)
+        if who == "stag":
+            at = (head + V(-.112, .135, -.052), (-1., .22, -.95), (-.16, 1, .10), 1.12); back = ((-.46, .44, -.10), (.46, 1.60, .46)); hip = ((-.30, .66, -.24), (.22, 1.24, .20)); arms = [((-.61, 1.46, -.08), (-.39, 1.60, .07)), ((.39, 1.46, -.08), (.61, 1.60, .07))]
+            T = {"strands": hair(F / "Vita.vrm", head, "_03")((1.06, 1.04, 1.04), (0, .006, -.006)), "m_mask": put(stag_mask, .0032, *at), "m_paint": put(stag_paint, .0028, *at), "m_ear": put(stag_ear, .0036, *at), "m_antler": put(antlers, .0036, *at), "m_ring": put(antler_rings, .0036, *at),
+                 "fur": mesh(fur, (-.26, 1.46, -.22), (.26, 1.68, .20), .0046, .25), "cape": hang(mesh(cape, *back, .0050), 1.44), "cape_band": hang(mesh(cape_band, *back, .0042), 1.44), "strap": mesh(cross, (-.19, 1.14, -.17), (.19, 1.57, .15), .005), "studs": mesh(studs, (-.19, 1.14, -.17), (.19, 1.57, .02), .0036),
+                 "belt": mesh(belt, (-.2, 1.06, -.18), (.2, 1.21, .16), .005), "buckle": mesh(buckle, (-.05, 1.12, -.19), (.05, 1.22, -.13), .0038), "sash": mesh(sashes, *hip, .0050), "arm": split(bracer, arms, .0042), "arm_rim": split(bracer_rim, arms, .0036)} | pair("boot", boot, (-.06, .06, -.08), (.17, .44, .17), .006) | pair("shin", shin, (-.05, .12, -.13), (.17, .52, .04), .0045) | pair("rim", shin_rim, (-.05, .30, -.13), (.17, .52, .04), .0036)
+        if who == "peacock":
+            at = (head + V(0, .000, -.122), (0, -.05, -1.), (0, 1, 0)); tail = ((-.36, .20, .04), (.36, 1.05, .46)); hip = ((-.34, .68, -.30), (.34, 1.06, .28)); body = Body(F / f"{sample}.vrm"); hero.BODY = body; hero.fit(body, boot); left = ((-.36, 1.37, -.13), (-.06, 1.51, .13)); arms = [((-.59, 1.26, -.12), (-.36, 1.54, .11)), ((.36, 1.26, -.12), (.59, 1.54, .11))]
+            CLOTH = body.only((body.weight('Hand', 'Arm', 'Head', 'Leg') < .5) & (body.p[:, 1] > .9)).skin((-.24, .98, -.24), (.24, 1.46, .20), fill=.05, h=.0065, soft=2.2); band = lambda p: (X(p) - .125) * .776 + (Y(p) - 1.415) * -.630
+            low = lambda f: lambda p: f(p + V(0, hero.DROP, 0))
+            T = {"strands": hair(F / "Sendagaya_Shino.vrm", head, "_02")((1.05, 1.04, 1.06), (0, .012, -.004)), "m_beak": put(beak, .0030, *at), "m_line": put(beak_line, .0026, *at),
+                 "tail0": hang(mesh(plumes((2, 3)), *tail, .0050), .92), "tail1": hang(mesh(plumes((0, 1, 4)), *tail, .0050), .92), "tail_rim": hang(mesh(plume_rim, *tail, .0044), .92), "tail_eye": hang(mesh(lambda p: plume_eye(p, .022, .042, .0090), *tail, .0042), .92), "tail_dot": hang(mesh(lambda p: plume_eye(p, -1, .023, .0100), *tail, .0042), .92), "tail_quill": hang(mesh(quill, *tail, .0040), .92),
+                 "tasset": hang(mesh(tassets, *hip, .0060), .95), "belt": mesh(low(hero.wide_belt), (-.23, .93, -.21), (.23, 1.08, .18), .005), "buckle": mesh(low(hero.buckle), (-.05, .98, -.20), (.05, 1.08, -.15), .004),
+                 "strap": mesh(lambda p: smax(np.abs(CLOTH(p) - .0085) - .0060, np.maximum(np.abs(band(p)) - .019, np.maximum(1.02 - Y(p), Y(p) - 1.425)), .004), (-.22, 1.00, -.22), (.22, 1.44, .17), .0048), "studs": mesh(lambda p: np.maximum(np.hypot(band(p), np.abs(((X(p) * .63 + Y(p) * .776) / .046) % 1 - .5) * .046) - .0085, np.maximum(np.abs(CLOTH(p) - .015) - .0050, np.maximum(np.maximum(1.05 - Y(p), Y(p) - 1.39), Z(p)))), (-.22, 1.00, -.22), (.22, 1.44, .02), .0036), "sash": mesh(low(lambda p: sashes(p * V(.90, 1, .90) * V(-1, 1, 1))), (-.26, .52, -.26), (.32, 1.10, .22), .0050), "pauldron": mesh(hero.shoulder, *left, .0030), "pauldron_rim": mesh(hero.shoulder_edge, *left, .0026), "arm": split(hero.vambrace, arms, .0042), "arm_rim": split(hero.bands, arms, .0040)} | pair("boot", boot, (-.06, .06, -.08), (.17, .44, .17), .006) | pair("shin", hero.greave, (-.05, .14, -.13), (.17, .52, .03), .0045)
+        if who == "moth":
+            at = (head + V(0, .185, -.108), (0, .52, -1.), (0, 1, .52)); back = ((-.50, .38, -.10), (.50, 1.58, .46)); small = lambda f, lo, hi, h, top=1.27: hang(moved(mesh(f, lo, hi, h), MOTH), top); arms = [((-.53, 1.22, -.09), (-.33, 1.38, .09)), ((.33, 1.22, -.09), (.53, 1.38, .09))]
+            slim_ = lambda d: {k: moved(i, lambda v, s=(-1 if k[-1] == "l" else 1): (v - V(s * .052, 0, .045)) * V(.88, 1.0, .88) + V(s * .052, .008, .030)) for k, i in d.items()}
+            T = {"m_mask": put(moth_mask, .0030, *at, s=1.12), "m_eye": put(moth_eye, .0032, *at, s=1.12), "m_feeler": put(feelers, .0026, *at, s=1.12), "ruff": moved(mesh(fur, (-.26, 1.46, -.22), (.26, 1.68, .20), .0046, .25), lambda v: MOTH(v * V(.90, 1, .92) + V(0, .012, 0))),
+                 "wing": small(wing, *back, .0050), "wing_rim": small(wing_rim, *back, .0044), "veins": small(veins, *back, .0042), "spot": small(spot(.040, .066, .0125), *back, .0042), "spot_in": small(spot(.016, .040, .0125), *back, .0042), "spot_dot": small(spot(-1, .016, .0135), *back, .0042), "clasp": moved(mesh(lambda p: np.maximum(np.minimum(np.hypot(np.abs(X(p)) * .8 - .016, Y(p) - 1.452 - .5 * np.abs(X(p))) - .015, np.hypot(X(p) * 2.2, Y(p) - 1.440) - .026), np.abs(Z(p) + .172) - .008), (-.06, 1.40, -.20), (.06, 1.53, -.15), .0032), lambda v: MOTH(v) + V(0, -.030, .004)),
+                 "arm": split(lambda p: bracer(p, 1.297, .002, .044, .425, .075), arms, .0042), "arm_rim": split(lambda p: bracer_rim(p, 1.297, .002, .044, (.356, .494)), arms, .0036)} | slim_(pair("boot", boot, (-.06, .06, -.08), (.17, .44, .17), .006) | pair("shin", shin, (-.05, .12, -.13), (.17, .52, .04), .0045) | pair("rim", shin_rim, (-.05, .30, -.13), (.17, .52, .04), .0036))
+        files.append((OUT / f"{who}_gear.glb", T, B, weigher(B, body if who == "peacock" else None)))
     if "tools" in names:
-        from wardrobe import WEAR, wear
-        M = ((.60, 1.43, -1.0), (.82, 1.60, .43)); U = ((.60, 1.43, -1.2), (.86, 1.60, .30)); Q = ((.48, 1.46, -.93), (.94, 1.565, .29))
-        files.append((OUT / "raider_tools.glb", "Tools", {"meter": mesh(meter, *M, .0046), "meter_pole": mesh(meter_pole, *M, .0044), "meter_glass": mesh(meter_glass, *M, .0036), "meter_red": mesh(meter_red, *M, .0032, .4), "meter_lump": mesh(meter_lump, *M, .0050), "meter_tape": mesh(meter_tape, *M, .0036), "brolly": mesh(brolly, *U, .0042), "brolly_stripe": mesh(brolly_stripe, *U, .0038), "brolly_iron": mesh(brolly_iron, *U, .0036), "brolly_hook": mesh(brolly_hook, *U, .0040), "beater": mesh(beater, *Q, .0042), "beater_tie": mesh(beater_tie, *Q, .0034)}, WEAR, wear))
+        S, G = ((.60, 1.45, -1.02), (.80, 1.575, .15)), ((.50, 1.48, -1.10), (.83, 1.545, .63)); files.append((OUT / "raider_tools.glb", {"sabre": mesh(sabre, *S, .0036), "sabre_gold": mesh(sabre_gold, *S, .0032), "sabre_grip": mesh(sabre_grip, *S, .0040), "glaive": mesh(glaive, *G, .0040), "glaive_mark": mesh(glaive_mark, *G, .0034), "glaive_pole": mesh(glaive_pole, *G, .0040), "glaive_wrap": mesh(glaive_wrap, *G, .0040)}, WEAR, wear))
     import multiprocessing as mp
-    with mp.get_context("fork").Pool(4) as pool: done = pool.map(run, range(len(JOBS)), 1)
-    for path, name, parts, rig, how in files:
-        empty = [k for k, i in parts.items() if not len(done[i][2])]; assert not empty, (path.name, empty)
-        write_glb(path, name, {k: S.smaller(done[i], .96) if k.startswith("h_") else done[i] for k, i in parts.items()}, rig, how)
-if __name__ == "__main__": main(sys.argv[1:] or ["stag", "peacock", "moth", "tools"])
+    want = sorted({i for f in files for i in f[1].values() if isinstance(i, int)})
+    with mp.get_context("fork").Pool(4) as pool: done = dict(zip(want, pool.map(run, want, 1)))
+    for path, parts, rig, how in files:
+        parts = {k: done[i] if isinstance(i, int) else i for k, i in parts.items()}; empty = [k for k, m in parts.items() if not len(m[2])]; assert not empty, (path.name, empty); write_glb(path, "Gear", parts, rig, how)
+    for who, (j, blob, img) in read.items():
+        _, a, b, c, d, e, f = CAST[who]; name = lambda end: [n for n in img if n.endswith(end)][0]; save = lambda im, to: im.resize((1024, 1024), Image.LANCZOS).save(OUT / f"{who}_{to}.png"); top = name(("Tops_01", "Onepiece_01")); drop = {top, name("Shoes_01"), *[n for n in img if "EyeIris" in n]}
+        cloth = read_vrm(F / "HairSample_Female.vrm")[2]["F00_002_01_Tops_01"] if who == "moth" else img[top]                      # the plain dress has the same cut and clean folds
+        pic = tint(cloth, a, b, 1.25 if who != "moth" else 1.)
+        if who == "moth":                              # the berries and leaves on the sample's own dress, as pale embroidery
+            t = np.asarray(img[top].convert("RGB")).astype(np.float32); at_y = np.arange(len(t))[:, None] / len(t); red = np.clip((t[..., 0] - 2.4 * t[..., 1] - 25) / 20, 0, 1) * (t[..., 0] > 1.5 * t[..., 2]) * (t.max(-1) < 170) * (at_y > .66); lace = (np.abs(at_y - .925) < .006) | (np.abs(at_y - .905) < .0025)
+            from PIL import ImageFilter
+            k = np.asarray(Image.fromarray((np.maximum(red, lace) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))).astype(np.float32)[..., None] / 255; px = np.asarray(pic.convert("RGBA").resize(img[top].size)).astype(np.float32); px[..., :3] = px[..., :3] * (1 - k) + V(214, 150, 164) * k; pic = Image.fromarray(px.astype(np.uint8))
+        save(pic, "top"); save(tint(img[name("Shoes_01")], (34, 26, 32), (150, 116, 112), 1.6), "boots"); tint(img[[n for n in img if "EyeIris" in n][0]], e, f, 1.9).save(OUT / f"{who}_iris.png")
+        if c: save(tint(img[name("Bottoms_01")], c, d, 1.6), "trousers"); drop.add(name("Bottoms_01"))
+        if who != "moth": read_vrm(F / ("Vita.vrm" if who == "stag" else "Sendagaya_Shino.vrm"))[2]["F00_000_Hair_00_01"].convert("RGBA").save(OUT / f"{who}_hair.png")
+        slim(j, blob, drop, f"{who}_body.glb")
+if __name__ == "__main__": main(sys.argv[1], sys.argv[2:] or ["stag", "peacock", "moth", "tools"])
