@@ -25,7 +25,7 @@ func _house(kind: String, at: Vector3, lean: Vector3, n: int, tip := 0.0) -> voi
 func _bridges() -> void:
 	super._bridges()
 	var dark := Looks.toon({"tint": Color("2a1c44"), "shade": Color(0.6, 0.5, 0.8)})
-	var lit := Looks.shader("glow.gdshader", {"tint": Color("7fe4ff"), "power": 1.5})
+	var lit := Looks.shader("glow.gdshader", {"tint": Color("8cff4a"), "power": 1.5})
 	var rock := _c("7a5474", Color(0.50, 0.42, 0.72))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
