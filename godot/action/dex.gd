@@ -76,7 +76,7 @@ const ITEMS := {
 	"skewer": {"name": "Grilled skewer", "note": "Heals 25. Your swings do 25% more damage for 40 seconds", "heal": 25.0, "for": 40.0, "tint": Color("e8622c")},
 	"broth": {"name": "Noodle broth", "note": "Heals you completely", "heal": 100.0, "tint": Color("ffe2a0")},
 	"tea": {"name": "Mint tea", "note": "Fills your stamina, and it comes back faster for a minute", "for": 60.0, "tint": Color("8fd05a")},
-	"sugar": {"name": "Sugar lumps", "note": "Catching works twice as fast for a minute", "for": 60.0, "tint": Color("ffd9e6")},
+	"sugar": {"name": "Sugar lumps", "note": "Your chance to catch is 20 points higher for a minute", "for": 60.0, "tint": Color("ffd9e6")},
 	"shell": {"name": "Shell dust", "note": "Blocks the next hit on you, for half a minute", "tint": Color("c2b08c")},
 	"moss": {"name": "Moss balm", "note": "You make half as much noise for a minute", "for": 60.0, "tint": Color("6f9a3c")},
 	"candy": {"name": "Memory candy", "note": "The monster beside you learns a good deal", "tint": Color("a77ac0")}}
