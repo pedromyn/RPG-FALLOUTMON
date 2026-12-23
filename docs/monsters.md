@@ -81,4 +81,4 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Fotocorvo (Aberration) | Volt | A crow under a photographer's cloth, with a camera for a face and a tripod for legs. Everyone in its pictures has lost their eyes, except you, so far | Approved |
 | Guaxinistro | Bloom | A flying raccoon mobster with an eyepatch who deals in poisons; his overcoat is his wings, and its lining is full of vials | Approved |
 | Ratola | Volt | A rat conjurer under a magic hat far too tall for him, in which a rabbit and a helping hand live | Waiting |
-| Raposiris | Tide | A fox on four legs in a plain short mantle; the pastel rainbow is in the lining and the tip of the tail | Waiting (third version) |
+| Raposiris | Tide | A fox on four legs in a plain short mantle; the pastel rainbow is in the lining and the tip of the tail | Approved for now (third version) |
