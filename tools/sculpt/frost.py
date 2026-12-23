@@ -1,6 +1,6 @@
-"""Sculpts Svalbard, the fourth city of Act 2, into godot/showcase/frost.glb: plank houses under snow, a stave church, ships, and the wave that froze while it broke over the harbour, with a cave inside.
+"""Sculpts Svalbard, the fourth city of Act 2, into godot/showcase/frost.glb: plank houses under snow, a stave church, ships, and the violet ice that grows out of the sea and tears them apart, with a cave in its heart.
 
-Everything faces +Z and stands on y = 0, but the wave and its cave stand where they belong in the world: the village is at the origin and the wave comes from -Z.
+Everything faces +Z and stands on y = 0, but the mound and the cave in it stand where they belong in the world: the village is at the origin and the ice comes from -Z.
 Usage: python tools/sculpt/frost.py [name ...]      (names of whole things; the others are kept as they are in the file)
 """
 import sys, multiprocessing as mp
@@ -11,28 +11,61 @@ from facets import Facets, bow, A
 from castle import finial
 TAU = 2 * np.pi
 
-# ---- the wave
-KEYS = A((20, -.02), (7, .05), (-4, .18), (-9, .38), (-3, .58), (15, .75), (44, .86), (78, .85), (102, .75), (109, .70), (106, .80), (82, .94), (50, 1.03), (14, 1.0), (-20, .86), (-52, .60), (-84, .30), (-112, .08), (-130, -.02))      # its section: metres towards the village, and parts of its height
-def spline(P, k):
-    P = np.concatenate([[2 * P[0] - P[1]], P, [2 * P[-1] - P[-2]]]); t = np.arange(k)[:, None] / k; out = [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(P, P[1:], P[2:], P[3:])]
-    return np.concatenate(out + [P[-2][None]])
-def wave_at(a, S, g=None):
-    """The section S at the angle a round the bay: points in the world."""
-    u = abs(a) / 1.25; H = 165 * (1 - .58 * u ** 2.6) * (1 + .035 * np.sin(a * 9 + 1)); k = .42 + .58 * (1 - u ** 2.6); d = S[:, 0] * k; y = S[:, 1] * H; o = A(-.6 * np.sin(a), np.cos(a) + .25); o = o / np.hypot(*o)
-    return np.stack([122 * np.sin(a) + d * o[0], y, 12 - 122 * np.cos(a) + d * o[1]], 1)
-def wave():
-    m = Facets(); S = spline(KEYS, 3); n = 100; g = np.random.default_rng(7); P = []; j = np.arange(len(S)); jag = np.convolve(g.uniform(-1, 1, n + 7), np.ones(3) / 3, "same")[3:-4]
-    for i, a in enumerate(np.linspace(-1.25, 1.25, n)):
-        q = S.copy(); tip = np.exp(-((j - 27) / 5.0) ** 2); q[:, 0] += tip * 11 * jag[i] + 2.4 * np.sin(a * 58 + j * .12) * (j < 26) + g.uniform(-1.3, 1.3, len(S)); q[:, 1] += tip * .05 * jag[i] + g.uniform(-.006, .006, len(S)); P.append(wave_at(a, q))
-    P = np.array(P).transpose(1, 0, 2); hole = lambda q: abs(np.mean([p[0] for p in q])) < 5.5 and np.mean([p[1] for p in q]) < 13 and np.mean([p[2] for p in q]) > -110
-    for i in range(len(P) - 1):
-        for k in range(n - 1):
-            q = [P[i, k], P[i, k + 1], P[i + 1, k + 1], P[i + 1, k]]
-            if not hole(q): m.face("", *q[:3]); m.face("", q[0], q[2], q[3])
-    for i in range(120):                              # claws of foam and icicles along the lip
-        a = -1.2 + 2.4 * (i + g.uniform(0, .8)) / 120; k = np.exp(-(a / .8) ** 2); p = wave_at(a, np.array([[g.uniform(84, 107), g.uniform(.735, .79)]]))[0]; L = g.uniform(5, 13) + 17 * k * g.uniform(0, 1) ** 3; o = A(-np.sin(a), 0, np.cos(a)); w = g.uniform(.7, 1.7) + L * .05
-        m.tube("fang", [p + A(0, 3, 0), p - A(0, L * .3, 0) + o * L * .10, p - A(0, L * .7, 0) + o * L * .10, p - A(0, L, 0)], [w, w * .72, w * .32, .04], 6)
+# ---- the ice
+def blade(seed):
+    """A bent spike of ice, 100 m high, that curls over towards +Z, with smaller ones along its back."""
+    m = Facets(); g = np.random.default_rng(seed)
+    def horn(base, dir0, bend, L, r, sides, n=9):
+        """bend: how far it curls towards +Z on its way, in radians."""
+        p = A(*base); pts = [p]; a0 = np.arctan2(dir0[2], dir0[1]); side = dir0[0]
+        for i in range(n): a = a0 + bend * ((i + .5) / n) ** 1.5; p = p + A(side * (1 - .5 * i / n), np.cos(a), np.sin(a)) * L / n; pts.append(p)
+        t = np.linspace(0, 1, n + 1); R = r * (1 - t ** 1.7) * (1 + .16 * np.sin(t * 9 + seed)) + .02; k = 1 + g.uniform(-.24, .24, sides); rows = []
+        for i, q in enumerate(pts):
+            d = pts[min(i + 1, n)] - pts[max(i - 1, 0)]; d = d / np.linalg.norm(d); u = np.cross(d, A(0, 0, 1) if abs(d[2]) < .9 else A(0, 1, 0)); u /= np.linalg.norm(u); w = np.cross(d, u); an = np.arange(sides) * TAU / sides + .09 * i
+            rows.append([q + R[i] * k[j] * (np.cos(x) * u * .8 + np.sin(x) * w * 1.25) for j, x in enumerate(an)])
+        m.grid("", rows, True, True); return pts, R
+    pts, R = horn((0, -6, 0), (0, 1, -.18), 1.75, 128, 10, 7, 11)
+    for i in range(11):
+        j = int(g.integers(0, 7)); s = g.choice((-1, 1)); horn(pts[j] + A(s * R[j] * .4, 0, -R[j] * .3), (s * g.uniform(.3, .75), 1, g.uniform(-.7, .3)), g.uniform(.2, 1.1), g.uniform(18, 46) * (1 - j * .07), g.uniform(2.4, 4.6), 6, 5)
     return m
+def crystal(m, x, y, z, L, r, turn, lean, g, sides=6):
+    """A straight crystal with a slanting point."""
+    with m.at(x, y, z, turn, lean):
+        k = 1 + g.uniform(-.22, .22, sides); an = np.arange(sides) * TAU / sides; tip = A(g.uniform(-.3, .3) * r, L, g.uniform(-.3, .3) * r); low, mid = [[(r * f * k[j] * np.sin(a), h * (1 + (.10 * np.sin(a * 1 + k[0] * 9) if h > 0 else 0)), r * f * k[j] * np.cos(a)) for j, a in enumerate(an)] for f, h in ((.72, -L * .1), (1, L * .70))]
+        for j in range(sides): q = (j + 1) % sides; m.face("", low[j], low[q], mid[q], mid[j]); m.face("", mid[j], mid[q], tip)
+def spike(seed): m = Facets(); g = np.random.default_rng(seed); crystal(m, 0, 0, 0, 10, 1.25, 0, 0, g); crystal(m, .9, 0, .5, 5.6, .8, 1.1, .32, g); crystal(m, -.8, 0, .3, 4.2, .7, -1.2, .42, g); return m
+def bloom(seed):                                     # a star of crystals, about 10 m high and 13 m wide
+    m = Facets(); g = np.random.default_rng(seed); crystal(m, 0, 0, 0, 10, 1.3, 0, .08, g)
+    for i in range(12): a = i * 2.4 + g.uniform(-.3, .3); f = (i + 1) / 12; crystal(m, 1.5 * f * np.sin(a), 0, 1.5 * f * np.cos(a), g.uniform(5, 8.6) * (1.1 - .45 * f), g.uniform(.55, 1.0), a, .25 + .85 * f, g, 5 + i % 2)
+    return m
+def mound():
+    """The heart of the ice, 60 m high, over the cave."""
+    m = Facets(); g = np.random.default_rng(6); n = 34; prof = [(66, -4), (60, 9), (54, 24), (43, 40), (26, 54), (0, 60)]; w = 1 + g.uniform(-.09, .09, (6, n)); at = lambda i, j: (prof[i][0] * w[i, j % n] * np.sin(j * TAU / n), prof[i][1] * (1 + .5 * (w[i, j % n] - 1)), -152 + prof[i][0] * w[i, j % n] * np.cos(j * TAU / n))
+    for i in range(5):
+        for j in range(n):
+            q = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]; c = np.mean(q, 0)
+            if i < 1 and abs(c[0]) < 9 and c[2] > -110: continue
+            m.face("", *q[:3]); m.face("", q[0], q[2], q[3]) if i < 4 else None
+    for s in (-1, 1): [crystal(m, s * x, -3, z, L, r, s * .5, a, g) for x, z, L, r, a in ((9.4, -86, 19, 3.0, .10), (13, -88, 30, 4.4, .22), (8.8, -91, 25, 3.6, -.05))]
+    for x, y, L, r, a in ((-4, 10.5, 15, 2.6, -.25), (3.6, 10.8, 20, 3.0, .22), (0, 11.5, 27, 3.8, .02)): crystal(m, x, y, -91, L, r, 0 if a == .02 else np.sign(a) * 1.5, abs(a), g)
+    m.box("", -9, 9, 10.8, 16, -98, -89); return m
+def torn(m, f, long=.8):
+    """What is left of a thing where f(points) > 0, with a ragged edge."""
+    out = Facets()
+    for part, (V, N, T, _) in m.p.items():
+        V = np.concatenate(V); N = np.concatenate(N); T = np.concatenate(T); v = V[T]; n = N[T]
+        for _ in range(7):
+            d = f(v); e = np.linalg.norm(v - np.roll(v, -1, 1), axis=2); cut = (d.min(1) < 0) & (d.max(1) > 0) & (e.max(1) > long)
+            if not cut.any(): break
+            c, cn, k = v[cut], n[cut], e[cut].argmax(1); r = np.arange(len(c)); a, b, o = c[r, k], c[r, (k + 1) % 3], c[r, (k + 2) % 3]; h = (a + b) / 2; na, nb, no = cn[r, k], cn[r, (k + 1) % 3], cn[r, (k + 2) % 3]; nh = na + nb
+            v = np.concatenate([v[~cut], np.stack([a, h, o], 1), np.stack([h, b, o], 1)]); n = np.concatenate([n[~cut], np.stack([na, nh, no], 1), np.stack([nh, nb, no], 1)])
+        keep = f(v.mean(1)[:, None])[:, 0] > 0
+        if keep.any(): out.add(part, v[keep].reshape(-1, 3), n[keep].reshape(-1, 3), np.arange(keep.sum() * 3))
+    return out
+def rag(p): return .45 * np.sin(p[..., 1] * 2.1 + p[..., 0]) + .3 * np.sin(p[..., 1] * 5.3 + p[..., 2] * 3 + p[..., 0] * 4)
+def half(k): m = cabin(3.0, 3.4, 2, 3.6, .4, seed=2); m.box("wood", -2.9, 2.9, 3.6, 3.75, -3.3, 3.3); m.box("wood", -2.9, 2.9, .75, .9, -3.3, 3.3); return torn(m, lambda p: k * (p[..., 0] + .25 * p[..., 1] - 1.4 + rag(p)))
+def high(make, y, k, a=1.): return torn(make(), lambda p: k * (p[..., 1] - y - .3 * p[..., 0] - a * (.6 * np.sin(p[..., 0] * 2.3 + p[..., 2]) + .4 * np.sin(p[..., 2] * 4.1 - p[..., 0] * 3))))
+def keel(k): return torn(ship(), lambda p: k * (p[..., 2] - 3.5 + .15 * p[..., 1] + 1.6 * rag(p)))
 def cave():
     """The way into the wave and the hall in its heart, 60 m wide. Its floor is at y = -1.5."""
     m = Facets(); g = np.random.default_rng(3); Z = -152; n = 40; Y = -1.5
@@ -52,8 +85,6 @@ def cave():
         b = TAU * (i + 1) / 10; x, z = 25.5 * np.sin(b), Z + 25.5 * np.cos(b); k = 1 + g.uniform(-.15, .15, (6, 8))
         with m.at(x, Y, z): m.turned("rib", [(3.0, 0), (1.5, 3), (1.0, 9), (1.1, 15), (2.0, 21), (4.0, 27)], 8, True, lambda a, i: k[i])
     return m
-def berg():                                          # a block that broke off, 24 m wide and 20 m high
-    m = Facets(); g = np.random.default_rng(9); k = 1 + g.uniform(-.2, .2, (6, 9)); m.turned("", [(11, -4), (12.5, 3), (11, 9), (7.5, 15), (3.5, 19), (.2, 20.5)], 9, True, lambda a, i: k[i]); return m
 def shard(): m = Facets(); m.turned("", [(0, -1), (.32, -.25), (.26, .3), (0, 1.1)], 5, True); return m
 def case():                                          # a block of clear ice that keeps a plant, on a foot of stone
     m = Facets(); m.turned("foot", [(1.9, 0), (1.9, .4), (1.5, .6), (1.4, 1.1), (1.7, 1.3), (0, 1.3)], 8, True, None, TAU / 16); m.turned("gold", [(1.72, 1.1), (1.78, 1.2), (1.72, 1.32)], 8, True, None, TAU / 16); m.turned("ice", [(1.45, 1.3), (1.6, 3.4), (1.25, 5.2), (0, 6.2)], 6, True); return m
@@ -162,7 +193,7 @@ def arch():                                          # the gate: a steep roof on
     for z in (-1.3, 1.3): m.box("wood", -6.2, 6.2, 7.2, 7.8, z - .25, z + .25); m.box("wood", -.25, .25, 7.8, 12.4, z - .2, z + .2)
     snowroof(m, 6.2, 1.7, 0, 7.8, 5.2, .9, .6, seed=3); return m
 
-BUILT = {"wave": wave, "cave": cave, "berg": berg, "shard": shard, "case": case, "cabin_a": lambda: cabin(2.6, 3.0, 1, 3.2, -.35, seed=1), "cabin_b": lambda: cabin(3.0, 3.4, 2, 3.6, .4, seed=2), "cabin_c": lambda: cabin(3.8, 3.2, 1, 3.9, 0, seed=3), "cabin_d": lambda: cabin(2.4, 3.0, 2, 3.4, -.3, seed=4), "stave": stave, "ship": ship, "beacon": beacon, "pier": pier, "rack": rack, "sledge": sledge, "fire": fire, "fir": pinewood, "arch": arch}
+BUILT = {**{"blade" + c: lambda i=i: blade(i) for i, c in enumerate("abc", 11)}, **{"spike" + c: lambda i=i: spike(i) for i, c in enumerate("abc", 21)}, **{"bloom" + c: lambda i=i: bloom(i) for i, c in enumerate("abc", 31)}, "mound": mound, "housea": lambda: half(-1), "houseb": lambda: half(1), "churcha": lambda: high(stave, 18.6, -1), "churchb": lambda: high(stave, 18.6, 1), "towera": lambda: high(beacon, 14, -1), "towerb": lambda: high(beacon, 14, 1), "hulka": lambda: keel(-1), "hulkb": lambda: keel(1), "cave": cave, "shard": shard, "case": case, "cabin_a": lambda: cabin(2.6, 3.0, 1, 3.2, -.35, seed=1), "cabin_b": lambda: cabin(3.0, 3.4, 2, 3.6, .4, seed=2), "cabin_c": lambda: cabin(3.8, 3.2, 1, 3.9, 0, seed=3), "cabin_d": lambda: cabin(2.4, 3.0, 2, 3.4, -.3, seed=4), "stave": stave, "ship": ship, "beacon": beacon, "pier": pier, "rack": rack, "sledge": sledge, "fire": fire, "fir": pinewood, "arch": arch}
 def one(job): return BUILT[job]().done(job)
 if __name__ == "__main__":
     path = OUT / "frost.glb"; only = sys.argv[1:]; jobs = [n for n in BUILT if not only or n in only]
