@@ -168,7 +168,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Finding your way | Danger, with shortcuts to open: you can walk anywhere from the start, far regions hit much harder, and monsters' powers open shortcuts and secrets | Decided. Shortcuts are not built |
 | Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in two regions |
 | What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
-| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers are built; a new look (half masks, sand-coloured uniforms with crystals and lit traces) is waiting for a yes |
+| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers are built; their new look (half masks, sand-coloured uniforms with crystals and lit traces) is approved, branch `soldiers-city`, not in the game yet |
 | Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided, not built |
 | Ruined monsters | The soldiers make them. You can catch them | Built |
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
@@ -178,7 +178,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Companions | No human companions | Decided |
 | The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`), not built in yet |
 | Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
-| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. He can be fought, joined or talked down | Decided; third design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) waiting for a yes |
+| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. He can be fought, joined or talked down | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved, not built in yet |
 | How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided, not built |
 | Number of monsters | | Open |
 
