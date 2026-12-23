@@ -1,23 +1,25 @@
 extends SceneTree
 ## Draws the hero with each of the Act 2 weapons in hand. It needs a screen:
-##   godot --path godot --script showcase/arms_act2_hands.gd -- out=C:/pictures [only=saw]
+##   godot --path godot --script showcase/arms_act2_hands.gd -- out=C:/pictures [only=fire]
 ## The hero's stance comes from the animation library, the arms from the positions in POSES.
 
 const Looks := preload("res://showcase/looks.gd")
 const Arms := preload("res://showcase/arms_act2.gd")
 const Person := preload("res://showcase/person.gd")
-const PAPER := {"bow": "bfe0c0", "knife": "bfe0c0", "chain": "c3d6ea", "kilij": "c3d6ea", "saw": "ecc3cf", "neon": "ecc3cf", "scythe": "d5e4ee", "stove": "d5e4ee"}
+const PAPER := {"sword": "c3d6ea", "star": "d2cfe2", "fire": "f3cdb8", "ice": "cfe6f2", "volt": "f0e4b4", "leaf": "c8e4bc", "rock": "e2d5c2", "bow": "bfe0c0", "knife": "c3d6ea", "scythe": "d5e4ee"}
 const HAND := Vector3(0.616, 1.533, -0.029)
 ## Seen from the hero: x to the right, y up, z behind. For each hand: where it holds, where the weapon points, where the back of the hand points, where the elbow goes.
 const POSES := {
+	"sword": {"move": "Sword_Idle", "at": 0.2, "turn": 26.0, "R": [Vector3(0.48, 1.56, -0.08), Vector3(0.12, 0.90, 0.25), Vector3(0.35, 0.1, -0.9), Vector3(1, -0.5, 0.5)], "L": [Vector3(-0.14, 1.22, -0.44), Vector3(0.05, 1, 0.0), Vector3(-0.15, 0.05, -1), Vector3(-1, -0.6, 0.1)]},
+	"star": {"move": "Sword_Attack", "at": 0.36, "turn": 20.0, "R": [Vector3(0.40, 1.68, -0.18), Vector3(0.2, 0.95, -0.2), Vector3(0.6, 0.0, 0.8), Vector3(1, -0.4, 0.3)]},
+	"fire": {"move": "Sword_Attack", "at": 0.44, "turn": 30.0, "R": [Vector3(0.34, 1.30, -0.50), Vector3(-0.35, 0.75, -0.55), Vector3(0.3, 0.3, -0.9), Vector3(1, -0.4, 0.3)]},
+	"ice": {"move": "Sword_Idle", "at": 0.2, "turn": 24.0, "R": [Vector3(0.24, 1.02, -0.42), Vector3(-0.80, 0.42, -0.35), Vector3(0.1, 0.4, -0.9), Vector3(1, -0.4, 0.4)]},
+	"volt": {"move": "Sword_Attack", "at": 0.36, "turn": 20.0, "R": [Vector3(0.42, 1.58, -0.16), Vector3(-0.75, 0.70, -0.05), Vector3(0.2, 0.0, -1), Vector3(1, -0.4, 0.3)]},
+	"leaf": {"move": "Sword_Idle", "at": 0.2, "turn": 24.0, "R": [Vector3(0.36, 1.12, -0.30), Vector3(0.50, 0.85, -0.10), Vector3(0.2, 0.0, -1), Vector3(1, -0.5, 0.3)]},
+	"rock": {"move": "Sword_Idle", "at": 0.2, "turn": 24.0, "two": -0.12, "R": [Vector3(0.16, 1.08, -0.30), Vector3(0.62, 0.78, -0.05), Vector3(0.25, -0.1, -0.95), Vector3(1, -0.5, 0.2)]},
 	"bow": {"move": "Sword_Idle", "at": 0.2, "turn": 62.0, "R": [Vector3(0.14, 1.33, -0.10), Vector3(-0.40, 0.0, -0.92), Vector3(0.1, 1, 0), Vector3(1, 0.1, 0.6)], "L": [Vector3(-0.14, 1.33, -0.62), Vector3(0.06, 1, -0.05), Vector3(-0.9, 0.1, 0.4), Vector3(-0.6, -1, 0)]},
 	"knife": {"move": "Sword_Attack", "at": 0.44, "turn": 24.0, "R": [Vector3(0.42, 1.72, -0.12), Vector3(-0.15, 0.95, -0.35), Vector3(0.5, 0.1, 0.8), Vector3(1, -0.4, 0.3)], "L": [Vector3(-0.42, 1.10, -0.42), Vector3(-0.55, 0.30, -0.8), Vector3(-0.6, 0.7, 0), Vector3(-1, -0.4, 0.2)]},
-	"chain": {"move": "Sword_Attack", "at": 0.36, "turn": 20.0, "R": [Vector3(0.40, 1.68, -0.18), Vector3(0.2, 0.95, -0.2), Vector3(0.6, 0.0, 0.8), Vector3(1, -0.4, 0.3)]},
-	"kilij": {"move": "Sword_Idle", "at": 0.2, "turn": 26.0, "R": [Vector3(0.48, 1.56, -0.08), Vector3(0.12, 0.90, 0.25), Vector3(0.35, 0.1, -0.9), Vector3(1, -0.5, 0.5)], "L": [Vector3(-0.14, 1.22, -0.44), Vector3(0.05, 1, 0.0), Vector3(-0.15, 0.05, -1), Vector3(-1, -0.6, 0.1)]},
-	"saw": {"move": "Sword_Idle", "at": 0.2, "turn": 24.0, "two": 0.30, "R": [Vector3(0.24, 1.00, -0.26), Vector3(-0.72, 0.42, -0.35), Vector3(0.1, 0.45, -0.9), Vector3(1, -0.3, 0.6)]},
-	"neon": {"move": "Sword_Idle", "at": 0.2, "turn": 24.0, "two": -0.14, "R": [Vector3(0.16, 1.08, -0.30), Vector3(0.62, 0.78, -0.05), Vector3(0.25, -0.1, -0.95), Vector3(1, -0.5, 0.2)]},
-	"scythe": {"move": "Sword_Idle", "at": 0.2, "turn": 24.0, "two": -0.34, "R": [Vector3(0.26, 1.24, -0.30), Vector3(0.42, 0.90, -0.05), Vector3(0.2, -0.1, -0.95), Vector3(1, -0.2, 0.4)]},
-	"stove": {"move": "Sword_Idle", "at": 0.2, "turn": 38.0, "R": [Vector3(0.16, 1.30, -0.58), Vector3(-1, 0, -0.1), Vector3(0, 1, 0.1), Vector3(1, -0.4, 0.2)], "L": [Vector3(-0.40, 1.02, -0.30), Vector3(0.9, 0.1, -0.3), Vector3(0, 1, 0.3), Vector3(-1, -0.6, 0.3)]}}
+	"scythe": {"move": "Sword_Idle", "at": 0.2, "turn": 24.0, "two": -0.34, "R": [Vector3(0.26, 1.24, -0.30), Vector3(0.42, 0.90, -0.05), Vector3(0.2, -0.1, -0.95), Vector3(1, -0.2, 0.4)]}}
 
 var hero: Skeleton3D
 var body
@@ -130,7 +132,7 @@ func _pose(w: String, looks: Dictionary) -> Array:
 		var h: Array = p.R
 		var t := _turned(h[1], h[2])
 		_arm("L", h[0] + h[1].normalized() * float(p.two), Basis(t.x, t.y, t.z), Vector3(-1, -0.6, 0))
-	if w != "chain": _fist()
+	if p.has("L") or p.has("two"): _fist()
 	match w:
 		"bow":
 			var bow := _in_hand("L", Arms.piece(w, ["bow_stave", "bow_rings", "bow_cloth", "bow_gourd", "bow_mark", "bow_vine", "bow_leaf", "bow_petal", "bow_heart"], true, looks))
@@ -147,10 +149,10 @@ func _pose(w: String, looks: Dictionary) -> Array:
 				hero.add_child(s)
 				s.transform = Transform3D(Basis(Quaternion(Vector3.UP, (b - a).normalized())), (a + b) * 0.5)
 				out.append(s)
-		"knife", "stove": out = [_in_hand("R", Arms.piece(w, [w], false, looks)), _in_hand("L", Arms.piece(w, [w], true, looks))]
-		"kilij": out = [_in_hand("R", Arms.piece(w, ["kilij"], false, looks)), _in_hand("L", Arms.piece(w, ["tray"], true, looks))]
-		"chain":
-			var grip := _in_hand("R", Arms.piece(w, ["chain_grip", "chain_iron"], false, looks))
+		"knife": out = [_in_hand("R", Arms.piece(w, [w], false, looks)), _in_hand("L", Arms.piece(w, [w], true, looks))]
+		"sword": out = [_in_hand("R", Arms.piece(w, ["sword"], false, looks)), _in_hand("L", Arms.piece(w, ["shield"], true, looks))]
+		"star":
+			var grip := _in_hand("R", Arms.piece(w, ["star_grip", "star_iron"], false, looks))
 			var top: Vector3 = grip.transform * Vector3(0, 0, -0.22)
 			var line := Arms.chain(PackedVector3Array([top, top + Vector3(0.08, 0.22, 0.02), top + Vector3(-0.12, 0.42, -0.06), top + Vector3(-0.50, 0.36, -0.25), top + Vector3(-0.85, 0.02, -0.45), top + Vector3(-1.05, -0.42, -0.60)]), looks, Vector3.FORWARD)
 			hero.add_child(line)

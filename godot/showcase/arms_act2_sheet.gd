@@ -1,6 +1,6 @@
 extends SceneTree
 ## Draws pictures of the Act 2 weapons. It needs a screen:
-##   godot --path godot --script showcase/arms_act2_sheet.gd -- out=C:/pictures [only=saw]
+##   godot --path godot --script showcase/arms_act2_sheet.gd -- out=C:/pictures [only=fire]
 
 const Looks := preload("res://showcase/looks.gd")
 const Arms := preload("res://showcase/arms_act2.gd")
@@ -57,20 +57,16 @@ func _lay(w: String, s: Node3D, looks: Dictionary) -> float:
 			_put(s, Arms.piece(w, ["knife"], false, looks), Vector2(0.27, -0.12), 20, 18)
 			_put(s, Arms.piece(w, ["knife"], true, looks), Vector2(-0.27, -0.12), -20, -18, -0.3)
 			return 1.45
-		"chain":
-			_put(s, Arms.piece(w, ["chain_grip", "chain_iron"], false, looks), Vector2(-0.46, -0.18), 0, 20)
-			s.add_child(Arms.chain(PackedVector3Array([Vector3(-0.46, 0.05, 0), Vector3(-0.40, 0.36, 0), Vector3(-0.12, 0.46, 0), Vector3(0.05, 0.22, 0), Vector3(-0.02, -0.18, 0), Vector3(0.16, -0.46, 0), Vector3(0.44, -0.30, 0), Vector3(0.42, 0.02, 0)]), looks))
+		"sword":
+			_put(s, Arms.piece(w, ["sword"], false, looks), Vector2(0.32, -0.32), -10, 14)
+			_put(s, Arms.piece(w, ["shield"], true, looks), Vector2(-0.24, 0.04), 0, 24, -0.4)
 			return 1.45
-		"kilij":
-			_put(s, Arms.piece(w, ["kilij"], false, looks), Vector2(0.24, -0.36), 6, 16)
-			_put(s, Arms.piece(w, ["tray"], true, looks), Vector2(-0.30, 0.02), 0, 24, -0.4)
-			return 1.35
-		"saw": _put(s, Arms.piece(w, ["saw"], false, looks), Vector2(0.10, -0.36), 14, 28)
-		"neon": _put(s, Arms.piece(w, ["neon"], false, looks), Vector2(0.14, -0.48), 16, 28)
-		"scythe": _put(s, Arms.piece(w, ["scythe"], false, looks), Vector2(0.20, -0.26), -6, 20)
-		"stove":
-			for left in [false, true]:
-				var n := _put(s, Arms.piece(w, ["stove"], left, looks), Vector2.ZERO)
-				n.transform = Transform3D(Basis(Vector3.RIGHT, 0.45) * Basis(Vector3.UP, (-1.05 if not left else 1.05)), Vector3(0.24 if not left else -0.24, -0.04, 0))
-			return 0.95
-	return {"saw": 1.65, "neon": 1.80, "scythe": 1.98}[w]
+		"star":
+			_put(s, Arms.piece(w, ["star_grip", "star_iron"], false, looks), Vector2(-0.48, -0.16), 0, 20)
+			s.add_child(Arms.chain(PackedVector3Array([Vector3(-0.48, 0.05, 0), Vector3(-0.42, 0.38, 0), Vector3(-0.16, 0.48, 0), Vector3(0.0, 0.24, 0), Vector3(-0.08, -0.16, 0), Vector3(0.04, -0.46, 0), Vector3(0.30, -0.46, 0), Vector3(0.36, -0.12, 0)]), looks))
+			return 1.50
+		"scythe":
+			_put(s, Arms.piece(w, ["scythe"], false, looks), Vector2(0.20, -0.26), -6, 20)
+			return 1.98
+	_put(s, Arms.piece(w, [w], false, looks), Vector2(0.12, -0.42), 15, 24)
+	return 1.55

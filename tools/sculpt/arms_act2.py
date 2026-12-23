@@ -1,8 +1,7 @@
-"""Sculpts the eight weapons of Act 2, two for each city. They bind to the hands like those in arms.py; those worn on the left are mirrored.
+"""Sculpts the weapons of Act 2. They bind to the hands like those in arms.py; those worn on the left are mirrored.
 
-Salvador: a berimbau that is a bow, and a pair of machetes with tiled blades. Istanbul: a harbour chain with a buoy and a grapnel, and a sabre with a tea tray for a shield.
-Las Vegas: a roulette wheel that saws, and a greatsword cut from a neon sign. Svalbard: a scythe of ice on a wool-wrapped shaft, and two iron stoves worn as gauntlets.
-Run it to write all, or name the weapons to look at: python tools/sculpt/arms_act2.py bow saw (writes only those).
+A berimbau that is a bow, a pair of machetes with tiled blades, a scythe of ice, a sword and shield, a spiked ball on a chain, and five elemental swords: fire, ice, lightning, leaf and rock.
+Run it to write all, or name the weapons to look at: python tools/sculpt/arms_act2.py bow fire (writes only those).
 """
 import sys
 from multiprocessing import Pool
@@ -103,139 +102,143 @@ def knife_ribbon_a(p): return ribbon(p, -1, -.095, .27, 0.)
 def knife_ribbon_b(p): return ribbon(p, 0, .010, .32, 1.6)
 def knife_ribbon_c(p): return ribbon(p, 1, .100, .25, 3.1)
 
-# ---- harbour chain -----------------------------------------------------
-def chain_grip(p):
-    d = np.minimum(wrap(p, -.13, .13, .021), cap(p, (0, 0, -.15), (0, 0, .17), .0150)); return d
-def chain_iron(p):
-    x, y, z = xyz(p); d = np.minimum(np.maximum(np.hypot(x, y) - .031, np.abs(z + .150) - .016), np.maximum(np.hypot(x, y) - .031, np.abs(z - .150) - .016))
-    d = np.minimum(d, cap(p, (-.075, 0, -.150), (.075, 0, -.150), .0125)); d = np.minimum(d, np.minimum(pin(p, .078, 0, -.150, .019), pin(p, -.078, 0, -.150, .019)))
-    return np.minimum(d, np.hypot(np.hypot(x, z - .195) - .026, y) - .0085)
-def chain_link(p):
-    """One link, 0.12 long, around zero."""
-    x, y, z = xyz(p); q = np.maximum(np.abs(z) - .030, 0); return np.hypot(np.hypot(x, q) - .0265, y) - .0095
-def chain_buoy(p):
-    x, y, z = xyz(p); return smax(ell(p, (0, 0, .165), (.105, .105, .130)), band(z, .040, .285), .012)
-def chain_stripe(p):
-    x, y, z = xyz(p); return np.maximum(ell(p, (0, 0, .165), (.1085, .1085, .1335)), np.abs(z - .165) - .030)
-def chain_hook(p):
-    """The iron at the end: an eye, a band at each end of the buoy, and four claws that curl back."""
-    x, y, z = xyz(p); r = np.hypot(x, y); d = np.hypot(np.hypot(x, z - .008) - .024, y) - .0085
-    d = np.minimum(d, np.maximum(r - .058, np.abs(z - .044) - .012)); d = np.minimum(d, np.maximum(r - .058, np.abs(z - .290) - .013)); d = np.minimum(d, cap(p, (0, 0, .29), (0, 0, .385), .021))
-    a = np.arctan2(y, x); k = np.round(a / (np.pi / 2) - .5) * np.pi / 2 + np.pi / 4; u, v = r * np.cos(a - k), r * np.sin(a - k)
-    arc = np.maximum(np.hypot(np.hypot(u - .098, z - .300) - .098, v) - .0150, .290 - z); d = smin(d, arc, .01)          # from the shank out and back
-    tip = np.maximum(np.hypot(u - .196, v) - np.clip((z - .195) * .27, 0, .030), band(z, .195, .305))
-    return np.minimum(d, tip * .9) * .9
-def chain_gold(p):
-    x, y, z = xyz(p); r = np.hypot(x, y); d = np.minimum(np.maximum(np.abs(r - .100) - .0085, np.abs(z - .120) - .0055), np.maximum(np.abs(r - .100) - .0085, np.abs(z - .210) - .0055))
-    return np.minimum(d, pin(p, 0, 0, .392, .026))
-
-# ---- sabre and tea tray ------------------------------------------------
-def sab_c(z): return .30 * np.clip(z - .10, 0, 1) ** 2 - .035 * np.clip(z - .02, 0, 1)
-def sabre_shape(x, z):
-    t = np.clip((z - .10) / .76, 0, 1); w = .024 + .020 * smooth(t, .60, .80) * (1 - smooth(t, .86, 1.)) - .022 * smooth(t, .84, 1.); dc = .6 * np.clip(z - .10, 0, 1)
-    return np.maximum((np.abs(x - sab_c(z)) - w) / np.sqrt(1 + dc * dc), band(z, .06, .872))
+# ---- sword and shield --------------------------------------------------
 def smooth(t, a, b): u = np.clip((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u)
-def kilij_steel(p):
-    x, y, z = xyz(p); s = sabre_shape(x, z); g = np.maximum(np.abs(x - sab_c(z) + .006) - .0045, band(z, .14, .60))
-    return np.maximum(plate(s, y, .0085, .5), -np.maximum(g, .0058 - np.abs(y)))
-def kilij_gold(p):
-    x, y, z = xyz(p); d = smin(cap(p, (-.075, 0, .078), (.075, 0, .078), .0105), ell(p, (0, 0, .080), (.024, .022, .044)), .012)
-    for s in (-1, 1):                                                                         # tulips at the ends of the guard
-        q = np.stack([(x - s * .092) * s, y, z - .078], -1); t = np.clip((q[..., 0] + .022) / .052, 0, 1)
-        d = np.minimum(d, np.maximum(np.hypot(np.abs(q[..., 2]) - .010 * t, y) - .017 * np.sin(np.pi * t ** .8) - .001, np.abs(q[..., 0] - .004) - .027) * .7)
-    return np.minimum(d, pin(p, .034, 0, -.128, .021))
-def kilij_grip(p):
-    x, y, z = xyz(p); c = .034 * smooth(-z, .05, .13); return np.maximum(np.hypot(x - c, y * 1.1) - .0175 - .0025 * np.abs(np.sin(z * 110)), band(z, -.135, .06)) * .8
-TX, TY = -.055, .066                                                                          # the tray sits on the back of the hand
-def tray(p):
-    x, y, z = xyz(p); x = x - TX; return np.hypot(x, z), np.arctan2(z, x), y - TY
-R_ = .315
-def tray_dish(p):
-    r, a, h = tray(p); c = .018 * np.clip(1 - (r / R_) ** 2, 0, 1)
-    return np.maximum(np.abs(h - c + .0008 * np.cos(r * 210)) - .0060, r - R_) * .85
-def tray_rim(p):
-    r, a, h = tray(p); d = np.hypot(r - R_ - .009 * np.cos(a * 24), h + .004) - .0135; d = np.minimum(d, np.hypot(r - .215, h - .0115) - .0055)
-    return np.minimum(d, np.hypot(r - .092, h - .019) - .0065) * .8
-def petals(r, a, n, r0, r1, w):
-    k = np.round(a / (2 * np.pi / n)) * 2 * np.pi / n; u, v = r * np.cos(a - k), r * np.abs(np.sin(a - k)); t = np.clip((u - r0) / (r1 - r0), 0, 1)
-    return np.maximum(v - w * np.clip(np.sin(np.pi * t ** .75), 0, 1) ** .8, np.maximum(r0 - u, u - r1)), t, v
-def tray_blue(p):
-    r, a, h = tray(p); c = .018 * np.clip(1 - (r / R_) ** 2, 0, 1); s, _, _ = petals(r, a, 8, .100, .208, .030); s = np.minimum(s, petals(r, a + np.pi / 16, 16, .226, .298, .019)[0])
-    return np.maximum(s, np.abs(h - c - .004) - .0050) * .7
-def tray_red(p):
-    r, a, h = tray(p); c = .018 * np.clip(1 - (r / R_) ** 2, 0, 1); s, _, _ = petals(r, a, 8, .120, .180, .013); s = np.minimum(s, petals(r, a + np.pi / 8, 8, .150, .206, .012)[0])
-    return np.maximum(s, np.abs(h - c - .004) - .0066) * .7
-def tray_boss(p):
-    """An upturned tea glass holder with its little tulip knob."""
-    r, a, h = tray(p); d = smax(r - .070 + .30 * np.clip(h - .02, 0, .06), h - .052, .014); d = np.maximum(d, -h); d = smin(d, np.hypot(r, h - .066) - .019, .012)
-    return d - .0014 * np.cos(a * 16) * (r > .03)
-def tray_strap(p):
-    x, y, z = xyz(p); d = box(p, (-.01, .052, 0), (.022, .012, .090), .008)
-    return np.minimum(d, np.maximum(np.abs(np.hypot((y - .012) * 1.0, z) - .058) - .006, np.maximum(np.abs(x + .150) - .024, -.075 + y * 0 - 9)))
+def grip_(p, a, b, r, k=120): return np.minimum(wrap(p, a, b, r, k), np.maximum(np.hypot(p[..., 0], p[..., 1]) - r + .003, band(p[..., 2], a - .01, b + .01)))
+def horns(p, pts, r0, r1):
+    """A guard: the same bent, tapering bar to both sides."""
+    q = sx(p); d = 9.; n = len(pts) - 1
+    for k, (a, b) in enumerate(zip(pts, pts[1:])): d = np.minimum(d, cap(q, (a[0], 0, a[1]), (b[0], 0, b[1]), r0 + (r1 - r0) * k / n, r0 + (r1 - r0) * (k + 1) / n))
+    return d
+def sword_steel(p):
+    x, y, z = xyz(p); w = np.minimum(.036 - .008 * np.clip(z / .85, 0, 1), (.985 - z) * .36); s = np.maximum((np.abs(x) - w) * .94, .05 - z)
+    return np.maximum(plate(s, y, .0095, .5), -np.maximum(np.maximum(np.abs(x) - .0085, band(z, .13, .66)), .0062 - np.abs(y)))
+def sword_gold(p):
+    x, y, z = xyz(p); d = smin(horns(p, [(0, .078), (.070, .080), (.118, .100)], .0135, .0105), box(p, (0, 0, .080), (.026, .019, .020), .008), .01); d = np.minimum(d, L(sx(p) - V(.122, 0, .102)) - .0165)
+    return np.minimum(d, smax(np.hypot(x, z + .150) - .033, np.abs(y) - .015, .006))
+def sword_gem(p): x, y, z = xyz(p); return np.minimum(ell(p, (0, 0, -.150), (.019, .021, .019)), ell(p, (0, 0, .080), (.012, .024, .012)))
+def sword_grip(p): return grip_(p, -.115, .060, .0178)
+TX, TY = -.055, .066                                                                          # the shield sits on the back of the hand
+def shield(p):
+    x, y, z = xyz(p); u, v = x - TX, z; w = .262 * np.where(v > 0, 1., 1 - np.clip(-v / .40, 0, 1.2) ** 2.1); top = .275 + .030 * np.cos(np.clip(u / .262, -1, 1) * np.pi * 2) * (np.abs(u) < .262)
+    return np.maximum((np.abs(u) - w) * .80, v - top), u, v, y - TY - .055 * (1 - (u / .262) ** 2)
+def shield_field(p): s, u, v, h = shield(p); return np.maximum(s, np.abs(h) - .010) * .8
+def shield_pale(p):
+    """The pale half: the shield is parted down the middle."""
+    s, u, v, h = shield(p); return np.maximum(np.maximum(s + .02, u), np.abs(h - .003) - .0095) * .8
+def shield_rim(p):
+    s, u, v, h = shield(p); d = np.maximum(np.abs(s + .012) - .017, np.abs(h - .001) - .0165)
+    for a, b in ((-.235, .20), (.235, .20), (-.235, .02), (.235, .02), (-.165, -.215), (.165, -.215), (0, .285), (0, -.370)): d = np.minimum(d, np.sqrt((u - a) ** 2 + (v - b) ** 2 + (h - .014) ** 2) - .0125)
+    return d * .8
+def shield_mark(p):
+    """A sprout: the Seed, with two leaves."""
+    s, u, v, h = shield(p); d = np.maximum(np.abs(u) - .0085, band(v, -.17, .06)); d = np.minimum(d, np.hypot(u, (v + .175) * .8) - .036)
+    q = np.abs(u); t = np.clip(((q - .008) * .74 + (v - .01) * .67) / .185, 0, 1); side = -(q - .008) * .67 + (v - .01) * .74
+    leaf_ = np.maximum(np.abs(side - .020 * np.sin(np.pi * t)) - .046 * np.clip(np.sin(np.pi * t ** .85), 0, 1) ** .9, np.maximum(-((q - .008) * .74 + (v - .01) * .67), (q - .008) * .74 + (v - .01) * .67 - .185)); leaf_ = np.maximum(leaf_, .0035 - np.abs(side - .020 * np.sin(np.pi * t)))
+    return np.maximum(np.minimum(d, leaf_), np.abs(h - .010) - .0075) * .7
+def shield_strap(p):
+    x, y, z = xyz(p); return np.minimum(box(p, (-.01, .040, 0), (.020, .010, .100), .008), np.minimum(box(p, (-.01, .070, .095), (.018, .035, .010), .006), box(p, (-.01, .070, -.095), (.018, .035, .010), .006)))
 
-# ---- roulette saw ------------------------------------------------------
-SZ, SR = .80, .300
-def wheel(p):
-    x, y, z = xyz(p); return np.hypot(x, z - SZ), np.arctan2(z - SZ, x), y
-SLOTS = 24
-def slot(a): return np.floor((a / (2 * np.pi) % 1) * SLOTS).astype(int)
-def saw_teeth(p):
-    r, a, y = wheel(p); t = (a / (2 * np.pi) * 24) % 1; return np.maximum(np.maximum(r - SR - .036 * t, .235 - r), np.abs(y) - np.clip((SR + .046 - r) * .16, .003, .010)) * .7
-def saw_wood(p):
-    r, a, y = wheel(p); return smax(r - SR + .024, np.abs(y) - .025, .008)
-def pocket(p, want):
-    r, a, y = wheel(p); s = slot(a); on = (s % 12 == 0) if want == 2 else ((s % 2 == want) & (s % 12 != 0)); f = (a / (2 * np.pi) % 1) * SLOTS % 1
-    side = (.5 - np.abs(f - .5)) * 2 * np.pi / SLOTS * r
-    return np.where(on, np.maximum(np.maximum(.0022 - side, np.abs(r - .205) - .052), np.abs(y) - .0285), .012)
-def saw_red(p): return pocket(p, 1) * .7
-def saw_black(p): return pocket(p, 0) * .7
-def saw_green(p): return pocket(p, 2) * .7
-def saw_gold(p):
-    r, a, y = wheel(p); d = np.minimum(np.hypot(r - .263, np.maximum(np.abs(y) - .024, 0)) - .0075, np.hypot(r - .146, np.maximum(np.abs(y) - .026, 0)) - .0070)
-    d = np.minimum(d, smax(r - .050, np.abs(y) - .046, .012)); d = np.minimum(d, np.hypot(r, np.abs(y) - .060) - .021)
-    k = np.round(a / (np.pi / 2)) * np.pi / 2; u, v = r * np.cos(a - k), r * np.sin(a - k)
-    d = np.minimum(d, np.maximum(np.hypot(v, np.abs(y) - .044) - .0075, np.maximum(-u, u - .098))); return np.minimum(d, np.sqrt((u - .104) ** 2 + v * v + (np.abs(y) - .044) ** 2) - .0145)
-def saw_ball(p): return np.minimum(pin(p, .205 * np.cos(1.18), .034, SZ + .205 * np.sin(1.18), .0165), pin(p, .205 * np.cos(1.18), -.034, SZ + .205 * np.sin(1.18), .0165))
-def saw_haft(p):
-    """The fork that holds the wheel on both sides, and the shaft."""
-    x, y, z = xyz(p); d = cap(p, (0, 0, -.30), (0, 0, .42), .0185)
-    s = np.abs(y); arm = np.maximum(np.abs(x) - .024, np.maximum(np.abs(s - .044) - .0075, band(z, .43, SZ + .01))); d = np.minimum(d, arm)
-    return smin(d, box(p, (0, 0, .435), (.034, .056, .024), .010), .012)
-def saw_grip(p): return np.minimum(wrap(p, -.12, .12, .0215, 110), wrap(p, .22, .38, .0215, 110))
-def saw_cap(p): return np.minimum(pin(p, 0, 0, -.310, .032), np.maximum(np.hypot(p[..., 0], p[..., 1]) - .027, np.abs(p[..., 2] - .400) - .010))
+# ---- spiked ball on a chain --------------------------------------------
+def star_grip(p): return grip_(p, -.17, .14, .0205, 100)
+def star_iron(p):
+    x, y, z = xyz(p); r = np.hypot(x, y); d = np.maximum(r - .029, np.abs(z - .150) - .018); d = np.minimum(d, np.maximum(r - .029, np.abs(z + .180) - .014)); d = np.minimum(d, np.maximum(r - .0255, np.abs(z + .015) - .008))
+    d = np.minimum(d, cap(p, (0, 0, -.19), (0, 0, -.245), .022, .003)); return np.minimum(d, np.hypot(np.hypot(x, z - .188) - .024, y) - .0080)
+def star_link(p):
+    """One link, 0.12 long, around zero."""
+    x, y, z = xyz(p); q = np.maximum(np.abs(z) - .030, 0); return np.hypot(np.hypot(x, q) - .0245, y) - .0088
+SPIKES = 26; BALL = V(0, 0, .185)
+_k = np.arange(SPIKES) + .5; _a = np.arccos(1 - 2 * _k / SPIKES); _b = np.pi * (1 + 5 ** .5) * _k
+THORNS = np.stack([np.sin(_a) * np.cos(_b), np.sin(_a) * np.sin(_b), np.cos(_a)], -1).astype(np.float32); THORNS = THORNS[THORNS[:, 2] > -.93]      # none where the chain begins
+def thorn(p):
+    q = p - BALL; t = (q @ THORNS.T).max(-1); return t, np.sqrt(np.maximum((q * q).sum(-1) - t * t, 0)), L(q)
+def star_ball(p):
+    t, side, r = thorn(p); x, y, z = xyz(p); d = np.minimum(r - .135, np.maximum(side - .042, r - .143)); d = np.minimum(d, np.hypot(np.hypot(x, z - .012) - .023, y) - .0085)
+    return np.minimum(d, np.maximum(np.hypot(x, y) - .040, np.abs(z - .050) - .012))
+def star_spike(p):
+    t, side, r = thorn(p); return np.maximum(side - .032 * np.clip((.245 - t) / .11, 0, 1.2), .12 - t) * .9
 
-# ---- neon greatsword ---------------------------------------------------
-SIGN = [(-.082, .22), (.082, .22), (.096, .98), (.165, .98), (0, 1.27), (-.165, .98), (-.096, .98)]
-def neon_shape(x, z): return poly(x, z, SIGN) - .012
-def neon_panel(p):
-    x, y, z = xyz(p); return smax(neon_shape(x, z), np.abs(y) - .019, .006) * .9
-def neon_edge(p):
-    x, y, z = xyz(p); s = neon_shape(x, z); return np.maximum(np.maximum(s - .024, -s - .002), np.abs(y) - np.clip((.026 - s) * .42, .0025, .012)) * .75
-def neon_rim(p):
-    x, y, z = xyz(p); s = neon_shape(x, z); return np.hypot(s + .010, np.abs(y) - .019) - .0062
-def outline_points(step=.062, inset=.030):
-    c = np.array([(-.064, .25), (.064, .25), (.076, 1.0), (.112, 1.004), (0, 1.205), (-.112, 1.004), (-.076, 1.0)]); out = []
-    for a, b in zip(c, np.roll(c, -1, 0)):
-        n = max(1, round(np.hypot(*(b - a)) / step)); out += [a + (b - a) * k / n for k in range(n)]
-    return out
-def neon_bulb(p):
-    x, y, z = xyz(p); d = np.full(x.shape, 9., np.float32); h = np.abs(y) - .022
-    for a, b in outline_points(): d = np.minimum(d, (x - a) ** 2 + (z - b) ** 2)
-    return np.sqrt(d + h * h) - .0125
-def neon_tube(p):
-    """The bent glass: a lightning stroke that ends in an arrow."""
-    x, y, z = xyz(p); h = np.abs(y) - .030; d = np.full(x.shape, 9., np.float32); w = [(-.0, .32), (.028, .42), (-.028, .50), (.028, .62), (-.028, .70), (.028, .82), (-.028, .90), (0, 1.0), (0, 1.12)]
-    for (ax, az), (bx, bz) in list(zip(w, w[1:])) + [((-.045, 1.055), (0, 1.125)), ((.045, 1.055), (0, 1.125))]:
-        ex, ez = bx - ax, bz - az; t = np.clip(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez), 0, 1); d = np.minimum(d, np.hypot(x - ax - ex * t, z - az - ez * t))
-    return np.hypot(d, h) - .0085
-def star(x, z, r0, r1, n=8):
-    a = np.arctan2(z, x); r = np.hypot(x, z); f = np.abs((a / (2 * np.pi) * n) % 1 - .5) * 2; return (r - (r0 + (r1 - r0) * f ** 1.5)) * .55
-def neon_star(p):
-    x, y, z = xyz(p); return smax(star(x, z - .185, .050, .150), np.abs(y) - .030 + .10 * np.hypot(x, z - .185), .005) * .8
-def neon_heart(p): x, y, z = xyz(p); return ell(p, (0, 0, .185), (.032, .037, .032))
-def neon_grip(p): return np.minimum(wrap(p, -.20, .10, .0205, 120), cap(p, (0, 0, -.22), (0, 0, .16), .0165))
-def neon_pommel(p):
-    x, y, z = xyz(p); return np.minimum(smax(star(x, z + .245, .030, .052, 6) - .006, np.abs(y) - .016, .006), np.maximum(np.hypot(x, y) - .027, np.abs(z + .205) - .010))
+# ---- elemental swords --------------------------------------------------
+def lick(z, k, w, more):
+    """Tongues of flame along an edge: each swells, points up and out, and ends at once."""
+    u = (z * k) % 1; return w + more * u * u
+def fire_shape(x, z):
+    t = np.clip((z - .08) / .97, 0, 1); c = .022 * np.sin(z * 7.5) * t; fade = 1 - t ** 3.2; x = x - c
+    up = z - 1.5 * np.abs(x)                                                                  # so that the tips point up
+    return np.where(x > 0, x - lick(up, 5.6, .036, .058) * fade, -x - lick(up + .09, 5.6, .036, .058) * fade)
+def fire_blade(p): x, y, z = xyz(p); return plate(np.maximum(fire_shape(x, z), band(z, .07, 1.05)) * .55, y, .0125, .4)
+def fire_core(p):
+    x, y, z = xyz(p); t = np.clip((z - .08) / .97, 0, 1); q = x - .022 * np.sin(z * 7.5) * t; w = (.0125 + .009 * np.sin(z * 39) * np.sign(q)) * (1 - t ** 2.5)
+    return np.maximum(np.maximum(np.abs(q) - w, band(z, .12, .95)), np.abs(y) - .0145) * .7
+def fire_guard(p):
+    d = np.minimum(horns(p, [(0, .080), (.060, .070), (.110, .095), (.128, .150), (.112, .200)], .018, .002), horns(p, [(.045, .078), (.075, .115), (.072, .160)], .013, .002)); d = np.minimum(d, horns(p, [(.09, .080), (.150, .070), (.185, .098)], .012, .002))
+    return np.minimum(d, np.maximum(np.hypot(p[..., 0], p[..., 1]) - .025, np.abs(p[..., 2] + .135) - .012))
+def fire_gem(p): return np.minimum(ell(p, (0, 0, .083), (.018, .025, .024)), smax(ell(p, (0, 0, -.170), (.024, .024, .036)), -.2 - p[..., 2], .01))
+def fire_grip(p): return grip_(p, -.125, .062, .0182)
+
+ICE = [(-.040, .10), (-.074, .30), (-.050, .355), (-.086, .60), (-.058, .67), (-.066, .80), (.004, 1.09), (.040, .86), (.066, .82), (.052, .54), (.080, .46), (.046, .39), (.056, .22), (.040, .10)]
+def ice_blade(p): x, y, z = xyz(p); return np.maximum(poly(x, z, ICE), np.abs(y) - np.clip(-poly(x, z, ICE) * .50 + .002, .002, .030) - .0035 * np.sign(np.sin(x * 55 + z * 23)) * (np.abs(x) < .04)) * .75
+def ice_vein(p):
+    x, y, z = xyz(p); d = 9.
+    for (a, b), (c, e) in (((0, .14), (-.012, .42)), ((-.012, .42), (.012, .62)), ((.012, .62), (.002, .96)), ((-.012, .42), (-.050, .54)), ((.012, .62), (.040, .74)), ((-.006, .28), (.034, .40)), ((.007, .74), (-.030, .86))):
+        ex, ez = c - a, e - b; t = np.clip(((x - a) * ex + (z - b) * ez) / (ex * ex + ez * ez), 0, 1); d = np.minimum(d, np.hypot(x - a - ex * t, z - b - ez * t) - .0045 * (1 - .6 * t))
+    return np.maximum(np.maximum(d, np.abs(y) - .0345), poly(x, z, ICE) + .006) * .7
+def shard(p, a, b, r):
+    """A six-sided crystal from a to b."""
+    a, b = np.float32(a), np.float32(b); ax = (b - a) / np.linalg.norm(b - a); n = np.cross(ax, (0, 1, 0)).astype(np.float32); n /= np.linalg.norm(n); m = np.cross(n, ax).astype(np.float32); q = p - a; t = q @ ax; u, v = np.abs(q @ n), np.abs(q @ m); l = np.linalg.norm(b - a)
+    return np.maximum(np.maximum(u, u * .5 + v * .866) - r * np.clip((l - t) / (l * .45), 0, 1), -t) * .85
+def ice_guard(p):
+    d = 9.
+    for m in (-1, 1):
+        for b, r in (((.160, 0, .070), .022), ((.125, .012, .150), .020), ((.075, -.012, .185), .016), ((.105, -.010, .020), .015)): d = np.minimum(d, shard(p, (0, 0, .080), (b[0] * m, b[1], b[2]), r))
+    return np.minimum(d, shard(p, (0, 0, -.115), (0, 0, -.225), .027))
+def ice_band(p):
+    r = np.hypot(p[..., 0], p[..., 1]); return np.minimum(np.maximum(r - .0255, np.abs(p[..., 2] + .118) - .010), np.maximum(r - .0255, np.abs(p[..., 2] - .055) - .009))
+def ice_grip(p): return grip_(p, -.115, .055, .0182)
+
+BOLT = [(-.036, .10), (.046, .10), (.024, .37), (.092, .395), (.044, .69), (.092, .715), (-.012, 1.12), (.006, .815), (-.058, .79), (-.016, .505), (-.082, .475)]
+def volt_blade(p): x, y, z = xyz(p); return plate(poly(x, z, BOLT) - .003, y, .0125, .5)
+def volt_core(p):
+    x, y, z = xyz(p); return np.maximum(poly(x, z, BOLT) + .0155, np.abs(y) - .0145) * .8
+def volt_guard(p):
+    d = np.minimum(horns(p, [(0, .080), (.080, .062), (.066, .120), (.135, .108), (.120, .205)], .015, .004), box(p, (0, 0, .080), (.030, .020, .018), .007))
+    return np.minimum(d, np.maximum(np.hypot(p[..., 0], p[..., 1]) - .025, np.abs(p[..., 2] + .125) - .011))
+def volt_orb(p): return np.minimum(pin(p, 0, 0, -.160, .028), np.minimum(ell(p, (0, 0, .080), (.014, .026, .014)), L(sx(p) - V(.119, 0, .212)) - .011))
+def volt_grip(p): return grip_(p, -.115, .060, .0182, 95)
+
+def leaf_shape(x, z):
+    t = np.clip((z - .09) / .98, 0, 1); w = .100 * np.clip(np.sin(np.pi * t ** .72), 0, 1) ** .85 + .010 * (1 - t); return (np.abs(x) - w - .007 * ((z * 17) % 1) * np.sin(np.pi * t)) * .8
+def leaf_blade(p): x, y, z = xyz(p); return plate(np.maximum(leaf_shape(x, z), band(z, .08, 1.07)), y, .0115, .25)
+def leaf_vein(p):
+    x, y, z = xyz(p); t = np.clip((z - .09) / .98, 0, 1); side = np.abs((((z - 1.15 * np.abs(x)) / .088) % 1) - .5) * .088 * .66 - .0026; d = np.minimum(np.maximum(side, leaf_shape(x, z) + .014), np.maximum(np.abs(x) - .0085 * (1 - t) - .001, band(z, .09, 1.03)))
+    return np.maximum(d, np.abs(y) - .0135) * .7
+def leaf_guard(p):
+    """Two leaves that spread from the hilt."""
+    q = sx(p); d = 9.
+    for a, b, wide in (((.012, .074), (.170, .110), .034), ((.012, .070), (.120, .018), .024)):
+        ex, ez = b[0] - a[0], b[1] - a[1]; l = np.hypot(ex, ez); u = ((q[..., 0] - a[0]) * ex + (q[..., 2] - a[1]) * ez) / l; v = (-(q[..., 0] - a[0]) * ez + (q[..., 2] - a[1]) * ex) / l; t = np.clip(u / l, 0, 1)
+        d = np.minimum(d, np.maximum(np.maximum(np.abs(v) - wide * np.clip(np.sin(np.pi * t ** .8), 0, 1) ** .9, np.abs(q[..., 1]) - .0075 + .004 * t), np.maximum(-u, u - l)) * .8)
+    return d
+def leaf_petal(p):
+    x, y, z = xyz(p); w = z - .082; r = np.hypot(x, w); a = np.arctan2(w, x); return np.maximum(r - .052 * (.60 + .45 * np.abs(np.cos(a * 2.5 + .785))), np.abs(np.abs(y) - .017 - 3 * r * r) - .0055) * .6
+def leaf_heart(p): x, y, z = xyz(p); return np.sqrt(x * x + (z - .082) ** 2 + (np.abs(y) - .022) ** 2) - .0145
+def leaf_wood(p): x, y, z = xyz(p); return np.minimum(np.maximum(np.hypot(x, y) - .0185 - .0016 * np.sin(z * 60 + np.arctan2(y, x) * 2), band(z, -.14, .085)), ell(p, (0, 0, -.150), (.027, .027, .030)))
+def leaf_vine(p):
+    x, y, z = xyz(p); w = np.arctan2(y, x) - z * 62; return np.maximum(np.hypot(np.hypot(x, y) - .0205, (np.mod(w + np.pi, 2 * np.pi) - np.pi) * .0125) - .0050, band(z, -.125, .06)) * .7
+
+ROCK = [(-.082, .13), (.080, .13), (.100, .33), (.086, .39), (.104, .60), (.110, .80), (.084, .90), (.062, 1.03), (-.028, 1.09), (-.098, .97), (-.092, .74), (-.108, .66), (-.104, .44), (-.088, .38)]
+def rock_blade(p):
+    x, y, z = xyz(p); s = poly(x, z, ROCK) - .004; chip = .0045 * np.sign(np.sin(x * 41 + z * 17)) + .0035 * np.sign(np.sin(z * 29 - x * 33 + 1.)); return np.maximum(s + np.abs(chip) * (s > -.02), np.abs(y) - np.clip(.010 - s * .62, .008, .034) - chip * .8) * .7
+def rock_rune(p):
+    x, y, z = xyz(p); d = 9.
+    for k, c in enumerate((.29, .45, .61, .77, .91)):
+        w = z - c; m = np.abs(np.abs(x) + np.abs(w) - .040) * .7 if k % 2 == 0 else np.minimum(np.abs(w - np.abs(x) * .8 + .022), np.abs(w - np.abs(x) * .8 - .010)) * .78 + 9. * (np.abs(x) > .036)
+        d = np.minimum(d, np.minimum(m, np.hypot(x, w) - .004 if k % 2 == 0 else 9.))
+    return np.maximum(d - .0052, np.abs(y) - .0425) * .7
+def rock_gold(p):
+    x, y, z = xyz(p); d = smax(np.abs(x) - .098, np.maximum(np.abs(z - .170) - .022, np.abs(y) - .043), .008); d = np.minimum(d, box(p, (0, 0, .095), (.125, .030, .026), .010)); return np.minimum(d, box(p, (0, 0, -.185), (.034, .030, .026), .010))
+def rock_gem(p): return np.minimum(ell(p, (0, 0, .095), (.018, .036, .015)), ell(p, (0, 0, -.185), (.015, .035, .013)))
+def rock_grip(p): return grip_(p, -.165, .070, .0205, 105)
 
 # ---- scythe ------------------------------------------------------------
 YZ = 1.02
@@ -275,55 +278,26 @@ def scythe_yolk(p):
     for a, b, k in ((-.115, YZ + .055, .012), (-.215, YZ + .070, .0095), (-.300, YZ + .062, .0075)): d = np.minimum(d, pin(q, a, 0, b, k))
     return d
 
-# ---- stove gauntlets ---------------------------------------------------
-HX, HY, HZ = .030, .004, .010                                                                 # the middle of the fist
-def stove(p): return p[..., 0] - HX, p[..., 1] - HY, p[..., 2] - HZ
-def rbox(x, y, z, hx, hy, hz, r):
-    q = np.stack([np.abs(x) - hx + r, np.abs(y) - hy + r, np.abs(z) - hz + r], -1); return np.minimum(q.max(-1), 0) + L(np.maximum(q, 0)) - r
-def stove_body(p):
-    x, y, z = stove(p); d = rbox(x, y, z, .108, .096 + .012 * np.cos(np.clip(x, -.1, .1) * 14), .100, .040); d = np.maximum(d, -rbox(x + .06, y, z, .115, .062, .066, .03))
-    return np.maximum(d, -np.maximum(np.maximum(np.hypot(y, z) - .056, .090 - x), -9.))
-def stove_iron(p):
-    x, y, z = stove(p); r = np.hypot(y, z); d = np.maximum(np.abs(r - .062) - .0095, np.abs(x - .108) - .010)                             # the ring of the door
-    for k in (-.032, 0, .032): d = np.minimum(d, np.maximum(cap(np.stack([x, y, z], -1), (.108, k, -.06), (.108, k, .06), .0068), r - .062))
-    d = np.minimum(d, np.maximum(np.abs(rbox(x, y, z, .200, .094, .098, .040)) - .0075, np.abs(x + .092) - .013))                           # the rim at the wrist
-    d = np.minimum(d, np.maximum(np.hypot(x + .030, z) - .030, band(y, .085, .165))); d = np.minimum(d, np.maximum(np.hypot(x + .030, z) - .037, np.abs(y - .118) - .007))
-    hat = np.maximum(np.hypot(x + .030, z) - np.clip((.222 - y) * 1.6, 0, .050), band(y, .186, .222)); return np.minimum(np.minimum(d, hat * .6), cap(np.stack([x, y, z], -1), (-.030, .16, 0), (-.030, .20, 0), .0095))
-def stove_brass(p):
-    x, y, z = stove(p); q = np.stack([x, y, z], -1); d = np.minimum(cap(q, (.112, -.022, .083), (.112, .022, .083), .0080), L(q - V(.112, 0, -.082)) - .0125)
-    for a in (-.060, .060):                                                                    # knuckles: four studs on the edge above the door
-        for b in (-.026, .026): d = np.minimum(d, L(q - V(.088, .088, a * .9 if b < 0 else a * .32)) - .0175)
-    return d
-def stove_fire(p):
-    x, y, z = stove(p); return ell(np.stack([x, y, z], -1), (.076, 0, 0), (.024, .053, .053))
-def stove_dots(p):
-    x, y, z = stove(p); b = rbox(x, y, z, .108, .096 + .012 * np.cos(np.clip(x, -.1, .1) * 14), .100, .040); d = 9.
-    for a in (-.045, .015): d = np.minimum(d, np.minimum(np.hypot(x - a, np.abs(y) - .036), np.hypot(x - a - .030, y)) - .0105)
-    return np.maximum(np.maximum(d, .07 - np.abs(z)), b - .0022) * .8
-def stove_cuff(p):
-    x, y, z = stove(p); t = np.clip((-.09 - x) / .13, 0, 1); r = np.hypot(y * 1.05, z); return np.maximum(np.abs(r - .062 - .020 * t - .002 * np.cos(x * 180)) - .0075, band(x, -.225, -.088)) * .85
-
 # -------------------------------------------------------------------------
-box_ = lambda x0, x1, y, z0, z1: (x0, x1, y, z0, z1)
 PARTS = {      # weapon: part: shape, its box (x from and to, half the thickness or from and to, z from and to), size of the grid
     "bow": {"bow_stave": (bow_stave, -.38, .06, .035, -.86, .86, .005), "bow_rings": (bow_rings, -.36, .06, .035, -.81, .81, .0042), "bow_cloth": (bow_cloth, -.02, .06, .035, -.09, .09, .0035), "bow_string": (bow_string, -.35, -.305, .01, -.82, .82, .0028), "bow_gourd": (bow_gourd, -.09, .20, .16, -.61, -.27, .005),
         "bow_mark": (bow_mark, -.03, .15, .16, -.61, -.27, .0042), "bow_vine": (bow_vine, -.30, .02, .035, .26, .72, .0035), "bow_leaf": (bow_leaf, -.36, .12, .075, -.62, .74, .0035), "bow_petal": (bow_petal, -.33, .08, .055, -.39, .80, .0032), "bow_heart": (bow_heart, -.33, .08, .055, -.39, .80, .0032),
         "arrow_wood": (arrow_wood, -.015, .015, .015, -.04, .74, .003), "arrow_bud": (arrow_bud, -.04, .04, .04, .69, .84, .0025), "arrow_feather": (arrow_feather, -.045, .045, .045, .005, .16, .0025)},
     "knife": {"knife_steel": (knife_steel, -.055, .10, .015, .08, .75, .0032), "knife_tile": (knife_tile, -.05, .08, .015, .12, .62, .003), "knife_mark": (knife_mark, -.05, .08, .015, .12, .62, .0021), "knife_brass": (knife_brass, -.08, .08, .03, -.19, .13, .0032), "knife_grip": (knife_grip, -.035, .035, .03, -.155, .10, .0032),
         "knife_ribbon_a": (knife_ribbon_a, -.15, .04, .05, -.45, -.15, .0026), "knife_ribbon_b": (knife_ribbon_b, -.05, .06, .05, -.50, -.15, .0026), "knife_ribbon_c": (knife_ribbon_c, -.04, .15, .05, -.43, -.15, .0026)},
-    "chain": {"chain_grip": (chain_grip, -.035, .035, .035, -.17, .19, .0035), "chain_iron": (chain_iron, -.11, .11, .04, -.18, .24, .0035), "chain_link": (chain_link, -.045, .045, .018, -.075, .075, .0028), "chain_buoy": (chain_buoy, -.12, .12, .12, .02, .31, .0055), "chain_stripe": (chain_stripe, -.12, .12, .12, .12, .21, .005), "chain_hook": (chain_hook, -.18, .18, .18, -.04, .43, .0048), "chain_gold": (chain_gold, -.125, .125, .125, .10, .43, .004)},
-    "kilij": {"kilij_steel": (kilij_steel, -.06, .24, .015, .04, .89, .0032), "kilij_gold": (kilij_gold, -.14, .14, .03, -.16, .14, .003), "kilij_grip": (kilij_grip, -.03, .065, .03, -.15, .075, .003),
-        "tray_dish": (tray_dish, TX - .34, TX + .34, (.045, .10), -.34, .34, .0045), "tray_rim": (tray_rim, TX - .35, TX + .35, (.040, .10), -.35, .35, .0042), "tray_blue": (tray_blue, TX - .32, TX + .32, (.060, .10), -.32, .32, .0030), "tray_red": (tray_red, TX - .22, TX + .22, (.070, .10), -.22, .22, .0026), "tray_boss": (tray_boss, TX - .09, TX + .09, (.058, .165), -.09, .09, .0032), "tray_strap": (tray_strap, -.19, .03, (-.06, .085), -.10, .10, .0038)},
-    "saw": {"saw_teeth": (saw_teeth, -.36, .36, .016, SZ - .36, SZ + .36, .0038), "saw_wood": (saw_wood, -.30, .30, .032, SZ - .30, SZ + .30, .0055), "saw_red": (saw_red, -.27, .27, .034, SZ - .27, SZ + .27, .0034), "saw_black": (saw_black, -.27, .27, .034, SZ - .27, SZ + .27, .0034), "saw_green": (saw_green, -.27, .27, .034, SZ - .27, SZ + .27, .0034),
-        "saw_gold": (saw_gold, -.285, .285, .09, SZ - .285, SZ + .285, .0038), "saw_ball": (saw_ball, .04, .12, .06, SZ + .15, SZ + .23, .003), "saw_haft": (saw_haft, -.05, .05, .07, -.33, SZ + .03, .0042), "saw_grip": (saw_grip, -.035, .035, .035, -.14, .40, .0035), "saw_cap": (saw_cap, -.045, .045, .045, -.36, .42, .0035)},
-    "neon": {"neon_panel": (neon_panel, -.19, .19, .025, .19, 1.30, .005), "neon_edge": (neon_edge, -.23, .23, .018, .17, 1.34, .0045), "neon_rim": (neon_rim, -.19, .19, .032, .19, 1.30, .0040), "neon_bulb": (neon_bulb, -.14, .14, .040, .22, 1.23, .0035), "neon_tube": (neon_tube, -.07, .07, .045, .29, 1.15, .0032),
-        "neon_star": (neon_star, -.17, .17, .036, .015, .355, .0038), "neon_heart": (neon_heart, -.04, .04, .045, .145, .225, .003), "neon_grip": (neon_grip, -.035, .035, .035, -.24, .18, .0035), "neon_pommel": (neon_pommel, -.075, .075, .035, -.32, -.18, .0032)},
     "scythe": {"scythe_ice": (scythe_ice, -.82, .035, .024, .66, 1.21, .0042), "scythe_back": (scythe_back, -.81, .06, .022, .72, 1.21, .0040), "scythe_wood": (scythe_wood, -.06, .15, .035, -.60, 1.11, .0042), "scythe_red": (scythe_red, -.06, .06, .035, -.16, .23, .0029), "scythe_white": (scythe_white, -.06, .06, .035, -.16, .23, .0029),
         "scythe_iron": (scythe_iron, -.07, .06, .035, -.68, 1.12, .0036), "scythe_gem": (scythe_gem, -.07, .08, .055, 1.04, 1.25, .0035), "scythe_bloom": (scythe_bloom, -.34, -.06, .024, 1.02, 1.15, .0026), "scythe_yolk": (scythe_yolk, -.32, -.09, .034, 1.04, 1.12, .0026)},
-    "stove": {"stove_body": (stove_body, -.10, .16, .13, -.11, .13, .0042), "stove_iron": (stove_iron, -.09, .17, (-.12, .24), -.12, .14, .0038), "stove_brass": (stove_brass, .08, .17, (-.05, .13), -.10, .12, .0032), "stove_fire": (stove_fire, .07, .14, .065, -.05, .075, .004), "stove_dots": (stove_dots, -.05, .10, .06, -.11, .13, .0028), "stove_cuff": (stove_cuff, -.21, -.04, .10, -.09, .11, .0042)}}
+    "sword": {"sword_steel": (sword_steel, -.045, .045, .016, .03, 1.0, .0032), "sword_gold": (sword_gold, -.15, .15, .03, -.20, .13, .0032), "sword_gem": (sword_gem, -.03, .03, .03, -.18, .10, .0028), "sword_grip": (sword_grip, -.03, .03, .03, -.14, .08, .003),
+        "shield_field": (shield_field, TX - .30, TX + .30, (.02, .15), -.43, .33, .0055), "shield_pale": (shield_pale, TX - .30, TX + .02, (.02, .15), -.43, .33, .005), "shield_rim": (shield_rim, TX - .31, TX + .31, (.02, .16), -.44, .34, .0048), "shield_mark": (shield_mark, TX - .20, TX + .20, (.08, .16), -.25, .24, .0032), "shield_strap": (shield_strap, -.05, .03, (.02, .12), -.12, .12, .0042)},
+    "star": {"star_grip": (star_grip, -.035, .035, .035, -.20, .17, .0033), "star_iron": (star_iron, -.04, .04, .04, -.27, .23, .0033), "star_link": (star_link, -.045, .045, .018, -.075, .075, .0028), "star_ball": (star_ball, -.16, .16, .16, -.03, .34, .0048), "star_spike": (star_spike, -.26, .26, .26, -.08, .45, .0048)},
+    "fire": {"fire_blade": (fire_blade, -.12, .12, .02, .05, 1.07, .0036), "fire_core": (fire_core, -.06, .06, .02, .10, .97, .003), "fire_guard": (fire_guard, -.21, .21, .03, -.16, .22, .0034), "fire_gem": (fire_gem, -.03, .03, .032, -.22, .12, .003), "fire_grip": (fire_grip, -.03, .03, .03, -.15, .085, .003)},
+    "ice": {"ice_blade": (ice_blade, -.10, .10, .042, .08, 1.088, .0036), "ice_vein": (ice_vein, -.07, .07, .04, .12, .99, .003), "ice_guard": (ice_guard, -.18, .18, .05, -.24, .21, .0034), "ice_band": (ice_band, -.035, .035, .035, -.14, .075, .003), "ice_grip": (ice_grip, -.03, .03, .03, -.14, .075, .003)},
+    "volt": {"volt_blade": (volt_blade, -.10, .11, .02, .08, 1.14, .0036), "volt_core": (volt_core, -.08, .09, .02, .10, 1.10, .003), "volt_guard": (volt_guard, -.17, .17, .03, -.15, .23, .0034), "volt_orb": (volt_orb, -.14, .14, .035, -.20, .24, .0032), "volt_grip": (volt_grip, -.03, .03, .03, -.14, .08, .003)},
+    "leaf": {"leaf_blade": (leaf_blade, -.13, .13, .018, .06, 1.09, .0036), "leaf_vein": (leaf_vein, -.12, .12, .018, .08, 1.05, .0028), "leaf_guard": (leaf_guard, -.19, .19, .014, -.01, .16, .003), "leaf_petal": (leaf_petal, -.07, .07, .04, .01, .15, .0028), "leaf_heart": (leaf_heart, -.02, .02, .045, .06, .105, .0026), "leaf_wood": (leaf_wood, -.035, .035, .035, -.19, .10, .0032), "leaf_vine": (leaf_vine, -.032, .032, .032, -.14, .075, .0028)},
+    "rock": {"rock_blade": (rock_blade, -.13, .13, .05, .11, 1.12, .0044), "rock_rune": (rock_rune, -.06, .06, .05, .23, .97, .0032), "rock_gold": (rock_gold, -.14, .14, .05, -.23, .21, .0038), "rock_gem": (rock_gem, -.025, .025, .04, -.21, .12, .003), "rock_grip": (rock_grip, -.03, .03, .03, -.19, .09, .003)}}
 # What the left hand wears: all of it, or (the pair) a second copy in the mirror.
-LEFT = {"bow_stave", "bow_rings", "bow_cloth", "bow_string", "bow_gourd", "bow_mark", "bow_vine", "bow_leaf", "bow_petal", "bow_heart", "tray_dish", "tray_rim", "tray_blue", "tray_red", "tray_boss", "tray_strap"}
-PAIR = {*PARTS["knife"], *PARTS["stove"]}
+LEFT = {"bow_stave", "bow_rings", "bow_cloth", "bow_string", "bow_gourd", "bow_mark", "bow_vine", "bow_leaf", "bow_petal", "bow_heart", "shield_field", "shield_pale", "shield_rim", "shield_mark", "shield_strap"}
+PAIR = {*PARTS["knife"]}
 HANDS = WEAR + [("J_Bip_L_Hand", 0, (-.616, 1.533, -.029))]
 def hands(part, v):
     W = np.zeros((len(v), 4), np.float32); W[:, 0] = 1; return np.tile(np.uint8([2 if part in LEFT or part.endswith("_left") else 1, 0, 0, 0]), (len(v), 1)), W
