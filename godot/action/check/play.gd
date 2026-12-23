@@ -220,7 +220,7 @@ func _fight(g) -> Dictionary:
 	var best := 99.0
 	for w in g.wilds:
 		var d: float = w.position.distance_to(hero.position)
-		if w.fighting() and d < best and not (w != g.rival and w.trainer and g.rival.alive()):
+		if g.after_you(w) and d < best and not (w != g.rival and w.trainer and g.rival.alive()):
 			best = d
 			target = w
 	if target == null: return i

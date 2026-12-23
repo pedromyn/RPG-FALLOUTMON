@@ -223,7 +223,7 @@ func _monsters() -> void:
 		var p := cam.unproject_position(top)
 		if w.fighting():
 			if w in [game.rival, game.guardian, game.crab]: pass
-			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("ffd45a") if w.catchable() else Color("e8543c"))
+			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("ffd45a") if w.catchable() else Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
 			if w != game.rival and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.bond > 0.0:
 				draw_arc(p + Vector2(0, -40), 20, 0, TAU, 40, INK, 14)

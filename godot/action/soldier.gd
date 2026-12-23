@@ -1,10 +1,11 @@
 extends "res://showcase/monster.gd"
-## A soldier's body for wild.gd: it answers like a monster's, and shows a person who moves with the animation library.
+## A soldier's or raider's body for wild.gd: it answers like a monster's, and shows a person who moves with the animation library.
 
 const Person := preload("res://showcase/person.gd")
-const RANKS := ["conductor", "postman", "guard"]
+const RANKS := ["conductor", "postman", "guard", "stag", "peacock", "moth"]      # the last three are the masked raiders
 ## The blow of each attack: animation, how fast, and where in it the blow begins.
-const BLOWS := {"clip": ["Sword_Attack", 1.25, 0.42], "tickets": ["Spell_Simple_Shoot", 1.2, 0.0], "stamp": ["Sword_Attack", 1.2, 0.42], "letters": ["Spell_Simple_Shoot", 1.0, 0.0], "halt": ["Push", 1.6, 0.0], "swipe": ["Sword_Attack", 1.1, 0.42]}
+const BLOWS := {"maul": ["Sword_Attack", 1.0, 0.42], "quake": ["Sword_Attack", 1.0, 0.42], "cuts": ["Sword_Attack", 1.7, 0.42], "dash": ["Push", 1.4, 0.0], "whirl": ["Sword_Attack", 1.1, 0.42], "swoop": ["Sword_Attack", 1.3, 0.42],
+	"clip": ["Sword_Attack", 1.25, 0.42], "tickets": ["Spell_Simple_Shoot", 1.2, 0.0], "stamp": ["Sword_Attack", 1.2, 0.42], "letters": ["Spell_Simple_Shoot", 1.0, 0.0], "halt": ["Push", 1.6, 0.0], "swipe": ["Sword_Attack", 1.1, 0.42]}
 
 var person := Person.new()
 var move := ""               # the attack being made, set by wild.gd
@@ -27,7 +28,7 @@ func animate(dt: float) -> void:
 		struck = true
 		person.restart(BLOWS[move][0], 0.08, BLOWS[move][1], BLOWS[move][2])
 	elif strike > 0.0: pass
-	elif wind > 0.0 and move in ["clip", "stamp", "swipe"]:
+	elif wind > 0.0 and move in ["clip", "stamp", "swipe", "maul", "quake", "cuts", "whirl"]:
 		if not struck: person.play("Sword_Attack", 0.18, 0.42)
 	elif wind > 0.0: person.play("Spell_Simple_Idle" if move in ["tickets", "letters"] else "Sword_Idle", 0.2)
 	elif walk > 1.6: person.play("Jog_Fwd", 0.2, clampf(walk * 0.55, 0.9, 1.3))

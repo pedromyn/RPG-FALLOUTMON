@@ -126,15 +126,15 @@ Wenna, Rook and the others speak about what you did.
 
 Nothing at the moment.
 
-## The raid on the soldiers' camp (Decided, not built)
+## The raid on the soldiers' camp (Built)
 
-The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (`who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section is the planning agent's proposal and easy to change.
+The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (`who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section was the planning agent's proposal. It is built that way in `raid.gd`, is easy to change, and waits for the owner's verdict.
 
 **Where and when.** The camp at the wrecked ferry, the first time you come near it. From a distance you hear the fight and see the maul swing over the crates, so you can stop and watch before anyone minds you.
 
 **Who.** The stag (cog maul), the peacock (sabre) and the moth (glaive) against a conductor, a postman and a crossing guard. The raiders came for the monsters the soldiers keep there and mean to turn into ruined ones.
 
-**You choose by what you do.** No menu asks you. The first side you hit becomes your enemy and the other one fights beside you. Hit both, and both turn on you.
+**You choose by what you do.** No menu asks you. The first side you hit becomes your enemy and the other one fights beside you. Blows pass those who help you, unless you lock on to one of them: then both sides turn on you. If you beat both, neither trusts you and the captured monsters run free. While you only watch, nobody there falls.
 
 | What you do | What happens there | What changes later |
 |---|---|---|
@@ -170,8 +170,8 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Finding your way | Danger, with shortcuts to open: you can walk anywhere from the start, far regions hit much harder, and monsters' powers open shortcuts and secrets | Decided. Shortcuts are not built |
 | Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in two regions |
 | What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
-| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers are built |
-| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided, not built |
+| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers and the raiders are built |
+| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. The raid already counts what both sides think of you; nothing else uses it yet |
 | Ruined monsters | The soldiers make them. You can catch them | Built |
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
 | Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built, except the railway town |
@@ -191,7 +191,7 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 1. **Real-time demo.** Built.
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
-4. **What comes after.** The raid on the soldiers' camp, trust, and the mountain railway town (owner, 22 December 2026). Settle the rest with the owner.
+4. **What comes after.** The mountain railway town, and what trust changes later (owner, 22 December 2026). Settle the rest with the owner.
 
 ## Open questions
 

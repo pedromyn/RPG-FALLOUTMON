@@ -95,7 +95,7 @@ func _aim(want: Vector3) -> void:
 	if best == null:
 		var dir := want if want.length() > 0.2 else forward()
 		for w in game.wilds:
-			if not w.alive(): continue
+			if not w.alive() or w.get("band") and game.raid.spares(w): continue
 			var d: Vector3 = w.position - position
 			if absf(d.y) > 2.8: continue
 			d.y = 0

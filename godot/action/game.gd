@@ -15,6 +15,7 @@ const Pharnacle := preload("res://action/pharnacle.gd")
 const Quest := preload("res://action/quest.gd")
 const Pack := preload("res://action/pack.gd")
 const Side := preload("res://action/side.gd")
+const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
 const INN := 100             # as a camp number
@@ -39,6 +40,7 @@ var crab := Pharnacle.new()  # the guardian of the seaside
 var quest := Quest.new()
 var pack := Pack.new()       # food, tonics, and what lies on the ground
 var side := Side.new()       # side quests, and the dens for swapping monsters
+var raid := Raid.new()       # the masked raiders at the soldiers' camp
 var trainers: Array = []
 var bout = null              # the trainer you battle now
 var duel := "none"           # none, asked, on, won, lost
@@ -148,8 +150,8 @@ func _ready() -> void:
 		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Seaside.AT, 0.5)[0])
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	var pearl = wilds[-1]
-	# the soldiers who hold the town: on the square, in the market, at the bathhouse and in their camp
-	for w in [["conductor", 5, [-8.4, -39.0, -8.4, -33.0], 1.5], ["postman", 6, [-32.6, -33.4, -46.0, -33.0], 1.5], ["guard", 6, [-50.4, -37.0, -50.4, -31.0], 0.0], ["conductor", 7, [70.0, -42.0, 63.0, -44.0], 0.0], ["postman", 7, [74.0, -36.0, 74.0, -44.0], -1.5], ["guard", 6, [-20.6, -12.0, -17.0, -10.0], 1.0]]:
+	# the soldiers who hold the town: on the square, in the market, and at the bathhouse. Those in their camp are in raid.gd
+	for w in [["conductor", 5, [-8.4, -39.0, -8.4, -33.0], 1.5], ["postman", 6, [-32.6, -33.4, -46.0, -33.0], 1.5], ["guard", 6, [-50.4, -37.0, -50.4, -31.0], 0.0], ["guard", 6, [-20.6, -12.0, -17.0, -10.0], 1.0]]:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Seaside.AT, 0.5)[0])
 		_wild(w[0], w[1], way, w[3])
@@ -185,6 +187,9 @@ func _ready() -> void:
 	rival.pet.trainer = rival
 	rival.pet.out = true
 	wilds.append(rival)
+	raid.game = self
+	add_child(raid)
+	raid.build()
 	pack.game = self
 	add_child(pack)
 	side.game = self
@@ -299,9 +304,11 @@ func mood(who) -> float:
 ## What a hit on this one is multiplied by.
 func lit(who) -> float: return 1.5 if spot and spot.who == who else 1.0
 
-func in_fight() -> bool: return wilds.any(func(w): return w.fighting())
+func in_fight() -> bool: return wilds.any(after_you)
+## Does it fight you, and not somebody else?
+func after_you(w) -> bool: return w.fighting() and (not w.get("band") or raid.minds(w.band))
 ## At most two monsters attack at the same time, three where they are strong.
-func may_attack(who) -> bool: return wilds.filter(func(w): return w != who and w.state in ["wind", "act"]).size() < (3 if who.get("lv") and who.lv >= 4 else 2)
+func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (3 if who.get("lv") and who.lv >= 4 else 2)
 
 func speak(who: String, text: String, time := 4.0) -> void: speech = {"who": who, "text": text, "time": time, "rest": []}
 ## Several lines in a row. The use key goes on to the next one.
@@ -359,6 +366,7 @@ func usable() -> String:
 		if _trainer(): return _trainer().label()
 	var who := quest.near()
 	if who != "" and not in_fight(): return quest.label(who)
+	if raid.near() and not in_fight(): return "Talk to " + raid.near().kind.name
 	if not in_fight() and _near_camp() >= 0: return "Rest at the camp"
 	return ""
 
@@ -430,6 +438,7 @@ func use() -> bool:
 				guardian.filling = 0.01
 				guardian.notice = 0.0
 			elif side.use(what): pass
+			elif raid.near() and quest.near() == "" and _trainer() == null: raid.talk(raid.near())
 			elif _trainer(): _trainer().talk()
 			else: quest.talk(quest.near())
 	return true
@@ -495,6 +504,7 @@ func rest() -> void:
 	locked = null
 	for w in wilds:
 		if w != rival and w.trainer == null: w.reset()
+	raid.rested()
 	for s in shots: s.queue_free()
 	shots.clear()
 	fires.clear()
@@ -629,7 +639,7 @@ func save() -> void:
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
-		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared,
+		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
 		"items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
@@ -686,6 +696,7 @@ func _load(d: Dictionary) -> void:
 	side.load_from(d.get("side", {}))
 	for t in trainers: t.beaten = t.id in d.get("trainers", [])
 	if quest.by_sea: quest.move_rook()
+	raid.load_from(d.get("raid", {}))
 	if d.get("burnt", false): world.towers.burn()
 	for k in 2: if k in quest.broken or quest.sea_ending != "": world.seaside.snap(k)
 	if quest.sea_ending == "freed":
@@ -863,6 +874,7 @@ func step(real: float) -> void:
 		hero.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
+		raid.tick(dt)
 		for t in trainers: t.tick(dt)
 		pack.tick(dt)
 		side.tick(dt)
@@ -898,6 +910,7 @@ func step(real: float) -> void:
 func _hears() -> bool:
 	if speech.who == "You": return true
 	for t in trainers: if t.about.name == speech.who and hero.position.distance_to(t.position) < 7.0: return true
+	for w in raid.crew: if w.kind.name == speech.who and hero.position.distance_to(w.position) < 9.0: return true
 	if speech.who != "Rook" and not world.village.people.has(speech.who.to_lower()): return false
 	var p: Vector3 = rival.position if speech.who == "Rook" else world.village.people[speech.who.to_lower()].position
 	return hero.position.distance_to(p) < 7.0
@@ -936,7 +949,8 @@ func _lock() -> void:
 			best = s
 			locked = w
 
-const TIPS := {"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",
+const TIPS := {"stag": "The maul is slow. Step aside, and strike before it comes up again.", "peacock": "Two quick cuts, or one long dash. Roll through it.", "moth": "The glaive reaches all the way round. Stay well away until it has passed.",
+	"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",
 	"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
 	"beakerbill": "Its brew makes the ground slippery. Fight it where it's dry.", "bellopus": "After its big sweep it's dizzy. Wait for it.", "barbotter": "The coals spread. Up close you can step between them.", "boilpup": "It rams far, and ends in a cloud of steam.", "flukejaw": "Make it miss, and its anchor gets stuck.",
 	"umisento": "Roll through the wave. Up close, mind the tub.", "shenmira": "Only one of them is real. The real one has a shadow.", "pharnacle": "When its claw is stuck in the planks, hit it hard."}
@@ -950,10 +964,11 @@ func _tips() -> void:
 		elif w.catchable() and d < 9.0:
 			tip = "It's weak enough to catch. Hold F and keep it on the line."
 			break
-		elif w.fighting() and d < 10.0 and TIPS.has(w.species) and w.get("ghost_of") == null: tip = TIPS[w.species]
+		elif after_you(w) and d < 10.0 and TIPS.has(w.species) and w.get("ghost_of") == null: tip = TIPS[w.species]
 	if guardian.upset() and not guardian.friend and quest.step == "asked" and hero.position.distance_to(guardian.position) < 11.0: tip = "Stay close to it..." if guardian.filling > 0.0 else ("Go closer, slowly. It lets you." if hero.crouched else "It's watching you. Sneak (C) to come closer without a fight.")
 	if crab.alive() and not in_fight() and crab._there(hero.position): tip = "It doesn't mind you." if hero.crouched else "Pharnacle is watching the pier. Sneak (C), or it takes you for a soldier."
 	if duel != "on" and in_fight() and hero.position.distance_to(rival.position) < 7.0: tip = "Rook won't talk while something is after you. Deal with it first."
+	if tip == "" and raid.on and raid.side == "" and hero.position.distance_to(raid.CENTER) < 22.0: tip = "They don't mind you yet. Hit one side and the other helps you, or slip past."
 	if tip == "" and world.towers.at_brambles(hero.position): tip = "Brambles block the ramp. E: %s burns them away." % partner.kind.name if partner.kind.type == "Ember" else "Brambles block the ramp. An Ember monster could burn them."
 	if tip == "" and hero.position.distance_to(world.hill.place(world.Hill.GATE.x, world.Hill.GATE.z)) < 7.0: tip = "The tunnel to the mountains is shut. One day the tram will run again."
 	if tip == "" and stats.time < 7.0: tip = "Follow the path. Tall grass hides you while you sneak (C)."

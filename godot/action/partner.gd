@@ -141,7 +141,7 @@ func ask() -> void:
 func _nearest(reach: float, own_idea: bool):
 	var best = null
 	for w in game.wilds:
-		if not w.alive() or (own_idea and (not w.fighting() or w.catchable())): continue   # it leaves the ones you can catch to you
+		if not w.alive() or w.get("band") and game.raid.spares(w) or (own_idea and (not game.after_you(w) or w.catchable())): continue   # it leaves the ones you can catch to you
 		var d: float = w.position.distance_to(position)
 		if absf(w.position.y - position.y) > 2.8 and d < 9.0: continue
 		if d < reach and game.world.clear(position + Vector3(0, 0.8, 0), w.position + Vector3(0, 0.8, 0)) >= 1.0:
@@ -232,7 +232,7 @@ func _candles(dt: float) -> void:
 	ring.scale = Vector3.ONE * minf(minf((6.0 - candles) * 5.0, candles * 4.0), 1.0) + Vector3.ONE * 0.001
 	if ceilf(was / 0.6) == ceilf(candles / 0.6): return
 	for w in game.wilds:
-		if w.alive() and w.fighting() and w.position.distance_to(ring.position) < 2.5 + w.radius: _strike(w, burns, 0.0, "Volt", true)
+		if w.alive() and game.after_you(w) and w.position.distance_to(ring.position) < 2.5 + w.radius: _strike(w, burns, 0.0, "Volt", true)
 
 func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	var s := Shot.new()
@@ -289,7 +289,7 @@ func _act() -> void:
 			if big:
 				game.hero.shield = 6.0
 				game.fx.puff(game.hero.position + Vector3(0, 0.4, 0), Color("f6e6f4"), 0.5, 12)
-				for w in game.wilds: if w.alive() and w.fighting() and w.position.distance_to(position) < 9.0: _hit(w, 5.0, 1.3)
+				for w in game.wilds: if w.alive() and game.after_you(w) and w.position.distance_to(position) < 9.0: _hit(w, 5.0, 1.3)
 				game.sound("tile_steam", -5.0)
 			else:
 				_throw(12.0, 9.0, 0.15, 0.0)
@@ -358,7 +358,7 @@ func _act() -> void:
 		"ramophone":
 			if big:
 				for k in 3: game.later(k * 0.15, func(): game.fx.ring(position + Vector3(0, 0.5, 0), Color("ffe27a"), 2.0 + 2.2 * k))
-				for w in game.wilds: if w.alive() and w.fighting() and w.position.distance_to(position) < 7.0: _hit(w, 8.0, 2.0)
+				for w in game.wilds: if w.alive() and game.after_you(w) and w.position.distance_to(position) < 7.0: _hit(w, 8.0, 2.0)
 			else: _throw(12.0, 10.0, 0.16, 0.0)
 			game.sound("attack_volt", -5.0 if big else -12.0, 0.6)
 		"boitawake":
@@ -373,7 +373,7 @@ func _act() -> void:
 			var hits := [target]
 			if big:
 				for w in game.wilds:
-					if hits.size() < 4 and w != target and w.fighting() and w.position.distance_to(target.position) < 9.0: hits.append(w)
+					if hits.size() < 4 and w != target and game.after_you(w) and w.position.distance_to(target.position) < 9.0: hits.append(w)
 			for w in hits:
 				game.fx.bolt(w.position)
 				_hit(w, 20.0 if big else 8.0, 0.8 if big else 0.0)
@@ -423,7 +423,7 @@ func _leap(dt: float) -> void:
 	game.sound("attack_stone", -5.0 if big else -11.0, 0.9)
 	if big: game.shake(0.14)
 	for w in game.wilds:
-		if w.alive() and (w.fighting() or w == target) and w.position.distance_to(spot) < (1.7 if big else 1.0) + w.radius: _hit(w, 30.0 if big else 10.0, 1.5 if big else 0.0)
+		if w.alive() and (game.after_you(w) or w == target) and w.position.distance_to(spot) < (1.7 if big else 1.0) + w.radius: _hit(w, 30.0 if big else 10.0, 1.5 if big else 0.0)
 
 func _dash(dt: float) -> void:
 	dash -= dt
