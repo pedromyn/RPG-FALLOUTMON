@@ -219,6 +219,7 @@ func _monsters() -> void:
 		if not w.alive(): continue
 		var top: Vector3 = w.position + Vector3(0, w.height(), 0)
 		if cam.is_position_behind(top) or w.position.distance_to(game.hero.position) > 24.0: continue
+		if absf(w.position.y - game.hero.position.y) > 4.5 and w.position.y - game.world.height(Vector2(w.position.x, w.position.z)) > 2.8: continue      # on another floor
 		var p := cam.unproject_position(top)
 		if w.fighting():
 			if w in [game.rival, game.guardian, game.crab]: pass

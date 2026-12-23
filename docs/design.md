@@ -29,6 +29,8 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack at once (three on the plaza), and attacks that hit an area are marked on the ground first.
 
+**Climbing.** West of the plaza stand the overgrown apartment towers: a yard, stairs, open homes and a bridge lead up to a garden on the roof, with a chest and a view over the whole starting area. A fallen block is the short way up, but brambles close it until an Ember monster burns them away. That stays so for good. Monsters live on every floor, and one on another floor neither sees nor hits you. Walls between you and the camera get a soft round hole.
+
 **Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet and tall grass hides you while you sneak. Running is not a way through: monsters chase about as fast as you sprint, aim ahead of a runner, call others nearby, and only give up after a long chase or when you hide. Sprinting tires you twice as fast in a fight. Hitting one that has not seen you does 2.5 times the damage.
 
 **Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. A few kinds are harder: Lamperon, Delfang and the guardian must be weaker first, and the ring fills more slowly. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
@@ -172,7 +174,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided, not built |
 | Ruined monsters | The soldiers make them. You can catch them | Built |
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
-| Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Railway town and towers: not in the game |
+| Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built, except the railway town |
 | In every town | A place to swap monsters and at least one side quest | Built for the first two towns |
 | In every area | Battles with at least two trainers, and loot | Built for the areas in the game |
 | Companions | No human companions | Decided |
@@ -189,7 +191,7 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 1. **Real-time demo.** Built.
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
-4. **What comes after.** The raid on the soldiers' camp, trust, the overgrown apartment towers and the mountain railway town (owner, 22 December 2026). Settle the rest with the owner.
+4. **What comes after.** The raid on the soldiers' camp, trust, and the mountain railway town (owner, 22 December 2026). Settle the rest with the owner.
 
 ## Open questions
 

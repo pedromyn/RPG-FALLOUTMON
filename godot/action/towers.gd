@@ -7,7 +7,7 @@ const TOP := 4 * H                       # the garden on the roof
 const BRAMBLES := Vector3(15.5, 6.6, 4.0)
 const BOX := Rect2(-23, -21, 47, 40)
 ## On the ground, in the yard's coordinates: the yard round the foot of the fallen block, the homes at street level, and the way in from the plaza.
-const YARD := [Rect2(-9.7, -7.4, 20.6, 25.0), Rect2(10.9, -7.4, 9.2, 10.4), Rect2(20.1, -7.4, 3.9, 25.0), Rect2(10.9, 15.4, 9.2, 2.2), Rect2(-13.6, 4.5, 4.4, 4.6), Rect2(23.4, -5.0, 5.0, 4.4),
+const YARD := [Rect2(-9.7, -7.4, 20.6, 25.0), Rect2(10.9, -7.4, 9.2, 10.4), Rect2(20.1, -7.4, 3.9, 25.0), Rect2(10.9, 15.4, 9.2, 2.2), Rect2(-13.6, 4.5, 4.4, 4.6), Rect2(-14.6, 4.6, 1.4, 0.8), Rect2(-9.7, -11.6, 2.4, 4.4), Rect2(23.4, -5.0, 5.0, 4.4),
 	Rect2(-13.6, -11.6, 4.4, 3.2), Rect2(-13.6, -7.6, 4.4, 3.2), Rect2(-13.6, -3.6, 4.4, 3.2), Rect2(-13.6, 0.4, 4.4, 3.2)]
 const WAY_IN := [Vector2(8, 17), Vector2(18, 26)]       # from the grove
 ## Higher up: low corner x, z, high corner x, z, height. Already as much smaller as you are wide, so nobody walks off an edge.
@@ -76,6 +76,11 @@ func put(what: String, p: Vector3, turn := 0.0, size := 1.0) -> void:
 func lay(what: String, t: Transform3D, skin := "") -> void:
 	if what == "parapet" and t.origin.distance_to(Vector3(12, TOP, -8)) < 0.5: return      # here the ramp arrives
 	super(what, t, skin)
+
+## The grass is only drawn from nearby.
+func _many(mesh: Mesh, list: Array) -> void:
+	super(mesh, list)
+	if not list.is_empty(): get_child(-1).visibility_range_end = 42.0
 
 ## Hedges round the yard, so that you can see where it ends.
 func _yard() -> void:

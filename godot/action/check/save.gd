@@ -35,6 +35,7 @@ func _init() -> void:
 					g.crab.hurt(9999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
 					g.quest.rook_sea()
 			g.give("flask")
+			g.world.towers.burn()
 			g.sleep()
 		for i in 120: g.step(1 / 60.0)
 		g.save()
@@ -82,4 +83,4 @@ func _game():
 
 func _state(g) -> String:
 	return JSON.stringify([g.camp, g.partner.team, g.partner.box, g.partner.xp, g.partner.species, g.hero.weapon, g.hero.outfit, g.hero.weapons, g.hero.outfits, g.hero.most, g.hero.charm,
-		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.hero.finds, g.won, g.stats.caught])
+		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.world.towers.cleared, g.hero.finds, g.won, g.stats.caught])
