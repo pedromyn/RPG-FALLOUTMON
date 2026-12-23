@@ -167,24 +167,11 @@ func _land() -> void:
 	_mesh(st, sea)
 	var line := []
 	for i in 59: line.append(Vector3(i - 29.0, 0.0, lip.call(i - 29.0)))
-	_fall(line, Vector3(0, 0, -1), 3.4)
+	_fall(line, Vector3(0, 0, -1), 3.4, DEEP)
 	for f in [[-1.0, 28.0, 3.0], [-1.0, -22.0, 4.2], [-1.0, -50.0, 2.4], [-1.0, -118.0, 6.0], [1.0, 22.0, 2.6], [1.0, -14.0, 3.6], [1.0, -46.0, 4.4], [1.0, -120.0, 5.0]]:      # the city's own water, over the quay's edge
 		line = []
 		for i in 5: var z: float = f[1] + (i / 4.0 - 0.5) * f[2]; line.append(Vector3(f[0] * (edge(f[0], z) - 0.2), 2.7, z))
-		_fall(line, Vector3(-f[0], 0, 0), 1.6)
-
-## A sheet of water that falls from a line; out: which way it leaps, by far metres.
-func _fall(line: Array, out: Vector3, far: float) -> void:
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := line.size(); var rows := 14; var tall: float = line[0].y - DEEP
-	st.set_normal(out)
-	for j in rows + 1:
-		for i in n:
-			var t := float(j) / rows; st.set_uv(Vector2(line[i].x + line[i].z, t * t * tall)); st.add_vertex(line[i] + out * far * t + Vector3(0, -t * t * tall, 0))
-	for j in rows:
-		for i in n - 1:
-			var a := j * n + i
-			for k in [a, a + n, a + 1, a + 1, a + n, a + n + 1]: st.add_index(k)
-	_mesh(st, Looks.shader("ist_fall.gdshader", {"tall": tall}))
+		_fall(line, Vector3(-f[0], 0, 0), 1.6, DEEP)
 
 func _free(x: float, z: float, room: float) -> bool:          # is there place for a house beside what stands there already
 	for c in [[46.0, 4.0, 9.0], [PYLON, -25.0, 7.0], [PYLON, -43.0, 7.0], [-PYLON, -25.0, 7.0], [-PYLON, -43.0, 7.0], [HALL.x, HALL.y, 25.0], [-HALL.x, HALL.y, 25.0]]:
@@ -230,9 +217,6 @@ func _quays() -> void:
 	put("sign", Vector3(-27.6, 6.2, -72.0), PI / 2 - 0.7, 1.6, {"_moon": null}); put("post", Vector3(-27.6, 3.4, -72.6))
 	for b in [[-34.0, 66.0, 0.7], [30.0, 84.0, -2.2], [70.0, 60.0, 1.8]]: _boat("ferry", Vector3(b[0], 0.35, b[1]), b[2])
 	for b in [[-14.0, 74.0, 2.9], [52.0, 100.0, 0.4], [-70.0, 88.0, 1.2]]: _boat("saveiro", Vector3(b[0], 0.0, b[1]), b[2])
-func _hold_all(what: String, at: Transform3D) -> void:
-	for n: String in parts:
-		if (n == what or n.begins_with(what + "_")) and look.has(n): _hold(n, look[n], at)
 func _lamp3(side: float, z: float) -> void: _on("lamp3", side * (edge(side, z) + 1.8), z, PI / 2)
 func _boat(what: String, at: Vector3, turn: float) -> void:
 	var boat := Node3D.new()

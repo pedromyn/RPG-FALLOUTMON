@@ -62,6 +62,10 @@ func _toss(what: String, at: Vector3, lean: Vector3, more := {}, size := 1.0) ->
 		if n != what and not n.begins_with(what + "_"): continue
 		var mat: Material = more.get(n.trim_prefix(what), look.get(n))
 		if mat: _hold(n, mat, Transform3D(Basis.from_euler(lean) * Basis.from_scale(Vector3.ONE * size), at))
+## A whole thing in a place of any kind, in its own colours.
+func _hold_all(what: String, at: Transform3D) -> void:
+	for n: String in parts:
+		if (n == what or n.begins_with(what + "_")) and look.has(n): _hold(n, look[n], at)
 func _on(what: String, x: float, z: float, turn := 0.0, size := 1.0, more := {}) -> void: put(what, Vector3(x, ground(x, z), z), turn, size, more)
 func _draw_herd() -> void:
 	for k in herd:
@@ -73,6 +77,7 @@ func _draw_herd() -> void:
 		var all := MultiMeshInstance3D.new()
 		all.multimesh = mm
 		all.material_override = k[1]
+		all.set_meta("what", k[0])
 		add_child(all)
 func _mesh(st: SurfaceTool, mat: Material) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -128,6 +133,34 @@ func _root(points: Array, thick: float, end := 0.35, mat: Material = null) -> vo
 			var a := i * 13 + j
 			for k in [a, a + 13, a + 1, a + 1, a + 13, a + 14]: st.add_index(k)
 	_mesh(st, mat if mat else look["root"])
+
+## A sheet of water that falls from a line; out: which way it leaps, by far metres; low: how high its foot is.
+func _fall(line: Array, out: Vector3, far: float, low: float) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := line.size(); var rows := 14; var tall: float = line[0].y - low
+	st.set_normal(out)
+	for j in rows + 1:
+		for i in n:
+			var t := float(j) / rows; st.set_uv(Vector2(line[i].x + line[i].z, t * t * tall)); st.add_vertex(line[i] + out * far * t + Vector3(0, -t * t * tall, 0))
+	for j in rows:
+		for i in n - 1:
+			var a := j * n + i
+			for k in [a, a + n, a + 1, a + 1, a + n, a + n + 1]: st.add_index(k)
+	_mesh(st, Looks.shader("ist_fall.gdshader", {"tall": tall}))
+
+## Something flat that shines: a road or a band through the points, with its upper side towards ups.
+func _ribbon(points: Array, ups: Array, wide: float, mat: Material) -> Array:
+	var n := points.size(); var rows := (n - 1) * 10 + 1; var line := []; var st := SurfaceTool.new()
+	for i in rows:
+		var k := mini(i / 10, n - 2); var t := i / 10.0 - k
+		line.append([(points[k] as Vector3).cubic_interpolate(points[k + 1], points[maxi(k - 1, 0)], points[mini(k + 2, n - 1)], t), ((ups[k] as Vector3).lerp(ups[k + 1], t)).normalized()])
+	st.begin(Mesh.PRIMITIVE_TRIANGLES); var sides := [[], []]
+	for i in rows:
+		var along: Vector3 = (line[mini(i + 1, rows - 1)][0] - line[maxi(i - 1, 0)][0]).normalized(); var side: Vector3 = along.cross(line[i][1]).normalized(); var up := side.cross(along)
+		for k in 2: var p: Vector3 = line[i][0] + side * wide * (k * 2 - 1); st.set_normal(up); st.set_uv(Vector2(k, i)); st.add_vertex(p); sides[k].append(p + up * 0.5)
+	for i in rows - 1:
+		for k in [i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3]: st.add_index(k)
+	_mesh(st, mat)
+	return sides                                                 # the two edges
 
 ## Someone to look at: a person (hero, rook, olla ...) or a monster. y: where to stand when it is not on the ground.
 func add_body(who: String, x: float, z: float, turn: float, size := 1.0, y := NAN) -> Node3D:
