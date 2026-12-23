@@ -4,7 +4,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const Trainers := preload("res://showcase/trainers.gd")
-const Options := preload("res://showcase/raider_options.gd")
+const WildRaiders := preload("res://showcase/wild_raiders.gd")
 const DIR := "res://showcase/"
 const FINGERS := {"f_index": "Index", "f_middle": "Middle", "f_ring": "Ring", "f_pinky": "Little", "thumb": "Thumb"}
 const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation library +Z
@@ -55,13 +55,13 @@ func _ready() -> void:
 	var raider: bool = RAIDERS.has(who)
 	var soldier: bool = SOLDIERS.has(who)
 	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
-	var option: bool = Options.WHO.has(who)      # a raider's look that the owner has not chosen yet
-	var trainer: bool = option or Trainers.WHO.has(who)
-	var cast: Dictionary = Options.one(who) if option else Trainers.one(who) if trainer else {}
+	var wild: bool = WildRaiders.WHO.has(who)      # one of the six male raiders
+	var trainer: bool = wild or Trainers.WHO.has(who)
+	var cast: Dictionary = WildRaiders.one(who) if wild else Trainers.one(who) if trainer else {}
 	if trainer:
 		body.scale = Vector3.ONE * cast["size"]
 		body.position.y = cast["lift"]
-	if option: weapon = cast["weapon"]
+	if wild: weapon = cast["weapon"]
 	if raider:
 		body.scale = Vector3.ONE * RAIDERS[who][1]
 		weapon = RAIDERS[who][0]
@@ -109,13 +109,13 @@ func _ready() -> void:
 	if local or who == "moth" or (trainer and not cast["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
-	var looks := Options.materials(who) if option else Trainers.materials(who) if trainer else _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "raider_tools"] if raider else [who + "_gear", "weapons" if weapon == "maul" else "raider_tools"] if option else [who + "_gear"] if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	var looks := WildRaiders.materials(who) if wild else Trainers.materials(who) if trainer else _materials()
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "raider_tools"] if raider else [who + "_gear", "weapons" if weapon == "maul" else "raider_tools"] if wild else [who + "_gear"] if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
 				var n: String = m.mesh.surface_get_material(s).resource_name
-				if (soldier or raider or option) and file in ["soldier_tools", "raider_tools", "weapons"] and n.get_slice("_", 0) != (weapon if raider or option else SOLDIERS[who][0]):
+				if (soldier or raider or wild) and file in ["soldier_tools", "raider_tools", "weapons"] and n.get_slice("_", 0) != (weapon if raider or wild else SOLDIERS[who][0]):
 					m.set_surface_override_material(s, nothing)
 					continue
 				parts.append([m, s, n, looks[n]])
