@@ -51,7 +51,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Candelhart | Volt | A stag with a chandelier for antlers | Candlelight: a ring of flames walks with you for 6 seconds |
 | Delfang (rare) | Ember | A porcelain hound with blue fire | Blue blaze: a wave of fire that no type resists |
 | Lamperon (rare) | Volt | A stained-glass bird that is a street lamp | Floodlight: a beam that hits everything in line |
-| Basinback (the guardian) | Stone | A tortoise carrying a fountain | High fountain: heals and shields you |
+| Basinback (the guardian) | Stone | An upright snapping tortoise with a fountain and glazed tiles for a shell, and a hammer made from a piece of it | High fountain: heals and shields you |
 | Beakerbill | Tide | A platypus in a lab coat | Wild brew: bursts among enemies and stuns them |
 | Bellopus | Tide | An octopus in a diving bell | Big hug: holds one enemy still for long |
 | Barbotter | Ember | An otter living in its grill | Fresh skewer: heals you |
