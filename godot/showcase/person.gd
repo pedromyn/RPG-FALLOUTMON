@@ -5,6 +5,8 @@ extends Node3D
 const Looks := preload("res://showcase/looks.gd")
 const Trainers := preload("res://showcase/trainers.gd")
 const WildRaiders := preload("res://showcase/wild_raiders.gd")
+const Hands := preload("res://showcase/hands.gd")
+const Held := preload("res://showcase/held.gd")
 const DIR := "res://showcase/"
 const FINGERS := {"f_index": "Index", "f_middle": "Middle", "f_ring": "Ring", "f_pinky": "Little", "thumb": "Thumb"}
 const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation library +Z
@@ -28,7 +30,10 @@ const SOLDIERS := {"conductor": ["punch", 1.04, "9a4f34", Color(0.56, 0.42, 0.56
 ## The masked raiders of the wild: weapon, size, hair, the shade of the hair, brows.
 const RAIDERS := {"stag": ["maul", 1.04, "a8452e", Color(0.58, 0.40, 0.52), "6a2c22"], "peacock": ["sabre", 1.02, "2a7f88", Color(0.44, 0.46, 0.72), "1f4a58"], "moth": ["glaive", 1.0, "ddd2f0", Color(0.60, 0.54, 0.80), "7a6a98"],
 	"stationmaster": ["minute", 1.12, "", Color(), "e4e4ea"]}      # not a raider: the soldiers' leader, who is dressed the same way
-const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "anchor": 0.86, "fan": 0.76, "lantern": 0.74, "vane": 0.86, "globe": 0.52, "sabre": 0.83, "glaive": 0.90, "minute": 1.30}
+const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "anchor": 0.86, "fan": 0.76, "lantern": 0.74, "vane": 0.86, "globe": 0.52, "sabre": 0.83, "glaive": 0.90, "minute": 1.30,
+	"sword": 0.86, "star": 0.40, "fire": 0.92, "ice": 0.95, "volt": 0.98, "leaf": 0.93, "rock": 0.96, "bow": 0.10, "knife": 0.60, "scythe": 0.98}
+## The Act 2 weapons. Only the one in hand is loaded, see held.gd.
+const ACT2 := ["sword", "star", "fire", "ice", "volt", "leaf", "rock", "bow", "knife", "scythe"]
 
 @export var who := "hero"
 var weapon := "blade"
@@ -47,6 +52,10 @@ var smile := 0
 var hand := -1
 var links: Array = []
 var hips_ratio := 1.0
+var held = null            # the Act 2 weapon in hand
+var lead := "R"            # the hand whose blade cuts just now
+var grasp := {}            # what the arms do instead of the animation, see hands.gd
+var grasp_weight := 0.0
 var hips_rest: Vector3
 var hair: Array = []
 
@@ -294,6 +303,14 @@ func _arms(c: Callable, steel: Color, warm: Color) -> Dictionary:
 func wear(new_weapon: String, new_outfit: String) -> void:
 	weapon = new_weapon
 	outfit = new_outfit
+	lead = "R"
+	if held and held.weapon != weapon:
+		held.queue_free()
+		held = null
+	if held == null and weapon in ACT2:
+		held = Held.new()
+		add_child(held)
+		held.take(weapon, hero)
 	for p in parts:
 		var on := true
 		for w in WEAPONS:
@@ -307,6 +324,9 @@ func wear(new_weapon: String, new_outfit: String) -> void:
 
 ## Empties the hand while the weapon flies, and fills it again.
 func hold(on: bool) -> void:
+	if held:
+		held.visible = on
+		return
 	for p in parts: if p[2] in WEAPONS[weapon]: p[0].set_surface_override_material(p[1], p[3] if on else nothing)
 
 func _pose() -> void:
@@ -345,9 +365,12 @@ func animate(dt: float) -> void:
 	clock += dt
 	player.advance(dt)
 	_pose()
+	if grasp and grasp_weight > 0.0: Hands.apply(hero, grasp, grasp_weight)
+	if held: held.animate(dt)
 
 ## Where a point on the blade is now: 0 at the guard, 1 at the tip.
 func blade(t: float) -> Vector3:
+	if held: return held.along(t, lead, LENGTH[weapon])
 	return hero.global_transform * hero.get_bone_global_pose(hand) * Vector3(0.09, -0.02, -0.12 - LENGTH[weapon] * t)
 
 ## Where the free hand is.

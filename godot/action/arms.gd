@@ -16,14 +16,31 @@ var cold := {}               # enemy: seconds until it can freeze again
 func about() -> Dictionary: return game.hero.tool()
 func magic() -> bool: return about().has("cost")
 func away() -> bool: return not fan.is_empty()
-func third() -> bool: return game.hero.swing != game.hero.HEAVY and game.hero.combo == 2
-func heavy() -> bool: return game.hero.swing == game.hero.HEAVY
+func third() -> bool: return game.hero.swing.has("last")
+func heavy() -> bool: return game.hero.swing.has("heavy")
+
+## The Act 2 weapons have swings of their own, see styles.gd.
+const Styles := preload("res://action/styles.gd")
+var styles := Styles.new()
+func own() -> bool: return styles.ALL.has(game.hero.weapon)
+func swings() -> Array: return styles.ALL[game.hero.weapon].swings if own() else game.hero.SWINGS
+func hard_swing() -> Dictionary: return styles.ALL[game.hero.weapon].heavy if own() else game.hero.HEAVY
+func edge() -> String: return about().get("type", "") if own() else ""
+func pressed() -> void: if own(): styles.pressed()
+func spent() -> bool: return own() and styles.spent()
+func passes() -> bool: return own() and game.hero.state == "swing" and game.hero.swing.has("passes")
+func landed(w, damage: float) -> void: if own(): styles.landed(w, damage)
+func blocks(damage: float, push: Vector3) -> bool: return own() and styles.blocks(damage, push)
+func pose(dt: float) -> void: styles.pose(dt)
 
 ## A swing starts.
 func begin() -> void:
 	cast = false
 	aim = null
+	weak = false
 	game.aura.owed = false
+	styles.arms = self
+	if own(): return styles.begin()
 	weak = magic() and not heavy() and game.hero.stamina < about().cost      # a heavy one has paid already
 	if not magic() or weak: return
 	if not heavy():
@@ -40,6 +57,7 @@ func begin() -> void:
 func work() -> bool:
 	var first := not cast
 	cast = true
+	if own(): return styles.work(first)
 	if magic() and not weak:
 		if first:
 			game.aura.owed = third()
@@ -55,15 +73,16 @@ func work() -> bool:
 	return false
 
 ## Whether this swing strikes all around.
-func whirls() -> bool: return game.hero.weapon == "anchor" and third()
+func whirls() -> bool: return game.hero.weapon == "anchor" and third() or game.hero.swing.has("whirl")
 ## How far the body has turned in it.
 func turn() -> float:
 	var h = game.hero
+	if own() and h.weapon == "bow": return styles.stance()
 	if h.state != "swing" or not whirls(): return 0.0
 	return TAU * smoothstep(h.swing.from + 0.08, h.swing.stop, h.timer)
 ## Spells are cast standing.
 func lunge() -> float: return 0.12 if magic() and not weak or game.hero.weapon == "fan" and heavy() else 1.0
-func trail(plain: Color) -> Color: return Dex.TINT[about().type] if magic() and not weak else plain
+func trail(plain: Color) -> Color: return Dex.TINT[edge()] if edge() != "" else Dex.TINT[about().type] if magic() and not weak else plain
 
 const Dex := preload("res://action/dex.gd")
 const Shot := preload("res://action/shot.gd")
@@ -96,7 +115,7 @@ func _way(from: Vector3) -> Vector3:
 	if aim == null or not aim.alive(): return game.hero.forward()
 	return (aim.position + Vector3(0, aim.middle(), 0) - from).normalized()
 
-func _ball(from: Vector3, way: Vector3, damage: float, size: float, speed: float, life: float, stagger := 0.0) -> void:
+func _ball(from: Vector3, way: Vector3, damage: float, size: float, speed: float, life: float, stagger := 0.0) -> Shot:
 	var s := Shot.new()
 	s.game = game
 	s.position = from
@@ -110,6 +129,7 @@ func _ball(from: Vector3, way: Vector3, damage: float, size: float, speed: float
 	s.tint = Dex.TINT[s.type]
 	game.shots.append(s)
 	game.add_child(s)
+	return s
 
 # ---- anchor axe ---------------------------------------------------------
 
@@ -306,5 +326,7 @@ func tick(dt: float) -> void:
 		cold[w] -= dt
 		if cold[w] <= 0.0 or not is_instance_valid(w): cold.erase(w)
 	if away(): _fly(dt)
+	styles.arms = self
+	if own(): styles.tick(dt)
 	if game.hero.state == "charge" and magic() and fmod(game.clock, 0.06) < dt:      # it gathers at the tip
 		game.fx.burst(_tip(), trail(Color.WHITE), 1, 1.2, 0.06 + 0.06 * game.hero.charge)

@@ -16,5 +16,9 @@ func _ready() -> void:
 	words.add_theme_color_override("font_color", Color("fff1d6"))
 	add_child(words)
 	for i in 3: await get_tree().process_frame
+	var here := OS.get_executable_path().get_base_dir().path_join("data%02d.pck")      # the laptop's copy comes in pieces, so that it can be updated piece by piece
+	for i in 99:
+		if not FileAccess.file_exists(here % i): break
+		ProjectSettings.load_resource_pack(here % i)
 	print("Falloutmon on ", RenderingServer.get_video_adapter_name(), " (", RenderingServer.get_video_adapter_api_version(), "), ", OS.get_processor_name(), ", ", OS.get_memory_info().physical / 1048576, " MB")
 	get_tree().change_scene_to_file("res://action/action.tscn")

@@ -26,6 +26,7 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
+const Giant := preload("res://action/giant.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
@@ -57,6 +58,7 @@ var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
 var trainers: Array = []
+var giant = null             # the fight with the giant, which you try from the title
 var bout = null              # the trainer you battle now
 var duel := "none"           # none, asked, on, won, lost
 var speech := {}             # who, text, time, rest: what is still to be said
@@ -433,6 +435,7 @@ func usable() -> String:
 		if hero.position.distance_to(world.outskirts.top()) < 1.2: return "Climb down"
 	if not in_fight() and _far_places() != "": return _far_places()
 	if not in_fight():
+		if at_rack(): return "Take the ten weapons"
 		if side.offer() != "": return side.offer()
 		if _trainer(): return _trainer().label()
 	var who := quest.near()
@@ -440,6 +443,20 @@ func usable() -> String:
 	if raid.near() and not in_fight(): return "Talk to " + raid.near().kind.name
 	if not in_fight() and _near_camp() >= 0: return "Rest at the camp"
 	return ""
+
+## The rack in the village is full until you have what is on it.
+func at_rack() -> bool: return hero.position.distance_to(world.village.RACK) < 2.3 and not arms.styles.ALL.keys().all(func(w): return w in hero.weapons)
+
+func _take_arms() -> void:
+	var new: Array = arms.styles.ALL.keys()
+	new.reverse()                                     # the bag shows the newest first
+	for w in new: if not w in hero.weapons: hero.weapons.append(w)
+	hero.equip("sword")
+	world.village.rack.visible = false
+	fx.ring(world.village.RACK + Vector3(0, 1.0, 0), Color("ffe27a"), 2.0)
+	sound("end_victory", -9.0, 1.4)
+	tell("Ten new weapons! Each one fights its own way. Press I to change gear and read about them.", 7.0)
+	save()
 
 ## The tunnel, and what you can use in the mountain town.
 func _far_places() -> String:
@@ -528,6 +545,7 @@ func use() -> bool:
 				sound("attack_scrap", 0.0, 0.7)
 				shake(0.2)
 				break
+		"Take the ten weapons": _take_arms()
 		"Rest at the camp":
 			camp = _near_camp()
 			rest()
@@ -720,6 +738,7 @@ func _told() -> void:
 
 ## After a defeat you wake at the last camp and keep what you found.
 func wake_up() -> void:
+	if giant: return try_giant()
 	over = false
 	if duel == "on": duel = "asked"
 	rival.reset()
@@ -731,6 +750,20 @@ func wake_up() -> void:
 	hero.body.play("Idle", 0.0)
 	partner.position = hero.position + Vector3(1.0, 0, 0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## The fight with the first giant, on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
+func try_giant() -> void:
+	file = ""
+	over = false
+	finished = false
+	started = true
+	paused = false
+	if giant: giant.leave()
+	giant = Giant.new()
+	giant.game = self
+	add_child(giant)
+	if bot == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	sound("confirm", -6.0)
 
 func open_bag(on: bool, with_keeper := false) -> void:
 	if on and (not started or over or paused): return
@@ -809,6 +842,7 @@ func _load(d: Dictionary) -> void:
 	partner.swap = 0.0
 	hero.weapons = d.weapons.duplicate()
 	hero.outfits = d.outfits.duplicate()
+	world.village.rack.visible = not arms.styles.ALL.keys().all(func(w): return w in hero.weapons)
 	hero.equip(d.weapon)
 	hero.equip(d.outfit)
 	hero.most = int(d.most)
@@ -901,6 +935,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		pitch = clampf(pitch + e.relative.y * 0.0024, -0.15, 1.1)
 		resting = 0.0
 	elif sure: _answer(e)
+	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant()
+	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
 	elif looking:
@@ -917,13 +953,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("start") and not started:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		begin()
-	elif finished and e.is_action_pressed("start"):      # stay and look around
+	elif finished and giant == null and e.is_action_pressed("start"):      # stay and look around
 		over = false
 		finished = false
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif e.is_action_pressed("again") and over and not falling:
 		get_viewport().set_input_as_handled()
-		if finished:
+		if finished and giant == null:
 			ask_new()
 		else: wake_up()
 	elif e is InputEventKey and e.pressed and not e.echo:
@@ -933,7 +969,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)
 
 ## A new game can be asked for on the title, in the pause, in the bag and after a fall.
-func can_restart() -> bool: return (paused or looking or over and not falling) if started else not saved.is_empty()
+func can_restart() -> bool: return giant == null and (paused or looking or over and not falling) if started else not saved.is_empty()
 
 func ask_new() -> void:
 	if looking: open_bag(false)
@@ -1014,6 +1050,7 @@ func step(real: float) -> void:
 	var dt := 0.0 if still > 0.0 else real * (0.3 if slow > 0.0 else 1.0)
 	var i := _idle()
 	if started and not over and going.is_empty() and dark < 0.5 and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
+	if giant and giant.filming(): i = _idle()
 	if finale.on: i = finale.intent(_idle())
 	# a press during a freeze must not be lost
 	if dt == 0.0:
@@ -1039,6 +1076,7 @@ func step(real: float) -> void:
 		arms.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
+		if giant: giant.tick(dt)
 		raid.tick(dt)
 		for t in trainers: t.tick(dt)
 		pack.tick(dt)
@@ -1141,7 +1179,7 @@ func _lock() -> void:
 		var d: Vector3 = w.position - hero.position
 		d.y = 0
 		var s := d.length() + 6.0 * absf(ahead.angle_to(d))
-		if w.alive() and d.length() < 15.0 and s < best:
+		if w.alive() and d.length() < (15.0 if giant == null else 28.0) and s < best:
 			best = s
 			locked = w
 
@@ -1155,6 +1193,9 @@ func _tips() -> void:
 	tip = ""
 	if hero.in_reach():
 		tip = "You have one throw. Leave it, and it runs off."
+		return
+	if giant:
+		tip = giant.tip()
 		return
 	for w in wilds:
 		var d: float = w.position.distance_to(hero.position)
@@ -1183,7 +1224,7 @@ func _follow(dt: float) -> void:
 		resting = 0.0
 		pitch = clampf(pitch + look.y * 1.8 * dt, -0.15, 1.1)
 	if locked:
-		if not locked.alive() or locked.position.distance_to(hero.position) > 18.0: locked = null
+		if not locked.alive() or locked.position.distance_to(hero.position) > (18.0 if giant == null else 30.0): locked = null
 		else:
 			var d: Vector3 = hero.position - locked.position
 			yaw = lerp_angle(yaw, atan2(d.x, d.z), 1.0 - exp(-7.0 * dt))
@@ -1196,9 +1237,11 @@ func _follow(dt: float) -> void:
 	var w := smoothstep(0.0, 1.0, wide)
 	var tilt := pitch + 0.10 * w
 	var far := zoom + (2.6 if guardian.fighting() or crab.fighting() or stoker.fighting() or master.fighting() else 0.7) * w
+	if giant: far += giant.room() * w
 	low = move_toward(low, 1.10 if hero.crouched else 1.45, dt * 1.6)
 	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.55, 1.0, w), 0, 0)
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
+	if giant: far = giant.space(at, back, far, dt)
 	var p := at + back * far
 	p.y = maxf(p.y, 0.35)
 	if world.hill.here(Vector2(p.x, p.z)) or world.railway.here(Vector2(p.x, p.z)): p.y = maxf(p.y, world.height(Vector2(p.x, p.z)) + 0.4)
@@ -1207,7 +1250,10 @@ func _follow(dt: float) -> void:
 	guardian.veil(p, hero.position + Vector3(0, 1.0, 0), dt)
 	var jolt := cam.basis * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.30
 	cam.position = p + jolt + kick
-	cam.look_at(at + jolt * 0.4 + kick * 0.5)
+	cam.look_at(at + jolt * 0.4 + kick * 0.5 + (Vector3(0, giant.lift() * w, 0) if giant else Vector3.ZERO))
 	cam.rotate_object_local(Vector3.BACK, randf_range(-1, 1) * wobble * 0.05)
 	cam.fov = VIEW - 4.0 * punch
+	if giant:
+		cam.fov += 8.0 * w
+		if giant.filming(): giant.film(cam, jolt)
 	if finale.filming(): finale.film(cam, jolt)

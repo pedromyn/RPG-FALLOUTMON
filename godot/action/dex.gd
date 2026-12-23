@@ -44,7 +44,17 @@ const WEAPONS := {
 	"anchor": {"name": "Anchor axe", "note": "Slow and wide. The third swing whirls around you, heavy ones split the ground", "damage": 1.42, "speed": 0.80, "reach": 0.30, "stagger": 0.25, "breaks": false},
 	"lantern": {"name": "Lantern staff", "note": "Fire magic. Throws flames; heavy ones rise under an enemy and burn on", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Ember", "cost": 9.0},
 	"vane": {"name": "Weathervane", "note": "Storm magic. Lightning jumps between enemies; heavy ones call bolts on several", "damage": 1.0, "speed": 1.05, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Volt", "cost": 10.0},
-	"globe": {"name": "Snow globe", "note": "Ice magic. Splinters for close by; heavy ones freeze all around you", "damage": 1.0, "speed": 1.0, "reach": -0.2, "stagger": 0.0, "breaks": false, "type": "Tide", "cost": 9.0}}
+	"globe": {"name": "Snow globe", "note": "Ice magic. Splinters for close by; heavy ones freeze all around you", "damage": 1.0, "speed": 1.0, "reach": -0.2, "stagger": 0.0, "breaks": false, "type": "Tide", "cost": 9.0},
+	"sword": {"name": "Sword and shield", "note": "Hold the heavy button to block. Raise the shield at the last moment and the blow goes back", "damage": 1.0, "speed": 1.0, "reach": 0.05, "stagger": 0.1, "breaks": false},
+	"star": {"name": "Morning star", "note": "A spiked ball on a chain. Hold the heavy button to whirl it, let go to throw it", "damage": 1.0, "speed": 1.0, "reach": 0.8, "stagger": 0.4, "breaks": false},
+	"fire": {"name": "Fire sword", "note": "What it cuts burns on. Heavy swings send out a wave of flames", "damage": 1.0, "speed": 1.0, "reach": 0.1, "stagger": 0.0, "breaks": false, "type": "Ember"},
+	"ice": {"name": "Ice sword", "note": "The third swing throws splinters. Heavy ones freeze everything in a line", "damage": 1.0, "speed": 1.0, "reach": 0.1, "stagger": 0.0, "breaks": false, "type": "Tide"},
+	"volt": {"name": "Lightning sword", "note": "You jump to the enemy you strike. Heavy swings dash through several", "damage": 1.0, "speed": 1.0, "reach": 0.1, "stagger": 0.0, "breaks": false, "type": "Volt"},
+	"leaf": {"name": "Leaf sword", "note": "The blade grows like a vine. Heavy swings hold enemies with roots and heal you a little", "damage": 1.0, "speed": 1.0, "reach": 0.9, "stagger": 0.0, "breaks": false, "type": "Bloom"},
+	"rock": {"name": "Stone sword", "note": "Slow, for two hands. Goes through armour, and heavy swings raise rocks", "damage": 1.0, "speed": 1.0, "reach": 0.25, "stagger": 0.5, "breaks": true, "type": "Stone"},
+	"bow": {"name": "Berimbau bow", "note": "Shoot again on the beat for stronger arrows. A full draw goes through everything in line", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Bloom"},
+	"knife": {"name": "Twin machetes", "note": "Five quick cuts. Heavy ones dash through your enemies", "damage": 1.0, "speed": 1.0, "reach": -0.25, "stagger": 0.0, "breaks": false},
+	"scythe": {"name": "Ice scythe", "note": "Wide, and each cut comes back two seconds later. Heavy swings go all around you", "damage": 1.0, "speed": 1.0, "reach": 0.6, "stagger": 0.1, "breaks": false}}
 const OUTFITS := {
 	"coat": {"name": "Field coat", "note": "Light and quiet", "guard": 1.0, "roll": 24.0, "noise": 1.0},
 	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35},

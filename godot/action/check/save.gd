@@ -48,6 +48,11 @@ func _init() -> void:
 				g.master.hurt(99999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
 			g.moves.start(g.moves.known()[-1])
 			g.give("flask")
+			if how == "caught":
+				g.hero.position = g.world.village.RACK + Vector3(-1.4, 0, 0)
+				if g.usable() != "Take the ten weapons": bad += 1
+				g.use()
+				if g.at_rack() or not "scythe" in g.hero.weapons: bad += 1
 			g.world.towers.burn()
 			g.raid._settle({"calmed": "raiders", "caught": "soldiers", "beaten": "watched"}[how])
 			g.sleep()

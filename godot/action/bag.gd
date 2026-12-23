@@ -23,7 +23,10 @@ func _list() -> Array:
 		for m in game.partner.box: l.append(["box", m])
 		return l
 	match tab:
-		"weapon": for w in Dex.WEAPONS: l.append(["weapon", w])
+		"weapon":                                  # the newest first, and those you have not found yet at the end
+			var mine: Array = game.hero.weapons.duplicate()
+			mine.reverse()
+			for w in mine + Dex.WEAPONS.keys().filter(func(w): return not w in mine): l.append(["weapon", w])
 		"outfit": for o in Dex.OUTFITS: l.append(["outfit", o])
 		"item": for i in Dex.ITEMS: if game.pack.count.has(i): l.append(["item", i])
 		"find": for f in Dex.FINDS: if f in game.hero.finds: l.append(["find", f])
