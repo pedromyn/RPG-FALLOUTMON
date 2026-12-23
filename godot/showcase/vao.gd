@@ -16,6 +16,7 @@ var rise := 0.0              # how far the body has come up (or, below 0, gone d
 var lean := 0.0              # its body leant to the side, in radians
 var sway := 0.0              # its head turned to the side, in radians
 var bow := 0.0               # 1 with its head low over the ground
+var fall := 0.0              # its body tipped forward, in radians, when its hands no longer hold it
 var hiss := 0.0              # 1 with its mouth wide open
 var open := 0.0              # 0 a beast, 1 its halves parted and its light laid bare
 var asleep := false
@@ -128,10 +129,10 @@ func animate(dt: float) -> void:
 	var o := smoothstep(0.0, 1.0, open)
 	var breath := sin(t * 0.9)
 	_bone("root")
-	_bone("body", Vector3(0.012 * breath + 0.10 * bow, 0, lean + 0.012 * sin(t * 0.5)), Vector3.ONE, Vector3(0, rise + 0.035 * breath - 0.25 * bow + 0.25 * o, 0))
+	_bone("body", Vector3(0.012 * breath + 0.10 * bow + fall, 0, lean + 0.012 * sin(t * 0.5)), Vector3.ONE, Vector3(0, rise + 0.035 * breath - 0.25 * bow + 0.25 * o, 0))
 	_bone("steel", Vector3(0, 0.10 * o, -0.07 * o), Vector3.ONE, Vector3(0.72 * o, 0.02 * sin(t * 0.7) * o, 0))
 	_bone("bone", Vector3(0, -0.10 * o, 0.07 * o), Vector3.ONE, Vector3(-0.72 * o, 0.02 * sin(t * 0.7 + 1.0) * o, 0))
-	_bone("neck", Vector3(0.30 * bow + 0.03 * sin(t * 0.7) - 0.10 * o, 0.45 * sway, 0), Vector3.ONE, Vector3(0, 0.16 * o, 0))
+	_bone("neck", Vector3(0.30 * bow - 0.25 * fall + 0.03 * sin(t * 0.7) - 0.10 * o, 0.45 * sway, 0), Vector3.ONE, Vector3(0, 0.16 * o, 0))
 	_bone("head", Vector3(-0.10 * bow + 0.05 * sin(t * 0.7 - 0.6), 0.55 * sway + 0.06 * sin(t * 0.31), 0.04 * sin(t * 0.43)))
 	_bone("jaw", Vector3(0.04 + 0.02 * breath + 0.62 * maxf(hiss, o), 0, 0))
 	var shut := 1.0 if asleep or fmod(t, 6.1) < 0.18 and o < 0.5 else 0.0
