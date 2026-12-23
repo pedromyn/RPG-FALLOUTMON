@@ -262,7 +262,7 @@ func tick(dt: float) -> void:
 					body.play("Spell_Simple_Idle", 0.2)
 					var weak: float = 1.0 - catching.hp / (catching.kind.hp * catching.weak())
 					catching.held = 0.12
-					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0) * (1.35 if "knot" in finds else 1.0) * (2.0 if game.pack.on("sugar") else 1.0)
+					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0) * (1.35 if "knot" in finds else 1.0) * game.aura.luck() * (2.0 if game.pack.on("sugar") else 1.0)
 					game.fx.rope(body.hand_place(), catching.position + Vector3(0, catching.middle(), 0), Color("ffe27a"))
 					if catching.bond >= 1.0:
 						game.catch_it(catching)
@@ -292,6 +292,7 @@ func tick(dt: float) -> void:
 	body.animate(dt)
 
 func _cut(s: Dictionary) -> void:
+	var first := struck.is_empty()
 	for w in game.wilds:
 		if w in struck or not w.alive(): continue
 		var d: Vector3 = w.position - position
@@ -307,13 +308,14 @@ func _cut(s: Dictionary) -> void:
 			if charm: damage *= 1.25
 			how.stagger = 0.5 + charge * 0.7
 			how.breaks = tool.breaks or charge > 0.75
-		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * game.moves.burning(w)
+		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * game.moves.burning(w) * game.aura.might()
 		if edge > 0.0:
 			damage *= 1.5
 			how.crit = true
 		w.hurt(damage, d.normalized() * s.push, how)
 		game.freeze(0.11 if s == HEAVY or s == SWINGS[2] else 0.055)
 		game.shake(0.16 if s == HEAVY else 0.07)
+	if first and s == SWINGS[2] and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
 
 ## Returns false when the blow is dodged.
 func hurt(damage: float, push: Vector3) -> bool:
@@ -326,6 +328,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 			game.fx.number(position + Vector3(0, 2.0, 0), "Perfect dodge!", Color("ffe27a"), 0.9)
 			game.sound("confirm", -4.0, 1.3)
 			game.stats.dodges += 1
+			game.aura.gain(1000)
 		return false
 	if shield > 0.0:
 		shield = 0.0
@@ -337,6 +340,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 	damage *= Dex.OUTFITS[outfit].guard
 	hp = maxf(hp - damage, 0.0)
 	game.stats.hurt += damage
+	game.aura.lose(500)
 	game.fx.number(position + Vector3(0, 1.8, 0), str(roundi(damage)), Color("ff7a66"))
 	game.fx.burst(position + Vector3(0, 1.1, 0), Color("ff6a4a"), 8)
 	game.sound("hit_normal", -3.0, 0.8)

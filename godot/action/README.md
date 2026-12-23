@@ -33,6 +33,7 @@ Catching: bring a monster below 40% health, then hold F close to it until the ri
 - `dex.gd` holds the content: match-ups, monsters, weapons and outfits. `rival.gd` is Rook. `bag.gd` is the bag, and Tamsin's screen.
 - `village.gd` places the village, `quest.gd` has the quest and what people say, `guardian.gd` is Basinback, `pharnacle.gd` the lighthouse crab.
 - `raid.gd` is the masked raiders' attack on the soldiers' camp, and `towers.gd` the apartment towers by the plaza.
+- `aura.gd` is the aura meter, filled by dodges, combos, catches and knock-outs, and the mode that starts when it is full.
 - `moves.gd` holds the moves the guardians teach, `trim.gd` what is left out on weak computers, `capital.gd` the soldiers' city, `stationmaster.gd` whom you fight there, and `afar.gd` what makes the city light to draw.
 - `people.gd` and `trainer.gd` are the trainers, `side.gd` the side quests and dens, `pack.gd` food, tonics and what monsters leave behind.
 - `outskirts.gd` is what surrounds the village, `road.gd` the way to the sea `seaside.gd` the town there `hill.gd` the way up to the mountains and `railway.gd` the town there, with `mapinguard.gd`. Each builds an approved layout from `../showcase/` (`railtown.gd`, `village_more.gd`, `tideline.gd`, `seatown.gd`, `uphill.gd`) and adds what is solid, how high the ground is and where you can walk.

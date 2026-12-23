@@ -46,8 +46,11 @@ func _draw() -> void:
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
 	_dark()
 	if game.red > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.9, 0.1, 0.05, game.red * 0.22))
+	if game.started and game.aura.on: _glory()
+	if game.started: _shouts()
 	if game.started and not game.over:
 		_monsters()
+		_aura()
 		bar(Rect2(34, 34, 330, 20), hero.hp / 100.0, Color("e8543c"), shown / 100.0)
 		bar(Rect2(34, 64, 240, 10), hero.stamina / 100.0, Color("8fd05a"))
 		for i in hero.most:
@@ -157,6 +160,41 @@ func _draw() -> void:
 			{"freed": "Pharnacle stays, and holds back the sea because it wants to.", "beaten": "Pharnacle is gone, and the sea remembers."}.get(game.quest.sea_ending, ""), {"kindled": "The old engine breathes, and Mapinguard sleeps beside it.", "beaten": "Mapinguard's fire is out, and the mountain is cold."}.get(game.quest.rail_ending, ""), "","Time  " + time, "Monsters knocked out  %d      Caught  %d" % [s.beaten, s.caught], "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
 		else: _card("You were knocked out", ["Time  " + time, "Monsters knocked out  %d" % s.beaten, "", "Every attack is drawn on the ground first: roll through it.", "Or crouch in the tall grass and go round."], "Press R to wake up at the camp. You keep everything you found.")
 		anew = _button(size * 0.5 + Vector2(0, 212), "N: new game", 260)
+
+## How much aura you have, above your monsters.
+func _aura() -> void:
+	var a = game.aura
+	var r := Rect2(34, size.y - 216, 300, 14)
+	var tint: Color = Color.from_hsv(fmod(game.clock * 0.6, 1.0), 0.55, 1.0) if a.on else a.VIOLET.lerp(a.GOLD, a.part())
+	bar(r, a.part(), tint)
+	say(r.position + Vector2(0, -9), "%d AURA" % roundi(a.amount), 20, tint.lerp(CREAM, 0.3))
+	say(r.position + Vector2(300, -9), a.rank(), 18, a.GOLD if a.on else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+
+## Aura won and lost, shouted across the screen: it pops up large, settles, and fades.
+func _shouts() -> void:
+	var k := 0
+	for p in game.aura.pops:
+		var pop: float = 1.0 + 0.7 * maxf(1.0 - p.age / 0.14, 0.0)
+		var left: float = clampf(((1.6 if p.big else 1.1) - p.age) * 3.0, 0.0, 1.0)
+		var at := Vector2(size.x * 0.5, size.y * 0.27) if p.big else Vector2(size.x * 0.72, size.y * 0.40 - k * 62.0)
+		draw_set_transform(at + Vector2(0, -30.0 * p.age), -0.03 if p.big else -0.10, Vector2.ONE * pop)
+		var tall := 84 if p.big else 46
+		var w := font.get_string_size(p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x
+		draw_string_outline(font, Vector2(-w * 0.5, 0), p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, 20, Color(INK, left))
+		draw_string(font, Vector2(-w * 0.5, 0), p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, Color(p.tint, left))
+		if not p.big: k += 1
+	draw_set_transform(Vector2.ZERO)
+
+## Aura mode: rays of speed from the edges of the screen. They change twelve times a second, like drawn ones.
+func _glory() -> void:
+	var beat := int(game.clock * 12.0)
+	var c := size * 0.5
+	for i in 44:
+		var a := (i + 0.8 * fposmod(sin(i * 12.99 + beat * 78.2) * 437.5, 1.0)) * TAU / 44.0
+		var way := Vector2.from_angle(a)
+		var near := 0.66 + 0.34 * fposmod(sin(i * 39.3 + beat * 11.1) * 951.1, 1.0)
+		var side := way.orthogonal() * (12.0 + 18.0 * fposmod(sin(i * 7.7 + beat) * 215.3, 1.0))
+		draw_colored_polygon([c + way * c * near, c + way * c * 1.6 + side, c + way * c * 1.6 - side], Color(game.aura.GOLD if i % 2 else game.aura.VIOLET, 0.6))
 
 ## The screen goes dark in a tunnel.
 func _dark() -> void: if game.dark > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.04, 0.07, minf(game.dark * 1.1, 1.0)))

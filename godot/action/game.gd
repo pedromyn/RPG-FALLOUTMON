@@ -19,6 +19,7 @@ const Stationmaster := preload("res://action/stationmaster.gd")
 const Mapinguard := preload("res://action/mapinguard.gd")
 const Quest := preload("res://action/quest.gd")
 const Pack := preload("res://action/pack.gd")
+const Aura := preload("res://action/aura.gd")
 const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
@@ -47,6 +48,7 @@ var stoker := Mapinguard.new()      # the guardian of the mountain town
 var quest := Quest.new()
 var pack := Pack.new()       # food, tonics, and what lies on the ground
 var moves := Moves.new()     # what the guardians taught you
+var aura := Aura.new()       # fills with style; see aura.gd
 var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
 var trainers: Array = []
@@ -226,6 +228,8 @@ func _ready() -> void:
 	raid.build()
 	pack.game = self
 	add_child(pack)
+	aura.game = self
+	add_child(aura)
 	side.game = self
 	add_child(side)
 	side.build()
@@ -358,6 +362,7 @@ func catch_it(w) -> void:
 	partner.join(w.species, Dex.xp_for(w.kind.get("lv", 1)))
 	partner.gain(w.worth())
 	stats.caught += 1
+	aura.gain(1000)
 	side.fell(w)
 	if w == guardian: quest.end("caught")
 	if locked == w: locked = null
@@ -604,6 +609,7 @@ func rest() -> void:
 	hero.hp = 100.0
 	hero.stamina = 100.0
 	hero.flasks = hero.most
+	aura.clear()
 	locked = null
 	for w in wilds:
 		if w != rival and w.trainer == null: w.reset()
@@ -726,6 +732,7 @@ func win() -> void:
 
 func lose() -> void:
 	over = true
+	aura.ruin()
 	if duel == "on":
 		falling = true
 		later(1.9, _duel_lost)
@@ -997,6 +1004,7 @@ func step(real: float) -> void:
 				d[1].call()
 		hero.tick(dt)
 		moves.tick(dt)
+		aura.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
 		raid.tick(dt)
@@ -1018,6 +1026,7 @@ func step(real: float) -> void:
 				duel = "asked"
 				rival.reset()
 				speak("Rook", "Running? I'll be here when you're ready.", 4.0)
+	aura.age(real)
 	fx.tick(maxf(dt, real * 0.15))
 	world.walker(hero.position)
 	for k in world.lids.size(): world.lids[k].rotation.x = lerpf(world.lids[k].rotation.x, -1.9 if opened.has(k) else 0.0, 1.0 - exp(-5.0 * real))

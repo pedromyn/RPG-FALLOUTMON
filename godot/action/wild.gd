@@ -915,6 +915,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		how.stagger = maxf(how.stagger, 0.9)
 		sound = "hit_super"
 		game.stats.sneaks += 1
+		game.aura.gain(500)
 	elif species in ["parcoil", "guard"] and not state in ["stunned", "act", "tired"] and forward().dot(push.normalized()) < -0.25 and not how.get("breaks", false):
 		damage *= 0.55 if soldier else 0.3          # it ducks into its shell, or behind its sign, when hit from the front
 		tucked = 0.6
@@ -932,6 +933,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if hp <= 0.0:
 		_faint()
 		if trainer == null: game.fell(self)
+		game.aura.gain(500)
 		game.partner.gain(worth())
 		game.freeze(0.12)
 		_sound("faint", -4.0)
