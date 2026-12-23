@@ -31,6 +31,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `stag_body.glb`, `peacock_body.glb`, `moth_body.glb` | VRoid samples "Sakurada Fumiriya", "HairSample_Male" and "Darkness Shibu" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `stag_*.png`, `peacock_*.png`, `moth_*.png` | The clothes, eyes and hair of those samples and of "Vita", "Sendagaya Shino" and "HairSample_Female", repainted by `tools/sculpt/raiders.py` | CC0 source |
 | `stag_gear.glb`, `peacock_gear.glb` (with the hair of "Vita" and "Sendagaya Shino"), `moth_gear.glb`, `raider_tools.glb` (the masked raiders) | Made for this project by `tools/sculpt/raiders.py` | Project; the hair CC0 |
+| `city.glb` (the soldiers' city: house fronts, shop windows, dummies, the gate and the clock hall) | Made for this project by `tools/sculpt/city.py`; `city.gd` puts it together with the tram of `seatown.glb` and the car and trees of `props.glb` | Project |
 | `weapons_more.glb` (harpoon, cleaver, bell) | Made for this project by `tools/sculpt/wardrobe_more.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
