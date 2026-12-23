@@ -57,9 +57,10 @@ def gabled(m, W, D, y0, y1, up, over=.9, rows=9, parts=("roof", "roof2"), crest=
         m.face("trim", (k * a, y - .1, -D - over), (k * a, y - .1, D + over), (0, y + H - .2, D + over), (0, y + H - .2, -D - over), out=(-k, -.5, 0))
         for z in (-1, 1): e = z * (D + over); m.slab("trim", [(k * a, y - .35), (0, y + H - .45)], [(k * a, y + .16), (0, y + H + .16)], *sorted((e, e + z * .18)))
     if crest: m.box("gold", -.12, .12, y + H, y + H + .45, -D - over, D + over, "d"); [m.box("gold", -.10, .10, y + H + .4, y + H + 1.3, z - .12, z + .12) for z in np.arange(-D, D + .1, 1.6)]
-def hall(m, W, D, y0, H, up, bays=4, ends=True):
-    """A long hall with tall windows between buttresses; its gables look along Z."""
-    y1 = y0 + H; m.box("", -W, W, y0 - 6, y1, -D, D, "ud"); m.box("trim", -W - .3, W + .3, y1 - .6, y1, -D - .3, D + .3)
+def hall(m, W, D, y0, H, up, bays=4, door=None):
+    """A long hall with tall windows between buttresses; its gables look along Z. door: (half width, where its arch starts, how far that rises), for a hall one can enter."""
+    y1 = y0 + H; m.box("", -W, W, y0 - 6, y1, -D, D, "udf" if door else "ud")
+    if door: m.pierced("", -W, W, y0 - .1, y1, [(0, door[0], y0, door[1], door[2])], D - 1.2, D); m.box("trim", -W - .3, W + .3, y1 - .6, y1, -D - .3, D + .3)
     for z in (-1, 1): m.face("", (-W, y1, z * D), (W, y1, z * D), (0, y1 + up, z * D), out=(0, 0, z))
     for k in (-1, 1):
         with m.at(k * W, 0, 0, k * TAU / 4):
@@ -80,6 +81,79 @@ def span(m, a, b, y, w=1.6, rise=5.):                 # a covered bridge between
         q = bow(L / 2, L / 2, -rise, rise, 10); m.slab("", q, [(u, 1.2) for u, _ in q], -w, w, False); m.box("trim", 0, L, .2, .6, -w - .2, w + .2); m.box("trim", 0, L, 1.2, 1.5, -w - .15, w + .15); k = max(2, round(L / 2.6))
         for i in range(k + 1): x = L * i / k; [m.box("", x - .22, x + .22, 1.5, 4.2, s * w - .22, s * w + .22, "ud") for s in (-1, 1)]
         with m.at(L / 2, 0, 0, TAU / 4): gabled(m, w, L / 2 - .5, 0, 4.2, 2.2, .4, 3, crest=False)
+def stairs(m, cz, r0, r1, a0, a1, y0, y1):
+    """Two flights that climb a round wall from both sides and meet on a balcony in its front."""
+    n = round((y1 - y0) / .13); P = lambda r, a, y, k: (k * r * np.sin(a), y, cz + r * np.cos(a))
+    for k in (-1, 1):
+        t = np.linspace(a0, a1, n + 1); y = np.linspace(y0, y1, n + 1)
+        for i in range(n):
+            a, b, h, g = t[i], t[i + 1], y[i + 1], y[i]; m.face("step", P(r0, a, h, k), P(r1, a, h, k), P(r1, b, h, k), P(r0, b, h, k), out=(0, 1, 0)); m.face("trim", P(r0, a, g, k), P(r1, a, g, k), P(r1, a, h, k), P(r0, a, h, k), out=(k * np.cos(a), 0, -np.sin(a)))
+        c = 14; t = np.linspace(a0, a1, c + 1); y = np.linspace(y0, y1, c + 1)
+        for i in range(c):                            # its outer wall and the parapet on it
+            a, b = t[i], t[i + 1]; o = (k * np.sin(a), 0, np.cos(a)); m.face("", P(r1 + .5, a, y0 - .5, k), P(r1 + .5, b, y0 - .5, k), P(r1 + .5, b, y[i + 1] + .55, k), P(r1 + .5, a, y[i] + .55, k), out=o); m.face("", P(r1, a, y[i], k), P(r1, b, y[i + 1], k), P(r1, b, y[i + 1] + .55, k), P(r1, a, y[i] + .55, k), out=(-o[0], 0, -o[2])); m.face("trim", P(r1 - .1, a, y[i] + .56, k), P(r1 + .65, a, y[i] + .56, k), P(r1 + .65, b, y[i + 1] + .56, k), P(r1 - .1, b, y[i + 1] + .56, k), out=(0, 1, 0))
+        for i in range(c):                            # lit windows under the flight, taller as it climbs
+            a = (t[i] + t[i + 1]) / 2; H = y[i] - y0
+            with m.at(0, 0, cz, k * a):
+                if H > 3.4: win(m, 0, y0 + 1.6, .62, H - 2.6, r1 + .52, "glass" if i % 2 else "dark", .24)
+                m.box("trim", -.9, .9, y0 - .5, y0 + .5, r1 + .4, r1 + .75, "bd")
+        for i in range(2, c + 1, 2):
+            with m.at(0, 0, cz, k * t[i]): m.box("trim", -.32, .32, y0 - .5, y[i] - .2, r1 + .4, r1 + .95, "bd")
+        for i in range(0, c + 1, 2):
+            with m.at(*P(r1 + .28, t[i], y[i], k)): m.box("", -.42, .42, -.3, 1.0, -.42, .42, "d"); m.turned("gold", [(.12, 1.0), (.40, 1.3), (.30, 1.7), (0, 2.0)], 8)
+    with m.at(0, 0, cz):                              # under the balcony: a niche with the sign of the Ascendants
+        R = r1 + .62; H = y1 - y0; q = bow(0, 2.6, y0 + H * .55, 2.6, 10); m.slab("dark", [(u, y0) for u, _ in q], q, R, R + .02, False); m.slab("trim", q, bow(0, 3.3, y0 + H * .55, 3.3, 10), R - .8, R + .5, False); [m.box("trim", *sorted((k * 2.6, k * 3.3)), y0 - .5, y0 + H * .55, R - .8, R + .5, "bd") for k in (-1, 1)]
+        for i in range(9):
+            with m.at(0, y0 + H * .46, R + .1, roll=(i - 4) * .36): m.face("gold", (-.16, .9, 0), (.16, .9, 0), (0, 2.5 - (i % 2) * .6, 0), out=(0, 0, 1))
+        sign_ = [(-.85, -.7), (-1.0, .55), (-.45, .05), (0, .8), (.45, .05), (1.0, .55), (.85, -.7)]; [m.face("gold", (0, y0 + H * .46 - .3, R + .14), *[(u, y0 + H * .46 + v, R + .14) for u, v in (p, q_)], out=(0, 0, 1)) for p, q_ in zip(sign_, sign_[1:] + sign_[:1])]
+    for k in (-1, 1):
+        with m.at(0, 0, cz, k * a1 * .82): m.face("banner", (-.9, y1 - 1.2, r1 + .75), (.9, y1 - 1.2, r1 + .75), (.9, y1 - 8.6, r1 + .75), (0, y1 - 9.8, r1 + .75), (-.9, y1 - 8.6, r1 + .75), out=(0, 0, 1)); m.box("gold", -1.1, 1.1, y1 - 1.25, y1 - 1.0, r1 + .5, r1 + .9)
+    t = np.linspace(-a1, a1, 9)
+    for a, b in zip(t, t[1:]):
+        m.face("step", P(r0 - .6, a, y1 + .02, 1), P(r1 + .5, a, y1 + .02, 1), P(r1 + .5, b, y1 + .02, 1), P(r0 - .6, b, y1 + .02, 1), out=(0, 1, 0)); o = (np.sin(a), 0, np.cos(a)); m.face("", P(r1 + .5, a, y0 - .5, 1), P(r1 + .5, b, y0 - .5, 1), P(r1 + .5, b, y1 + .6, 1), P(r1 + .5, a, y1 + .6, 1), out=o); m.face("", P(r1, a, y1, 1), P(r1, b, y1, 1), P(r1, b, y1 + .6, 1), P(r1, a, y1 + .6, 1), out=(-o[0], 0, -o[2])); m.face("trim", P(r1 - .1, a, y1 + .61, 1), P(r1 + .65, a, y1 + .61, 1), P(r1 + .65, b, y1 + .61, 1), P(r1 - .1, b, y1 + .61, 1), out=(0, 1, 0))
+def throne():
+    """The great hall from inside, in the castle's own metres: an arena 19 wide and 26 long, with aisles, a vault and the throne at its far end."""
+    m = Facets(); W, D, Y, C, T = 9.3, 12.9, 36.0, 5.7, 53.0
+    with m.at(0, 0, -4):
+        m.box("floor", -W, W, Y - .2, Y + .06, -D, D + .1, "d"); m.box("carpet", -1.5, 1.5, Y + .06, Y + .10, -7, D + .2, "d"); [m.box("gold", *sorted((k * 1.5, k * 1.62)), Y + .06, Y + .11, -7, D + .2, "d") for k in (-1, 1)]
+        zs = np.linspace(-D + 1.6, D - 1.6, 6)
+        for k in (-1, 1):
+            with m.at(k * W, 0, 0, -k * TAU / 4):      # the outer walls with their windows
+                m.box("wall", -D, D, Y, T, -.05, 0, "b")
+                for i in range(4): win(m, -D + (i + .5) * 2 * D / 4, Y + 5, D / 4 * .46, 11, 0, "pane", .26); m.box("wall", -D + i * D / 2 - .4, -D + i * D / 2 + .4, Y, T, 0, .5, "bd")
+                m.box("trim", -D, D, Y, Y + 1.0, 0, .22, "bd"); m.box("trim", -D, D, Y + 3.6, Y + 3.9, 0, .25, "b")
+            for z in zs:                              # the pillars
+                with m.at(k * C, 0, z): m.turned("trim", [(1.05, Y), (1.05, Y + .5), (.80, Y + .8), (.70, Y + 1.1)], 12); m.turned("pillar", [(.62, Y + 1), (.56, Y + 13)], 14); m.turned("gold", [(.58, Y + 12.4), (.72, Y + 12.6), (.58, Y + 12.8)], 12); m.turned("trim", [(.56, Y + 12.9), (1.05, Y + 14.2), (1.05, Y + 14.7), (.2, Y + 14.7)], 12); [m.at(turn=a).__enter__() is m and (m.tube("pillar", [(0, Y + 1, .60), (0, Y + 13, .56)], .16, 5), m.__exit__()) for a in np.arange(4) * TAU / 4 + TAU / 8]
+            for a, b in zip(zs, zs[1:]):              # arches from pillar to pillar
+                with m.at(k * C, 0, (a + b) / 2, TAU / 4): w = (b - a) / 2 - .35; q = bow(0, w, Y + 14.6, 2.6, 8); m.slab("wall", q, [(u, T + 4.6) for u, _ in q], -.45, .45, False); [m.box("wall", *sorted((s * w, s * (w + .4))), Y + 14.6, T + 4.6, -.45, .45, "d") for s in (-1, 1)]; m.slab("trim", q, bow(0, w + .22, Y + 14.6, 2.8, 8), -.55, .55, False)
+                with m.at(k * C, 0, (a + b) / 2, -k * TAU / 4): m.face("banner", (-.95, Y + 14.4, .5), (.95, Y + 14.4, .5), (.95, Y + 7.6, .5), (0, Y + 6.4, .5), (-.95, Y + 7.6, .5), out=(0, 0, 1)); m.box("gold", -1.15, 1.15, Y + 14.35, Y + 14.55, .4, .6); sign = [(-.55, 0), (-.62, .8), (-.28, .4), (0, 1.0), (.28, .4), (.62, .8), (.55, 0)]; [m.face("gold", (0, Y + 10.4, .54), *[(u, Y + 10.2 + v, .54) for u, v in (p, q_)], out=(0, 0, 1)) for p, q_ in zip(sign, sign[1:] + sign[:1])]
+            m.box("vault", *sorted((k * C, k * W)), T, T + .1, -D, D)
+        q = [(C * np.cos(a), T + 4.6 + 6.5 * np.sin(a) ** .8) for a in np.linspace(np.pi, 0, 15)]; [m.face("vault", (*a, -D), (*b, -D), (*b, D), (*a, D), out=(-(a[0] + b[0]), -1, 0)) for a, b in zip(q, q[1:])]
+        for z in zs: m.slab("trim", [(u * .93, v - .5) for u, v in q], q, z - .3, z + .3, False); [m.box("trim", *sorted((k * C * .93, k * C)), Y + 14.7, T + 4.6, z - .3, z + .3, "d") for k in (-1, 1)]
+        m.tube("gold", [(0, T + 11.0, -D), (0, T + 11.0, D)], .16, 6)
+        for z in (-D, D):                             # the walls at both ends
+            s = -np.sign(z)
+            m.pierced("wall", -W, W, Y - .05, T + 12, [(0, 3, Y, 45, 3)] if z > 0 else [], *sorted((z, z + s * .1)))
+        with m.at(0, 0, -D + .1): rose(m, 0, Y + 15.4, 0, 4.4); [win(m, x, Y + 4, .9, 13, 0, "pane") for x in (-7.4, 7.4)]
+        for i, r in enumerate((6.2, 5.4, 4.6, 3.8)):   # the throne on its steps
+            with m.at(0, 0, -9.6): m.turned("step", [(r, Y), (r, Y + .3 + i * .3), (0, Y + .3 + i * .3)], 28, True); m.turned("gold", [(r + .02, Y + .2 + i * .3), (r + .06, Y + .25 + i * .3), (r, Y + .32 + i * .3)], 28)
+        with m.at(0, Y + 1.2, -10.4):
+            m.box("wall", -1.0, 1.0, 0, .8, -.8, .8, "d"); m.box("carpet", -.8, .8, .8, .95, -.6, .8); m.box("wall", -1.0, 1.0, .8, 4.2, -.9, -.6); m.box("carpet", -.75, .75, 1.0, 3.8, -.6, -.52); [m.box("wall", *sorted((k * .8, k * 1.1)), .8, 1.6, -.8, .8) for k in (-1, 1)]; [m.turned("gold", [(0, 1), (.01, 1)], 4) for _ in ()]
+            for i in range(15):                       # rays behind it
+                a = (i - 7) * .20
+                with m.at(0, 3.0, -1.0, roll=-a): L = 6.8 - abs(i - 7) * .32 - (i % 2) * 1.3; m.face("gold", (-.26, 1.2, 0), (.26, 1.2, 0), (0, L, 0), out=(0, 0, 1)); m.face("gold", (-.26, 1.2, -.1), (.26, 1.2, -.1), (0, L, -.1), out=(0, 0, -1))
+        for z in (-5, 0.4, 5.8):                       # great rings of candles
+            with m.at(0, Y + 11.2, z):
+                m.turned("gold", [(2.5, 0), (2.7, .1), (2.7, .3), (2.5, .35), (2.5, 0)], 24); [m.tube("gold", [(2.6 * np.sin(a), .3, 2.6 * np.cos(a)), (0, 5, 0)], .04, 4) for a in np.arange(4) * TAU / 4]; m.tube("gold", [(0, 5, 0), (0, 16.5, 0)], .07, 4)
+                for i in range(12): a = i * TAU / 12; m.at(2.6 * np.sin(a), .3, 2.6 * np.cos(a)).__enter__(); m.box("trim", -.08, .08, 0, .5, -.08, .08, "d"); m.turned("flame", [(.02, .5), (.13, .68), (0, 1.1)], 6); m.__exit__()
+    return m
+def lift():                                           # the golden cage that rides from the square up to the castle; its floor is at y = 0, 3.4 m from its middle to its edge
+    m = Facets(); m.turned("wood", [(3.4, .05), (0, .05)], 24, True); m.turned("gold", [(0, -.9), (1.4, -.8), (3.2, -.3), (3.6, -.2), (3.6, .12), (3.3, .12)], 24)
+    for i in range(16):
+        a = i * TAU / 16
+        if min(i, 16 - i) > 1: m.tube("gold", [(3.45 * np.sin(a), .1, 3.45 * np.cos(a)), (3.45 * np.sin(a), 4.2, 3.45 * np.cos(a))], .06, 5)
+        m.tube("gold", [(3.45 * np.sin(a), 4.2, 3.45 * np.cos(a)), (2.9 * np.sin(a), 5.6, 2.9 * np.cos(a)), (1.5 * np.sin(a), 6.7, 1.5 * np.cos(a)), (.2 * np.sin(a), 7.1, .2 * np.cos(a))], .06, 5)
+    for y, r in ((4.2, 3.45), (1.2, 3.45)): t = np.linspace(.42, TAU - .42, 25) if y < 2 else np.linspace(0, TAU, 25); m.tube("gold", [(r * np.sin(a), y, r * np.cos(a)) for a in t], .10, 5)
+    finial(m, 0, 7.3, 0, .9); return m
 def castle():
     m = Facets(); E = [(56 * np.sin(a) * (1 + .04 * np.sin(3 * a)), 50 * np.cos(a)) for a in (np.arange(11) + .5) * TAU / 11]; n = len(E)
     for i in range(n):                                # the outer wall
@@ -89,32 +163,36 @@ def castle():
         else: rampart(m, a, b, 0, 15)
         tower(m, *a, 0, 24 + 5 * (i % 3), 4.8 + .5 * (i % 2), 19 + 3 * (i % 3), rows=3, foot=11)
     for k in (-1, 1): tower(m, k * 10.5, 51, 0, 36, 5.6, 25, rows=4, foot=12)
-    q = bow(0, 4.2, 9, 4.2, 8); m.slab("", q, [(u, 26) for u, _ in q], 47.5, 53, False); m.slab("trim", q, bow(0, 5.0, 9, 5.0, 8), 52.8, 53.4, False); [m.box("", *sorted((k * 4.2, k * 6)), -6, 26, 47.5, 53, "d") for k in (-1, 1)]; m.box("dark", -4.2, 4.2, 0, 13.2, 49, 49.2)
-    for x in np.arange(-3.6, 3.7, .9): m.box("gold", x - .10, x + .10, 5, 13, 51.6, 51.8)
-    for y in (6, 8, 10, 12): m.box("gold", -4.2, 4.2, y - .1, y + .1, 51.6, 51.8)
+    q = bow(0, 4.2, 9, 4.2, 8); m.slab("", q, [(u, 26) for u, _ in q], 47.5, 53, False); m.slab("trim", q, bow(0, 5.0, 9, 5.0, 8), 52.8, 53.4, False); [m.box("", *sorted((k * 4.2, k * 6)), -6, 26, 47.5, 53, "d") for k in (-1, 1)]
+    for x in np.arange(-3.6, 3.7, .9): m.box("gold", x - .10, x + .10, 9.6, 13.2, 51.6, 51.8)
+    for y in (10.4, 12): m.box("gold", -4.1, 4.1, y - .1, y + .1, 51.6, 51.8)
     rose(m, 0, 20.4, 53, 2.6); [(m.box("", x - .7, x + .7, 26, 28, 51.6, 53.1, "d")) for x in np.arange(-5, 5.1, 2.5)]
-    m.box("trim", -4.6, 4.6, -1.0, .1, 50, 66); [m.box("", *sorted((k * 4.2, k * 4.8)), .1, 1.4, 50, 63 + k * 1.5) for k in (-1, 1)]; [m.box("wood", x, x + 1.0, -.9, -.4, 66, 66 + 1.5 + (i * 37 % 5) * .6) for i, x in enumerate(np.arange(-4.4, 3.6, 1.15))]      # the bridge that leads nowhere
+    m.box("trim", -4.6, 4.6, -1.0, .1, 50, 67.4); [m.box("", *sorted((k * 4.2, k * 4.8)), .1, 1.1, 53, 67.4) for k in (-1, 1)]      # the landing where the lift comes up
+    for k in (-1, 1): m.box("", *sorted((k * 3.6, k * 5.0)), -1.4, 9, 63.6, 65.4); m.box("trim", *sorted((k * 3.4, k * 5.2)), 9, 9.6, 63.4, 65.6); m.tube("gold", [(k * 4.3, 9.4, 64.5), (k * 3.2, 12.2, 67), (0, 13.2, 70.4)], [.5, .42, .34], 8)
+    with m.at(0, 13.0, 70.4): [m.slab("gold", [(1.5 * np.cos(a), 1.5 * np.sin(a)) for a in np.linspace(TAU, 0, 21)], [(1.9 * np.cos(a), 1.9 * np.sin(a)) for a in np.linspace(TAU, 0, 21)], -.25, .25, False)]; [m.at(roll=i * TAU / 6).__enter__() is m and (m.box("gold", 0, 1.6, -.08, .08, -.1, .1), m.__exit__()) for i in range(6)]
     # second ward, 16 m up
     def ring(r, y0, y1, cz, k, t=0.):
-        with m.at(0, 0, cz): m.turned("", [(r * 1.05, y0 - 4), (r, y1 - 1)], k); m.turned("trim", [(r, y1 - 1.6), (r + .7, y1 - 1.1), (r + .7, y1 - .5), (r, y1 - .2)], k); m.turned("green", [(r, y1 - .2), (0, y1 - .1)], k, True)
+        with m.at(0, 0, cz): m.turned("", [(r * 1.05, y0 - 4), (r, y1 - 1)], k); m.turned("trim", [(r, y1 - 1.6), (r + .7, y1 - 1.1), (r + .7, y1 - .5), (r, y1 - .2)], k); m.turned("yard", [(r, y1 - .2), (0, y1 - .1)], k, True)
         c = round(TAU * r / 2.6)
         for i in range(c):
+            if min(i, c - i) * TAU / c < .30: continue
             with m.at(0, 0, cz, i * TAU / c): m.box("", -.7, .7, y1 - .3, y1 + 1.5, r - .6, r + .2, "d"); m.box("trim", -.8, .8, y1 + 1.5, y1 + 1.75, r - .7, r + .3)
         c = round(TAU * r / 7)
         for i in range(c):
             with m.at(0, 0, cz, (i + .5) * TAU / c): m.slab("trim", [(-.7, y0 - 4), (.7, y0 - 4)], [(-.7, y1 - 1.4), (.7, y1 - 1.4)], r, r + 1.2); win(m, 3.4, y0 + 3, 1.0, (y1 - y0) * .55, r + .02)
     ring(37, 0, 17, -5, 36); ring(25, 17, 36, -10, 30)
-    for i, (a, h, c) in enumerate(((.55, 30, 20), (-.55, 34, 23), (1.35, 40, 26), (-1.35, 36, 24), (2.2, 32, 20), (-2.2, 38, 22))): tower(m, 37 * np.sin(a), -5 + 37 * np.cos(a), 6, h, 4.3, c, 18, 3)
-    for i, (a, h, c) in enumerate(((.62, 40, 26), (-.62, 44, 28), (1.5, 34, 22), (-1.5, 40, 25))): tower(m, 25 * np.sin(a), -10 + 25 * np.cos(a), 22, h, 3.7, c, 16, 4)
-    for x, z, t, W, D, y, H, u in ((-33, 27, .9, 5, 8, 0, 12, 9), (34, 25, -.9, 5, 8, 0, 11, 9), (-29, 12, .25, 4.2, 7, 17, 10, 8), (29, 11, -.25, 4.2, 7, 17, 12, 8), (45, 0, .1, 4.4, 9, 0, 14, 9), (-46, -2, -.1, 4.4, 9, 0, 13, 9)):
+    for cz, r0, r1, a0, a1, y0, y1 in ((-5, 36.8, 41.6, .98, .17, 0, 17), (-10, 24.8, 29.2, 1.16, .22, 16.9, 36)): stairs(m, cz, r0, r1, a0, a1, y0, y1 - .1)
+    for i, (a, h, c) in enumerate(((1.16, 34, 26), (-1.16, 38, 29), (1.72, 42, 32), (-1.72, 38, 30), (2.4, 34, 25), (-2.4, 42, 28))): tower(m, 37 * np.sin(a), -5 + 37 * np.cos(a), 6, h, 4.3, c, 18, 3)
+    for i, (a, h, c) in enumerate(((1.42, 44, 32), (-1.42, 48, 35), (2.1, 36, 27), (-2.1, 42, 31))): tower(m, 25 * np.sin(a), -10 + 25 * np.cos(a), 22, h, 3.7, c, 16, 4)
+    for x, z, t, W, D, y, H, u in ((46, -2, .1, 4.0, 9, 0, 14, 11), (-47, -4, -.1, 4.0, 9, 0, 13, 11), (24, -46, 2.6, 4.4, 8, 0, 14, 11), (-24, -46, -2.6, 4.4, 8, 0, 14, 11)):
         with m.at(x, 0, z, t): hall(m, W, D, y, H, u, 3)
     # the great hall and the towers over it
-    with m.at(0, 0, 2): hall(m, 9.5, 13, 36, 30, 21, 4)
-    rose(m, 0, 63, 15.0, 5.0); q = bow(0, 3.0, 45, 3.0, 8); m.slab("trim", q, bow(0, 4.2, 45, 4.2, 8), 15, 16.6, False); m.slab("dark", [(u, 36) for u, _ in q], q, 15, 15.1, False); [win(m, x, 39, 1.3, 14, 15.0) for x in (-6.4, 6.4)]; [m.box("trim", *sorted((k * 3, k * 4.2)), 36, 45, 15, 16.6, "b") for k in (-1, 1)]
-    for k in (-1, 1): tower(m, k * 11, 15, 36, 46, 3.6, 30, 16, 5); tower(m, k * 21, -17, 30, 66 + 6 * k, 5.2, 36, 20, 6); span(m, (k * 8.5, -20), (k * 16, -18), 78, 1.6, 4); tower(m, k * 11, -11, 36, 58, 3.0, 26, 14, 5)
-    tower(m, 0, -22, 36, 84, 9.6, 0, 26, 7, around=8); tower(m, 0, -22, 121, 26, 6.6, 50, 22, 2, 1, 7)
-    for i in range(4): a = i * TAU / 4 + TAU / 8; tower(m, 9.6 * np.sin(a), -22 + 9.6 * np.cos(a), 108, 22, 2.2, 19, 12, 2, 5, 3)      # turrets that hang from its corners
-    for i in range(4): a = i * TAU / 4 + TAU / 8; m.at(9.6 * np.sin(a), 0, -22 + 9.6 * np.cos(a)).__enter__(); m.turned("trim", [(.1, 97), (1.3, 100), (2.7, 103.6)], 12); m.__exit__()
+    with m.at(0, 0, -4): hall(m, 9.5, 13, 36, 30, 24, 4, (3, 45, 3))
+    rose(m, 0, 63, 9.0, 5.0); q = bow(0, 3.0, 45, 3.0, 8); m.slab("trim", q, bow(0, 4.2, 45, 4.2, 8), 9, 10.6, False); [win(m, x, 39, 1.3, 14, 9.0) for x in (-6.4, 6.4)]; [m.box("trim", *sorted((k * 3, k * 4.2)), 36, 45, 9, 10.6, "b") for k in (-1, 1)]
+    for k in (-1, 1): tower(m, k * 11, 9, 36, 48, 3.2, 38, 16, 5); tower(m, k * 21, -21, 30, 70 + 8 * k, 5.2, 46, 20, 6); span(m, (k * 8.5, -24), (k * 16, -22), 78, 1.6, 4); tower(m, k * 12, -17, 36, 60, 3.0, 34, 14, 5)
+    tower(m, 0, -26, 36, 92, 9.6, 0, 26, 7, around=8); tower(m, 0, -26, 129, 28, 6.6, 66, 22, 2, 1, 7)
+    for i in range(4): a = i * TAU / 4 + TAU / 8; tower(m, 9.6 * np.sin(a), -26 + 9.6 * np.cos(a), 116, 24, 2.2, 26, 12, 2, 5, 3)      # turrets that hang from its corners
+    for i in range(4): a = i * TAU / 4 + TAU / 8; m.at(9.6 * np.sin(a), 0, -26 + 9.6 * np.cos(a)).__enter__(); m.turned("trim", [(.1, 105), (1.3, 108), (2.7, 111.6)], 12); m.__exit__()
     return m
 def crag(m, part, r, deep, n, seed, top=0., rows=9):   # a lump of rock that hangs down to a point
     g = np.random.default_rng(seed); t = np.linspace(0, 1, rows); prof = [(max(r * u ** .62, .3), top - deep * (1 - u) ** 1.0) for u in t]; k = 1 + g.uniform(-.22, .20, (rows, n)); k = (k + np.roll(k, 1, 1) * .6) / 1.6; k[-1] = 1 + (k[-1] - 1) * .5
@@ -228,7 +306,7 @@ def lens():                                          # the window in the castle'
     m.turned("gold", [(1.6, -.3), (1.6, -.9), (2.3, -.9), (2.3, -.3)], 24); return m
 def clod(): m = Facets(); crag(m, "", 13, 15, 18, 3, .2, 7); m.turned("green", [(13.6, -.5), (13, .1), (0, .1)], 18, True); return m
 
-BUILT = {"castle": castle, "rock": rock, "home_a": lambda: house(2.5, 3.0, 2, 4.0, door=.5), "home_b": lambda: house(3.2, 3.4, 2, 5.0, shop=True, door=.55), "home_c": lambda: house(2.4, 2.8, 3, 4.2, door=-.45), "home_d": lambda: house(4.2, 3.0, 2, 4.4, flank=True), "home_e": lambda: house(3.0, 3.0, 1, 4.6, door=-.5), "church": church, "windmill": windmill, "sails": sails, "waterwheel": waterwheel, "chain": link, "stake": stake, "townwall": townwall, "walltower": walltower, "towngate": towngate, "bridge": bridge, "oak": oak, "lens": lens, "clod": clod}
+BUILT = {"castle": castle, "rock": rock, "throne": throne, "lift": lift, "home_a": lambda: house(2.5, 3.0, 2, 4.0, door=.5), "home_b": lambda: house(3.2, 3.4, 2, 5.0, shop=True, door=.55), "home_c": lambda: house(2.4, 2.8, 3, 4.2, door=-.45), "home_d": lambda: house(4.2, 3.0, 2, 4.4, flank=True), "home_e": lambda: house(3.0, 3.0, 1, 4.6, door=-.5), "church": church, "windmill": windmill, "sails": sails, "waterwheel": waterwheel, "chain": link, "stake": stake, "townwall": townwall, "walltower": walltower, "towngate": towngate, "bridge": bridge, "oak": oak, "lens": lens, "clod": clod}
 def one(job): return BUILT[job]().done(job)
 if __name__ == "__main__":
     path = OUT / "castle.glb"; only = sys.argv[1:]; jobs = [n for n in BUILT if not only or n in only]

@@ -1,10 +1,12 @@
 extends "res://showcase/townkit.gd"
 ## The third city of Act 2, the one of Splendour, a design: a big village of timber houses, and over it a castle on a floating rock, where the Ascendants live.
 ## The castle takes the sun away. The village lies in its shadow and gets one patch of light, through a golden window in the rock. Four chains hold the castle down; one of them pulls the village up, house by house.
+## The castle can be entered: a golden lift rides from the square to its gate, then come the outer court, stairs to the garden court (17 up), stairs to the terrace (36 up) and the great hall, an arena 42 m wide and 57 m long. `_up` turns the castle's own metres into places in the world.
 ## You come through the gate at +Z. The ground is `ground(x, z)`; the village is round, WALL_R metres to its wall. Layer 1 is what the sun shines on, layer 2 what lies in the shadow.
 
-const KEEP := Vector3(0, 82, -94)          # the middle of the castle, at the top of its rock
-const BIG := 1.45
+const KEEP := Vector3(0, 92, -142)          # the middle of the castle, at the top of its rock
+const BIG := 2.2
+const DEEP := 1.3                          # the rock under it is flatter than the castle is big
 const WALL_R := 72.0
 const SPOT := Vector2(0, 3)                # the patch of sun in the square
 const WAYS := [0.0, 1.95, -1.75, PI]       # the streets that lead out of the square, as angles from +Z
@@ -15,6 +17,7 @@ const TILES := [["c4583c", "a44434"], ["b0503e", "8e3c36"], ["d07444", "b05a38"]
 
 var sails: Array = []
 var wheel: Node3D
+var lift: Node3D
 var shade := Color(0.68, 0.63, 0.86)
 
 func beck(x: float, z: float) -> float:                   # metres to the middle of the stream
@@ -48,22 +51,24 @@ func _ready() -> void:
 	_wall()
 	_fields()
 	_castle()
+	_wards()
 	_chains()
 	_draw_herd()
 	for m in get_children():
 		if m is MultiMeshInstance3D and (m.get_meta("what").get_slice("_", 2 if m.get_meta("what").begins_with("home") else 1) in ["glass", "wood", "door", "leaf", "bloom", "trim", "gold", "dark"]): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # small things cast none
 		if m is MultiMeshInstance3D: m.layers = 1 if _in_sun(m.get_meta("what"), m.multimesh.get_instance_transform(0).origin) else 2
 
-func _in_sun(what: String, at: Vector3) -> bool: return at.y > 30.0 or Vector2(at.x, at.z + 8.0).length() > 94.0 or what.begins_with("chain") and at.y > 22.0
+func _in_sun(what: String, at: Vector3) -> bool: return at.y > 30.0 or Vector2(at.x / 168.0, (at.z + 72.0) / 158.0).length() > 1.0 or what.begins_with("chain") and at.y > 22.0
 func add_body(who: String, x: float, z: float, turn: float, size := 1.0, y := NAN) -> Node3D:
 	var body := super(who, x, z, turn, size, y)
-	if y > 30.0 or Vector2(x, z).length() > 94.0 or Vector2(x, z).distance_to(SPOT) < 14.0: return body
+	if y > 30.0 or Vector2(x / 168.0, (z + 72.0) / 158.0).length() > 1.0 or Vector2(x, z).distance_to(SPOT) < 14.0: return body
 	for m in body.find_children("*", "VisualInstance3D", true, false): m.layers = 2
 	return body
 
 func _process(dt: float) -> void: animate(dt)
 func animate(dt: float) -> void:
 	clock += dt
+	if lift: lift.position.y = lerpf(0.9, KEEP.y - 0.1, smoothstep(0.15, 0.85, 0.5 - 0.5 * cos(clock * 0.25)))
 	for s in sails: s.rotation.z = -clock * 0.5
 	if wheel: wheel.rotation.z = -clock * 0.6
 	for b in moving: b[0].position.y = b[1] + 0.5 * sin(clock * 0.5 + b[2])
@@ -83,14 +88,14 @@ func _air() -> void:
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_light_color = Color("cfe0ea")
-	env.fog_depth_begin = 170.0
-	env.fog_depth_end = 520.0
+	env.fog_depth_begin = 230.0
+	env.fog_depth_end = 900.0
 	env.fog_density = 0.4
 	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	for l in [["fff0cc", 1.25, Vector3(-38, -36, 0), 1, 330.0], ["b4c4ff", 0.80, Vector3(-58, 34, 0), 2, 100.0]]:
+	for l in [["fff0cc", 1.25, Vector3(-38, -36, 0), 1, 480.0], ["b4c4ff", 0.80, Vector3(-58, 34, 0), 2, 100.0]]:
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = l[2]
 		sun.light_color = Color(l[0])
@@ -106,10 +111,11 @@ func _glow(tint: String, power := 1.2) -> Material:
 	return mixed[[tint, power]]
 func _looks() -> void:
 	var high := Color(0.66, 0.62, 0.84)      # shades in the sun, up at the castle
-	var white := _c("fff2dc", high); var trim := _c("fffaf0", Color(0.74, 0.70, 0.88)); var gold := _c("ffc444", Color(0.78, 0.56, 0.50), {"gloss": 0.8});
-	var pane := _c("5a86b8", Color(0.62, 0.62, 0.84), {"gloss": 0.7}); var stone := _c("b8a8a4", shade); var pale := _c("e0d0c0", shade); var wood := _c("6a4638", shade); var lit := _glow("ffc860", 1.05); var dark := _c("3a4468", high)
-	look.merge({"castle": white, "castle_trim": trim, "castle_roof": _c("ffb43c", Color(0.74, 0.50, 0.50)), "castle_roof2": _c("e8922c", Color(0.72, 0.48, 0.52)), "castle_gold": gold, "castle_glass": pane, "castle_dark": dark, "castle_green": _c("86b84a", high), "castle_wood": _c("8a5a40", high),
-		"rock": _c("c8a898", Color(0.56, 0.48, 0.74)), "rock_green": _c("8cc04c", high), "lens_gold": gold, "lens_glass": _glow("fff0b0", 1.5), "clod": _c("9a7060", Color(0.60, 0.52, 0.78)), "clod_green": _c("7cb04a", shade), "chain": _c("c89a50", Color(0.56, 0.46, 0.66), {"gloss": 0.6}),
+	var night := Color(0.68, 0.63, 0.80); var black := _c("645c84", night); var trim := _c("948ab0", night); var gold := _c("ffb83c", Color(0.92, 0.70, 0.56), {"gloss": 0.8}); var slate := _c("3a3058", Color(0.68, 0.62, 0.82)); var slate2 := _c("4a3e6a", Color(0.68, 0.62, 0.82)); var ember := _glow("ffb048", 1.15)
+	var pane := _c("5a86b8", Color(0.62, 0.62, 0.84), {"gloss": 0.7}); var stone := _c("b8a8a4", shade); var pale := _c("e0d0c0", shade); var wood := _c("6a4638", shade); var lit := _glow("ffc860", 1.05); var dark := _c("1c1838", high)
+	look.merge({"castle": black, "castle_trim": trim, "castle_roof": slate, "castle_roof2": slate2, "castle_gold": gold, "castle_banner": _c("9c1c40", Color(0.76, 0.62, 0.80)), "castle_glass": ember, "castle_dark": dark, "castle_yard": Looks.shader("cas_ward.gdshader"), "castle_step": _c("8a80a4", night), "castle_wood": _c("5a4050", high),
+		"throne_floor": Looks.shader("cas_ward.gdshader", {"inside": true}), "throne_carpet": _c("8c1c3c", Color(0.78, 0.66, 0.84)), "throne_wall": _c("5c5080", night), "throne_pillar": _c("7a6ea0", night), "throne_trim": _c("988cb8", night), "throne_vault": _c("38305c", Color(0.70, 0.64, 0.92)), "throne_gold": gold, "throne_step": _c("8a7cac", night), "throne_pane": Looks.shader("cas_pane.gdshader"), "throne_glass": Looks.shader("cas_pane.gdshader"), "throne_banner": _c("7a1c44", Color(0.76, 0.62, 0.86)), "throne_flame": _glow("ffd070", 1.8), "lift_gold": gold, "lift_wood": _c("8a5a40", high),
+		"rock": _c("7a6a80", Color(0.58, 0.50, 0.78)), "rock_green": look["castle_yard"] if look.has("castle_yard") else Looks.shader("cas_ward.gdshader"), "lens_gold": gold, "lens_glass": _glow("fff0b0", 1.5), "clod": _c("9a7060", Color(0.60, 0.52, 0.78)), "clod_green": _c("7cb04a", shade), "chain": _c("c89a50", Color(0.56, 0.46, 0.66), {"gloss": 0.6}),
 		"church": pale, "church_trim": _c("f4e8d8", shade), "church_roof": _c("5a6a8c", shade), "church_roof2": _c("48567a", shade), "church_gold": gold, "church_glass": lit, "church_dark": _c("3a3858", shade), "church_door": wood,
 		"windmill": _c("fff0d8", high), "windmill_stone": _c("c0b0a8", high), "windmill_wood": _c("8a5a40", high), "windmill_roof": _c("c4583c", high), "windmill_roof2": _c("a44434", high), "windmill_gold": gold, "windmill_glass": pane, "sails_wood": _c("8a5a40", high), "sails": _c("fff6e4", high), "waterwheel_wood": wood,
 		"stake": stone, "stake_trim": pale, "stake_gold": gold, "stake_glass": lit, "stake_dark": wood, "fountain": pale, "fountain_water": _c("8fe0f0", Color(0.80, 0.84, 0.95)), "bridge": stone, "bridge_trim": pale, "lamp3": _c("4a4058", shade), "lamp3_glow": _glow("ffd890", 1.4),
@@ -138,7 +144,7 @@ func _land() -> void:
 		for i in n - 1:
 			var a := j * n + i
 			for k in [a, a + 1, a + n, a + 1, a + n + 1, a + n]: st.add_index(k)
-	var land := _mesh(st, Looks.shader("cas_ground.gdshader", {"spot": Vector4(SPOT.x, SPOT.y, 15.0, 15.0)}))
+	var land := _mesh(st, Looks.shader("cas_ground.gdshader", {"spot": Vector4(SPOT.x, SPOT.y, 15.0, 15.0), "gloom": Vector4(0, -72, 168, 158)}))
 	land.layers = 3
 	var sea := Looks.shader("sea.gdshader", {"clear": Color("8fe0e8"), "mid": Color("58b8d8"), "deep": Color("3c8cc0"), "haze": Color("8fd0e0")}); var at := []; var ups := []
 	for b in BECK: at.append(Vector3(b.x, -1.0, b.y)); ups.append(Vector3.UP)
@@ -220,27 +226,27 @@ func _fields() -> void:
 		if beck(x, z) < 7.0 or absf(x) < 8.0 and z > 0.0: continue
 		_on("oak", x, z, i, rng.randf_range(0.9, 1.7), {"_leaf": _c(["7cb84c", "68a848", "a8c050", "f0b048"][i % 4], Color(0.46, 0.54, 0.66)), "_wood": _c("8a5a40", WOOD)})
 
-func _up(p: Vector3) -> Vector3: return KEEP + p * BIG      # a place of the castle in the world
+func _up(p: Vector3) -> Vector3: return KEEP + Vector3(p.x * BIG, p.y * (BIG if p.y > 0.0 else DEEP), p.z * BIG)      # a place of the castle in the world
 func _castle() -> void:
 	var at := Transform3D(Basis.from_scale(Vector3.ONE * BIG), KEEP)
 	_hold_all("castle", at)
-	_hold_all("rock", at)
-	for f in [[0, 193, -22, 16.0, 6.0, "ffc444"], [10.5, 64, 51, 10.0, 4.0, "7a48c8"], [-10.5, 64, 51, 10.0, 4.0, "7a48c8"], [21, 142, -17, 11.0, 4.4, "7a48c8"], [-21, 130, -17, 11.0, 4.4, "7a48c8"], [11, 116, 15, 8.0, 3.4, "ffc444"], [-11, 116, 15, 8.0, 3.4, "ffc444"]]:      # flags
+	_hold_all("throne", at)
+	_hold_all("rock", Transform3D(Basis.from_scale(Vector3(BIG, DEEP, BIG)), KEEP))
+	for f in [[0, 222, -26, 26.0, 10.0, "ffb83c"], [10.5, 64, 51, 14.0, 5.5, "c0284c"], [-10.5, 64, 51, 14.0, 5.5, "c0284c"], [21, 157, -21, 16.0, 6.4, "c0284c"], [-21, 141, -21, 16.0, 6.4, "c0284c"], [11, 125, 9, 12.0, 5.0, "ffb83c"], [-11, 125, 9, 12.0, 5.0, "ffb83c"]]:      # flags
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var p := _up(Vector3(f[0], f[1], f[2]))
 		for v in [[0, 0, 0], [0, 1, 0], [1, 0.5, 1]]: st.set_normal(Vector3(0, 0, 1)); st.set_uv(Vector2(v[1], v[2])); st.add_vertex(p + Vector3(v[0] * f[3], v[1] * f[4], 0))
 		_mesh(st, _c(f[5], Color(0.70, 0.60, 0.80), {"cloth": 2.0}))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	for i in 34: var a := rng.randf() * TAU; var r := rng.randf_range(42.0, 47.0); if absf(sin(a)) > 0.35: put("oak", _up(Vector3(sin(a) * r, 0.8, cos(a) * r * 0.86)), i, 1.3)
-	for f in [[0.82, 7.0, -1.0], [-1.25, 5.0, 0.0], [2.3, 6.0, 0.0]]:      # moats that run over the edge
+	for f in [[0.415, 7.0, -1.0], [-0.95, 7.0, 0.0], [1.25, 6.0, 0.0]]:      # moats that run over the edge
 		var line := []; var out := Vector3(sin(f[0]), 0, cos(f[0])); var side := Vector3(out.z, 0, -out.x); var foot := _up(out * 63.5)
 		for i in 7: line.append(foot + side * (i - 3.0) * f[1] / 3.0 + Vector3(0, 0.5, 0))
-		if f[0] == 0.80: var mid := Vector3(BECK[0].x, foot.y, BECK[0].y); out = mid - foot; out.y = 0.0; _fall(line, out, 1.0, -1.0)
+		if f[2] < 0.0: var mid := Vector3(BECK[0].x, foot.y, BECK[0].y); out = mid - foot; out.y = 0.0; _fall(line, out, 1.0, -1.0)
 		else: _fall(line, out, 3.0, 2.0)
 	for i in 13:                                             # roots of the great tree still hold the rock
 		var a := i * 2.399 + 0.5; var r := 24.0 + 30.0 * fmod(i * 0.618, 1.0); var y := -12.0 - 30.0 * (1.0 - pow(r / 64.0, 1.6)); var o := Vector3(sin(a), 0, cos(a)); var s := Vector3(o.z, 0, -o.x)
-		_root([_up(o * (r + 9.0) + Vector3(0, y + 14.0, 0)), _up(o * (r + 5.0) + Vector3(0, y + 2.0, 0)), _up(o * (r - 3.0) + s * 5.0 + Vector3(0, y - 7.0, 0)), _up(o * (r - 2.0) + s * 2.0 + Vector3(0, y - 15.0, 0)), _up(o * (r - 7.0) - s * 4.0 + Vector3(0, y - 21.0 - i % 5, 0))], 1.7, 0.12)
-	var eye := Vector3(0, 38, -29); var aim := (Vector3(SPOT.x, 0, SPOT.y) - eye).normalized(); var turn := Basis(Vector3.RIGHT, atan2(-aim.z, -aim.y))      # the window that lets the light down
+		_root([_up(o * (r + 9.0) + Vector3(0, y + 14.0, 0)), _up(o * (r + 5.0) + Vector3(0, y + 2.0, 0)), _up(o * (r - 3.0) + s * 5.0 + Vector3(0, y - 7.0, 0)), _up(o * (r - 2.0) + s * 2.0 + Vector3(0, y - 15.0, 0)), _up(o * (r - 7.0) - s * 4.0 + Vector3(0, y - 21.0 - i % 5, 0))], 2.6, 0.12)
+	var eye := Vector3(0, 56, -28); var aim := (Vector3(SPOT.x, 0, SPOT.y) - eye).normalized(); var turn := Basis(Vector3.RIGHT, atan2(-aim.z, -aim.y))      # the window that lets the light down
 	_hold_all("lens", Transform3D(turn, eye))
 	var beam := MeshInstance3D.new()
 	beam.mesh = CylinderMesh.new()
@@ -248,6 +254,20 @@ func _castle() -> void:
 	beam.transform = Transform3D(turn, eye + aim * beam.mesh.height / 2.0)
 	beam.material_override = Looks.shader("ist_beam.gdshader", {"tint": Color("ffd070")})
 	add_child(beam)
+
+## What stands in the castle's courts, in the castle's own metres (`_up`). People keep their size there.
+func _wards() -> void:
+	lift = Node3D.new(); lift.position = Vector3(0, 0.9, KEEP.z + 70.4 * BIG); add_child(lift); put("lift", Vector3.ZERO, PI, 1.0, {}, lift)
+	for s in [-1.0, 1.0]: _beam(_up(Vector3(s * 0.75, 13, 70.4)), Vector3(s * 0.4, 8.0, lift.position.z), 0.10, "c89a50")      # the ropes
+	var cool := Color(0.60, 0.54, 0.84); var lamp := {"": _c("ffb83c", Color(0.92, 0.70, 0.56)), "_glow": _glow("ffc870", 1.5)}
+	for s in [-1.0, 1.0]:
+		for i in 6: put("lamp3", _up(Vector3(s * 5.6, 0.45, 47.0 - i * 2.6)), 0.0, 1.5, lamp) if i < 3 else null
+		for i in 9:                                              # dark cypresses and lamps along the outer court
+			var a := 0.34 + i * 0.13; put("oak", _up(Vector3(s * sin(a) * 47.2, 0.4, -5.0 + cos(a) * 47.2)), i, 1.7, {"_leaf": _c("4c5a8c" if i % 2 else "7a4c84", cool), "_wood": _c("4a3a50", cool)}) if i < 7 else null
+		for i in 7: var a := 0.30 + i * 0.16; put("lamp3", _up(Vector3(s * sin(a) * 31.6, 17.0, -10.0 + cos(a) * 31.6)), a * s, 1.5, lamp); put("oak", _up(Vector3(s * sin(a + 0.08) * 33.4, 16.9, -10.0 + cos(a + 0.08) * 33.4)), i, 1.25, {"_leaf": _c("7a4c84" if i % 2 else "a04c6c", cool), "_wood": _c("4a3a50", cool)})
+		for i in 3: put("lamp3", _up(Vector3(s * (5.4 + i * 3.2), 36.0, 13.2 - i * 1.0)), 0.0, 1.7, lamp)
+	put("fountain", _up(Vector3(0, 17.0, 23.6)), 0.0, 2.2, {"": _c("8a80a4", cool), "_water": _glow("ffc870", 1.1)})
+	for l in [[0, 8, 40, 60, 0.7], [0, 24, 23, 60, 0.7], [0, 42, 13, 50, 0.9], [0, 45, 2, 62, 1.0], [0, 45, -12, 62, 1.1]]: _light(_up(Vector3(l[0], l[1], l[2])), l[3], l[4], "ffb060")
 
 func _chain(from: Vector3, to: Vector3, sag: float, size := 1.25) -> void:
 	var n := roundi(from.distance_to(to) / (4.75 * size)); var at := func(t: float) -> Vector3: return from.lerp(to, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
@@ -257,7 +277,7 @@ func _chain(from: Vector3, to: Vector3, sag: float, size := 1.25) -> void:
 func _chains() -> void:
 	put("stake", Vector3(46, 0, 44), 0.0)
 	_chain(_up(Vector3(43, -8, 42)), Vector3(46, 16, 44), 1.0)
-	for s in [-1.0, 1.0]: put("stake", Vector3(s * 84, ground(s * 84, -62), -62), 0.0, 1.2); _chain(_up(Vector3(s * 58, -8, -8)), Vector3(s * 84, ground(s * 84, -62) + 19, -62), 1.5)
+	for s in [-1.0, 1.0]: put("stake", Vector3(s * 112, ground(s * 112, -46), -46), 0.0, 1.2); _chain(_up(Vector3(s * 56, -8, 12)), Vector3(s * 112, ground(s * 112, -46) + 19, -46), 1.5)
 	var spots := [[Vector3(HOLE.x + 2.0, 19.0, HOLE.z - 2.0), 0.72, Vector3(0.10, 0.3, -0.16), "ab"], [Vector3(-60, 40.0, 14), 0.60, Vector3(-0.16, 1.2, 0.20), "c"], [Vector3(-33, 50.0, 34), 0.46, Vector3(0.24, 2.0, 0.15), "e"]]      # what the fourth chain tore out
 	for i in spots.size():
 		var s: Array = spots[i]; var node := Node3D.new(); node.set_meta("aloft", true)
