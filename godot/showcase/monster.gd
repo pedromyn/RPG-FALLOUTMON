@@ -100,6 +100,21 @@ func _materials() -> Dictionary:
 			return {"coal": coal, "ember": ember, "gold": gold, "blaze": blaze, "blaze_b": blaze, "blaze_c": blaze, "blaze_h": blaze, "pot": _c("e08a54", Color(0.62, 0.42, 0.58), {"gloss": 0.3}, 1.6), "pot_b": _c("1f8a8c", Color(0.42, 0.46, 0.70), {"gloss": 1.0, "rim": 0.45}, 1.4), "pot_c": ink,
 				"cream": _c("fff0d4", Color(0.72, 0.60, 0.72), {}, 1.2), "cream_b": _c("f3d9b4", Color(0.68, 0.56, 0.66), {"rim": 0.0}, 0.0), "pattern": gold, "pattern_c": ink, "pattern_d": ink, "claw": gold if china else _c("ffb45a", Color(0.70, 0.46, 0.52), {"gloss": 0.6}, 0.8),
 				"nose": _c("120c14", Color(0.5, 0.4, 0.6), {"gloss": 0.9}, 0.0), "horn": gold, "shard": _c("2a4fc0", Color(0.44, 0.42, 0.72), {"gloss": 1.0}, 1.1)}
+		"mapinguard":
+			var ember := Looks.shader("glow.gdshader", {"tint": Color("ff7a2a")})
+			glowing = [ember]
+			var fire := Looks.shader("blaze.gdshader")
+			var pelt := _c("a0653f", Color(0.56, 0.40, 0.56), {"rim": 0.35}, 2.6)
+			var claw := _c("f4e6c8", Color(0.66, 0.54, 0.66), {"gloss": 0.5}, 1.5)
+			var iron := _c("454a62", Color(0.50, 0.46, 0.70), {"gloss": 0.5, "rim": 0.4}, 1.8)
+			var brass := _c("f0b040", Color(0.68, 0.48, 0.48), {"gloss": 0.9}, 1.1)
+			var wool := _c("1f6a5c", Color(0.42, 0.44, 0.68), {}, 2.0)
+			var soot := _c("3a3040", Color(0.52, 0.44, 0.64), {}, 1.0)
+			var steam := _c("fff6ea", Color(0.76, 0.70, 0.84), {"rim": 0.1}, 1.4)
+			return {"fur": pelt, "fur_b": pelt, "fur_c": pelt, "fur_d": pelt, "fur_e": pelt, "claw": claw, "claw_b": claw, "claw_c": claw, "mask": _c("f6deb4", Color(0.70, 0.56, 0.68), {"rim": 0.0}, 0.0), "stripe": _c("704230", Color(0.56, 0.40, 0.56), {"rim": 0.0}, 0.0), "orb": _c("fff6e6", Color(0.80, 0.72, 0.82), {"rim": 0.0, "receive": 0.0}, 0.0), "iris": _c("0f4a52", Color(0.6, 0.6, 0.8), {"rim": 0.0, "receive": 0.0}, 0.0), "iris_b": _c("1b8f90", Color(0.66, 0.70, 0.86), {"rim": 0.0, "receive": 0.0}, 0.0), "iris_c": _c("6fe0c0", Color(0.70, 0.76, 0.88), {"rim": 0.0, "receive": 0.0}, 0.0), "pupil": _c("10181f", Color(0.6, 0.6, 0.8), {"rim": 0.0}, 0.0), "glint": Looks.shader("glow.gdshader", {"tint": Color("ffffff"), "power": 1.0}), "lid": pelt, "lid_b": pelt, "lash": _c("2c1a22", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0), "lash_b": _c("2c1a22", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0), "nose": _c("3a2230", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.8), "grin": _c("4a2a30", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0),
+				"throat": _c("5a1a24", Color(0.60, 0.34, 0.44), {"rim": 0.0, "receive": 0.0}, 0.0), "rim": iron, "rivet": brass, "tooth": _c("fff4dc", Color(0.76, 0.62, 0.66), {"gloss": 0.4, "receive": 0.0}, 1.2), "coal": soot, "coal_b": soot, "ember": ember, "ember_b": ember, "blaze": fire, "blaze_b": fire, "door": iron, "hinge": iron, "bolt": brass,
+				"vest": wool, "piping": _c("eaa63a", Color(0.66, 0.46, 0.50), {"rim": 0.0}, 0.8), "crest": _c("eaa63a", Color(0.66, 0.46, 0.50), {"rim": 0.0}, 0.0), "button": brass, "scarf": _c("dc3f35", Color(0.60, 0.36, 0.54), {}, 1.7), "hat": wool, "band": brass, "visor": _c("2a2838", Color(0.50, 0.46, 0.68), {"gloss": 0.9}, 1.3), "badge": brass, "case": brass, "dial": _c("fffaf0", Color(0.76, 0.70, 0.84), {"rim": 0.0}, 0.0), "hand": _c("2c2430", Color(0.5, 0.5, 0.6), {"rim": 0.0}, 0.0),
+				"shaft": _c("b9804e", Color(0.60, 0.46, 0.56), {}, 1.4), "blade": iron, "stack": iron, "hoop": brass, "moss": _c("86ab48", Color(0.48, 0.56, 0.60), {"rim": 0.0}, 1.0), "twig": _c("6a4a44", Color(0.54, 0.44, 0.60), {}, 1.3), "leaf": _c("e8502c", Color(0.70, 0.40, 0.50), {}, 1.7), "shroom": _c("f2a63c", Color(0.72, 0.50, 0.50), {"gloss": 0.5}, 1.2), "stem": claw, "smoke_0": steam, "smoke_1": steam, "smoke_2": steam, "smoke_3": steam}
 		"pharnacle":
 			var lit := Looks.shader("glow.gdshader", {"tint": Color("ffe07a")})
 			glowing = [lit]
@@ -258,7 +273,7 @@ func _ready() -> void:
 			m.set_surface_override_material(s, looks[part])
 			if part in ["water", "falls"] and species == "basinback": wet.append([m, s, looks[part]])
 	flow(false)
-	var lamps := {"boitawake": [Color("ff9440"), Vector3(0, 1.0, 0.5), 1.2], "kilnip": [Color("ff9440"), Vector3(0, 1.45, 0.30), 1.6], "pharnacle": [Color("ffd98a"), Vector3(-0.94, 0.64, 2.05), 1.6], "delfang": [Color("5fc0ff"), Vector3(0, 1.10, -0.45), 1.8], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.46, 0.50), 0.45],
+	var lamps := {"mapinguard": [Color("ff8a3c"), Vector3(0, 1.10, 1.25), 2.2], "boitawake": [Color("ff9440"), Vector3(0, 1.0, 0.5), 1.2], "kilnip": [Color("ff9440"), Vector3(0, 1.45, 0.30), 1.6], "pharnacle": [Color("ffd98a"), Vector3(-0.94, 0.64, 2.05), 1.6], "delfang": [Color("5fc0ff"), Vector3(0, 1.10, -0.45), 1.8], "filamoth": [Color("ffd060"), Vector3(0, 0.10, 0.35), 1.6], "lamperon": [Color("ffd98a"), Vector3(0, 2.05, 0.50), 2.6], "barbotter": [Color("ff9440"), Vector3(0, 0.60, 0.0), 0.55], "boilpup": [Color("ff9440"), Vector3(0, 0.46, 0.50), 0.45],
 		"lamperon_ruined": [Color("ff4030"), Vector3(0, 1.93, 0.55), 0.9], "sodger_ruined": [Color("58f0e0"), Vector3(0, 0.80, 0.55), 0.6], "cobblekit_ruined": [Color("b070ff"), Vector3(0.30, 1.0, 0.25), 0.7]}
 	if lamps.has(species):
 		light = OmniLight3D.new()
@@ -373,6 +388,26 @@ func animate(dt: float) -> void:
 			for side in ["l", "r"]: _bone("wheel_" + side, Vector3(t * 0.5 + steps * 0.5 * minf(walk, 1.0), 0, 0))
 			_puffs(t)
 			arms *= 0.7
+		"mapinguard":
+			q *= 0.3
+			h *= 0.3
+			arms = 0.0
+			nod = Vector3(0.04 * sin(t * 0.8) - 0.50 * strike, 0.14 * sin(t * 0.45), 0.06 * sin(t * 0.7))
+			_bone("reach_r", Vector3(0.03 * sin(t * 1.1) - 0.35 * wind + 0.60 * strike, 0.35 * wind - 0.55 * strike, 0.03 * sin(t * 0.9) - 0.30 * wind + 0.35 * strike))      # the shovel swings back, then throws
+			_bone("fore_r", Vector3(-0.30 * wind + 0.70 * strike, 0, 0.02 * sin(t * 1.3)))
+			_bone("reach_l", Vector3(0.05 * sin(t * 0.9) + 0.5 * sin(steps) * minf(walk, 1.0) - 0.5 * strike, 0, 0.02 * b + 0.25 * wind))
+			_bone("fore_l", Vector3(0.04 * sin(t * 0.9 - 0.7) - 0.3 * wind, 0, 0))
+			_bone("door", Vector3(0, 0.10 * sin(t * 1.2) + 0.25 * strike, 0))
+			_bone("flame", Vector3(0, 0, 0.04 * sin(t * 3.1)), Vector3(1, 1.0 + 0.10 * sin(t * 8.0) + 0.06 * sin(t * 13.0) + 0.45 * wind, 1.0 + 0.5 * strike))
+			var shut := 1.0 if asleep or dizzy or fmod(t, 3.7) < 0.14 else (0.45 if happy else 0.12 + 0.10 * sin(t * 0.6) + 0.18 * strike - 0.30 * wind)      # its one eye
+			_bone("lid_a", Vector3(0.95 * shut, 0, 0))
+			_bone("lid_b", Vector3(-0.18 * shut - (0.35 if happy else 0.0), 0, 0))
+			_bone("tree", Vector3(0.03 * sin(t * 1.3), 0, 0.05 * sin(t * 1.0)))
+			_bone("scarf", Vector3(0.02 * b, 0, 0))
+			for i in 4:                                # smoke from the chimney on its back
+				var up := fmod(t * 0.30 + i * 0.25, 1.0)
+				_bone("puff_%d" % i, Vector3(0, up * 2.0, 0), Vector3.ONE * maxf(0.02, sin(up * PI) * (0.8 + 0.8 * up)), Vector3(-0.10 * up + 0.08 * sin(up * 6.0 + i), 1.10 * up, -0.50 * up * up))
+			sway *= 0.4
 		"pharnacle":
 			q *= 0.2
 			h *= 0.25
