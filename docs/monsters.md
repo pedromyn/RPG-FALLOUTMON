@@ -68,12 +68,11 @@ Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parco
 
 ## Act 2
 
-The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these is in the game yet. Models: `tools/sculpt/workers.py` and `tools/sculpt/stairs.py`.
+The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these is in the game yet. Models: `tools/sculpt/workers.py` and `tools/sculpt/household.py`.
 
 | Monster | Type | What it is | Status |
 | --- | --- | --- | --- |
 | Tabuleira | Ember | A cavy cook with a tray of fritters and a pot of boiling oil on her head | Approved |
 | Varalti | Tide | A coati that does the washing; its tail holds up one end of the line, and the clothes never dry | Approved |
-| Escaracol | Stone | A snail on night watch; the shell is a tower with stairs round it, and something looks out of each window | Waiting: one of three takes on the same idea |
-| Postigo | Stone | An aye-aye doorman with a door for a chest; a stair comes out of it like a tongue | Waiting: one of three takes on the same idea |
-| Mordopeia | Stone | A centipede butler with steps up its back; the dish it serves looks back | Waiting: one of three takes on the same idea |
+| Mordogosta | Tide | A lobster butler. The dish of the day is small lobsters in bow ties, and they look pleased about it | Waiting |
+| Postigo (Aberration) | Stone | A door that wears an aye-aye doorman: what lives behind it holds up the head from behind and reaches out. Its steps do not touch each other | Waiting: second version, made less friendly at the owner's request |
