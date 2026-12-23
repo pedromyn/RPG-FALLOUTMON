@@ -77,7 +77,7 @@ func struck(w) -> bool:
 ## Whom this one can hit: everyone of the other side, and you if you are its enemy.
 func targets(w) -> Array:
 	var all: Array = crew.filter(func(c): return c.band != w.band and c.alive()) if on else []
-	if minds(w.band): all.append(game.hero)
+	if minds(w.band): all.append_array([game.hero, game.partner])
 	return all
 
 ## How hard they hit each other. The fight does not end while you only watch, and those who help you stay on their feet.

@@ -118,6 +118,9 @@ static func path_x(z: float) -> float:
 ## Moves a round body out of everything solid. The second result says whether it touched something.
 func settle(p: Vector3, r: float) -> Array:
 	if outskirts.on_deck(p): return outskirts.deck(p, r)
+	if road.on_bridge(p):
+		var foot := road.SLOPE.has_point(Vector2(p.x - Road.AT.x, p.z - Road.AT.z))      # where the embankment ends you can still step to either
+		if not foot: return road.bridge(p, r)
 	var up := towers.holds(p)              # several floors: how high you are says which one
 	var on := towers.stand(p) if up else p
 	var q := Vector2(on.x, on.z) if up else on_land(Vector2(p.x, p.z))
@@ -164,7 +167,7 @@ func _inside(s: Dictionary, p: Vector3, margin: float) -> bool:
 
 ## Ruins between the camera and the hero are left out of the picture, but keep their shadow.
 func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
-	if road.here(Vector2(to.x, to.z)): road.part(eye, to)
+	if road.here(Vector2(to.x, to.z)): road.part(eye, to, dt)
 	for s in solids:
 		if not s.has("node") or s.p.distance_squared_to(Vector2(eye.x, eye.z)) > 200.0: continue
 		var blocks := false

@@ -23,6 +23,7 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
+const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
 const KEYS := {"up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL],
@@ -80,10 +81,14 @@ var still := 0.0
 var red := 0.0
 var wobble := 0.0
 var yaw := 0.0
-var pitch := 0.20
-var zoom := 4.7
+var pitch := 0.14
+var zoom := 3.0             # how far behind you the camera is
 var tip := ""
-var low := 1.4
+var low := 1.45
+var kick := Vector3.ZERO     # a blow pushes the camera
+var flash := 0.0            # and lights the screen up for a moment
+var punch := 0.0            # and narrows the view
+var resting := 0.0          # since you last turned the camera yourself
 var wide := 0.0              # the camera steps back and up in a fight
 var going := {}              # through a tunnel or up a cable: where to, and how you are turned
 var dark := 0.0              # the screen is black meanwhile
@@ -249,7 +254,7 @@ func _ready() -> void:
 			t.team.append(wilds[-1])
 		trainers.append(t)
 	add_child(cam)
-	cam.fov = 55
+	cam.fov = VIEW
 	cam.add_child(Looks.lens())
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -308,6 +313,15 @@ func sound(n: String, volume := 0.0, pitch_by := 1.0) -> void:
 
 func freeze(t: float) -> void: still = maxf(still, t)
 func shake(a: float) -> void: wobble = maxf(wobble, a)
+func nudge(way: Vector3) -> void: kick = (kick + way).limit_length(0.3)
+## Your blow lands: light where it hits, and the screen feels it. power is 0 to 1.
+func impact(p: Vector3, way: Vector3, power: float, tint: Color) -> void:
+	fx.star(p, tint, 0.55 + 0.75 * power)
+	fx.burst(p, tint, 6 + int(12.0 * power), 4.0 + 3.0 * power, 0.06)
+	shake(0.14 + 0.30 * power)
+	nudge(way * 0.20 * power)
+	flash = maxf(flash, power)
+	punch = maxf(punch, power)
 func later(t: float, f: Callable) -> void: delayed.append([t, f])
 ## Leaves flames on the ground that hurt you while they burn, or slippery brew.
 func burn(p: Vector3, size: float, time: float, damage: float, look := "fire") -> void:
@@ -342,10 +356,15 @@ func mood(who) -> float:
 func lit(who) -> float: return 1.5 if spot and spot.who == who else 1.0
 
 func in_fight() -> bool: return wilds.any(after_you)
+## Everyone an attack of this one can hit.
+func targets(w) -> Array:
+	if w == null: return [hero]
+	if w.get("band"): return raid.targets(w)
+	return [hero, partner] + wilds.filter(func(o): return o.alive() and o.fighting() and w.rivals(o))
 ## Does it fight you, and not somebody else?
 func after_you(w) -> bool: return w.fighting() and (not w.get("band") or raid.minds(w.band))
-## At most two monsters attack at the same time, three where they are strong.
-func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (3 if who.get("lv") and who.lv >= 4 else 2)
+## At most two monsters attack you at the same time, three where they are strong, and people do not wait for them.
+func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0)
 
 func speak(who: String, text: String, time := 4.0) -> void: speech = {"who": who, "text": text, "time": time, "rest": []}
 ## Several lines in a row. The use key goes on to the next one.
@@ -363,6 +382,7 @@ func catch_it(w) -> void:
 	if locked == w: locked = null
 	fx.ring(w.position + Vector3(0, 0.3, 0), Color("ffe27a"), 2.0)
 	fx.puff(w.position + Vector3(0, 0.3, 0), Color("fff3dc"), 0.34, 10)
+	impact(w.position + Vector3(0, 0.6, 0), Vector3.ZERO, 0.5, Color("ffe27a"))
 	fx.number(w.position + Vector3(0, 1.8, 0), "Caught!", Color("ffe27a"), 1.3)
 	sound("end_victory", -8.0, 1.2)
 	var n: int = partner.team.find(w.species)
@@ -844,7 +864,7 @@ func _free_mouse() -> void:
 
 # ---- input -------------------------------------------------------------
 func _idle() -> Dictionary:
-	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "eat": false, "partner": false, "lock": false, "use": false, "use_held": false, "swap": -1, "move_": false}
+	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "eat": false, "partner": false, "lock": false, "use": false, "swap": -1, "move_": false}
 
 func _read() -> Dictionary:
 	var i := _idle()
@@ -854,7 +874,6 @@ func _read() -> Dictionary:
 	i.move = Basis(Vector3.UP, yaw) * Vector3(m.x, 0, m.y)
 	i.sprint = Input.is_action_pressed("sprint")
 	i.heavy_held = Input.is_action_pressed("heavy")
-	i.use_held = Input.is_action_pressed("use")
 	for k in 5:
 		if Input.is_action_just_pressed(["one", "two", "three", "four", "five"][k]): i.swap = k
 	if Input.is_action_just_pressed("next"): i.swap = (partner.team.find(partner.species) + 1) % partner.team.size()
@@ -867,6 +886,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= e.relative.x * 0.0030
 		pitch = clampf(pitch + e.relative.y * 0.0024, -0.15, 1.1)
+		resting = 0.0
 	elif sure: _answer(e)
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
@@ -875,8 +895,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		else: bag.input(e)
 	elif e.is_action_pressed("bag"): open_bag(true)
 	elif e is InputEventMouseButton and e.pressed and not over:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP: zoom = maxf(zoom - 0.3, 3.0)
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom = minf(zoom + 0.3, 7.0)
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: zoom = maxf(zoom - 0.25, 2.0)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom = minf(zoom + 0.25, 5.0)
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			paused = false
@@ -971,7 +991,10 @@ func step(real: float) -> void:
 	for m in [speech, toast]:
 		if m.has("time"): m.time -= real
 	red = maxf(red - real * 2.2, 0.0)
-	wobble = maxf(wobble - real * 0.7, 0.0)
+	wobble = maxf(wobble - real * 1.3, 0.0)
+	kick = kick.lerp(Vector3.ZERO, 1.0 - exp(-11.0 * real))
+	flash = maxf(flash - real * 6.0, 0.0)
+	punch = maxf(punch - real * 5.0, 0.0)
 	dark = move_toward(dark, 1.0 if going else 0.0, real * (3.5 if going else 1.8))
 	if going and dark >= 1.0: _arrive()
 	var dt := 0.0 if still > 0.0 else real * (0.3 if slow > 0.0 else 1.0)
@@ -1111,13 +1134,14 @@ const TIPS := {"stag": "The maul is slow. Step aside, and strike before it comes
 
 func _tips() -> void:
 	tip = ""
+	if hero.in_reach():
+		tip = "You have one throw. Leave it, and it runs off."
+		return
 	for w in wilds:
 		var d: float = w.position.distance_to(hero.position)
 		if not w.alive(): continue
+		if w.fighting() and w.get("foe") == partner and partner.part() < 0.35 and partner.alive(): tip = "%s can't take much more. Press 1 to 5 to swap." % partner.kind.name
 		if w.napping() and d < 9.0: tip = "It's asleep. Sneak (C) past it, or up to it for a sneak attack."
-		elif w.catchable() and d < 9.0:
-			tip = "It's weak enough to catch. Hold F and keep it on the line."
-			break
 		elif after_you(w) and d < 10.0 and TIPS.has(w.species) and w.get("ghost_of") == null: tip = TIPS[w.species]
 	if guardian.upset() and not guardian.friend and quest.step == "asked" and hero.position.distance_to(guardian.position) < 11.0: tip = "Stay close to it..." if guardian.filling > 0.0 else ("Go closer, slowly. It lets you." if hero.crouched else "It's watching you. Sneak (C) to come closer without a fight.")
 	if crab.alive() and not in_fight() and crab._there(hero.position): tip = "It doesn't mind you." if hero.crouched else "Pharnacle is watching the pier. Sneak (C), or it takes you for a soldier."
@@ -1137,19 +1161,24 @@ func _follow(dt: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if look.length() > 0.2 and started and bot == null:
 		yaw -= look.x * 2.8 * dt
+		resting = 0.0
 		pitch = clampf(pitch + look.y * 1.8 * dt, -0.15, 1.1)
 	if locked:
 		if not locked.alive() or locked.position.distance_to(hero.position) > 18.0: locked = null
 		else:
 			var d: Vector3 = hero.position - locked.position
 			yaw = lerp_angle(yaw, atan2(d.x, d.z), 1.0 - exp(-7.0 * dt))
-			pitch = lerpf(pitch, 0.26, 1.0 - exp(-4.0 * dt))
+			pitch = lerpf(pitch, 0.20, 1.0 - exp(-4.0 * dt))
+	resting += dt
+	if not locked and resting > 1.0 and hero.state == "move" and hero.velocity.length() > 2.5:      # it swings round behind you when you walk to the side
+		var turn := wrapf(hero.facing + PI - yaw, -PI, PI)
+		if absf(turn) < 2.3: yaw += turn * 0.9 * dt
 	wide = move_toward(wide, 1.0 if in_fight() else 0.0, dt * 1.4)
 	var w := smoothstep(0.0, 1.0, wide)
-	var tilt := pitch + 0.16 * w
-	var far := zoom + (3.4 if guardian.fighting() or crab.fighting() or stoker.fighting() or master.fighting() else 1.3) * w
-	low = move_toward(low, 1.05 if hero.crouched else 1.40, dt * 1.6)
-	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.4, 1.0, w), 0, 0)
+	var tilt := pitch + 0.10 * w
+	var far := zoom + (2.6 if guardian.fighting() or crab.fighting() or stoker.fighting() or master.fighting() else 0.7) * w
+	low = move_toward(low, 1.10 if hero.crouched else 1.45, dt * 1.6)
+	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.55, 1.0, w), 0, 0)
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
 	var p := at + back * far
 	p.y = maxf(p.y, 0.35)
@@ -1157,5 +1186,8 @@ func _follow(dt: float) -> void:
 	cam.far = world.sight + 3.0
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)
 	guardian.veil(p, hero.position + Vector3(0, 1.0, 0), dt)
-	cam.position = p + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.35
-	cam.look_at(at)
+	var jolt := cam.basis * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.30
+	cam.position = p + jolt + kick
+	cam.look_at(at + jolt * 0.4 + kick * 0.5)
+	cam.rotate_object_local(Vector3.BACK, randf_range(-1, 1) * wobble * 0.05)
+	cam.fov = VIEW - 4.0 * punch

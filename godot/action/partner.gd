@@ -28,6 +28,43 @@ var spot: Vector3
 var candles := 0.0         # Candelhart's ring of flames: seconds left
 var burns := 0.0           # what the ring does to an enemy each time
 var ring: Node3D
+# the enemies go after it too. It never falls for good: it gets dizzy, and another one can take its place meanwhile
+const GRIT := 95.0
+const DIZZY := 7.0
+var grit := {}             # species -> how much it can still take
+var reeling := {}          # species -> how much longer it is dizzy
+var white := 0.0
+var safe := 0.0
+var calm := 0.0            # since the last blow
+var velocity := Vector3.ZERO
+var radius := 0.4
+var state := "move"        # for those who aim at it as they aim at you
+var hidden := false
+var crouched := false
+var noise := 0.0
+
+func alive() -> bool: return species != "" and reeling.get(species, 0.0) <= 0.0 and jump <= 0.0
+func toughness() -> float: return GRIT * (1.0 + 0.16 * (level() - 1))
+func part() -> float: return grit.get(species, toughness()) / toughness()
+
+## Something hit it.
+func knock(damage: float, push: Vector3) -> void:
+	if not alive() or safe > 0.0 or game.over: return
+	safe = 0.8
+	calm = 0.0
+	white = 1.0
+	velocity = push * 1.4
+	grit[species] = grit.get(species, toughness()) - damage * 0.7
+	game.fx.burst(position + Vector3(0, 0.7, 0), Color("ffd0a0"), 5)
+	game.fx.number(position + Vector3(0, 1.4, 0), str(roundi(damage * 0.7)), Color("ffb08a"), 0.8)
+	game.sound("hit_normal", -10.0, 1.2)
+	if grit[species] > 0.0: return
+	reeling[species] = DIZZY
+	grit[species] = toughness()
+	aiming = 0.0
+	dash = 0.0
+	game.fx.number(position + Vector3(0, 1.8, 0), "%s is dizzy!" % kind.name, Color("ffd45a"))
+	game.sound("faint", -10.0, 1.4)
 
 func has(which: String) -> bool: return which in team or which in box
 func level(which := "") -> int: return Dex.level(xp.get(which if which else species, 0.0))
@@ -114,6 +151,7 @@ func ready_part() -> float:
 	return 1.0 - burst[species] / wait()
 
 func ask() -> void:
+	if reeling.get(species, 0.0) > 0.0: return game.sound("invalid", -10.0)
 	if burst[species] > 0.0 or aiming > 0.0 or dash > 0.0 or jump > 0.0: return
 	if kind.type == "Ember" and game.world.towers.at_brambles(game.hero.position):
 		var to: Vector3 = game.world.towers.PLACE + game.world.towers.BRAMBLES - position
@@ -141,7 +179,7 @@ func ask() -> void:
 func _nearest(reach: float, own_idea: bool):
 	var best = null
 	for w in game.wilds:
-		if not w.alive() or w.get("band") and game.raid.spares(w) or (own_idea and (not game.after_you(w) or w.catchable())): continue   # it leaves the ones you can catch to you
+		if not w.alive() or w.get("band") and game.raid.spares(w) or (own_idea and (not game.after_you(w))): continue
 		var d: float = w.position.distance_to(position)
 		if absf(w.position.y - position.y) > 2.8 and d < 9.0: continue
 		if d < reach and game.world.clear(position + Vector3(0, 0.8, 0), w.position + Vector3(0, 0.8, 0)) >= 1.0:
@@ -154,8 +192,19 @@ func tick(dt: float) -> void:
 	for k in burst: burst[k] = maxf(burst[k] - dt, 0.0)
 	swap = maxf(swap - dt, 0.0)
 	spit -= dt
+	safe = maxf(safe - dt, 0.0)
+	calm += dt
+	for k in reeling: reeling[k] = maxf(reeling[k] - dt, 0.0)
+	for k in grit: if k != species or calm > 4.0: grit[k] = minf(grit[k] + 12.0 * dt, GRIT * (1.0 + 0.16 * (level(k) - 1)))
+	var dazed: bool = reeling.get(species, 0.0) > 0.0
+	body.dizzy = dazed
+	white = maxf(white - dt * 7.0, 0.0)
+	body.flash(white)
+	if velocity.length() > 0.05:
+		position = game.world.settle(position + velocity * dt, 0.3)[0]
+		velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-8.0 * dt))
 	_candles(dt)
-	var to: Vector3 = hero.position + Basis(Vector3.UP, hero.facing) * Vector3(1.35, 0, -0.35) - position
+	var to: Vector3 = hero.position + Basis(Vector3.UP, hero.facing) * Vector3(1.5, 0, 0.35) - position
 	to.y = 0
 	var speed := clampf((to.length() - 0.35) * 2.6, 0.0, 7.0)
 	if jump > 0.0:
@@ -167,6 +216,7 @@ func tick(dt: float) -> void:
 	if dash > 0.0:
 		_dash(dt)
 		speed = 0.0
+	elif dazed: speed *= 0.35
 	elif aiming > 0.0:
 		speed = 0.0
 		aiming -= dt

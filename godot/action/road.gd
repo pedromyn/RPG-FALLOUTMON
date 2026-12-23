@@ -8,6 +8,9 @@ const MEADOW := Rect2(-29, -44, 47.5, 64.4)
 const SUNFLOWERS := [Rect2(-25.6, -39.6, 17.6, 38.6), Rect2(8.4, -40.6, 7.6, 34.6)]
 ## The dry places you can get to; the others are only for show.
 const REACHED := [0, 1, 2, 3, 6]
+const SLOPE := Rect2(20.4, -51.0, 3.2, 60.0)       # the embankment the rails climb to the bridge
+const SIDE := 1.2            # how far from the middle of the bridge you can walk
+const LAST := 52.5           # where the last tram blocks the way over it
 ## What blocks the way: a radius or half sizes, and its height.
 const BLOCK := {"pole": [0.18, 5.0], "scare": [0.3, 1.8], "trunk": [0.32, 3.0], "bush": [Vector2(1.25, 0.6), 1.15], "signal": [0.3, 5.0], "hives": [Vector2(1.5, 0.45), 1.3], "crate": [0.5, 0.8], "post": [0.12, 3.0],
 	"pump": [0.95, 6.0], "rock": [0.85, 0.8], "palm": [0.28, 4.0], "rubble": [0.8, 0.4], "lamp": [0.18, 4.0], "boat": [Vector2(0.75, 1.6), 0.7]}
@@ -17,7 +20,7 @@ var lanes: Array = []        # the path and the banks: {a, b, w}, on the map
 var rects: Array = []
 var stalks: Array = []       # the sunflowers: where each stands
 var beds: Array[MultiMesh] = []
-var bent := {}               # which are out of the camera's way now
+var bent := {}               # which lean out of the camera's way, and how far
 var plots := {}              # the same flowers, by the square metre they stand on
 
 func build(in_world) -> void:
@@ -31,6 +34,9 @@ func build(in_world) -> void:
 		var s: Array = ISLES[i]
 		var half := Vector2(s[2] - 1.0, s[3] - 1.0)
 		rects.append(Rect2(Vector2(s[0], s[1]) - half + o, half * 2.0))
+	rects.append(Rect2(SLOPE.position + o, SLOPE.size))
+	rects.append(Rect2(Vector2(17.0, 6.0) + o, Vector2(6.6, 12.0)))      # from the meadow to its foot
+	_lane(Vector2(-33, -71.5), Vector2(-33, -75), 1.4)                   # from the bank to the chest
 	var line := way.tessellate_even_length(5, 3.0)
 	for i in line.size() - 1: if line[i + 1].y < -40.0: _lane(line[i], line[i + 1], 2.0)
 	for z in [-58.5, -71.5, -85.0]: _lane(Vector2(-41, z), Vector2(33, z), 0.5)
@@ -79,6 +85,7 @@ func hides(p: Vector3) -> bool:
 func _solid(at: Vector3, turn: float, x: float, z: float, what, high: float, made := []) -> void:
 	var p := at + AT + Basis(Vector3.UP, turn) * Vector3(x, 0, z)
 	var s := {"p": Vector2(p.x, p.z), "tall": high}
+	if high == 4.6: s.low = -2.0      # you can walk over the bridge's feet, on its deck
 	if what is Vector2: s.merge({"h": what, "a": -turn})
 	else: s.r = what
 	if made: s.merge({"node": made, "gone": 0.0})
@@ -121,20 +128,42 @@ func _many(mesh: Mesh, list: Array, mat: Material, far := 0.0, shade := false) -
 		if not plots.has(k): plots[k] = []
 		plots[k].append(i)
 
-## Sunflowers between the camera and the hero bend down.
-func part(eye: Vector3, to: Vector3) -> void:
+## Sunflowers between the camera and the hero lean to the side, as if you had brushed past them.
+func part(eye: Vector3, to: Vector3, dt: float) -> void:
 	var now := {}
-	for i in 12:
-		var p := eye.lerp(to, i / 11.0) - AT
+	var along := Vector2(to.x - eye.x, to.z - eye.z).normalized()
+	for i in 10:
+		var p := eye.lerp(to, i / 9.0) - AT
 		var c := Vector2i(floori(p.x), floori(p.z))
 		for x in range(-1, 2):
 			for z in range(-1, 2):
 				for n in plots.get(c + Vector2i(x, z), []):
-					if Vector2(stalks[n][1].x - p.x, stalks[n][1].z - p.z).length() < 1.0: now[n] = true
-	for n in now: if not bent.has(n): _bend(n, 0.42)
-	for n in bent: if not now.has(n): _bend(n, 1.0)
-	bent = now
+					var d := Vector2(stalks[n][1].x - p.x, stalks[n][1].z - p.z)
+					if d.length() < 0.8 and not now.has(n): now[n] = 1.0 if along.cross(d) >= 0.0 else -1.0
+	for n in now: if not bent.has(n): bent[n] = [0.0, now[n]]
+	for n in bent.keys():
+		var b: Array = bent[n]
+		b[0] = move_toward(b[0], 1.0 if now.has(n) else 0.0, dt * 3.5)
+		var way_out: Vector3 = Vector3(-along.y, 0, along.x) * b[1]
+		var t: Transform3D = stalks[n][0]
+		var lean := Basis(Vector3.UP.cross(way_out).normalized(), 1.15 * smoothstep(0.0, 1.0, b[0]))
+		for m in beds: m.set_instance_transform(n, Transform3D(lean * t.basis, t.origin))
+		if b[0] <= 0.0: bent.erase(n)
 
-func _bend(n: int, k: float) -> void:
-	var t: Transform3D = stalks[n][0]
-	for m in beds: m.set_instance_transform(n, Transform3D(t.basis * k, t.origin))
+## How far along the bridge, and how far to its side.
+func span(p: Vector3) -> Vector2:
+	var d := Vector2(p.x - AT.x, p.z - AT.z) - START
+	return Vector2(d.dot(along), along.cross(d))
+
+## On top of the old railway bridge, and not under it.
+func on_bridge(p: Vector3) -> bool:
+	if p.y < 3.4: return false
+	var s := span(p)
+	return s.x > -1.0 and s.x < LAST + 3.0 and absf(s.y) < 3.0
+
+## The nearest place to stand on it.
+func bridge(p: Vector3, r: float) -> Array:
+	var s := span(p)
+	var q := Vector2(clampf(s.x, -1.0, LAST - r), clampf(s.y, -SIDE, SIDE))
+	var at := START + along * q.x + along.orthogonal() * -q.y + Vector2(AT.x, AT.z)
+	return [Vector3(at.x, DECK, at.y), q.distance_to(s) > 0.001]

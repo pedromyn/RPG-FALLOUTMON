@@ -15,7 +15,6 @@ var home: Vector3
 var velocity := Vector3.ZERO
 var notice := 0.0
 var lost := 0.0
-var bond := 0.0
 var cooldown := 1.0
 var move := ""
 var count := 0
@@ -145,7 +144,7 @@ func tick(dt: float) -> void:
 						count += 1
 						_face(hero.position, 60.0, dt)
 						_ready_swing()
-					else: _rest(0.8)
+					else: _rest(0.45)
 			else:
 				var t := clampf(timer / 0.38, 0.0, 1.0)
 				position = from.lerp(aim, t)
@@ -157,7 +156,7 @@ func tick(dt: float) -> void:
 					game.sound("attack_stone", -4.0)
 					game.shake(0.14)
 					_land(aim, 1.9, 36.0)
-					_rest(1.0)
+					_rest(0.6)
 		"roll":
 			goal = forward() * lerpf(9.0, 2.0, clampf(timer / 0.5, 0.0, 1.0))
 			if timer > 0.52: _enter("chase")
@@ -171,7 +170,7 @@ func tick(dt: float) -> void:
 		"tired":
 			body.play("Sword_Idle", 0.25)
 			if timer > cooldown:
-				cooldown = randf_range(0.5, 1.1)
+				cooldown = randf_range(0.1, 0.5)
 				_enter("chase")
 		"stunned":
 			velocity = velocity.move_toward(Vector3.ZERO, 12.0 * dt)

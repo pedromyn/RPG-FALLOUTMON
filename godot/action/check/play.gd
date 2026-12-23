@@ -130,7 +130,7 @@ func _tap(g) -> bool: return int(g.clock * 60) % 30 == 0
 
 func _intent(g) -> Dictionary:
 	if options.style == "run" and g.duel != "on": return _run_past(g)
-	if g.in_fight(): return _fight(g)
+	if g.in_fight() or g.hero.in_reach() and not (options.ending == "beaten" and g.hero.in_reach() == g.guardian): return _fight(g)
 	var i: Dictionary = g._idle()
 	if leg >= legs.size(): return i
 	var l: Array = legs[leg]
@@ -281,8 +281,7 @@ func _fight(g) -> Dictionary:
 		return i
 	var weak = hero.in_reach()
 	if weak and not (weak == g.guardian and options.ending == "beaten"):
-		i.use = hero.state == "move"
-		i.use_held = true
+		i.use = hero.state == "move" and _tap(g)
 		return i
 	var target = null
 	var best := 99.0
