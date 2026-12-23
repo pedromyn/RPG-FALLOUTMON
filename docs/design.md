@@ -4,7 +4,7 @@ A real-time action RPG about catching creatures, set in a world grown over old r
 
 The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-Last updated 22 December 2026, together with the seaside town, the bigger village, the road between them and the way up to the mountains on `action-prototype`.
+Last updated 23 December 2026, together with the mountain railway town, the new soldiers and the new shading on `action-prototype`.
 
 Every feature below is in one of four states. Do not treat one as another:
 
@@ -165,7 +165,7 @@ The owner chose on 22 December 2026 that you first meet the masked raiders when 
 
 **The world** is sunlit ruins overgrown with grass and moss, with rusted scrap and old road signs. It should feel warm rather than bleak.
 
-**Shading** is flat anime colour with coloured shadows and ink outlines, from the shaders in `godot/showcase/`.
+**Shading** is flat anime colour with deep coloured shadows, drifting cloud shadows and ink outlines (approved by the owner, 23 December 2026), from the shaders in `godot/showcase/`. The scenery gets its lines from one ink layer over the picture, people and monsters have a line of their own.
 
 **Originality.** All names, creatures and art are original. Works named here are references for mood only. Never copy characters, names or assets from them, or from Pokémon or Fallout. Outside assets need a licence that allows use in a released game, recorded in `godot/showcase/README.md`.
 

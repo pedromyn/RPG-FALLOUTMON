@@ -98,8 +98,9 @@ func _draw() -> void:
 			say(o + Vector2(-42, 0), m.name, 20, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var goal: Array = game.quest.goal()
-		say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-		if goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
+		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
+		if not big: say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		var small: Array = game.side.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)

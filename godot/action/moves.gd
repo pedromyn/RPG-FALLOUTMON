@@ -7,7 +7,7 @@ const ALL := {
 	"guard": {"name": "Spring guard", "from": "Basinback", "note": "Water blocks the next hit and heals you a little", "wait": 14.0, "cost": 15.0, "tint": Color("5fd0ea")},
 	"drop": {"name": "Stone drop", "from": "Basinback", "note": "Leap at them and slam the ground", "wait": 10.0, "cost": 25.0, "tint": Color("d8c6a0")},
 	"flash": {"name": "Lighthouse flash", "from": "Pharnacle", "note": "Light stuns everything around you", "wait": 18.0, "cost": 20.0, "tint": Color("ffe58a")},
-	"kindle": {"name": "Kindled blade", "from": "Mapinguard", "note": "Your weapon burns for a while: more damage, and what it hits goes on burning", "wait": 26.0, "cost": 20.0, "tint": Color("ff9a3a")},
+	"kindle": {"name": "Kindled blade", "from": "Mapinguard", "note": "Your weapon burns and sets fire to what it hits", "wait": 26.0, "cost": 20.0, "tint": Color("ff9a3a")},
 	"coal": {"name": "Coal throw", "from": "Mapinguard", "note": "Hurls a burning coal that explodes", "wait": 11.0, "cost": 25.0, "tint": Color("ff6a2a")},
 	"claw": {"name": "Great claw", "from": "Pharnacle", "note": "Drags an enemy to you", "wait": 8.0, "cost": 20.0, "tint": Color("ff8a5c")}}
 const LEAP := 0.62           # seconds in the air
