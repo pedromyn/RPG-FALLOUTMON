@@ -81,8 +81,12 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Guaxinistro | Bloom | A flying raccoon mobster with an eyepatch who deals in poisons; his overcoat is his wings, and its lining is full of vials | Approved |
 | Ratola | Volt | A rat conjurer under a magic hat far too tall for him, in which a rabbit and a helping hand live | Approved |
 | Raposiris | Tide | A fox on four legs in a plain short mantle; the pastel rainbow is in the lining and the tip of the tail | Approved for now (third version) |
-| Sapatuba | Bloom | City of flowers: a toad bandsman whose tuba is a giant flower. His throat is the bellows, and the notes are seeds | Waiting for the owner |
-| Louvanoiva (Aberration) | Bloom | City of flowers: a mantis in a wedding dress of petals. The thorns of her arms hold the rings of everyone who said yes, and it is the dress that eats | Waiting for the owner |
-| Coruronda | Volt | Torn city: an owl on night watch who stood right in the middle; one half of him is medieval, the other is of the future | Waiting for the owner |
-| Camaleobo | Ember | Village under the castle: a chameleon jester who juggles stolen crowns that still burn. Each eye looks where it likes | Waiting for the owner |
-| Morsorvete | Tide | Village in the violet ice: a walrus on whose back the ice goes on growing, so he sells it. The lollies have fish in them | Waiting for the owner |
+| Sapatuba | Bloom | City of flowers: a toad bandsman whose tuba is a giant flower. His throat is the bellows, and the notes are seeds | Approved |
+| Louvanoiva (Aberration) | Bloom | City of flowers: a mantis in a wedding dress of petals. The thorns of her arms hold the rings of everyone who said yes, and it is the dress that eats | Approved |
+| Coruronda | Volt | Torn city: an owl on night watch who stood right in the middle; one half of him is feathers and wool, the other is riveted iron with a small boiler | Liked; the neon half was replaced by metal, waiting for the owner |
+| Camaleobo | Ember | Village under the castle: a chameleon jester who juggles stolen crowns that still burn. Each eye looks where it likes | Approved |
+| Morsorvete | Tide | Village in the violet ice: a walrus on whose back the ice goes on growing, so he sells it. The lollies have fish in them | Approved |
+| Abelixir | Bloom | City of flowers: a bee who makes perfume. Her abdomen is the bottle, her wings are petals, and the bulb in her hand sprays from her hat | Waiting for the owner |
+| Guardarcego | Volt | Torn city: a bat who sells umbrellas. His wings are two half umbrellas, night on the outside and still that evening on the inside; his hat is a lightning rod | Waiting for the owner |
+| Abutrono (Aberration) | Ember | Village under the castle: a vulture king who would not get up, until his throne grew legs. Embers burn behind his bare ribs, and his neck is much too long | Waiting for the owner |
+| Naufraguim | Tide | Village in the violet ice: a penguin captain who wears his own shipwreck. The ice went through the hull and became his beard | Waiting for the owner |
