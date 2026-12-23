@@ -8,7 +8,7 @@ On the way: a grove to the west and a scrapyard to the east with a chest each, a
 Rook lets you in whether you win or lose; winning gives you his axe. If you fall you wake up where you last rested with everything you had.
 The game saves by itself. At the title, Enter goes on with your game and N starts a new one.
 
-Catching: bring a monster below 40% health, then hold F close to it until the ring fills. One monster fights beside you at a time.
+Catching: beat a monster, then press F once before it gets away. The number says how likely your line holds. One monster fights beside you at a time.
 
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -20,7 +20,7 @@ Catching: bring a monster below 40% health, then hold F close to it until the ri
 | Sneak (toggle) | C or Ctrl | press left stick |
 | Your monster's special move | E | LB |
 | The move a guardian taught you; pick the other | R, T | D-pad left, - |
-| Catch (hold), open, talk, go on, rest | F | A |
+| Catch, open, talk, go on, rest | F | A |
 | Switch monster | 1 to 5, X for the next | D-pad right |
 | Bag: monsters, weapon, outfit | I | Back |
 | Drink a flask | Q | D-pad up |

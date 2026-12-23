@@ -149,4 +149,8 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	how.stagger = how.stagger * 0.5 if how.stagger < 1.0 else how.stagger * 0.7     # it takes a lot to stop it
 	if not fighting(): notice = 1.0       # too big for a sneak attack
 	super(damage, push * 0.1, how)
-	if state == "faint": game.quest.end("beaten")
+
+func chance() -> float: return 1.0
+func _give_up() -> void:
+	super()
+	game.quest.end("beaten")

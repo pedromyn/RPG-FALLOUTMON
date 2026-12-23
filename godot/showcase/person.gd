@@ -30,6 +30,7 @@ const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cle
 
 @export var who := "hero"
 var weapon := "blade"
+var arms := ""             # a trainer holds this one of the hero's weapons in a fight
 var outfit := "coat"
 var parts: Array = []      # [mesh, surface, part name, material]
 var nothing: ShaderMaterial
@@ -116,7 +117,10 @@ func _ready() -> void:
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := WildRaiders.materials(who) if wild else Trainers.materials(who) if trainer else _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "stationmaster_tools" if who == "stationmaster" else "raider_tools"] + (["stationmaster_glasses"] if who == "stationmaster" else []) if raider else [who + "_gear", "weapons" if weapon == "maul" else "raider_tools"] if wild else [who + "_gear"] if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	if arms:
+		weapon = arms
+		looks.merge(_materials())
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "stationmaster_tools" if who == "stationmaster" else "raider_tools"] + (["stationmaster_glasses"] if who == "stationmaster" else []) if raider else [who + "_gear", "weapons" if weapon == "maul" else "raider_tools"] if wild else [who + "_gear"] + (["weapons_more" if arms in ["harpoon", "cleaver", "bell"] else "weapons"] if arms else []) if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():

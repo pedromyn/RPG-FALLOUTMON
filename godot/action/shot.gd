@@ -36,7 +36,7 @@ func tick(dt: float) -> bool:
 		position.y += low - game.world.height(Vector2(was.x, was.z))
 	var hit := life <= 0.0 or position.y < low + 0.05
 	if from_wild:
-		for who in game.raid.targets(by) if by and by.band else [game.hero]:
+		for who in game.targets(by):
 			if hit or not _touches(who.position, 0.45): continue
 			if who != game.hero: who.knock(damage, velocity.normalized() * 2.5)
 			elif not who.hurt(damage, velocity.normalized() * 2.5): return true

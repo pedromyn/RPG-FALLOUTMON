@@ -177,6 +177,23 @@ func beam(a: Vector3, b: Vector3, tint: Color, wide := 1.0) -> void:
 		m.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 		_keep(m, 0.34, func(n, t): n.scale = Vector3(1.0 - t * 0.98, 1, 1.0 - t * 0.98))
 
+## A blow lands: a short star of light that faces you.
+func star(p: Vector3, tint: Color, size: float) -> void:
+	var m := MeshInstance3D.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://action/star.gdshader")
+	mat.set_shader_parameter("tint", tint)
+	mat.render_priority = 4
+	m.mesh = QuadMesh.new()
+	m.mesh.size = Vector2.ONE * 2.0
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.position = p
+	mat.set_shader_parameter("turn", randf() * TAU)
+	_keep(m, 0.18, func(n, t):
+		n.scale = Vector3.ONE * size * (0.55 + 0.75 * sqrt(t))
+		mat.set_shader_parameter("fade", 1.0 - t * t))
+
 func ring(p: Vector3, tint: Color, size := 1.6) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = TorusMesh.new()

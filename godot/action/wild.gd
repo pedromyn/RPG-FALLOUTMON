@@ -5,7 +5,7 @@ const Monster := preload("res://showcase/monster.gd")
 const Shot := preload("res://action/shot.gd")
 const Dex := preload("res://action/dex.gd")
 const Soldier := preload("res://action/soldier.gd")
-## weak: below this part of its health it can be caught. grip: how fast the line works. run: its speed when you are far away; you sprint at 6.6.
+## grip: how easily it is caught, 1 is usual. run: its speed when you are far away; you sprint at 6.6.
 const KINDS := {
 	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "run": 5.8, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
 	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "run": 5.4, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
@@ -13,35 +13,45 @@ const KINDS := {
 	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "run": 6.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6},
 	"parcoil": {"name": "Parcoil", "type": "Bloom", "hp": 120.0, "speed": 1.7, "run": 4.8, "radius": 0.42, "near": 2.0, "far": 7.0, "rest": 2.4, "turn": 0.3},
 	"candelhart": {"name": "Candelhart", "type": "Volt", "hp": 190.0, "speed": 3.2, "run": 7.0, "radius": 0.48, "near": 3.2, "far": 6.5, "rest": 1.5},
-	"delfang": {"name": "Delfang", "type": "Ember", "hp": 170.0, "speed": 3.4, "run": 7.0, "radius": 0.42, "near": 2.4, "far": 5.4, "rest": 1.3, "weak": 0.30, "grip": 0.6, "deep": 0.3},
+	"delfang": {"name": "Delfang", "type": "Ember", "hp": 170.0, "speed": 3.4, "run": 7.0, "radius": 0.42, "near": 2.4, "far": 5.4, "rest": 1.3, "grip": 0.6, "deep": 0.3},
 	"cobblekit": {"name": "Cobblekit", "type": "Stone", "hp": 120.0, "speed": 3.3, "run": 6.8, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.3},
-	"lamperon": {"name": "Lamperon", "type": "Volt", "hp": 230.0, "speed": 3.0, "run": 6.4, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "weak": 0.28, "grip": 0.55},
+	"lamperon": {"name": "Lamperon", "type": "Volt", "hp": 230.0, "speed": 3.0, "run": 6.4, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "grip": 0.55},
 	"beakerbill": {"name": "Beakerbill", "type": "Tide", "hp": 140.0, "speed": 2.6, "run": 6.0, "radius": 0.40, "near": 2.6, "far": 7.0, "rest": 2.3},
 	"bellopus": {"name": "Bellopus", "type": "Tide", "hp": 185.0, "speed": 2.4, "run": 6.0, "radius": 0.55, "near": 1.6, "far": 2.5, "rest": 1.3},
 	"barbotter": {"name": "Barbotter", "type": "Ember", "hp": 130.0, "speed": 3.2, "run": 6.6, "radius": 0.40, "near": 3.0, "far": 6.0, "rest": 1.6},
 	"boilpup": {"name": "Boilpup", "type": "Scrap", "hp": 155.0, "speed": 3.0, "run": 6.8, "radius": 0.42, "near": 3.4, "far": 7.4, "rest": 1.6},
-	"flukejaw": {"name": "Flukejaw", "type": "Tide", "hp": 280.0, "speed": 3.6, "run": 6.8, "radius": 0.80, "near": 3.6, "far": 7.0, "rest": 1.4, "weak": 0.28, "grip": 0.55},
-	"umisento": {"name": "Umisento", "type": "Tide", "hp": 300.0, "speed": 2.0, "run": 5.4, "radius": 0.80, "near": 1.8, "far": 7.0, "rest": 1.5, "weak": 0.30, "grip": 0.55},
-	"shenmira": {"name": "Shenmira", "type": "Tide", "hp": 190.0, "speed": 2.6, "run": 6.0, "radius": 0.50, "near": 4.0, "far": 7.5, "rest": 1.6, "weak": 0.30, "grip": 0.55, "deep": 0.5},
+	"flukejaw": {"name": "Flukejaw", "type": "Tide", "hp": 280.0, "speed": 3.6, "run": 6.8, "radius": 0.80, "near": 3.6, "far": 7.0, "rest": 1.4, "grip": 0.55},
+	"umisento": {"name": "Umisento", "type": "Tide", "hp": 300.0, "speed": 2.0, "run": 5.4, "radius": 0.80, "near": 1.8, "far": 7.0, "rest": 1.5, "grip": 0.55},
+	"shenmira": {"name": "Shenmira", "type": "Tide", "hp": 190.0, "speed": 2.6, "run": 6.0, "radius": 0.50, "near": 4.0, "far": 7.5, "rest": 1.6, "grip": 0.55, "deep": 0.5},
 	"ramophone": {"name": "Ramophone", "type": "Volt", "hp": 200.0, "speed": 2.8, "run": 6.4, "radius": 0.48, "near": 2.0, "far": 6.5, "rest": 1.5},
-	"boitawake": {"name": "Boitawake", "type": "Ember", "hp": 220.0, "speed": 2.6, "run": 6.2, "radius": 0.55, "near": 2.2, "far": 5.2, "rest": 1.7, "weak": 0.30, "grip": 0.55},
+	"boitawake": {"name": "Boitawake", "type": "Ember", "hp": 220.0, "speed": 2.6, "run": 6.2, "radius": 0.55, "near": 2.2, "far": 5.2, "rest": 1.7, "grip": 0.55},
 	"stag": {"name": "The Stag", "type": "", "hp": 230.0, "speed": 2.6, "run": 6.0, "radius": 0.40, "near": 1.7, "far": 6.5, "rest": 1.6},
 	"peacock": {"name": "The Peacock", "type": "", "hp": 170.0, "speed": 3.6, "run": 6.8, "radius": 0.36, "near": 1.6, "far": 5.8, "rest": 1.2},
 	"moth": {"name": "The Moth", "type": "", "hp": 180.0, "speed": 3.0, "run": 6.4, "radius": 0.36, "near": 2.2, "far": 6.0, "rest": 1.5},
 	"sodger_ruined": {"name": "Ruined Sodger", "type": "Tide", "hp": 190.0, "speed": 2.7, "run": 5.8, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.2},
 	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "hp": 130.0, "speed": 3.5, "run": 6.9, "radius": 0.36, "near": 2.0, "far": 4.2, "rest": 1.2},
-	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "hp": 220.0, "speed": 3.0, "run": 6.4, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "weak": 0.28, "grip": 0.55},
+	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "hp": 220.0, "speed": 3.0, "run": 6.4, "radius": 0.45, "near": 3.6, "far": 7.6, "rest": 1.5, "grip": 0.55},
 	"conductor": {"name": "Conductor", "type": "", "hp": 190.0, "speed": 2.8, "run": 6.2, "radius": 0.36, "near": 1.8, "far": 6.5, "rest": 1.4},
 	"postman": {"name": "Postman", "type": "", "hp": 170.0, "speed": 3.0, "run": 6.4, "radius": 0.36, "near": 1.8, "far": 6.5, "rest": 1.4},
 	"guard": {"name": "Crossing guard", "type": "", "hp": 230.0, "speed": 2.5, "run": 6.0, "radius": 0.40, "near": 1.6, "far": 6.0, "rest": 1.5},
+	"nilo": {"name": "Nilo", "type": "", "hp": 120.0, "speed": 3.6, "run": 6.6, "radius": 0.34, "near": 1.6, "far": 5.8, "rest": 1.3},
+	"lian": {"name": "Lian", "type": "", "hp": 130.0, "speed": 3.8, "run": 7.0, "radius": 0.34, "near": 1.6, "far": 5.8, "rest": 1.3},
+	"teru": {"name": "Teru", "type": "", "hp": 120.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 2.2, "far": 6.0, "rest": 1.5},
+	"goro": {"name": "Goro", "type": "", "hp": 165.0, "speed": 2.6, "run": 6.0, "radius": 0.38, "near": 1.7, "far": 6.5, "rest": 1.6},
+	"yara": {"name": "Yara", "type": "", "hp": 135.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 1.8, "far": 6.5, "rest": 1.5},
 	"stationmaster": {"name": "The Stationmaster", "type": "", "hp": 2200.0, "speed": 3.0, "run": 6.4, "radius": 0.42, "near": 1.8, "far": 6.0, "rest": 1.3},
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"mapinguard": {"name": "Mapinguard", "type": "Ember", "hp": 1900.0, "speed": 2.4, "run": 5.2, "radius": 1.25, "near": 2.6, "far": 6.4, "rest": 1.5},
-	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "weak": 0.30, "grip": 0.45}}
+	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "grip": 0.45}}
 const FLYERS := ["filamoth"]
+## Trainers fight with the moves of others.
+const STYLE := {"nilo": "peacock", "lian": "peacock", "teru": "moth", "goro": "stag"}
+const DOWN := 8.0              # a beaten monster lies there this long, for you to throw your line once
+const PULL := 1.3              # and pulls at it this long before you know
+const BRAWL := 11.0            # monsters of other kinds this close join a fight, against everyone
 const EYES := 9                # flames in one ring of Boitawake's
 const HP := 1.25               # every wild monster of level 1 has this much more than KINDS says
-const BITE := 1.1              # and hits this much harder than its attack says
+const BITE := 0.95             # and hits this much harder than its attack says
 
 var game
 var lv := 1                  # set by the place it lives in. 0: use the numbers in KINDS as they are
@@ -61,7 +71,7 @@ var body := Monster.new()
 var soldier := false         # a person in uniform: cannot be caught
 var hp := 1.0
 var radius := 0.4
-var state := "calm"          # calm, look, chase, wind, act, tired, stunned, home, faint
+var state := "calm"          # calm, look, chase, wind, act, tired, stunned, home, down, faint
 var timer := 0.0
 var home: Vector3
 var facing := 0.0
@@ -79,18 +89,20 @@ var white := 0.0
 var lost := 0.0
 var count := 0
 var touched := false
-var bond := 0.0              # how far along you are with catching it
-var held := 0.0              # it is on the line right now
+var trial := 0.0             # it is on your line, and pulls at it this much longer
+var human := false           # a person of the ordinary sort, who fights up close and gives you no rest
+var steady := 0.0            # blows do not stop them for this long
+var afar := false            # the next attack comes from a distance
 var out := false             # not in play: caught, or waiting beside its trainer
 var tucked := 0.0            # Parcoil is in its shell for this long
 var trainer = null           # belongs to the rival
 var band := ""               # soldiers or raiders, for those in the raid on the camp
-var foe = null               # whom it fights there, if not you
+var foe = null               # whom it goes after, if not you: your monster, or another wild one
 var choice := 0.0            # until it looks for another
 
 func _ready() -> void:
 	kind = KINDS[species].duplicate()
-	base = species.get_slice("_", 0)
+	base = STYLE.get(species, species.get_slice("_", 0))
 	if lv > 0:
 		kind.hp = roundf(kind.hp * HP * (1.0 + 0.16 * (lv - 1)))
 		kind.lv = lv
@@ -100,6 +112,7 @@ func _ready() -> void:
 	home = position
 	if route.is_empty(): route = [position]
 	soldier = species in Soldier.RANKS
+	human = soldier and lv > 0
 	if soldier:
 		body.free()
 		body = Soldier.new()
@@ -116,6 +129,27 @@ func _ready() -> void:
 
 ## Whom it goes after: you, or its foe in the raid.
 func prey(): return foe if foe else game.hero
+
+## Does it fight this other one, once a fight is on? Bosses, trainers' monsters and the raid keep to themselves, and the army stands together.
+func rivals(o) -> bool:
+	if o == self or not o.get("lv") or lv <= 0 or trainer or o.trainer or band or o.band or ghost_of or o.ghost_of or base == o.base: return false
+	return not ((soldier or species.ends_with("_ruined")) and (o.soldier or o.species.ends_with("_ruined")))
+
+## Whom it goes after next: whoever is close, but it does not stay with the same one.
+func _pick() -> void:
+	choice = randf_range(1.4, 2.8)
+	foe = null
+	if lv <= 0 or ghost_of or band: return
+	var best: float = position.distance_to(game.hero.position) + randf() * 2.5 if game.hero.state != "down" else 99.0
+	if best > 20.0 and game.hero.state != "down": return
+	var others: Array = game.wilds.filter(func(w): return w.alive() and w.fighting() and rivals(w))
+	if game.partner.alive(): others.append(game.partner)
+	for o in others:
+		if absf(o.position.y - position.y) > 2.8: continue
+		var s: float = position.distance_to(o.position) + 1.2 + randf() * 2.5
+		if s < best and s < 11.0:
+			best = s
+			foe = o
 func minds_you() -> bool: return band == "" or game.raid.minds(band)
 func _bite(who, damage: float, push: Vector3) -> bool:
 	if who == game.hero: return who.hurt(damage, push)
@@ -125,12 +159,45 @@ func _bite(who, damage: float, push: Vector3) -> bool:
 func _sound(n: String, volume := 0.0, pitch := 1.0) -> void: game.sound(n, volume - (0.0 if band == "" else 0.9 * position.distance_to(game.hero.position)), pitch)
 func _shake(a: float) -> void: if band == "" or position.distance_to(game.hero.position) < 7.0: game.shake(a)
 
-func alive() -> bool: return not out and state != "faint"
+func alive() -> bool: return not out and not state in ["faint", "down"]
 func napping() -> bool: return body.asleep
 func height() -> float: return {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75, "reeleon": 1.75, "parcoil": 1.5, "candelhart": 2.8, "delfang": 1.9, "beakerbill": 1.6, "bellopus": 1.8, "barbotter": 1.75, "boilpup": 1.6, "flukejaw": 2.6, "umisento": 2.2, "shenmira": 2.35, "boitawake": 2.2, "ramophone": 2.2}.get(base, 1.95 if soldier else 2.05)
-func weak() -> float: return kind.get("weak", 0.4)
-## Weak enough, wild, and not a kind you already have.
-func catchable() -> bool: return alive() and not soldier and trainer == null and ghost_of == null and fighting() and hp <= kind.hp * weak() and not game.partner.has(species)
+## Beaten, and lying there for you to catch.
+func catchable() -> bool: return not out and state == "down" and trial <= 0.0
+func may_be_caught() -> bool: return (lv > 0 or self == game.guardian) and not soldier and trainer == null and ghost_of == null and not game.partner.has(species)
+## How likely your line holds, 0 to 1.
+func chance() -> float:
+	var c: float = 0.40 if kind.get("grip", 1.0) < 1.0 else 0.70
+	c -= 0.03 * maxi(lv - 1, 0)
+	if "knot" in game.hero.finds: c += 0.12
+	if game.pack.on("sugar"): c += 0.20
+	return minf(clampf(c, 0.15, 0.95) * game.aura.luck(), 0.95)
+
+## Your one throw.
+func try_catch() -> void:
+	trial = PULL
+	timer = 0.0
+
+func _on_the_line(dt: float) -> void:
+	var was := trial
+	trial = maxf(trial - dt, 0.0)
+	game.fx.rope(game.hero.body.hand_place(), position + Vector3(0, middle() * 0.6, 0), Color("ffe27a"))
+	for k in 3: if was > PULL - 0.4 * (k + 1) and trial <= PULL - 0.4 * (k + 1):
+		body.hop = 0.25
+		game.fx.ring(position + Vector3(0, 0.3, 0), Color("ffe27a"), 0.9 + 0.2 * k)
+		game.sound("hover", -5.0, 0.8 + 0.15 * k)
+	if trial > 0.0: return
+	if randf() < chance(): return game.catch_it(self)
+	game.fx.number(position + Vector3(0, 1.6, 0), "It broke free!", Color("ffb08a"), 1.2)
+	game.sound("cancel", -3.0, 0.8)
+	_give_up()
+
+## Nobody caught it: it is off.
+func _give_up() -> void:
+	_faint()
+	game.fell(self)
+	game.partner.gain(worth())
+
 func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
 func middle() -> float: return 0.95 if base in FLYERS + ["lamperon", "candelhart", "flukejaw", "umisento", "shenmira", "boitawake", "ramophone"] or soldier else 0.65
 func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
@@ -181,7 +248,12 @@ func wake() -> void:
 			if w != self and w != game.rival and w.lv > 0 and w.lv <= lv + 1 and not w.out and w.state in ["calm", "look"] and w.position.distance_to(position) < 6.5:
 				w.called = true
 				w.notice = 1.0
+		for w in game.wilds:                      # and others see their chance: everyone against everyone
+			if rivals(w) and not w.out and w.state in ["calm", "look"] and not w.napping() and w.lv <= lv + 1 and w.position.distance_to(position) < BRAWL:
+				w.called = true
+				w.notice = 1.0
 	called = false
+	choice = randf_range(0.2, 0.8)
 
 ## Back at home, rested, as if nothing had happened.
 func reset() -> void:
@@ -193,7 +265,8 @@ func reset() -> void:
 	velocity = Vector3.ZERO
 	hp = kind.hp
 	notice = 0.0
-	bond = 0.0
+	trial = 0.0
+	steady = 0.0
 	visible = true
 	body.scale = Vector3.ONE
 	body.rotation = Vector3.ZERO
@@ -231,8 +304,11 @@ func tick(dt: float) -> void:
 		return
 	if position.distance_squared_to(game.hero.position) > 900.0 and state in ["calm", "look"]: return   # too far away to matter
 	timer += dt
-	held = maxf(held - dt, 0.0)
-	if held <= 0.0: bond = maxf(bond - 0.15 * dt, 0.0)
+	steady = maxf(steady - dt, 0.0)
+	if foe and not foe.alive(): foe = null
+	if state == "chase" and band == "":
+		choice -= dt
+		if choice <= 0.0: _pick()
 	var hero = prey()
 	var to: Vector3 = hero.position - position
 	to.y = 0
@@ -289,25 +365,32 @@ func tick(dt: float) -> void:
 				cooldown -= dt
 				if not sees:
 					_go(last_seen, kind.run * 0.85, dt)
+				elif human and cooldown < 0.45 and not afar and far > 2.3: _go(hero.position, kind.run, dt)      # straight at you
 				elif far > kind.far: _go(hero.position, kind.run if far > kind.far + 1.5 else kind.speed * 1.15, dt)
 				elif far < kind.near: _go(position - to, kind.speed * 0.8, dt, false)
 				else:
 					if timer > 1.8:
 						timer = 0.0
 						side = -side
-					velocity = velocity.lerp(to.normalized().cross(Vector3.UP) * side * kind.speed * 0.5, 1.0 - exp(-5.0 * dt))
+					velocity = velocity.lerp(to.normalized().cross(Vector3.UP) * side * kind.speed * (0.75 if human else 0.6), 1.0 - exp(-5.0 * dt))
 				if sees: _face(hero.position, 7.0, dt)
-				if sees and cooldown <= 0.0 and far < 9.0 and game.may_attack(self): _wind_up(far)
+				if sees and cooldown <= 0.0 and far < (9.0 if afar or not human or cooldown < -1.4 else 3.0) and game.may_attack(self): _wind_up(far)
 		"wind": _winding(dt)
 		"act": stop = _acting(dt)
 		"tired":
-			if timer > 0.75: _enter("chase")
+			if timer > (0.25 if human else 0.65): _enter("chase")
 		"stunned":
 			body.dizzy = true
 			if timer > cooldown:
 				body.dizzy = false
-				cooldown = 0.5
+				cooldown = 0.1 if human else 0.45
+				steady = 2.6 if human else 0.0
 				_enter("chase")
+		"down":
+			body.dizzy = true
+			body.rotation.z = lerpf(body.rotation.z, 0.55 if trial <= 0.0 else 0.35 * sin(timer * 16.0), 1.0 - exp(-8.0 * dt))
+			if trial > 0.0: _on_the_line(dt)
+			elif timer > DOWN: _give_up()
 		"faint":
 			body.dizzy = timer < 1.0
 			if not soldier: body.rotation.z = lerpf(body.rotation.z, 1.35, 1.0 - exp(-6.0 * dt))
@@ -316,7 +399,7 @@ func tick(dt: float) -> void:
 				visible = false
 				game.fx.puff(position + Vector3(0, 0.2, 0), Color("fff3dc"), 0.34, 9)
 	if stop: velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-7.0 * dt))
-	var p := position + velocity * dt * (0.35 if held > 0.0 and state == "chase" else 1.0)
+	var p := position + velocity * dt
 	for w in game.wilds:
 		if w == self or not w.alive(): continue
 		var d: Vector3 = p - w.position
@@ -359,6 +442,10 @@ func _wind_up(far: float) -> void:
 			move = "stamp" if far < 4.6 else "letters"
 			if move == "stamp": for k in 3: marks.append(game.fx.warn(position + (aim - position).normalized() * (1.4 + 1.6 * k), 1.2, 0.8 + 0.42 * k))
 			else: for k in 3: marks.append(game.fx.warn(_letter(k), 1.2, 1.35 + 0.22 * k))
+		"yara":
+			move = "swipe" if far < 3.0 else "song"
+			if move == "swipe": marks = [game.fx.warn(position + (aim - position).normalized() * 1.0, 2.2, 0.85)]
+			else: for k in 2: marks.append(game.fx.warn(position, 0.85, 0.9 + 0.55 * k, _horn(k) * 9.0, Color("f2b81a")))
 		"guard":
 			move = "swipe" if far < 3.0 else "halt"
 			if move == "swipe": marks = [game.fx.warn(position + (aim - position).normalized() * 1.0, 2.2, 0.85)]
@@ -457,8 +544,9 @@ func _winding(dt: float) -> void:
 		body.strike = 1.0
 
 func _done(tired: bool) -> void:
-	cooldown = kind.rest * 0.8 + randf_range(0.0, 0.6)
-	again = angry and not again
+	cooldown = kind.rest * (0.30 if human else 0.65) + randf_range(0.0, 0.5)
+	again = (angry or human and randf() < 0.55) and not again
+	afar = randf() < 0.3
 	if again:                                     # no pause for you this time
 		cooldown = 0.15
 		tired = false
@@ -788,7 +876,7 @@ func _acting(dt: float) -> bool:
 				_sound("attack_volt", -8.0, 1.4)
 				var d: Vector3 = hero.position - at
 				d.y = 0
-				if d.length() < 1.6 and _bite(hero, 10.0 * might, forward() * 3.0):
+				if d.length() < 1.6 and _bite(hero, 10.0 * might, forward() * 3.0) and hero == game.hero:
 					hero.stamina = maxf(hero.stamina - 45.0, 0.0)
 					game.fx.number(hero.position + Vector3(0, 2.1, 0), "Dazzled!", Color("fff0a8"), 0.9)
 			if timer > 0.35: _done(true)
@@ -886,7 +974,7 @@ func far_to(h) -> float:
 	return Vector2(h.position.x - position.x, h.position.z - position.z).length()
 
 func _hit_circle(p: Vector3, size: float, damage: float) -> void:
-	for who in game.raid.targets(self) if band else [game.hero]:
+	for who in game.targets(self):
 		var d: Vector3 = who.position - p
 		if absf(d.y) > 2.8: continue                   # on another floor
 		d.y = 0
@@ -924,12 +1012,21 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		sound = "hit_resist"
 	if how.get("crit", false): tint = Color("ffe27a")
 	hp -= damage
-	if how.get("own_idea", false) and trainer == null: hp = maxf(hp, 1.0)
 	white = 1.0
 	velocity += push * (0.3 if base in ["sodger", "umisento", "flukejaw", "guard"] else 1.0)
 	game.fx.number(position + Vector3(0, 1.5, 0), note + str(roundi(damage)), tint, 1.15 if note else 1.0)
 	game.fx.burst(position + Vector3(0, middle(), 0), Dex.TINT[how.type] if how.type != "" else Color("fff0c0"))
 	_sound(sound, -5.0, randf_range(0.92, 1.1))
+	if hp <= 0.0 and may_be_caught():
+		hp = 0.0
+		_clear_marks()
+		_enter("down")
+		notice = 0.0
+		game.aura.gain(500)
+		game.freeze(0.14)
+		_sound("faint", -6.0, 1.2)
+		if game.locked == self: game.locked = null
+		return
 	if hp <= 0.0:
 		_faint()
 		if trainer == null: game.fell(self)
@@ -943,7 +1040,10 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if lv > 0 and not angry and hp < kind.hp * 0.5:
 		angry = true
 		game.fx.number(position + Vector3(0, 2.1, 0), "Angry!", Color("ff6a4a"))
-	if how.stagger >= 0.5 and state != "stunned":
+	if band == "" and how.type == "" and randf() < 0.5:      # it turns on you
+		foe = null
+		choice = 2.0
+	if how.stagger >= 0.5 and state != "stunned" and (steady <= 0.0 or how.stagger >= 1.0):
 		_clear_marks()
 		cooldown = how.stagger
 		_enter("stunned")
@@ -953,15 +1053,16 @@ func _faint() -> void:
 	_enter("faint")
 	notice = 0.0
 
-## A blow from the other side of the raid.
+## A blow from somebody else than you. It hurts less, and never ends the fight: that is up to you.
 func knock(damage: float, push: Vector3) -> void:
 	if not alive(): return
-	hp -= game.raid.dent(self, damage)
+	hp -= game.raid.dent(self, damage) if band else clampf(damage * 0.4, 0.0, maxf(hp - kind.hp * 0.3, 0.0))
 	white = 1.0
 	velocity += push * 0.6
 	game.fx.burst(position + Vector3(0, middle(), 0), Color("fff0c0"), 5)
 	_sound("hit_normal", -9.0, randf_range(0.85, 1.0))
 	if hp <= 0.0: _faint()
+	elif not fighting(): wake()
 
 ## What your monster learns from it.
 func worth() -> float: return KINDS[species].hp / 4.0 * (1.0 + 0.15 * maxi(lv - 1, 0))

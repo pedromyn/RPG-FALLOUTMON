@@ -10,7 +10,7 @@ const Railway := preload("res://action/railway.gd")
 const Capital := preload("res://action/capital.gd")
 ## who: whom to talk to; "" is the letter at the place itself. at: where you leave the monster. stay: where it lives then, and how it is turned. up: how high.
 const QUESTS := {
-	"light": {"who": "olla", "give": "filamoth", "at": Vector3(-5.2, 0, -74.6), "stay": Vector3(-6.7, 0, -73.0), "turn": 1.3, "up": 0.0, "short": "A light for the inn: bring Olla a Filamoth", "place": "by the inn's door"},
+	"light": {"who": "olla", "give": "filamoth", "at": Vector3(-5.2, 0, -74.6), "stay": Vector3(-6.7, 0, -73.0), "turn": 1.3, "up": 0.0, "short": "A light for the inn: stand by Olla with a Filamoth out", "place": "by the inn's door"},
 	"sleep": {"who": "tamsin", "hunt": ["reeleon"], "many": 3, "short": "Quiet nights: Reeleons chased off"},
 	"grill": {"who": "", "give": "barbotter", "at": Vector3(-31.4, 0, -372.4), "stay": Vector3(-29.0, 0, -372.2), "turn": 0.0, "up": 0.45, "short": "The cold grill: bring a Barbotter to the market", "place": "at the market stall"},
 	"warm": {"who": "", "give": "boilpup", "at": Railway.AT + Vector3(9.4, 7, -7.4), "stay": Railway.AT + Vector3(11.4, 7, -6.6), "turn": 0.0, "up": 0.0, "short": "Warm feet: bring a Boilpup to the green carriage", "place": "with the family in the carriage"},
@@ -76,7 +76,7 @@ func talk(who: String) -> void:
 	step[q] = "open"
 	match q:
 		"light": game.talk("Olla", ["Before you lie down: do you see how dark that corner by my door is? Guests walk straight past me at night.", "A Filamoth would be perfect. They glow, they love company, and I'd feed it honey every day. They fly in the scrapyard and in the grove.",
-			"If you ever have one to spare, bring it to the dark corner. It would live here from then on, so be sure about it."])
+			"If you ever have one to spare, call it out and come to me. It would live here from then on, so be sure about it."])
 		"sleep": game.talk("Tamsin", ["You go out there a lot, don't you? Then maybe you can help my little ones.", "Reeleons come over the wall at night and flash their torches at the dens. Nobody on the green has slept for days. They live in the scrapyard and by the old road.", "Chase off three of them, and I'll give you something from my own bag."])
 		"rest": game.talk("Rook", ["There's one more thing, and I can't do it myself. The creatures at the posts and by the wreck.", "I stood guard when the army made the first ones. They can't rest. They fight until somebody stops them.", "Stop four of them for me, or take them with you, if you can stand it. Then I'll have something for you."])
 	game.save()
@@ -87,7 +87,9 @@ func offer() -> String:
 	for q in QUESTS: if QUESTS[q].who == "" and QUESTS[q].has("hunt") and not done(q) and game.hero.position.distance_to(QUESTS[q].at) < 1.9: return "Read the letter"
 	for q in QUESTS:
 		var a: Dictionary = QUESTS[q]
-		if not a.has("give") or done(q) or game.hero.position.distance_to(a.at) > 1.7: continue
+		if not a.has("give") or done(q): continue
+		var asker: bool = a.who != "" and game.quest.near() == a.who and step.has(q) and game.partner.species == a.give      # or straight to whoever asked for it, when it stands beside you
+		if game.hero.position.distance_to(a.at) > (2.2 if a.who else 1.7) and not asker: continue
 		if not step.has(q): return "Read the letter" if a.who == "" else ""
 		var name_of: String = Dex.MONSTERS[a.give].name
 		if not game.partner.has(a.give): return "Read the letter" if a.who == "" else ""

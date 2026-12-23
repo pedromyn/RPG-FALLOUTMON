@@ -21,7 +21,9 @@ func _init() -> void:
 					g.guardian.calm_down()
 					g.quest.end("calmed")
 				"caught": g.catch_it(g.guardian)
-				"beaten": g.guardian.hurt(9999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
+				"beaten":
+					g.guardian.hurt(9999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
+					g.guardian._give_up()              # nobody throws a line
 			g.quest.talk("wenna")
 			g.hero.position.z = -135.0
 			g.quest.tick()

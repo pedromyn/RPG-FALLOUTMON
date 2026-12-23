@@ -72,6 +72,11 @@ func _init() -> void:
 
 	a.gain(9000)
 	_is("full: aura mode starts", a.on and a.visible and a.might() > 1.0 and a.luck() > 1.0)
+	var lucky: float = w.chance()
+	a.on = false
+	var plain: float = w.chance()
+	a.on = true
+	_is("it doubles the chance to catch, up to 95%", lucky == minf(plain * 2.0, 0.95) and lucky > plain, [plain, lucky])
 	g.hero.hp = 100.0
 	for i in 24: g.step(1 / 60.0)
 	await _picture("mode-start", options)

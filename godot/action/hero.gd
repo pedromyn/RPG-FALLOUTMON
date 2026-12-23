@@ -18,7 +18,7 @@ var stamina := 100.0
 var flasks := 3
 var most := 3             # flasks you can carry
 var charm := false        # a piece of the guardian's shell: stronger heavy swings
-var state := "move"       # move, swing, charge, roll, hurt, heal, tether, open, down
+var state := "move"       # move, swing, charge, roll, hurt, heal, throw, open, down
 var timer := 0.0          # time in the state; for swings, time in the sword move
 var facing := 0.0
 var velocity := Vector3.ZERO
@@ -45,7 +45,6 @@ var weapons := ["blade"]
 var outfits := ["coat"]
 var finds := []           # things that work by themselves, see Dex.FINDS
 var meal := ""            # what you are eating; "" is a flask
-var catching              # the monster on the line
 
 func _ready() -> void:
 	add_child(body)
@@ -69,14 +68,14 @@ func heal(amount: float) -> void:
 	game.fx.number(position + Vector3(0, 1.9, 0), "+%d" % roundi(amount), Color("9ff5a8"))
 	game.sound("heal", -6.0)
 
-## The weakened monster you would throw your line at, if any.
+## The beaten monster you would throw your line at, if any.
 func in_reach():
 	var best = null
 	var score := 6.0
 	for w in game.wilds:
 		if not w.catchable(): continue
 		var d: float = w.position.distance_to(position)
-		if d < 5.5 and d - (2.0 if w == game.locked else 0.0) < score:
+		if d < score:
 			score = d
 			best = w
 	return best
@@ -119,6 +118,7 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 	struck.clear()
 	crouched = false
 	_aim(want)
+	game.nudge(forward() * (0.05 if s != HEAVY else 0.09))
 	body.restart("Sword_Attack", 0.07, s.speed * Dex.WEAPONS[weapon].speed, s.from)
 	game.sound("attack_neutral" if s != HEAVY else "attack_scrap", -9.0, randf_range(0.9, 1.15) * Dex.WEAPONS[weapon].speed)
 
@@ -186,13 +186,15 @@ func tick(dt: float) -> void:
 				combo = 0
 				_start_swing(SWINGS[0], want)
 			elif i.use:
-				if not game.use():
-					catching = in_reach()
-					if catching:
-						_enter("tether")
-						crouched = false
-						body.restart("Spell_Simple_Shoot", 0.1, 1.2)
-						game.sound("turn", -6.0, 0.8)
+				var prize = in_reach()
+				if prize == null: game.use()
+				else:
+					prize.try_catch()
+					_enter("throw")
+					facing = atan2(prize.position.x - position.x, prize.position.z - position.z)
+					crouched = false
+					body.restart("Spell_Simple_Shoot", 0.1, 1.2)
+					game.sound("turn", -6.0, 0.8)
 			elif i.eat and game.pack.best_food() != "":
 				meal = game.pack.best_food()
 				_enter("heal")
@@ -251,22 +253,10 @@ func tick(dt: float) -> void:
 					flasks -= 1
 					heal(60.0 if "herbs" in finds else 45.0)
 				_enter("move")
-		"tether":
+		"throw":                                   # the line flies, and the monster pulls at it by itself
 			goal = want * 1.6
 			if i.dodge: _roll(want)
-			elif not i.use_held or not catching.catchable() or catching.position.distance_to(position) > 6.5: _enter("move")
-			else:
-				var d: Vector3 = catching.position - position
-				_turn(atan2(d.x, d.z), 12.0, dt)
-				if timer > 0.25:
-					body.play("Spell_Simple_Idle", 0.2)
-					var weak: float = 1.0 - catching.hp / (catching.kind.hp * catching.weak())
-					catching.held = 0.12
-					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0) * (1.35 if "knot" in finds else 1.0) * game.aura.luck() * (2.0 if game.pack.on("sugar") else 1.0)
-					game.fx.rope(body.hand_place(), catching.position + Vector3(0, catching.middle(), 0), Color("ffe27a"))
-					if catching.bond >= 1.0:
-						game.catch_it(catching)
-						_enter("move")
+			elif timer > 0.45: _enter("move")
 		"cast":
 			noise = 5.0
 			if game.moves.act(timer, timer - dt):
@@ -313,8 +303,9 @@ func _cut(s: Dictionary) -> void:
 			damage *= 1.5
 			how.crit = true
 		w.hurt(damage, d.normalized() * s.push, how)
-		game.freeze(0.11 if s == HEAVY or s == SWINGS[2] else 0.055)
-		game.shake(0.16 if s == HEAVY else 0.07)
+		var hard: bool = s == HEAVY or s == SWINGS[2]
+		game.freeze(0.13 if hard else 0.065)
+		game.impact(position.lerp(w.position, 0.75) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s == HEAVY else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color("fff2cc"))
 	if first and s == SWINGS[2] and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
 
 ## Returns false when the blow is dodged.
@@ -345,7 +336,8 @@ func hurt(damage: float, push: Vector3) -> bool:
 	game.fx.burst(position + Vector3(0, 1.1, 0), Color("ff6a4a"), 8)
 	game.sound("hit_normal", -3.0, 0.8)
 	game.freeze(0.07)
-	game.shake(0.22)
+	game.shake(0.42)
+	game.nudge(push.normalized() * 0.22)
 	game.red = 1.0
 	crouched = false
 	queued = false
