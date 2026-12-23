@@ -2,12 +2,14 @@ extends "res://showcase/city.gd"
 ## The soldiers' city, the last area, as a place in the game: what is solid, where you can walk, trams that wait for you, and its own evening.
 ## It stands far from everything else. What opens it and what happens here is not decided: for now `game.visit()` is the only way in.
 
+const Afar := preload("res://action/afar.gd")
 const Veil := preload("res://action/veil.gd")
 const AT := Vector3(600, 0, 0)
 const START := AT + Vector3(0, 0, 58)
 const SHADE := 45.0          # how far shadows reach
 ## Flat parts of the houses. The plain blocks behind them throw nearly the same shadow for far less work.
 const FLAT := ["twin", "bow", "plain", "shop", "entry", "corner", "cornerg", "cornercap", "mans", "stack", "cakes", "sets", "hats", "buckets", "timers", "dummylady", "dummyman", "dummywave", "dummysit", "cseat", "ctable", "planter", "bike", "pup"]
+const FINE := ["drape", "rod", "arm", "brass", "lamp", "belt", "hat", "shirt", "legs", "knob", "tub", "ball", "band", "bloom", "leaf", "pots", "room", "trim", "hand", "red", "dish", "wood"]
 const SPEED := 3.2           # of the trams
 const FLOOR := [Rect2(-15, 45, 30, 27), Rect2(-11.7, -34, 23.4, 82), Rect2(-37, -4.1, 74, 16.2), Rect2(-33.7, -80.6, 67.4, 50.4)]
 ## Half the width and depth, or the radius, and how tall.
@@ -19,6 +21,7 @@ var rects: Array = []
 var lanes: Array = []
 var evening: Environment
 var veil := Veil.new()
+var boxes := {}
 var gone: Array = []         # how far each tram has come
 var pace: Array = []
 var hull: Array = []         # the trams, as something solid
@@ -73,13 +76,44 @@ func lay(what: String, t: Transform3D, skin := "") -> void:
 	super(what, t, skin)
 	if what in ["trunk", "bush"]: _solid(t.origin, t.basis.get_euler().y, BLOCK[what][0] * t.basis.get_scale().x, BLOCK[what][1])
 
+## The plain blocks and the walls are boxes: one group of them for every colour and every 20 m, instead of one by one.
+func block(low: Vector3, high: Vector3, t: Transform3D, m: Material) -> void:
+	var at_ := t * Transform3D(Basis.from_scale(high - low), (low + high) / 2.0)
+	var c := [m, Vector2i(floori(at_.origin.x / 20.0), floori(at_.origin.z / 20.0))]
+	if not boxes.has(c): boxes[c] = []
+	boxes[c].append(at_)
+
+func words(text: String, t: Transform3D, size: float, m: Material) -> void:
+	super(text, t, size, m)
+	get_child(-1).visibility_range_end = 40.0
+
+func _boxes() -> void:
+	var one := BoxMesh.new()
+	for c in boxes:
+		var middle := Vector3((c[1].x + 0.5) * 20.0, 0, (c[1].y + 0.5) * 20.0)
+		var g := MultiMeshInstance3D.new()
+		g.multimesh = MultiMesh.new()
+		g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		g.multimesh.mesh = one
+		g.multimesh.instance_count = boxes[c].size()
+		for i in boxes[c].size(): g.multimesh.set_instance_transform(i, Transform3D(boxes[c][i].basis, boxes[c][i].origin - middle))
+		g.position = middle
+		g.material_override = c[0]
+		add_child(g)
+
 func _flush() -> void:
 	super()
+	_boxes()
 	var flat := {}
-	for n in lots: if n.get_slice("_", 0) in FLAT: flat[parts[n]] = true
+	var fine := {}               # too small to be missed from far away
+	for n in lots:
+		if n.get_slice("_", 0) in FLAT: flat[parts[n]] = true
+		if n.get_slice("_", 1) in FINE or n in FINE: fine[parts[n]] = true
 	for g in find_children("*", "MultiMeshInstance3D", true, false):
 		g.lod_bias = 0.8
+		if fine.has(g.multimesh.mesh): g.visibility_range_end = 38.0
 		if flat.has(g.multimesh.mesh): g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Afar.bake(self, 28.0, 20.0, fine)
 
 func house(p: Vector3, turn: float, floors: int, skin: String, ground: Array, up: Array, roof := "mans", deep := 8.0) -> void:
 	super(p, turn, floors, skin, ground, up, roof, deep)
