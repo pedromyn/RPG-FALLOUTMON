@@ -2,6 +2,7 @@ extends Node3D
 ## Cross the ruins to the village and go on to the sea, fighting, catching or avoiding what lives there, and settle what troubles the guardians.
 
 const World := preload("res://action/world.gd")
+const Moves := preload("res://action/moves.gd")
 const Trim := preload("res://action/trim.gd")
 const Hero := preload("res://action/hero.gd")
 const Partner := preload("res://action/partner.gd")
@@ -22,10 +23,10 @@ const People := preload("res://action/people.gd")
 const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
 const KEYS := {"up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL],
-	"dodge": [KEY_SPACE], "heal": [KEY_Q], "eat": [KEY_G], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "bag": [KEY_I], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
+	"dodge": [KEY_SPACE], "heal": [KEY_Q], "eat": [KEY_G], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "guardian": [KEY_R], "other": [KEY_T], "bag": [KEY_I], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
 const CLICKS := {"attack": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE}
 const PAD := {"attack": JOY_BUTTON_X, "heavy": JOY_BUTTON_Y, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_RIGHT_SHOULDER, "crouch": JOY_BUTTON_LEFT_STICK, "partner": JOY_BUTTON_LEFT_SHOULDER,
-	"heal": JOY_BUTTON_DPAD_UP, "eat": JOY_BUTTON_DPAD_DOWN, "lock": JOY_BUTTON_RIGHT_STICK, "start": JOY_BUTTON_START, "again": JOY_BUTTON_Y, "use": JOY_BUTTON_A, "bag": JOY_BUTTON_BACK, "next": JOY_BUTTON_DPAD_RIGHT}
+	"heal": JOY_BUTTON_DPAD_UP, "eat": JOY_BUTTON_DPAD_DOWN, "lock": JOY_BUTTON_RIGHT_STICK, "start": JOY_BUTTON_START, "again": JOY_BUTTON_Y, "use": JOY_BUTTON_A, "bag": JOY_BUTTON_BACK, "next": JOY_BUTTON_DPAD_RIGHT, "guardian": JOY_BUTTON_DPAD_LEFT}
 
 var world := World.new()
 var fx := Fx.new()
@@ -40,6 +41,7 @@ var guardian := Guardian.new()
 var crab := Pharnacle.new()  # the guardian of the seaside
 var quest := Quest.new()
 var pack := Pack.new()       # food, tonics, and what lies on the ground
+var moves := Moves.new()     # what the guardians taught you
 var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
 var trainers: Array = []
@@ -87,6 +89,7 @@ var trim := Trim.new()
 
 func _ready() -> void:
 	quest.game = self
+	moves.game = self
 	for a in KEYS:
 		if InputMap.has_action(a): InputMap.erase_action(a)
 		InputMap.add_action(a)
@@ -644,7 +647,7 @@ func save() -> void:
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
-		"items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
+		"move": moves.ready, "items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -727,7 +730,7 @@ func _free_mouse() -> void:
 
 # ---- input -------------------------------------------------------------
 func _idle() -> Dictionary:
-	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "eat": false, "partner": false, "lock": false, "use": false, "use_held": false, "swap": -1}
+	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "eat": false, "partner": false, "lock": false, "use": false, "use_held": false, "swap": -1, "move_": false}
 
 func _read() -> Dictionary:
 	var i := _idle()
@@ -742,6 +745,8 @@ func _read() -> Dictionary:
 		if Input.is_action_just_pressed(["one", "two", "three", "four", "five"][k]): i.swap = k
 	if Input.is_action_just_pressed("next"): i.swap = (partner.team.find(partner.species) + 1) % partner.team.size()
 	for a in ["crouch", "dodge", "attack", "heavy", "heal", "eat", "partner", "lock", "use"]: i[a] = Input.is_action_just_pressed(a)
+	i.move_ = Input.is_action_just_pressed("guardian")
+	if Input.is_action_just_pressed("other"): moves.next()
 	return i
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -827,6 +832,7 @@ func new_game() -> void:
 func begin() -> void:
 	if started: return
 	if not saved.is_empty() and bot == null: _load(saved)
+	moves.start(saved.get("move", ""))
 	started = true
 	sound("confirm", -6.0)
 
@@ -878,11 +884,11 @@ func step(real: float) -> void:
 	if started and not over and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
 	# a press during a freeze must not be lost
 	if dt == 0.0:
-		for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use"]: intent[k] = intent[k] or i[k]
+		for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_"]: intent[k] = intent[k] or i[k]
 		intent.heavy_held = i.heavy_held
 	else:
 		if still <= 0.0 and intent.get("kept", false):
-			for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use"]: i[k] = i[k] or intent[k]
+			for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_"]: i[k] = i[k] or intent[k]
 		intent = i
 	intent.kept = dt == 0.0
 	if i.lock: _lock()
@@ -895,6 +901,7 @@ func step(real: float) -> void:
 				delayed.erase(d)
 				d[1].call()
 		hero.tick(dt)
+		moves.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
 		raid.tick(dt)

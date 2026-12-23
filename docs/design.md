@@ -128,7 +128,7 @@ Nothing at the moment.
 
 ## The raid on the soldiers' camp (Built)
 
-The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (`who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section was the planning agent's proposal. It is built that way in `raid.gd`, is easy to change, and waits for the owner's verdict.
+The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (on 23 December the owner replaced the stag and the peacock with six men without anything on their heads, `stag_a` to `stag_c` and `peacock_a` to `peacock_c`; every game shows two of them; `who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section was the planning agent's proposal. It is built that way in `raid.gd`, is easy to change, and waits for the owner's verdict.
 
 **Where and when.** The camp at the wrecked ferry, the first time you come near it. From a distance you hear the fight and see the maul swing over the crates, so you can stop and watch before anyone minds you.
 
@@ -178,9 +178,19 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | In every town | A place to swap monsters and at least one side quest | Built for the first two towns |
 | In every area | Battles with at least two trainers, and loot | Built for the areas in the game |
 | Companions | No human companions | Decided |
-| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`), not built in yet |
-| Other regions after the railway town | | Open |
-| Length, number of monsters, a hero who levels | | Open |
+| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`). You can look at it with V in the pause; the way in and the story are open |
+| Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
+| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. He can be fought, joined or talked down | Decided; second design (long white hair and beard, plain glasses, blue coat; `who` = stationmaster in `person.gd`) waiting for a yes |
+| How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided. The first four are built; Mapinguard's come with the railway town |
+| Number of monsters | | Open |
+
+**Moves the guardians teach.** The owner approved all six on 23 December. They share one new button, and you pick which one is ready. Helping gives moves that protect you, beating gives moves that hit harder. Costs, cooldowns and damage are the building agent's picks (`ALL` in `godot/action/moves.gd`), and so is that catching Basinback counts as helping it.
+
+| Guardian | Help it | Beat it |
+|---|---|---|
+| Basinback | Spring guard: a ring of water blocks a hit and heals you a little | Stone drop: leap up and slam the ground, knocking enemies down |
+| Pharnacle | Lighthouse flash: a burst of light stuns everything around you | Great claw: a spectral claw drags an enemy to you |
+| Mapinguard | Kindled blade: your weapon burns for a while | Coal throw: hurl a burning coal that explodes |
 
 Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
 

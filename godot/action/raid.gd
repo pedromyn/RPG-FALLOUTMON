@@ -220,7 +220,7 @@ func talk(w) -> void:
 			"Go gently in the wild places. They were here before the city, and they'll be here after it."])
 		"conductor": game.talk("Conductor", ["Order is restored. Your papers appear to be in order too.", "Those three open every door they find and call it freedom. Here the monsters are fed, counted and made useful.", "You may pass through this camp at any time. Kindly do not touch the monsters."])
 		"postman": game.talk("Postman", ["Your help has been noted, stamped and filed in the city.", "The city writes to us every day. Well. We write to the city every day."])
-		_: game.talk("Crossing guard", ["Look left. Look right. No masks. You may cross."])
+		_: game.talk("Crossing guard", ["Look left. Look right. No raiders. You may cross."])
 
 # ---- starting over, saving ----
 ## You rested, lost or went away: whatever is not settled starts again.

@@ -19,19 +19,21 @@ Catching: bring a monster below 40% health, then hold F close to it until the ri
 | Sprint | Shift | RB |
 | Sneak (toggle) | C or Ctrl | press left stick |
 | Your monster's special move | E | LB |
+| The move a guardian taught you; pick the other | R, T | D-pad left, - |
 | Catch (hold), open, talk, go on, rest | F | A |
 | Switch monster | 1 to 5, X for the next | D-pad right |
 | Bag: monsters, weapon, outfit | I | Back |
 | Drink a flask | Q | D-pad up |
 | Eat | G | D-pad down |
 | Lock on | Tab or middle click | press right stick |
-| Pause, faster graphics, wake at camp | Esc, F2, R | -, -, Start |
+| Pause, light graphics, wake at camp | Esc, F2, R | -, -, Start |
 
 - `game.gd` runs everything in one `step(dt)`. Set `bot` to a function that returns an `intent` to play it from a script.
 - `hero.gd` moves, dodges and swings. `partner.gd` is your team and the one that is out. `wild.gd` has the wild monsters: numbers in `KINDS`, senses in `_senses`, attacks at the bottom.
 - `dex.gd` holds the content: match-ups, monsters, weapons and outfits. `rival.gd` is Rook. `bag.gd` is the bag, and Tamsin's screen.
 - `village.gd` places the village, `quest.gd` has the quest and what people say, `guardian.gd` is Basinback, `pharnacle.gd` the lighthouse crab.
 - `raid.gd` is the masked raiders' attack on the soldiers' camp, and `towers.gd` the apartment towers by the plaza.
+- `moves.gd` holds the moves the guardians teach, `trim.gd` what is left out on weak computers, and `capital.gd` the soldiers' city, which you can look at with V in the pause.
 - `people.gd` and `trainer.gd` are the trainers, `side.gd` the side quests and dens, `pack.gd` food, tonics and what monsters leave behind.
 - `outskirts.gd` is what surrounds the village, `road.gd` the way to the sea `seaside.gd` the town there and `hill.gd` the way up to the mountains. Each builds an approved layout from `../showcase/` (`village_more.gd`, `tideline.gd`, `seatown.gd`, `uphill.gd`) and adds what is solid, how high the ground is and where you can walk.
 - `wild.gd`: `HP` and `BITE` at the top make every wild monster tougher or softer; the level of each one is set where `game.gd` places it.

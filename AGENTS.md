@@ -78,6 +78,9 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - `people.gd` lists the trainers (look, place, team, prize, lines) and `trainer.gd` runs a battle; `game.bout` is the trainer you battle now. Their monsters are ordinary wild ones with `trainer` set. `side.gd` holds the side quests and the dens for swapping monsters: a new town adds its den to `DENS` and its quest to `QUESTS`. `pack.gd` holds food, tonics and what monsters leave behind.
 - Chests, camps and trainers are saved by number or name. Add new chests and camps at the end of their lists.
 - Saving is at the bottom of `game.gd` (`save`, `_load`). Anything new that must last goes into both, and into `check/save.gd`. Nothing is saved while `bot` is set.
+- `trim.gd` keeps the game light: models of figures far away leave the video memory, and the light mode (F2; by itself on weak graphics and always with OpenGL) draws less. How far you see is `world.sight`; nothing is drawn beyond it, and the fog ends there. The owner's laptop is weak: before adding a place or figures, compare `RenderingServer.get_rendering_info` with what it was. The densest view should stay under 6 million triangles in full and 1 million in the light mode.
+- `moves.gd` holds the moves the guardians teach. Which ones you know follows from `quest.ending` and `quest.sea_ending`.
+- `capital.gd` is the soldiers' city, built only when you visit it (V in the pause). It is a look at the place, not part of the story yet.
 - `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
 - `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing. `settle` also sets the height: 0 almost everywhere, the land in `road.gd`, boardwalks and rooftops in `seaside.gd`, the treehouse in `outskirts.gd`, the slopes in `hill.gd`, and several floors above each other in `towers.gd`, where your height says which floor you are on (warnings in `fx.gd` and shots follow the ground there).
 - `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.
@@ -96,6 +99,8 @@ Things that already went wrong once:
 - A new monster is an animal grown together with something people left behind, not a creature from folklore (owner, 22 December 2026). The owner has paused new monsters for now. See `docs/monsters.md`.
 - Everything is original. Do not copy characters, names or assets from Pokémon, Fallout or other games.
 - Record the source and licence of every outside asset in `godot/showcase/README.md`, or beside the file for audio.
+- The playable copy is built from slim copies of the models, made by `tools/sculpt/slim.py`, with compressed textures. Parts of one material in one mesh are joined there, so do not count on surface numbers. Test on those too.
+- Shaders must also work with OpenGL (the light copy): no depth or normal textures without a branch on `OUTPUT_IS_SRGB`.
 - Models in `godot/showcase/` are generated. Change the script in `tools/sculpt/`, not the `.glb`.
 - This repository is public. Commit no secrets, personal details or paths from the owner's computer.
 

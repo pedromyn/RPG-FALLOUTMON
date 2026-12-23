@@ -3,6 +3,8 @@ extends "res://showcase/monster.gd"
 
 const Person := preload("res://showcase/person.gd")
 const RANKS := ["conductor", "postman", "guard", "stag", "peacock", "moth"]      # the last three are the masked raiders
+## The men among the raiders come in three looks each. Every game picks one.
+const LOOKS := {"stag": ["stag_a", "stag_b", "stag_c"], "peacock": ["peacock_a", "peacock_b", "peacock_c"]}
 ## The blow of each attack: animation, how fast, and where in it the blow begins.
 const BLOWS := {"maul": ["Sword_Attack", 1.0, 0.42], "quake": ["Sword_Attack", 1.0, 0.42], "cuts": ["Sword_Attack", 1.7, 0.42], "dash": ["Push", 1.4, 0.0], "whirl": ["Sword_Attack", 1.1, 0.42], "swoop": ["Sword_Attack", 1.3, 0.42],
 	"clip": ["Sword_Attack", 1.25, 0.42], "tickets": ["Spell_Simple_Shoot", 1.2, 0.0], "stamp": ["Sword_Attack", 1.2, 0.42], "letters": ["Spell_Simple_Shoot", 1.0, 0.0], "halt": ["Push", 1.6, 0.0], "swipe": ["Sword_Attack", 1.1, 0.42]}
@@ -14,7 +16,7 @@ var down := false
 var inks: Array = []
 
 func _ready() -> void:
-	person.who = species
+	person.who = LOOKS[species][Time.get_ticks_usec() % 3] if LOOKS.has(species) else species
 	add_child(person)
 	for p in person.parts:
 		if p[3] is ShaderMaterial and p[3].shader.resource_path.ends_with("toon.gdshader") and not p[3] in skins: skins.append(p[3])

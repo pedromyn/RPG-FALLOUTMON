@@ -85,6 +85,17 @@ func _draw() -> void:
 		say(c + Vector2(48, 0), "%s: %s" % [kind.name, kind.special], 20)
 		say(c + Vector2(48, 25), "Level %d" % game.partner.level(), 16, Color("ffe27a"))
 		bar(Rect2(c.x + 118, c.y + 14, 120, 8), Dex.progress(game.partner.xp.get(game.partner.species, 0.0)), Color("ffd45a"))
+		if game.moves.ready != "":
+			var m: Dictionary = game.moves.ALL[game.moves.ready]
+			var o := size - Vector2(66, 66)
+			var full: float = game.moves.part(game.moves.ready)
+			draw_circle(o, 30, INK)
+			draw_circle(o, 26, Color("5a4552"))
+			if full >= 1.0: draw_circle(o, 26, m.tint)
+			else: draw_arc(o, 19, -PI / 2, -PI / 2 + TAU * full, 40, m.tint, 12)
+			say(o + Vector2(0, 8), "R", 23, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+			say(o + Vector2(-42, 0), m.name, 20, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  the other one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var goal: Array = game.quest.goal()
 		say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.quest.sea != "done": say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)

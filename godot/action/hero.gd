@@ -36,6 +36,9 @@ var noise := 0.0          # how far away you can be heard
 var step_in := 0.0
 var shield := 0.0         # Sodger's turf wall: seconds left
 var bubble := MeshInstance3D.new()
+var water := false        # the shield is Basinback's water
+var act := ""             # the guardian's move you are making, see moves.gd
+var lift := 0.0           # how high you leap
 var weapon := "blade"
 var outfit := "coat"
 var weapons := ["blade"]
@@ -137,10 +140,14 @@ func tick(dt: float) -> void:
 	timer += dt * (swing.speed * Dex.WEAPONS[weapon].speed if state == "swing" else 1.0)
 	safe = maxf(safe - dt, 0.0)
 	shield = maxf(shield - dt, 0.0)
+	if shield <= 0.0: water = false
 	bubble.visible = shield > 0.0
+	bubble.material_override.set_shader_parameter("tint", Color(0.35, 0.80, 0.95, 0.26) if water else Color(0.55, 0.85, 0.35, 0.22))
+	if i.get("move_", false) and game.moves.cast(): timer = 0.0
 	edge = maxf(edge - dt, 0.0)
 	rest = maxf(rest - dt, 0.0)
 	if rest <= 0.0 and state != "charge": stamina = minf(stamina + (52.0 if game.pack.on("tea") else 34.0) * dt, 100.0)
+	if state != "cast": lift = 0.0
 	var goal := Vector3.ZERO
 	noise = 0.8
 	match state:
@@ -260,6 +267,11 @@ func tick(dt: float) -> void:
 					if catching.bond >= 1.0:
 						game.catch_it(catching)
 						_enter("move")
+		"cast":
+			noise = 5.0
+			if game.moves.act(timer, timer - dt):
+				lift = 0.0
+				_enter("move")
 		"open":
 			if timer > 0.9: _enter("move")
 		"down": pass
@@ -276,7 +288,7 @@ func tick(dt: float) -> void:
 	position = game.world.settle(to, 0.32)[0]
 	hidden = crouched and game.world.in_tall_grass(position)
 	body.rotation.y = facing
-	body.position.y = lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
+	body.position.y = lift if lift > 0.0 else lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
 func _cut(s: Dictionary) -> void:
