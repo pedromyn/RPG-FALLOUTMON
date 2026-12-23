@@ -3,6 +3,7 @@ extends Node3D
 ## `who` picks the hero, Rook or a villager. `wear` changes the weapon and the outfit.
 
 const Looks := preload("res://showcase/looks.gd")
+const Trainers := preload("res://showcase/trainers.gd")
 const DIR := "res://showcase/"
 const FINGERS := {"f_index": "Index", "f_middle": "Middle", "f_ring": "Ring", "f_pinky": "Little", "thumb": "Thumb"}
 const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation library +Z
@@ -42,6 +43,10 @@ func _ready() -> void:
 	if local: body.scale = Vector3.ONE * VILLAGERS[who][3]
 	var soldier: bool = SOLDIERS.has(who)
 	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
+	var trainer: bool = Trainers.WHO.has(who)
+	if trainer:
+		body.scale = Vector3.ONE * Trainers.WHO[who]["size"]
+		body.position.y = Trainers.WHO[who]["lift"]
 	hero = body.find_child("Skeleton3D", true, false)
 	var skin := Color(1, 0.97, 0.95)
 	var skin_shade := Color(0.80, 0.56, 0.55)
@@ -56,7 +61,9 @@ func _ready() -> void:
 				var cover: Array = [Color("3b2e30"), Color(0.50, 0.44, 0.62)] if "Body" in n else [Color("292524"), Color(0.46, 0.44, 0.72)] if "Tops" in n else [Color("2b2829"), Color(0.46, 0.44, 0.70)] if "Bottoms" in n else [Color("1f1a22"), Color(0.50, 0.44, 0.66)] if "Shoes" in n else []
 				m.set_surface_override_material(s, Looks.toon({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
 				continue
-			if local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
+			var own: Dictionary = Trainers.body(who, n, DIR) if trainer else {}
+			if own: p.merge(own, true)
+			elif local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
 			elif local and "HAIR" in n: p.merge({"tint": Color(VILLAGERS[who][0]) * (1.0 if who == "olla" else 1.15), "shade": VILLAGERS[who][1], "rim": 0.5, "bias": 0.1}, true)
 			elif who == "hero" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
 			elif "HAIR_02" in n: p.merge({"tint": Color("6f8f98"), "shade": Color(0.50, 0.52, 0.72), "rim": 0.5}, true)
@@ -72,15 +79,15 @@ func _ready() -> void:
 				ink = false
 				p.merge({"shade": Color(0.9, 0.88, 0.92), "rim": 0.0, "receive": 0.0, "cut": 0.3}, true)
 				if "Iris" in n: p["tex"] = load(DIR + who + "_iris.png")
-				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color("5a5a62") if who == "rook" else Color("2c2438")
+				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color(Trainers.WHO[who]["brow"]) if trainer else Color("5a5a62") if who == "rook" else Color("2c2438")
 				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
 				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
 			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
-	if local: shut = 12; smile = 1
+	if local or (trainer and not Trainers.WHO[who]["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
-	var looks := _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear"] if local else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	var looks := Trainers.materials(who) if trainer else _materials()
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear"] if local or trainer else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
