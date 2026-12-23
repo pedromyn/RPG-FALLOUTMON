@@ -44,6 +44,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `nilo_body.glb`, `lian_body.glb`, `teru_body.glb`, `goro_body.glb`, `yara_body.glb` (trainers) | VRoid samples "HairSample_Male", "Darkness_Shibu", "Vita", "Sakurada Fumiriya" and "Victoria_Rubin" by pixiv, some with skin from "HairSample_Female", from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `nilo_*.png`, `lian_*.png`, `teru_*.png`, `goro_*.png`, `yara_*.png` | The samples' clothes and eyes, repainted by `tools/sculpt/trainers.py` | CC0 source |
 | `nilo_gear.glb`, `lian_gear.glb`, `teru_gear.glb`, `goro_gear.glb`, `yara_gear.glb` | Made for this project by `tools/sculpt/trainers.py` | Project |
+| `cael`, `luma`, `fen`, `sela`, `jaz`, `rixa`, `bram`, `lis` (`_body.glb`, `_gear.glb`, `*.png`: trainers for Act 2, made by `tools/sculpt/act2_trainers.py`, colours in `act2_trainers.gd`) | Bodies: VRoid samples "HairSample_Male", "HairSample_Female", "Darkness_Shibu", "Sakurada Fumiriya", "Sendagaya Shino" and "Sendagaya Shibu" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples); the rest made for this project | CC0; project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |

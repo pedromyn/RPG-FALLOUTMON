@@ -5,6 +5,7 @@ extends Node3D
 const Looks := preload("res://showcase/looks.gd")
 const Trainers := preload("res://showcase/trainers.gd")
 const WildRaiders := preload("res://showcase/wild_raiders.gd")
+const Act2 := preload("res://showcase/act2_trainers.gd")
 const DIR := "res://showcase/"
 const FINGERS := {"f_index": "Index", "f_middle": "Middle", "f_ring": "Ring", "f_pinky": "Little", "thumb": "Thumb"}
 const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation library +Z
@@ -61,8 +62,9 @@ func _ready() -> void:
 	var soldier: bool = SOLDIERS.has(who)
 	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
 	var wild: bool = WildRaiders.WHO.has(who)      # one of the six male raiders
-	var trainer: bool = wild or Trainers.WHO.has(who)
-	var cast: Dictionary = WildRaiders.one(who) if wild else Trainers.one(who) if trainer else {}
+	var act2: bool = Act2.WHO.has(who)
+	var trainer: bool = wild or act2 or Trainers.WHO.has(who)
+	var cast: Dictionary = WildRaiders.one(who) if wild else Act2.one(who) if act2 else Trainers.one(who) if trainer else {}
 	if trainer:
 		body.scale = Vector3.ONE * cast["size"]
 		body.position.y = cast["lift"]
@@ -118,7 +120,7 @@ func _ready() -> void:
 	if local or who == "moth" or (trainer and not cast["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
-	var looks := WildRaiders.materials(who) if wild else Trainers.materials(who) if trainer else _materials()
+	var looks := WildRaiders.materials(who) if wild else Act2.materials(who) if act2 else Trainers.materials(who) if trainer else _materials()
 	if arms:
 		weapon = arms
 		looks.merge(_materials())
