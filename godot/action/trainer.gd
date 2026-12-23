@@ -29,7 +29,7 @@ func _ready() -> void:
 	facing = turn
 	add_child(body)
 	if about.look == "hero": body.wear("", body.outfit)      # no weapon in hand
-	game.world.solids.append({"p": Vector2(position.x, position.z), "r": 0.34, "tall": 1.0})
+	game.world.solids.append({"p": Vector2(position.x, position.z), "r": 0.34, "tall": position.y + 1.0})
 
 func label() -> String:
 	if asked: return "Battle " + about.name

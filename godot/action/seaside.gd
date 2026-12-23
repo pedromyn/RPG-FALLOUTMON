@@ -71,7 +71,9 @@ func shine() -> void:
 	lantern.omni_range = 34.0
 	lantern.light_energy = 2.2
 
-func _sky() -> void: _far_city()
+func _sky() -> void:
+	_far_city()
+	for m in get_children(): if m is MeshInstance3D and m.position.x > 80.0: m.queue_free()      # the hill stands there
 
 func _lane(a: Vector3, b: Vector3, w: float) -> void: lanes.append({"a": a + AT, "b": b + AT, "w": w})
 

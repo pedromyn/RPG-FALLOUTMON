@@ -4,7 +4,7 @@ A real-time action RPG about catching creatures, set in a world grown over old r
 
 The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-Last updated 22 December 2026, together with the seaside town, the bigger village and the road between them on `action-prototype`.
+Last updated 22 December 2026, together with the seaside town, the bigger village, the road between them and the way up to the mountains on `action-prototype`.
 
 Every feature below is in one of four states. Do not treat one as another:
 
@@ -33,7 +33,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Catching.** Bring a monster below 40% health, stay close and hold the catch key until the ring fills. The weaker it is, the faster it fills. You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. A few kinds are harder: Lamperon, Delfang and the guardian must be weaker first, and the ring fills more slowly. Your partner's own attacks never knock out a wild monster, so they cannot spoil a catch.
 
-**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). The road to the sea is 4 among the sunflowers and 5 from the fields on (a level 6 Delfang sleeps on a far bank). The seaside is 5 on the beach, 6 in the town, 7 at the soldiers' posts and the bathhouse, and 8 in the cove. One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
+**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). The road to the sea is 4 among the sunflowers and 5 from the fields on (a level 6 Delfang sleeps on a far bank). The seaside is 5 on the beach, 6 in the town, 7 at the soldiers' posts and the bathhouse, and 8 in the cove. The way up to the mountains is 6 to the tea terraces and 7 in the woods. One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
 
 **Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
 
@@ -76,7 +76,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Food and tonics.** Eight kinds you use up, at most nine of each: honey bun, grilled skewer, noodle broth, mint tea, sugar lumps, shell dust, moss balm and memory candy. G eats the food that wastes the least, also in a fight; everything else is used from the bag, outside fights. About one in three wild monsters leaves something behind when knocked out, and its type decides what. Chests in every area hold some.
 
-**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, eight battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. **Their looks are not approved yet**, so the hero's body in other colours stands in for them.
+**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, ten battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. **Their looks are not approved yet**, so the hero's body in other colours stands in for them.
 
 **Swapping monsters.** Every town has a place for it (owner's wish): Tamsin in the village, and one of her dens on the square of the seaside town.
 
@@ -91,7 +91,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Finds.** Things that work by themselves once you have them: a blue flask (one more flask, soldiers' camp), sea glass (rolling costs a third less, the cove), a sailor's knot (faster catching, for freeing the crab), a lens (a longer bonus after a perfect dodge, for beating it).
 
-**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), the plaza, and the village behind it with the spring court at its far end. Around the village's hall lie the millside (mill, forge, cottages, a stream) and the monsters' green (dens, a greenhouse, a treehouse you can climb). The monsters that wait with Tamsin walk about on the green. The mill and the stream run only once the spring does. Past the old tram station a road leads to the sea (owner's wish, design approved 22 December 2026): a meadow with sunflowers that hide you when you sneak, flooded fields whose banks you can walk on, a noodle bar in an old tram, a broken viaduct and a sandbar. A chest on a bank east of the road holds sunflower seeds (your monster's special move comes back a fifth sooner). Then the seaside: a beach, houses along a boardwalk, a square, a market, a bathhouse, a way over sunken roofs to the soldiers' wrecked ferry, a hidden cove, and the pier. Six more chests hold weapons, outfits and food, at least one in each area. Five camps and the inn restore you and bring back monsters you knocked out. If you fall, you wake where you last rested and keep everything.
+**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), the plaza, and the village behind it with the spring court at its far end. Around the village's hall lie the millside (mill, forge, cottages, a stream) and the monsters' green (dens, a greenhouse, a treehouse you can climb). The monsters that wait with Tamsin walk about on the green. The mill and the stream run only once the spring does. Past the old tram station a road leads to the sea (owner's wish, design approved 22 December 2026): a meadow with sunflowers that hide you when you sneak, flooded fields whose banks you can walk on, a noodle bar in an old tram, a broken viaduct and a sandbar. A chest on a bank east of the road holds sunflower seeds (your monster's special move comes back a fifth sooner). Then the seaside: a beach, houses along a boardwalk, a square, a market, a bathhouse, a way over sunken roofs to the soldiers' wrecked ferry, a hidden cove, and the pier. East of the soldiers' ferry a path climbs to the mountains (design approved by the owner, 22 December 2026): a sandy cove, terraces of tea with a stall and a camp, bamboo, a circle of stone travellers, maples, and a tram tunnel. The tunnel is shut for now; behind it will be the mountain railway town. Seven more chests hold food and tonics, at least one in each area. Six camps and the inn restore you and bring back monsters you knocked out. If you fall, you wake where you last rested and keep everything.
 
 **Rook.** The rival stands before a fence in the village gate, with his Bottlenewt, Fizz. You have to duel him. Losing is not a defeat: he helps you up and lets you in either way. Winning, then or in a rematch, gives you the Sign axe.
 
@@ -128,7 +128,7 @@ Wenna, Rook and the others speak about what you did.
 
 **People** look like anime characters, in the spirit of *Pandora's Tower* and *Shin Megami Tensei*. **Monsters** are charming first: round, readable shapes, expressive faces, and each with its own way of moving.
 
-**The rule for a new monster** (owner, 22 December 2026): a creature from folklore, the less known the better, with a twist of its own, such as a job or a problem. A fire serpent that cannot sleep, a sea giant that keeps a bathhouse. The first monsters followed an older rule and stay: an animal grown together with something people left behind, such as a newt and a bottle.
+**The rule for a new monster** (owner, 22 December 2026): an animal grown together with something people left behind, such as a newt and a bottle, on two legs or with clothes or a job where that suits it. No creatures from folklore; Umisento, Shenmira and Boitawake were approved before this rule and stay. The owner has paused new monsters for now.
 
 **The world** is sunlit ruins overgrown with grass and moss, with rusted scrap and old road signs. It should feel warm rather than bleak.
 
@@ -162,7 +162,7 @@ Still wanted from it: encounters you can see and avoid, and a desktop game for k
 
 1. **Real-time demo.** Built.
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
-3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town and the road to it. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
+3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
 4. **What comes after.** The mountain railway town (owner, 22 December 2026) and the way up to it; the way's design is approved. Settle the rest with the owner.
 
 ## Open questions

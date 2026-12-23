@@ -99,6 +99,7 @@ func _ready() -> void:
 			InputMap.action_add_event(a, e)
 	add_child(world)
 	add_child(fx)
+	fx.world = world
 	hero.game = self
 	hero.position = Vector3(world.path_x(19.0), 0, 19.0)
 	hero.facing = PI
@@ -154,6 +155,12 @@ func _ready() -> void:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Road.AT, 0.5)[0])
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
+	# the way up to the mountains, in the coordinates of its layout: 6 up to the tea, 7 under the trees
+	for w in [["bottlenewt", 6, [-3.0, 9.0, 3.0, 13.0], 0.5], ["barbotter", 6, [6.0, -3.0, 2.0, -12.0], 0.0], ["parcoil", 6, [-6.6, -26.6, 0.0, -33.0], 1.5], ["umisento", 7, [14.4, -43.4], 1.2, true], ["reeleon", 6, [4.0, -60.0, -3.0, -69.0], 0.6],
+		["candelhart", 7, [6.0, -88.0, 9.0, -96.0], 0.9], ["cobblekit", 7, [9.4, -103.6], -0.9, true], ["cobblekit", 7, [4.6, -106.4], 0.9, true], ["ramophone", 7, [7.6, -115.0, 3.0, -120.0], 0.4], ["boitawake", 8, [-3.6, -126.6], 1.2, true]]:
+		var way := []
+		for k in range(0, w[2].size(), 2): way.append(world.settle(world.hill.place(w[2][k], w[2][k + 1]), 0.5)[0])
+		_wild(w[0], w[1], way, w[3] - PI / 2, w.size() > 4)
 	guardian.game = self
 	guardian.species = "basinback"
 	guardian.position = Vector3(0.2, 0, -118.6)
@@ -919,6 +926,7 @@ func _tips() -> void:
 	if guardian.upset() and not guardian.friend and quest.step == "asked" and hero.position.distance_to(guardian.position) < 11.0: tip = "Stay close to it..." if guardian.filling > 0.0 else ("Go closer, slowly. It lets you." if hero.crouched else "It's watching you. Sneak (C) to come closer without a fight.")
 	if crab.alive() and not in_fight() and crab._there(hero.position): tip = "It doesn't mind you." if hero.crouched else "Pharnacle is watching the pier. Sneak (C), or it takes you for a soldier."
 	if duel != "on" and in_fight() and hero.position.distance_to(rival.position) < 7.0: tip = "Rook won't talk while something is after you. Deal with it first."
+	if tip == "" and hero.position.distance_to(world.hill.place(world.Hill.GATE.x, world.Hill.GATE.z)) < 7.0: tip = "The tunnel to the mountains is shut. One day the tram will run again."
 	if tip == "" and stats.time < 7.0: tip = "Follow the path. Tall grass hides you while you sneak (C)."
 
 func _follow(dt: float) -> void:
@@ -941,6 +949,7 @@ func _follow(dt: float) -> void:
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
 	var p := at + back * far
 	p.y = maxf(p.y, 0.35)
+	if world.hill.here(Vector2(p.x, p.z)): p.y = maxf(p.y, world.height(Vector2(p.x, p.z)) + 0.4)
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)
 	guardian.veil(p, hero.position + Vector3(0, 1.0, 0), dt)
 	cam.position = p + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.35

@@ -69,7 +69,7 @@ func land(p: Vector2) -> Array:
 
 func height(p: Vector2) -> float: return maxf(land(p - Vector2(AT.x, AT.z))[0], -0.5)
 
-func here(z: float) -> bool: return z < START_Z and z > AT.z + SEASIDE.z + 16.0
+func here(p: Vector2) -> bool: return p.y < START_Z and p.y > AT.z + SEASIDE.z + 16.0
 
 ## Among the sunflowers nobody sees you sneak.
 func hides(p: Vector3) -> bool:
