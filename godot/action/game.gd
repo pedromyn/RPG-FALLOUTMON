@@ -4,6 +4,7 @@ extends Node3D
 const Looks := preload("res://showcase/looks.gd")
 const World := preload("res://action/world.gd")
 const Moves := preload("res://action/moves.gd")
+const Arms := preload("res://action/arms.gd")
 const Trim := preload("res://action/trim.gd")
 const Hero := preload("res://action/hero.gd")
 const Partner := preload("res://action/partner.gd")
@@ -50,6 +51,7 @@ var stoker := Mapinguard.new()      # the guardian of the mountain town
 var quest := Quest.new()
 var pack := Pack.new()       # food, tonics, and what lies on the ground
 var moves := Moves.new()     # what the guardians taught you
+var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
 var trainers: Array = []
@@ -104,6 +106,7 @@ var trim := Trim.new()
 func _ready() -> void:
 	quest.game = self
 	moves.game = self
+	arms.game = self
 	for a in KEYS:
 		if InputMap.has_action(a): InputMap.erase_action(a)
 		InputMap.add_action(a)
@@ -1025,6 +1028,7 @@ func step(real: float) -> void:
 				d[1].call()
 		hero.tick(dt)
 		moves.tick(dt)
+		arms.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
 		raid.tick(dt)

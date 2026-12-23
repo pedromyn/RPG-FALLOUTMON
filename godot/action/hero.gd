@@ -62,6 +62,11 @@ func equip(what: String) -> void:
 	if what in outfits: outfit = what
 	body.wear(weapon, outfit)
 
+func tool() -> Dictionary: return Dex.WEAPONS[weapon]
+
+## What all your blows on this one are multiplied by. Without one: a spell on its way.
+func might(w) -> float: return (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * (game.moves.burning(w) if w else 1.0)
+
 func heal(amount: float) -> void:
 	hp = minf(hp + amount, 100.0)
 	game.fx.ring(position + Vector3(0, 0.2, 0), Color("8ff0a0"), 1.2)
@@ -111,6 +116,7 @@ func _aim(want: Vector3) -> void:
 	elif want.length() > 0.2: facing = atan2(want.x, want.z)
 
 func _start_swing(s: Dictionary, want: Vector3) -> void:
+	if game.arms.away(): return          # your hand is empty until the axe is back
 	swing = s
 	_enter("swing")
 	timer = s.from
@@ -119,6 +125,7 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 	crouched = false
 	_aim(want)
 	game.nudge(forward() * (0.05 if s != HEAVY else 0.09))
+	game.arms.begin()
 	body.restart("Sword_Attack", 0.07, s.speed * Dex.WEAPONS[weapon].speed, s.from)
 	game.sound("attack_neutral" if s != HEAVY else "attack_scrap", -9.0, randf_range(0.9, 1.15) * Dex.WEAPONS[weapon].speed)
 
@@ -176,7 +183,7 @@ func tick(dt: float) -> void:
 			else:
 				body.play("Crouch_Idle" if crouched else ("Sword_Idle" if game.in_fight() else "Idle"), 0.25)
 			if i.dodge: _roll(want)
-			elif i.heavy and stamina > 8.0:
+			elif i.heavy and stamina > 8.0 and not game.arms.away():
 				_enter("charge")
 				charge = 0.0
 				crouched = false
@@ -205,12 +212,12 @@ func tick(dt: float) -> void:
 				body.restart("Interact", 0.15, 1.6)
 		"swing":
 			var s := swing
-			if timer < s.stop: goal = forward() * s.lunge * (1.0 if timer < s.hit + 0.06 else 0.35)
+			if timer < s.stop: goal = forward() * s.lunge * game.arms.lunge() * (1.0 if timer < s.hit + 0.06 else 0.35)
 			if i.attack: queued = true
 			noise = 5.0
 			if timer >= s.hit - 0.06 and timer <= s.stop + 0.02:
-				game.fx.swing(body.blade(0.1), body.blade(1.05), Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color(1.0, 0.97, 0.85))
-			if timer >= s.hit and timer <= s.stop: _cut(s)
+				game.fx.swing(body.blade(0.1), body.blade(1.05), game.arms.trail(Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color(1.0, 0.97, 0.85)))
+			if timer >= s.hit and timer <= s.stop and not game.arms.work(): _cut(s)
 			if timer > s.stop:
 				if i.dodge: _roll(want)
 				elif queued and s != HEAVY and combo < 2:
@@ -277,7 +284,7 @@ func tick(dt: float) -> void:
 		if gap > 0.0 and d.length() > 0.001: to += d.normalized() * gap
 	position = game.world.settle(to, 0.32)[0]
 	hidden = crouched and game.world.in_tall_grass(position)
-	body.rotation.y = facing
+	body.rotation.y = facing + game.arms.turn()
 	body.position.y = lift if lift > 0.0 else lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
@@ -287,7 +294,7 @@ func _cut(s: Dictionary) -> void:
 		var d: Vector3 = w.position - position
 		if absf(d.y) > 2.8: continue
 		d.y = 0
-		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (1.75 if s == HEAVY or s == SWINGS[2] else 1.25): continue
+		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (TAU if game.arms.whirls() else 1.75 if s == HEAVY or s == SWINGS[2] else 1.25): continue
 		struck.append(w)
 		var damage: float = s.damage
 		var tool: Dictionary = Dex.WEAPONS[weapon]
@@ -297,7 +304,8 @@ func _cut(s: Dictionary) -> void:
 			if charm: damage *= 1.25
 			how.stagger = 0.5 + charge * 0.7
 			how.breaks = tool.breaks or charge > 0.75
-		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * game.moves.burning(w)
+		if game.arms.weak: damage *= 0.5              # a magic weapon without stamina
+		damage *= tool.damage * might(w)
 		if edge > 0.0:
 			damage *= 1.5
 			how.crit = true

@@ -61,6 +61,8 @@ The demo:
 - `godot --path godot --script action/check/look.gd -- out=before` takes the same pictures of five places each time and counts triangles, to compare the look before and after a change. `light=1` shows the light mode. It needs a screen.
 - `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
 
+- `godot --headless --path godot --script action/check/arms.gd` tries what each axe and magic weapon does and prints its damage.
+
 These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
 
 The parked fights:
@@ -81,6 +83,7 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - Chests, camps and trainers are saved by number or name. Add new chests and camps at the end of their lists.
 - Saving is at the bottom of `game.gd` (`save`, `_load`). Anything new that must last goes into both, and into `check/save.gd`. Nothing is saved while `bot` is set.
 - `trim.gd` keeps the game light: models of figures far away leave the video memory, and the light mode (F2; by itself on weak graphics and always with OpenGL) draws less. How far you see is `world.sight`; nothing is drawn beyond it, and the fog ends there. The owner's laptop is weak: before adding a place or figures, compare `RenderingServer.get_rendering_info` with what it was. The densest view should stay under 6 million triangles in full and 1 million in the light mode.
+- `arms.gd` holds what the axes and magic weapons do beyond a plain swing; `hero.gd` asks it at each swing. The numbers are in `Dex.WEAPONS`; one with a `cost` is magic. Models: `tools/sculpt/arms.py`.
 - `moves.gd` holds the moves the guardians teach. Which ones you know follows from `quest.ending` and `quest.sea_ending`.
 - `capital.gd` is the soldiers' city, the end of the demo, built when you first ride there. `stationmaster.gd` is who you fight in it. `quest.settled()` says which guardians are settled; the gate's clocks and doors follow from it.
 - `afar.gd` makes a town light to draw: beyond some metres all its parts become one mesh for each piece of the town. It needs its parts as MultiMeshes in square cells. Only the city uses it so far.

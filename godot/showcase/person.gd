@@ -11,7 +11,9 @@ const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation 
 
 ## Which parts belong to which weapon and outfit; everything else is always worn.
 const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "maul_head", "maul_band", "maul_grip"], "axe": ["axe_sign", "axe_ink", "axe_grip"],
-	"harpoon": ["harpoon_pole", "harpoon_head", "harpoon_rope"], "cleaver": ["cleaver_steel", "cleaver_wave", "cleaver_grip"], "bell": ["bell_cup", "bell_rings", "bell_pole"]}
+	"harpoon": ["harpoon_pole", "harpoon_head", "harpoon_rope"], "cleaver": ["cleaver_steel", "cleaver_wave", "cleaver_grip"], "bell": ["bell_cup", "bell_rings", "bell_pole"],
+	"anchor": ["anchor_blade", "anchor_edge", "anchor_shank", "anchor_rope", "anchor_ring"], "fan": ["fan_blades", "fan_stripe", "fan_hub", "fan_grip", "fan_chain"], "lantern": ["lantern_staff", "lantern_iron", "lantern_glow", "lantern_leaf"],
+	"vane": ["vane_cock", "vane_comb", "vane_arrow", "vane_rod", "vane_coil", "vane_glow"], "globe": ["globe_brass", "globe_rod", "globe_snow", "globe_house", "globe_light", "globe_glass"]}
 ## Outfits that are the hero's own clothes in other colours: part -> tint. "plated" ones also wear the plates.
 const OUTFITS := {
 	"oilskin": {"cape": "f0b52c", "yoke": "f0b52c", "cape_trim": "fff1d2", "skirt": "c98a24", "skirt_trim": "fff1d2", "shoulder": "4f8391", "vambrace": "4f8391", "greave_l": "4f8391", "greave_r": "4f8391"},
@@ -26,7 +28,7 @@ const SOLDIERS := {"conductor": ["punch", 1.04, "9a4f34", Color(0.56, 0.42, 0.56
 ## The masked raiders of the wild: weapon, size, hair, the shade of the hair, brows.
 const RAIDERS := {"stag": ["maul", 1.04, "a8452e", Color(0.58, 0.40, 0.52), "6a2c22"], "peacock": ["sabre", 1.02, "2a7f88", Color(0.44, 0.46, 0.72), "1f4a58"], "moth": ["glaive", 1.0, "ddd2f0", Color(0.60, 0.54, 0.80), "7a6a98"],
 	"stationmaster": ["minute", 1.12, "", Color(), "e4e4ea"]}      # not a raider: the soldiers' leader, who is dressed the same way
-const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "sabre": 0.83, "glaive": 0.90, "minute": 1.30}
+const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "anchor": 0.86, "fan": 0.76, "lantern": 0.74, "vane": 0.86, "globe": 0.52, "sabre": 0.83, "glaive": 0.90, "minute": 1.30}
 
 @export var who := "hero"
 var weapon := "blade"
@@ -120,7 +122,7 @@ func _ready() -> void:
 	if arms:
 		weapon = arms
 		looks.merge(_materials())
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "stationmaster_tools" if who == "stationmaster" else "raider_tools"] + (["stationmaster_glasses"] if who == "stationmaster" else []) if raider else [who + "_gear", "weapons" if weapon == "maul" else "raider_tools"] if wild else [who + "_gear"] + (["weapons_more" if arms in ["harpoon", "cleaver", "bell"] else "weapons"] if arms else []) if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "stationmaster_tools" if who == "stationmaster" else "raider_tools"] + (["stationmaster_glasses"] if who == "stationmaster" else []) if raider else [who + "_gear", "weapons" if weapon == "maul" else "raider_tools"] if wild else [who + "_gear"] + (["weapons_more" if arms in ["harpoon", "cleaver", "bell"] else "weapons"] if arms else []) if local or trainer else [who + "_gear", "weapons", "weapons_more", "arms", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
@@ -184,6 +186,7 @@ func _materials() -> Dictionary:
 		"harpoon_pole": c.call("a8713d"), "harpoon_head": c.call("a9c4c8", steel, {"gloss": 0.6}), "harpoon_rope": c.call("d9543a", Color(0.60, 0.40, 0.52)),
 		"cleaver_steel": c.call("d5dcdc", steel, {"gloss": 0.6}), "cleaver_wave": c.call("e8622c", steel, {}, false), "cleaver_grip": c.call("7d4a34"),
 		"bell_cup": c.call("e6b04a", Color(0.62, 0.48, 0.52), {"gloss": 0.6}), "bell_rings": c.call("b9793a", Color(0.60, 0.44, 0.52), {"gloss": 0.5}), "bell_pole": c.call("5b3526")}
+	if who == "hero": looks.merge(_arms(c, steel, warm))
 	if who == "hero":
 		var plum := Color(0.50, 0.40, 0.66)
 		var dark := Color(0.46, 0.44, 0.68)
@@ -276,6 +279,17 @@ func _materials() -> Dictionary:
 		"boot_l": c.call("6d4128"), "boot_r": c.call("6d4128"), "guard": iron, "wraps": c.call("a07a50"), "plate": c.call("d9722e", Color(0.58, 0.42, 0.52), {"gloss": 0.3}), "plate_paint": c.call("f1e6cc", warm, {}, false), "rivets": iron})
 	return looks
 
+## The axes and magic weapons of tools/sculpt/arms.py.
+func _arms(c: Callable, steel: Color, warm: Color) -> Dictionary:
+	var brass := Color(0.62, 0.46, 0.52)
+	var glow := func(tint: String, power := 1.2) -> ShaderMaterial: return Looks.shader("glow.gdshader", {"tint": Color(tint), "power": power})
+	return {
+		"anchor_blade": c.call("2f7f86", Color(0.44, 0.46, 0.68), {"gloss": 0.4}), "anchor_edge": c.call("dce8e6", steel, {"gloss": 0.7}, false), "anchor_shank": c.call("3f5a66", steel, {"gloss": 0.4}), "anchor_rope": c.call("e8d3a2", warm), "anchor_ring": c.call("e9b44c", brass, {"gloss": 0.6}),
+		"fan_blades": c.call("9fdcc0", Color(0.50, 0.58, 0.74), {"gloss": 0.5}), "fan_stripe": c.call("fff4dc", warm, {}, false), "fan_hub": c.call("e6b04a", brass, {"gloss": 0.6}), "fan_grip": c.call("c8503a", Color(0.58, 0.40, 0.54)), "fan_chain": c.call("e6b04a", brass, {"gloss": 0.6}),
+		"lantern_staff": c.call("7a4c34", Color(0.56, 0.42, 0.58)), "lantern_iron": c.call("3c3a52", Color(0.50, 0.46, 0.70), {"gloss": 0.5}), "lantern_glow": glow.call("ffa23a", 1.35), "lantern_leaf": c.call("86b04a", Color(0.46, 0.54, 0.62)),
+		"vane_cock": c.call("f0b83c", brass, {"gloss": 0.7}), "vane_comb": c.call("d9432f", Color(0.60, 0.38, 0.52)), "vane_arrow": c.call("4a5a8a", Color(0.46, 0.46, 0.72), {"gloss": 0.5}), "vane_rod": c.call("3a3f5c", Color(0.48, 0.46, 0.72), {"gloss": 0.4}), "vane_coil": c.call("e07a3c", brass, {"gloss": 0.6}, false), "vane_glow": glow.call("ffe95a", 1.35),
+		"globe_brass": c.call("e9b44c", brass, {"gloss": 0.6}), "globe_rod": c.call("7a4a8c", Color(0.50, 0.40, 0.66)), "globe_snow": c.call("f7fbff", Color(0.70, 0.78, 0.94), {"rim": 0.0}, false), "globe_house": c.call("d9543a", Color(0.60, 0.40, 0.54), {}, false), "globe_light": glow.call("ffe08a"), "globe_glass": Looks.shader("glass.gdshader", {"tint": Color(0.62, 0.90, 1.0, 0.20), "ink": Color("2f5c8a")})}
+
 ## Shows one weapon and one outfit and hides the others.
 func wear(new_weapon: String, new_outfit: String) -> void:
 	weapon = new_weapon
@@ -290,6 +304,10 @@ func wear(new_weapon: String, new_outfit: String) -> void:
 		if who != "hero": continue
 		if not own.has(p[2]): own[p[2]] = p[3].get_shader_parameter("tint")
 		p[3].set_shader_parameter("tint", Color(OUTFITS[outfit][p[2]]) if OUTFITS.get(outfit, {}).has(p[2]) else own[p[2]])
+
+## Empties the hand while the weapon flies, and fills it again.
+func hold(on: bool) -> void:
+	for p in parts: if p[2] in WEAPONS[weapon]: p[0].set_surface_override_material(p[1], p[3] if on else nothing)
 
 func _pose() -> void:
 	var globals := {}

@@ -92,7 +92,7 @@ func _items() -> void:
 	g.open_bag(false)
 	for o in g.Dex.OUTFITS: g.give(o)
 	for w in g.Dex.WEAPONS: g.give(w)
-	_is("gear", g.hero.weapon == "bell" and g.hero.outfits.size() == g.Dex.OUTFITS.size())
+	_is("gear", g.hero.weapon == g.Dex.WEAPONS.keys()[-1] and g.hero.outfits.size() == g.Dex.OUTFITS.size())
 	seed(1)
 	var w = g.wilds[0]
 	for i in 20: g.pack.leave(w)
