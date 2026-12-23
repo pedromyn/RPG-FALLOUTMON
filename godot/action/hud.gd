@@ -125,6 +125,7 @@ func _draw() -> void:
 		elif game.paused:
 			_card("Paused", ["", ""], "Click to go on")
 			anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
+			say(size * 0.5 + Vector2(0, 66), "V: back to where you were" if game.visiting != null else "V: look at the soldiers' city", 20, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",

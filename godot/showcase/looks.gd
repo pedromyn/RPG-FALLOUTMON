@@ -2,6 +2,8 @@ extends RefCounted
 ## Builds the anime materials.
 
 const DIR := "res://showcase/"
+## The game sets this when it draws less, for a simple laptop. See action/trim.gd.
+static var light := false
 
 static func shader(file: String, p := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()

@@ -117,6 +117,7 @@ func _far_city() -> void:
 		far.position = Vector3(sin(a), 0, cos(a)) * rng.randf_range(150, 185) + Vector3(0, tall * 0.40 - 2.0, -30)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.12, 0.12))
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		far.extra_cull_margin = 300.0      # drawn although it stands beyond what the game shows
 		add_child(far)
 
 const WALL := Color(0.62, 0.60, 0.82)

@@ -241,6 +241,7 @@ func _materials() -> Dictionary:
 	return {}
 
 func _ready() -> void:
+	add_to_group("figures")
 	kind = species.get_slice("_", 0)       # lamperon_ruined moves like lamperon
 	var body: Node3D = load(DIR + species + ".glb").instantiate()
 	add_child(body)
@@ -275,7 +276,7 @@ func _bone(n: String, r := Vector3.ZERO, s := Vector3.ONE, move := Vector3.ZERO)
 
 ## Turns the water in Basinback's fountain on or off.
 func flow(on: bool) -> void:
-	for w in wet: w[0].set_surface_override_material(w[1], w[2] if on else Looks.shader("none.gdshader"))
+	for w in wet: if w[0].mesh: w[0].set_surface_override_material(w[1], w[2] if on else Looks.shader("none.gdshader"))
 
 func _pair(n: String, r: Vector3) -> void:
 	_bone(n + "_l", r)

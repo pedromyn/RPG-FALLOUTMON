@@ -3,6 +3,7 @@ extends "res://showcase/towers.gd"
 ## Several floors lie above each other here, so where you stand depends on how high you are: see `holds` and `stand`.
 
 const Toon := preload("res://showcase/toon.gdshader")
+const Veil := preload("res://action/veil.gd")
 const TOP := 4 * H                       # the garden on the roof
 const BRAMBLES := Vector3(15.5, 6.6, 4.0)
 const BOX := Rect2(-23, -21, 47, 40)
@@ -20,7 +21,7 @@ var world
 var bushes: Array = []                   # the brambles across the ramp
 var shut := {}                           # what they block
 var cleared := false
-var veils: Array = []
+var veil := Veil.new()
 
 func build(in_world) -> void:
 	world = in_world
@@ -42,7 +43,7 @@ func build(in_world) -> void:
 	for k in 9: _wall(15.5, 14.6 - k * 1.5, 3.9, 0.75, maxf(0.0, k * 0.8 - 3.8), 0.2 + k * 0.8)      # the fallen block, a step at a time
 	shut = {"p": Vector2(BRAMBLES.x, BRAMBLES.z) + at, "h": Vector2(3.9, 0.5), "a": 0.0, "low": 4.6, "tall": 8.6}
 	world.solids.append(shut)
-	_see_into()
+	veil.over(self)
 
 func _wall(x: float, z: float, wide: float, deep: float, low: float, tall: float) -> void:
 	world.solids.append({"p": Vector2(x + PLACE.x, z + PLACE.z), "h": Vector2(wide, deep), "a": 0.0, "low": low, "tall": tall, "big": maxf(5.5, maxf(wide, deep) + 1.5)})
@@ -150,34 +151,6 @@ func burn(fx = null) -> void:
 		m.visible = false
 
 # ---- seeing into the homes ----
-const PEEK := "	vec3 to_hero = hero - CAMERA_POSITION_WORLD; vec3 to_here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - CAMERA_POSITION_WORLD;
-	float deep = length(to_hero); float along = dot(to_here, to_hero) / deep;
-	if (peek > 0.5 && along < deep - 0.55 && to_here.y + CAMERA_POSITION_WORLD.y > hero.y - 0.80) {
-		float r = length(to_here - to_hero / deep * along) / (0.35 + 2.3 * along / deep);
-		if (r < 0.80 + 0.35 * fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) { discard; }
-	}
-"
-## What stands between the camera and you is left out in a soft round hole. Only the materials of this place get that.
-func _see_into() -> void:
-	var made := {}
-	var all := {}
-	for g in find_children("*", "GeometryInstance3D", true, false):
-		var m: Material = g.material_override
-		while m is ShaderMaterial:
-			all[m] = true
-			m = m.next_pass
-	for m: ShaderMaterial in all:
-		if not m.shader.resource_path.get_file() in ["toon.gdshader", "outline.gdshader", "wallpaper.gdshader"]: continue
-		var from := m.shader
-		if not made.has(from):
-			made[from] = Shader.new()
-			made[from].code = from.code.replace("void fragment() {", "uniform vec3 hero;\nuniform float peek = 0.0;\nvoid fragment() {\n" + PEEK)
-		m.shader = made[from]
-		veils.append(m)
-
 func look_in(at: Vector3) -> void:
 	var l := at - PLACE
-	var near := visible and BOX.grow(4.0).has_point(Vector2(l.x, l.z))
-	for m in veils:
-		m.set_shader_parameter("peek", 1.0 if near else 0.0)
-		if near: m.set_shader_parameter("hero", at)
+	veil.look(visible and BOX.grow(4.0).has_point(Vector2(l.x, l.z)), at)
