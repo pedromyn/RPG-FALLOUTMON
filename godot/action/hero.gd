@@ -168,7 +168,7 @@ func tick(dt: float) -> void:
 				stamina = maxf(stamina - (24.0 if game.in_fight() else 13.0) * (0.5 if "laces" in finds else 1.0) * dt, 0.0)      # running from a fight tires you
 				rest = 0.4
 			var speed := 2.1 if crouched else (6.6 if running else 4.7)
-			goal = want * speed
+			goal = want * speed * game.tricks.drag()
 			if want.length() > 0.1:
 				_turn(atan2(want.x, want.z), 13.0, dt)
 				noise = 1.0 if crouched else (6.5 if running else 4.0)

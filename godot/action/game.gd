@@ -27,6 +27,8 @@ const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
 const Giant := preload("res://action/giant.gd")
+const Yard := preload("res://action/yard.gd")
+const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
@@ -106,11 +108,14 @@ var delayed: Array = []
 var sounds := {}
 var speakers: Array[AudioStreamPlayer] = []
 var trim := Trim.new()
+var tricks := Tricks.new()
 
 func _ready() -> void:
 	quest.game = self
 	moves.game = self
 	arms.game = self
+	tricks.game = self
+	add_child(tricks)
 	for a in KEYS:
 		if InputMap.has_action(a): InputMap.erase_action(a)
 		InputMap.add_action(a)
@@ -341,6 +346,9 @@ func later(t: float, f: Callable) -> void: delayed.append([t, f])
 func burn(p: Vector3, size: float, time: float, damage: float, look := "fire") -> void:
 	fires.append({"p": p, "size": size, "left": time, "damage": damage, "slick": look == "brew"})
 	if look == "brew": fx.puddle(p, time, size)
+	elif look == "oil":                          # Tabuleira's, with small flames on it
+		fx.puddle(p, time, size, Color("ffb43c"), Color(0.72, 0.44, 0.48))
+		for k in 4: fx.flame(p + Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 3.0) * size * (0.6 if k < 3 else 0.0), time, 1.1)
 	else: fx.flame(p, time, size * 1.9, look == "blue")
 
 func _burning(dt: float) -> void:
@@ -388,7 +396,7 @@ func tell(text: String, time := 4.0) -> void: toast = {"text": text, "time": tim
 
 func catch_it(w) -> void:
 	w.caught()
-	partner.join(w.species, Dex.xp_for(w.kind.get("lv", 1)))
+	if not partner.has(w.species): partner.join(w.species, Dex.xp_for(w.kind.get("lv", 1)))
 	partner.gain(w.worth())
 	stats.caught += 1
 	aura.gain(1000)
@@ -419,6 +427,7 @@ func _trainer():
 ## What the use key would do here, or "" if nothing.
 func usable() -> String:
 	if more_to_say(): return "Go on"
+	if giant: return giant.lends() if giant.has_method("lends") else ""
 	if bout: return ""
 	for i in world.CHESTS.size():
 		if not opened.has(i) and hero.position.distance_to(world.CHESTS[i][0]) < 1.9: return "Open the chest"
@@ -500,6 +509,7 @@ func use() -> bool:
 	var what := usable()
 	match what:
 		"": return false
+		"Swap your monsters": open_bag(true, true)
 		"Go on":
 			speech.text = speech.rest.pop_front()
 			speech.time = 60.0 if speech.rest else 7.0
@@ -738,7 +748,8 @@ func _told() -> void:
 
 ## After a defeat you wake at the last camp and keep what you found.
 func wake_up() -> void:
-	if giant: return try_giant()
+	tricks.clear()
+	if giant: return try_giant(giant.has_method("lends"))
 	over = false
 	if duel == "on": duel = "asked"
 	rival.reset()
@@ -752,14 +763,15 @@ func wake_up() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## The fight with the first giant, on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
-func try_giant() -> void:
+## yard: the nine monsters of Act 2 instead, one at a time or all together.
+func try_giant(yard := false) -> void:
 	file = ""
 	over = false
 	finished = false
 	started = true
 	paused = false
 	if giant: giant.leave()
-	giant = Giant.new()
+	giant = Yard.new() if yard else Giant.new()
 	giant.game = self
 	add_child(giant)
 	if bot == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -936,6 +948,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		resting = 0.0
 	elif sure: _answer(e)
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant()
+	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant(true)
 	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
@@ -1078,6 +1091,7 @@ func step(real: float) -> void:
 		for w in wilds: w.tick(dt)
 		if giant: giant.tick(dt)
 		raid.tick(dt)
+		tricks.tick(dt)
 		for t in trainers: t.tick(dt)
 		pack.tick(dt)
 		side.tick(dt)
@@ -1183,7 +1197,9 @@ func _lock() -> void:
 			best = s
 			locked = w
 
-const TIPS := {"stag": "The maul is slow. Step aside, and strike before it comes up again.", "peacock": "Two quick cuts, or one long dash. Roll through it.", "moth": "The glaive reaches all the way round. Stay well away until it has passed.",
+const TIPS := {"tabuleira": "Her oil burns on where it lands. Fight her where the ground is dry.", "varalti": "Step out of the way before the washing line runs out.", "mordogosta": "Each small lobster falls to one swing.", "guaxinistro": "Stay out of the green puddles. The poison lasts.",
+	"acendelume": "The lamps burst in order. Run to where the first one was.", "ratola": "One of the hats trembles. Hit that one!", "raposiris": "There is room between the colours.", "postigo": "Three knocks. Then look behind you.", "fotocorvo": "Turn your back to the camera, or roll. And mind your own picture.",
+	"stag": "The maul is slow. Step aside, and strike before it comes up again.", "peacock": "Two quick cuts, or one long dash. Roll through it.", "moth": "The glaive reaches all the way round. Stay well away until it has passed.",
 	"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",
 	"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
 	"beakerbill": "Its brew makes the ground slippery. Fight it where it's dry.", "bellopus": "After its big sweep it's dizzy. Wait for it.", "barbotter": "The coals spread. Up close you can step between them.", "boilpup": "It rams far, and ends in a cloud of steam.", "flukejaw": "Make it miss, and its anchor gets stuck.",
@@ -1254,6 +1270,6 @@ func _follow(dt: float) -> void:
 	cam.rotate_object_local(Vector3.BACK, randf_range(-1, 1) * wobble * 0.05)
 	cam.fov = VIEW - 4.0 * punch
 	if giant:
-		cam.fov += 8.0 * w
+		if giant.room() > 0.0: cam.fov += 8.0 * w
 		if giant.filming(): giant.film(cam, jolt)
 	if finale.filming(): finale.film(cam, jolt)

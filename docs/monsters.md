@@ -68,7 +68,7 @@ Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parco
 
 ## Act 2
 
-The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these is in the game yet. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
+The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these has a home in the game yet: you can fight and lead all nine on a test field (V on the title). What they do in a fight is in `godot/action/tricks.gd`. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
 
 | Monster | Type | What it is | Status |
 | --- | --- | --- | --- |

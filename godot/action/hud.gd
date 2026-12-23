@@ -10,6 +10,7 @@ var shown := 100.0
 var anew := Rect2()        # the buttons on the cards, for the mouse
 var yes := Rect2()
 var no := Rect2()
+var nine := Rect2()        # and the one for the nine monsters of Act 2
 var trial := Rect2()       # the button for the fight with the giant
 
 func _ready() -> void:
@@ -161,7 +162,8 @@ func _draw() -> void:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
 		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   Esc  pause   F2  light graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
-		trial = _button(size * 0.5 + Vector2(0, 374), "B: try the giant fight (test)", 400)
+		trial = _button(size * 0.5 + Vector2(-206, 374), "B: try the giant fight (test)", 400)
+		nine = _button(size * 0.5 + Vector2(206, 374), "V: fight the nine of Act 2 (test)", 400)
 	elif game.giant: game.giant.card(self)
 	elif not game.falling:
 		var s: Dictionary = game.stats
@@ -296,7 +298,7 @@ func _monsters() -> void:
 			draw_circle(c, 27, INK)
 			draw_arc(c, 21, -PI / 2, -PI / 2 + TAU * left, 40, Color("fff1d2") if w.trial > 0.0 else Color("ffd45a"), 7)
 			say(c + Vector2(0, 6), "%d%%" % roundi(w.chance() * 100.0), 16, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-		if not w.alive(): continue
+		if not w.alive() or w.get("tricked"): continue
 		var top: Vector3 = w.position + Vector3(0, w.height(), 0)
 		if cam.is_position_behind(top) or w.position.distance_to(game.hero.position) > 24.0: continue
 		if absf(w.position.y - game.hero.position.y) > 4.5 and w.position.y - game.world.height(Vector2(w.position.x, w.position.z)) > 2.8: continue      # on another floor
