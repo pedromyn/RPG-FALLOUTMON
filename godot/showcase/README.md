@@ -29,6 +29,9 @@ Open `showcase.tscn` in Godot and press F6.
 | `uphill.glb` (the way from the seaside up to the mountain town) | Made for this project by `tools/sculpt/uphill.py`; its trees, tunnel and rails come from `railtown.glb` | Project |
 | `conductor_gear.glb`, `postman_gear.glb`, `guard_gear.glb`, `soldier_tools.glb` (the soldiers; they stand in `hero_body.glb`) | Made for this project by `tools/sculpt/soldiers.py` | Project |
 | `weapons_more.glb` (harpoon, cleaver, bell) | Made for this project by `tools/sculpt/wardrobe_more.py` | Project |
+| `nilo_body.glb`, `lian_body.glb`, `teru_body.glb`, `goro_body.glb`, `yara_body.glb` (trainers) | VRoid samples "HairSample_Male", "Darkness_Shibu", "Vita", "Sakurada Fumiriya" and "Victoria_Rubin" by pixiv, some with skin from "HairSample_Female", from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
+| `nilo_*.png`, `lian_*.png`, `teru_*.png`, `goro_*.png`, `yara_*.png` | The samples' clothes and eyes, repainted by `tools/sculpt/trainers.py` | CC0 source |
+| `nilo_gear.glb`, `lian_gear.glb`, `teru_gear.glb`, `goro_gear.glb`, `yara_gear.glb` | Made for this project by `tools/sculpt/trainers.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
