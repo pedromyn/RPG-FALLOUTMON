@@ -22,7 +22,9 @@ const PLATES := ["chest", "chest_rim", "chest_paint", "pads", "pads_rim", "tasse
 const VILLAGERS := {"olla": ["b5673c", Color(0.62, 0.44, 0.52), "7a4028", 1.14], "tamsin": ["f08a4a", Color(0.64, 0.42, 0.52), "8a4a2a", 1.0], "wenna": ["d6e0f2", Color(0.56, 0.60, 0.82), "7f8bb0", 1.0]}
 ## Soldiers: the tool they carry and their size. They stand in the hero's body, hidden from head to foot.
 const SOLDIERS := {"conductor": ["punch", 1.04], "postman": ["stamp", 0.98], "guard": ["sign", 1.10]}
-const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76}
+## The masked raiders of the wild: weapon, size, hair, the shade of the hair, brows.
+const RAIDERS := {"stag": ["maul", 1.04, "a8452e", Color(0.58, 0.40, 0.52), "6a2c22"], "peacock": ["sabre", 1.02, "2a7f88", Color(0.44, 0.46, 0.72), "1f4a58"], "moth": ["glaive", 1.0, "ddd2f0", Color(0.60, 0.54, 0.80), "7a6a98"]}
+const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "sabre": 0.83, "glaive": 0.90}
 
 @export var who := "hero"
 var weapon := "blade"
@@ -49,12 +51,16 @@ func _ready() -> void:
 	body.rotation.y = PI  # face +Z, like the monsters
 	var local: bool = VILLAGERS.has(who)
 	if local: body.scale = Vector3.ONE * VILLAGERS[who][3]
+	var raider: bool = RAIDERS.has(who)
 	var soldier: bool = SOLDIERS.has(who)
 	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
 	var trainer: bool = Trainers.WHO.has(who)
 	if trainer:
 		body.scale = Vector3.ONE * Trainers.WHO[who]["size"]
 		body.position.y = Trainers.WHO[who]["lift"]
+	if raider:
+		body.scale = Vector3.ONE * RAIDERS[who][1]
+		weapon = RAIDERS[who][0]
 	hero = body.find_child("Skeleton3D", true, false)
 	var skin := Color(1, 0.97, 0.95)
 	var skin_shade := Color(0.80, 0.56, 0.55)
@@ -73,6 +79,11 @@ func _ready() -> void:
 			if own: p.merge(own, true)
 			elif local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
 			elif local and "HAIR" in n: p.merge({"tint": Color(VILLAGERS[who][0]) * (1.0 if who == "olla" else 1.15), "shade": VILLAGERS[who][1], "rim": 0.5, "bias": 0.1}, true)
+			elif raider and "HAIR" in n:
+				if who != "moth":      # they wear the hair of another sample, which is in their gear
+					m.set_surface_override_material(s, Looks.shader("none.gdshader"))
+					continue
+				p.merge({"tint": Color(RAIDERS[who][2]) * (0.7 if "HAIR_02" in n else 1.15), "shade": RAIDERS[who][3], "rim": 0.5, "bias": 0.1}, true)
 			elif who == "hero" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
 			elif "HAIR_02" in n: p.merge({"tint": Color("6f8f98"), "shade": Color(0.50, 0.52, 0.72), "rim": 0.5}, true)
 			elif "HAIR" in n: p.merge({"tint": Color("e6e4dc"), "shade": Color(0.56, 0.60, 0.76), "rim": 0.5, "bias": 0.1}, true)
@@ -87,20 +98,20 @@ func _ready() -> void:
 				ink = false
 				p.merge({"shade": Color(0.9, 0.88, 0.92), "rim": 0.0, "receive": 0.0, "cut": 0.3}, true)
 				if "Iris" in n: p["tex"] = load(DIR + who + "_iris.png")
-				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color(Trainers.WHO[who]["brow"]) if trainer else Color("5a5a62") if who == "rook" else Color("2c2438")
+				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color(Trainers.WHO[who]["brow"]) if trainer else Color(RAIDERS[who][4]) if raider else Color("5a5a62") if who == "rook" else Color("2c2438")
 				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
 				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
 			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
-	if local or (trainer and not Trainers.WHO[who]["male"]): shut = 12; smile = 1
+	if local or who == "moth" or (trainer and not Trainers.WHO[who]["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := Trainers.materials(who) if trainer else _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear"] if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "raider_tools"] if raider else [who + "_gear"] if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
 				var n: String = m.mesh.surface_get_material(s).resource_name
-				if soldier and file == "soldier_tools" and n.get_slice("_", 0) != SOLDIERS[who][0]:
+				if (soldier or raider) and file in ["soldier_tools", "raider_tools", "weapons"] and n.get_slice("_", 0) != (RAIDERS[who][0] if raider else SOLDIERS[who][0]):
 					m.set_surface_override_material(s, nothing)
 					continue
 				parts.append([m, s, n, looks[n]])
@@ -167,6 +178,28 @@ func _materials() -> Dictionary:
 			"vambrace": c.call("5b6078", steel, {"gloss": 0.6}), "bands": gold, "greave_l": c.call("5b6078", steel, {"gloss": 0.6}), "greave_r": c.call("5b6078", steel, {"gloss": 0.6}),
 			"clasp": gold, "belt": c.call("3a2830"), "buckle": gold, "boot_l": c.call("3d2c38"), "boot_r": c.call("3d2c38"),
 			"chest": c.call("e9e4d6", steel, {"gloss": 0.35}), "chest_paint": c.call("e8622c", Color(0.62, 0.42, 0.52), {}, false), "pads": c.call("e8622c", Color(0.62, 0.42, 0.52), {"gloss": 0.35}), "tassets": c.call("8f989c", steel, {"gloss": 0.4}), "bolts": gold, "chest_rim": gold, "pads_rim": gold, "tassets_rim": gold})
+		return looks
+	if RAIDERS.has(who):
+		var dusk := Color(0.50, 0.42, 0.68)
+		var ember := Color(0.58, 0.38, 0.54)
+		var ivory := Color(0.68, 0.60, 0.74)
+		var bone: ShaderMaterial = c.call("f1e8d4", ivory)
+		var gold: ShaderMaterial = c.call("e0aa4a", Color(0.60, 0.44, 0.50), {"gloss": 0.5})
+		var iron: ShaderMaterial = c.call("6b7086", steel, {"gloss": 0.6})
+		var hide: ShaderMaterial = c.call("5a3a2c", Color(0.56, 0.42, 0.56))
+		var dark: ShaderMaterial = c.call("352c3a", dusk)
+		var hung := func(t: String, s: Color, sway := 0.26, ink := true) -> ShaderMaterial: return c.call(t, s, {"cloth": sway}, ink)
+		looks.merge({"sabre": c.call("b9d4d6", steel, {"gloss": 0.7}), "sabre_gold": gold, "sabre_grip": hide, "glaive": c.call("c9c4dc", steel, {"gloss": 0.7}), "glaive_mark": c.call("d9688a", ember, {}, false), "glaive_pole": dark, "glaive_wrap": c.call("d9688a", ember)})
+		if who != "moth": looks["strands"] = c.call(RAIDERS[who][2], RAIDERS[who][3], {"tex": load(DIR + who + "_hair.png"), "cut": 0.45, "rim": 0.5, "bias": 0.1})
+		match who:
+			"stag": looks.merge({"m_mask": bone, "m_paint": c.call("b8322e", ember, {}, false), "m_ear": c.call("8a5a3c", ember), "m_antler": c.call("a87c50", Color(0.60, 0.46, 0.56)), "m_ring": gold, "fur": c.call("b8a48c", Color(0.60, 0.50, 0.64)), "cape": hung.call("7e2230", Color(0.50, 0.32, 0.54)), "cape_band": hung.call("e0aa4a", Color(0.60, 0.44, 0.50), 0.26, false),
+				"strap": hide, "studs": gold, "belt": hide, "buckle": gold, "sash": c.call("b8322e", ember), "arm": hide, "arm_rim": gold, "boot_l": dark, "boot_r": dark, "shin_l": iron, "shin_r": iron, "rim_l": gold, "rim_r": gold})
+			"peacock":
+				var teal := Color(0.40, 0.42, 0.70)
+				looks.merge({"m_cloth": c.call("2a2f4e", dusk), "m_hem": c.call("2a7f86", teal, {}, false), "tail0": hung.call("1f6f78", teal), "tail1": hung.call("2a8f8c", teal), "tail_rim": hung.call("e0aa4a", Color(0.60, 0.44, 0.50), 0.26, false), "tail_eye": hung.call("f0c860", Color(0.62, 0.50, 0.56), 0.26, false), "tail_dot": hung.call("2b2f66", dusk, 0.26, false), "tail_quill": hung.call("185058", teal, 0.26, false),
+					"strap": hide, "studs": gold, "sash": c.call("f0e2c4", ivory), "tasset": hung.call("1f6f78", teal, 0.10), "belt": hide, "buckle": gold, "pauldron": c.call("2a7f86", teal, {"gloss": 0.5}), "pauldron_rim": c.call("164a56", teal), "arm": c.call("2c3550", dusk, {"gloss": 0.6}), "arm_rim": gold, "boot_l": dark, "boot_r": dark, "shin_l": c.call("2c3550", dusk, {"gloss": 0.6}), "shin_r": c.call("2c3550", dusk, {"gloss": 0.6})})
+			"moth": looks.merge({"m_mask": c.call("3a2c4e", dusk, {"gloss": 0.3}), "m_eye": c.call("e06a92", ember, {"gloss": 1.0}), "m_feeler": c.call("e8d8c0", ivory), "ruff": c.call("d8c6bc", ivory), "wing": hung.call("6a5482", dusk), "wing_rim": hung.call("ecd9bc", ivory, 0.26, false), "veins": hung.call("4c3a64", dusk, 0.26, false), "spot": hung.call("ecd9bc", ivory, 0.26, false), "spot_in": hung.call("d9688a", ember, 0.26, false), "spot_dot": hung.call("2a2038", dusk, 0.26, false),
+				"clasp": gold, "arm": dark, "arm_rim": gold, "boot_l": dark, "boot_r": dark, "shin_l": c.call("6b6088", steel, {"gloss": 0.6}), "shin_r": c.call("6b6088", steel, {"gloss": 0.6}), "rim_l": gold, "rim_r": gold})
 		return looks
 	if SOLDIERS.has(who):
 		var night := Color(0.46, 0.44, 0.72)

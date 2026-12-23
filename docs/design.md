@@ -114,7 +114,7 @@ Wenna, Rook and the others speak about what you did.
 | Freed | Sneak along the pier and break the chain at both posts. A ruined monster guards each | A sailor's knot. Pharnacle stays and its light shines again |
 | Beaten | Fight it from the pier | A lens from the lighthouse |
 
-**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built.
+**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
 
 **Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
 
@@ -123,6 +123,26 @@ Wenna, Rook and the others speak about what you did.
 ## Waiting for approval
 
 Nothing at the moment.
+
+## The raid on the soldiers' camp (Decided, not built)
+
+The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (`who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section is the planning agent's proposal and easy to change.
+
+**Where and when.** The camp at the wrecked ferry, the first time you come near it. From a distance you hear the fight and see the maul swing over the crates, so you can stop and watch before anyone minds you.
+
+**Who.** The stag (cog maul), the peacock (sabre) and the moth (glaive) against a conductor, a postman and a crossing guard. The raiders came for the monsters the soldiers keep there and mean to turn into ruined ones.
+
+**You choose by what you do.** No menu asks you. The first side you hit becomes your enemy and the other one fights beside you. Hit both, and both turn on you.
+
+| What you do | What happens there | What changes later |
+|---|---|---|
+| Help the raiders | The soldiers fall back and the captured monsters run off into the town | Raiders trust you more, soldiers less. The camp stays empty. The stag tells you why they do not like teams |
+| Help the soldiers | The raiders climb away over the ferry | Soldiers trust you more, raiders less. The soldiers in the camp let you walk through. The captured monsters stay |
+| Slip past | Sneak round along the shore. The fight ends without you and the raiders carry off half of what they came for | Neither side's trust changes, but both mention that you watched |
+
+**If you already settled Pharnacle**, the raiders know it: the moth thanks you for a crab set free, or blames you for one beaten.
+
+**Never a dead end.** Losing puts you back where you last rested, and the raid waits for you. The way up to the mountains opens in all three cases.
 
 ## Look
 
@@ -138,37 +158,43 @@ Nothing at the moment.
 
 **Approval.** The owner wants to see designs before they go into the game. For a new character, monster or place, show pictures (front, side, back and close-up) and wait for a yes.
 
-## The plan for the full game (later, not for the demo)
+## The plan for the full game
 
-These were decided on 21 December for the turn-based game. On 22 December the owner settled three of them: **the factions and the endings stay, and there are no human companions.** None of this is work for the demo, so do not build it now. The rows marked Open have not been settled since the owner asked for a smaller game; ask before building them.
+On 22 December the owner asked for the demo to grow into a full game and settled the points below one by one. They replace the numbers of the turn-based plan of 21 December. Rows marked Open need the owner's answer first.
 
-| Area | Original decision | State |
+| Area | What the owner chose | State |
 |---|---|---|
-| Length | 3-5 hours | Open |
-| Creatures | 20-30, in about 6 types | Open |
-| Recruiting | Capture by force, or befriend by earning trust, with factions reacting to which you use | Open |
-| Your character | About 4 stats, and a perk every few levels. The decision that the hero does not level replaces this for now | Open |
-| Factions | Three: control creatures, free them, or live alongside them. Reputation with each, no good/evil meter | Decided, for later |
-| World | A hub town and 3-4 areas open in almost any order, then a shared finale | Open |
-| Quests | About 12 side quests, each with 2-3 solutions and later consequences. The first quest follows this | Open |
-| Characters | About 25 locals. The 3 human companions are dropped | Companions: decided, none. Locals: open |
-| Endings | 4: one per faction plus an independent path | Decided, for later |
+| World | One connected open world. You can settle the guardians in any order | Decided |
+| Finding your way | Danger, with shortcuts to open: you can walk anywhere from the start, far regions hit much harder, and monsters' powers open shortcuts and secrets | Decided. Shortcuts are not built |
+| Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in two regions |
+| What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
+| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers are built |
+| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided, not built |
+| Ruined monsters | The soldiers make them. You can catch them | Built |
+| Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
+| Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Railway town and towers: not in the game |
+| In every town | A place to swap monsters and at least one side quest | Built for the first two towns |
+| In every area | Battles with at least two trainers, and loot | Built for the areas in the game |
+| Companions | No human companions | Decided |
+| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in | Decided, no design yet |
+| Other regions after the railway town | | Open |
+| Length, number of monsters, a hero who levels | | Open |
 
 Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
 
-Still wanted from it: encounters you can see and avoid, and a desktop game for keyboard and mouse. The demo also supports a gamepad.
+Still wanted from the plan of 21 December: encounters you can see and avoid, and a desktop game for keyboard and mouse. The demo also supports a gamepad.
 
 ## Build order
 
 1. **Real-time demo.** Built.
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
-4. **What comes after.** The mountain railway town (owner, 22 December 2026) and the way up to it; the way's design is approved. Settle the rest with the owner.
+4. **What comes after.** The raid on the soldiers' camp, trust, the overgrown apartment towers and the mountain railway town (owner, 22 December 2026). Settle the rest with the owner.
 
 ## Open questions
 
 - The hero's name, and the final name of the game.
-- Which of the rows marked Open in the plan for the full game come back.
+- The rows marked Open in the plan for the full game.
 - Whether fire, water and grass should affect each other in real time, as they did on the grid. Today they do not.
 - Music. There is none yet, only sound effects and wind.
 
