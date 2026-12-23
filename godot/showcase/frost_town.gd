@@ -28,7 +28,7 @@ func paving(x: float, z: float) -> Color: return Color(0.5 + 0.1 * way(x, z), 0.
 
 func _ready() -> void:
 	_air()
-	_load(["frost", "salvador", "railtown"])
+	_load(["frost", "salvador", "railtown", "props", "things"])
 	_looks()
 	_land()
 	_village()
