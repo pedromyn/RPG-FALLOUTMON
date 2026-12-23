@@ -65,3 +65,16 @@ People, not monsters: they cannot be caught, and no type is strong or weak again
 The guardian of the seaside, in `pharnacle.gd`. It cannot be caught. At the pier it slams its claw (which then sticks in the planks: hit it), sends a wave along the pier, and throws burning lamp oil.
 
 Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parcoil instead (`NOW` in `dex.gd`).
+
+## Salvador, the first city of Act 2: proposals
+
+**Waiting for the owner's yes, and not in the game.** Names, types, attacks and favours are Claude's proposals. Models: `tools/sculpt/salvador.py`; colours and movement: `godot/showcase/monster.gd`.
+
+| Monster | Type | What it is |
+| --- | --- | --- |
+| Berimbico | Bloom | A toucan whose beak is the bow of a berimbau, with the gourd on its chest. It never stops swaying |
+| Tabuleira | Ember | A cavy cook with a tray of fritters and a pot of boiling oil on her head |
+| Varalti | Tide | A coati that does the washing; its tail holds up one end of the line, and the clothes never dry |
+| Azuleju | Stone | A tegu covered in painted tiles that together show a ship; its tail ends in a trowel |
+| Trionça (rare) | Volt | A jaguar with a carnival sound truck on its back. It accepts only who follows its parade without stopping |
+| Escadário (Aberration) | Stone | A centipede of steps that lead nowhere; something looks out of the door at its head |

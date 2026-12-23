@@ -39,7 +39,7 @@ def make(name, bones, parts, face=None, keep=.45, warp=None):
     """parts: name -> (shape, low corner, high corner, step, bone). The bone is a name, a name ending in _ (left or right by side),
     or a function that takes the points and returns {bone: weight}. warp moves the finished points (and the bones), for another build of the same body."""
     names = [b[0] for b in bones]; made, bind = {}, {}
-    for k, (f, lo, hi, h, bone) in parts.items(): made[k] = thin(f, mesh(f, lo, hi, h), keep); bind[k] = bone
+    for k, (f, lo, hi, h, bone) in parts.items(): made[k] = f if isinstance(f, tuple) else thin(f, mesh(f, lo, hi, h), keep); bind[k] = bone
     if face: head, x, y, look, bone, off = face; made["face"] = patch(head, x, y, 44, 30, off, look.get("depth", (0, .7))); bind["face"] = bone
     def weights(part, v):
         W = np.zeros((len(v), len(bones)), np.float32); b = bind[part]
