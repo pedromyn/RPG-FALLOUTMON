@@ -3,7 +3,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
-const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "retalhato", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris"]      # their arms swing less: they hold things, or something else does the work
+const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris"]      # their arms swing less: they hold things, or something else does the work
 
 @export var species := "kilnip"
 var kind := species         # the monster it moves like: a ruined one moves like the healthy one
@@ -35,7 +35,7 @@ func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 func _materials() -> Dictionary:
 	var steel := Color(0.50, 0.50, 0.68)
 	match species:
-		"postigo", "mordogosta", "retalhato", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris":      # one household: the same night-coloured uniform, brass, stone and dark
+		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris":      # one household: the same night-coloured uniform, brass, stone and dark
 			var lamp := Looks.shader("glow.gdshader", {"tint": Color("ffd45e")})
 			var stare := Looks.shader("glow.gdshader", {"tint": Color("fff2b0"), "power": 1.0})
 			glowing = [lamp]
@@ -64,14 +64,6 @@ func _materials() -> Dictionary:
 					var silver := _c("d6dbe6", steel, {"gloss": 1.0}, 1.2)
 					own_.merge({"head": shell_, "neck": shell_, "stud": brass, "horn": light_, "ant": shell_, "feeler": shell_, "claw": shell_, "tooth": _c("fff0dc", Color(0.74, 0.60, 0.70), {}, 0.8), "nip": _c("8f2436", Color(0.56, 0.36, 0.58), {"gloss": 0.8, "rim": 0.0}, 0.0), "shell": shell_, "lip": light_, "fan": shell_, "fanlip": light_, "leg": shell_, "tache": white, "monocle": brass, "vest": _c("3f9a96", Color(0.44, 0.50, 0.72), {}, 1.2), "shirt": white, "lapel": _c("352c5a", Color(0.48, 0.42, 0.72), {}, 0.9), "bow": brass, "cuff": white, "boot": _c("2c2a3c", Color(0.52, 0.48, 0.70), {"gloss": 0.9}, 1.2),
 						"tray": silver, "lid": silver, "lettuce": _c("8fce54", Color(0.50, 0.62, 0.58), {}, 1.0), "lemon": _c("ffe25a", Color(0.76, 0.60, 0.48), {}, 0.9), "bell": brass, "towel": white, "cap": iron, "mini": small, "miniclaw": small, "whip": small, "minieye": _c("ffffff", Color(0.76, 0.74, 0.90), {}, 0.6), "minibow": _c("4b3f78", Color(0.50, 0.44, 0.74), {}, 0.5)}, true)
-				"retalhato":
-					var felt := _c("6f7fc4", Color(0.48, 0.46, 0.74), {"rim": 0.4}, 1.7)
-					var rag := _c("ffe6c4", Color(0.70, 0.58, 0.72), {}, 1.2)
-					var ochre := _c("f0a03c", Color(0.70, 0.48, 0.54), {}, 1.4)
-					var steel_ := _c("e2e6f0", steel, {"gloss": 1.0}, 1.0)
-					var wool := _c("ff6f91", Color(0.72, 0.44, 0.64), {}, 0.6)
-					own_.merge({"fur": felt, "trunk": felt, "half": rag, "dot": _c("ff8fa3", Color(0.76, 0.52, 0.68), {"rim": 0.0}, 0.0), "cheek": ochre, "stitch": iron, "scar": iron, "ear_a": felt, "ear_b": ochre, "inner": _c("ff9ab0", Color(0.76, 0.54, 0.72), {"rim": 0.0}, 0.0), "nose": red, "smile": iron, "whisker": steel_, "knob": red, "knob_b": brass, "button": red, "hole": iron, "thread_e": white, "reel": _c("c98a55", Color(0.62, 0.46, 0.54), {}, 1.4), "wound": wool, "thread": wool,
-						"vest": _c("4b3f78", Color(0.50, 0.44, 0.74), {"rim": 0.45}, 1.5), "shirt": white, "tape": _c("ffe07a", Color(0.74, 0.58, 0.52), {}, 0.9), "marks": iron, "breech": _c("3f9a96", Color(0.44, 0.50, 0.72), {}, 1.4), "cuff": rag, "leg": rag, "stripe": red, "shoe": iron, "arm": felt, "paw_l": felt, "fore": ochre, "paw_r": ochre, "fluff": white, "lace": red, "wrist": iron, "cushion": red, "pin": steel_, "pin_h": brass, "needle": steel_, "tail": felt, "tpatch": rag, "blade_a": steel_, "blade_b": steel_, "grip_a": brass, "grip_b": brass, "rivet": brass, "bow": red}, true)
 				"acendelume":
 					var skin := _c("4a3a5e", Color(0.50, 0.42, 0.68), {"gloss": 0.5, "rim": 0.45}, 1.7)
 					var fire_ := Looks.shader("glow.gdshader", {"tint": Color("ffb03a")})
@@ -641,16 +633,6 @@ func animate(dt: float) -> void:
 			_bone("dish", Vector3(0, 0, -0.03 * sin(t * 1.3)), Vector3(1, 1.0 + 0.04 * absf(sin(t * 5.0)), 1))      # the small ones bounce
 			h *= 0.4
 			sway *= 0.5
-			arms *= 0.2
-		"retalhato":
-			nod = Vector3(0.03 * b, 0.12 * sin(t * 0.7), 0.08 * sin(t * 1.0))
-			_pair("ear", Vector3(0, 0, 0.12 * maxf(0.0, sin(t * 2.1)) * maxf(0.0, sin(t * 9.0))))
-			_bone("fore", Vector3(0.10 * sin(t * 1.9), 0, 0.12 * sin(t * 1.5) + 0.25 * strike))      # it only hangs by its thread
-			_bone("tail_1", Vector3(0, 0.10 * sin(t * 1.3), 0))
-			_bone("tail_2", Vector3(0.10 * sin(t * 1.3 - 0.7) + 0.7 * strike, 0, 0.12 * sin(t * 1.1)))
-			var snip := maxf(0.75 * maxf(0.0, sin(t * 7.0)) if fmod(t, 3.6) < 0.9 else 0.0, strike) - 0.5 * wind      # the shears never keep still for long
-			_bone("cut_a", Vector3(0, 0, 0.30 * snip))
-			_bone("cut_b", Vector3(0, 0, -0.30 * snip))
 			arms *= 0.2
 		"acendelume":
 			h = 0.42 + 0.06 * sin(t * 2.0) + h * 0.7      # never lands

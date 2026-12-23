@@ -76,9 +76,8 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Varalti | Tide | A coati that does the washing; its tail holds up one end of the line, and the clothes never dry | Approved |
 | Mordogosta | Tide | A lobster butler. The dish of the day is small lobsters in bow ties, and they look pleased about it | Approved |
 | Postigo (Aberration) | Stone | A door that wears an aye-aye doorman: what lives behind it holds up the head from behind and reaches out. Its steps do not touch each other | Approved |
-| Retalhato | Scrap | A tailor's cat made of offcuts who is still sewing himself together, with a cotton reel for a hat and shears at the end of his tail | Waiting |
-| Acendelume | Volt | A firefly lamplighter who never lands: his scarf is his wings, and light blue goggles cover his eyes | Waiting (third version) |
+| Acendelume | Volt | A firefly lamplighter who never lands: his scarf is his wings, and light blue goggles cover his eyes | Approved |
 | Fotocorvo (Aberration) | Volt | A crow under a photographer's cloth, with a camera for a face and a tripod for legs. Everyone in its pictures has lost their eyes, except you, so far | Approved |
 | Guaxinistro | Bloom | A flying raccoon mobster with an eyepatch who deals in poisons; his overcoat is his wings, and its lining is full of vials | Approved |
-| Ratola | Volt | A rat conjurer under a magic hat far too tall for him, in which a rabbit and a helping hand live | Waiting |
+| Ratola | Volt | A rat conjurer under a magic hat far too tall for him, in which a rabbit and a helping hand live | Approved |
 | Raposiris | Tide | A fox on four legs in a plain short mantle; the pastel rainbow is in the lining and the tip of the tail | Approved for now (third version) |
