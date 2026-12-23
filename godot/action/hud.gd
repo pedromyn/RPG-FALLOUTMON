@@ -7,6 +7,9 @@ const Dex := preload("res://action/dex.gd")
 var game
 var font: Font
 var shown := 100.0
+var anew := Rect2()        # the buttons on the cards, for the mouse
+var yes := Rect2()
+var no := Rect2()
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,6 +40,7 @@ func face(r: Rect2, species: String) -> void:
 	draw_texture_rect(icons[species], r, false)
 
 func _draw() -> void:
+	anew = Rect2()
 	if game == null or game.looking: return
 	var hero = game.hero
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
@@ -50,6 +54,16 @@ func _draw() -> void:
 			draw_circle(p, 12, INK)
 			draw_circle(p, 9, Color("8ff0a0") if i < hero.flasks else Color("5a4552"))
 		say(Vector2(44 + hero.most * 30, 107), "Q", 16)
+		var food: int = game.pack.food()
+		if food > 0:
+			thing(Rect2(34, 122, 26, 26), game.pack.best_food() if game.pack.best_food() != "" else "bun")
+			say(Vector2(68, 143), "%d   G  eat" % food, 16)
+		var k := 0
+		for i in game.pack.works:
+			var at := Rect2(34 + k * 34, 158, 26, 26)
+			thing(at, i)
+			draw_arc(at.get_center(), 17, -PI / 2, -PI / 2 + TAU * game.pack.works[i] / Dex.ITEMS[i]["for"], 28, Color("ffe27a"), 4)
+			k += 1
 		var team: Array = game.partner.team
 		var kind: Dictionary = game.partner.kind
 		for i in team.size():
@@ -75,6 +89,15 @@ func _draw() -> void:
 		say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.quest.sea != "done": say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		var small: Array = game.side.lines()
+		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
+		if game.bout:
+			say(Vector2(size.x * 0.5, 42), game.bout.about.name, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+			var many: int = game.bout.team.size()
+			for i in many:
+				var p := Vector2(size.x * 0.5 + (i - (many - 1) * 0.5) * 30, 64)
+				draw_circle(p, 11, INK)
+				draw_circle(p, 8, Color("ffd45a") if i > game.bout.out or game.bout.team[i].alive() else Color("5a4552"))
 		if game.duel == "on":
 			say(Vector2(size.x * 0.5, 42), "Rook", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			bar(Rect2(size.x * 0.5 - 220, 54, 440, 16), game.rival.hp / game.rival.kind.hp, Color("a05ac0"))
@@ -98,14 +121,67 @@ func _draw() -> void:
 		if game.guardian.filling > 0.0: bar(Rect2(size.x * 0.5 - 130, size.y - 96, 260, 14), game.guardian.filling, Color("5fd0ea"))
 		if hero.crouched and not (game.crab.alive() and game.crab._there(hero.position)): say(Vector2(size.x * 0.5, size.y - 44), "Hidden in the grass" if hero.hidden else "Sneaking", 22, Color("a8e07a") if hero.hidden else CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		elif game.tip != "": say(Vector2(size.x * 0.5, size.y - 44), game.tip, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-		if game.paused: _card("Paused", [], "Click to go on")
-	elif not game.started: _card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
-		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and hold to catch a weakened monster", "1 to 5  switch monster          I  bag: monsters and gear", "", "Gamepad works too.   Esc  pause   F2  faster graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Enter: go on with your game      N: new game")
+		if game.sure: _sure()
+		elif game.paused:
+			_card("Paused", ["", ""], "Click to go on")
+			anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
+	elif game.sure: _sure()
+	elif not game.started:
+		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
+		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and hold to catch a weakened monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   Esc  pause   F2  faster graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
+		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 	elif not game.falling:
 		var s: Dictionary = game.stats
 		var time := "%d:%02d" % [int(s.time) / 60, int(s.time) % 60]
 		if game.finished: _card("The bay is free!" if game.quest.sea_ending == "freed" else "The light is out", [{"freed": "Pharnacle stays, and holds back the sea because it wants to.", "beaten": "Pharnacle is gone, and the sea remembers."}[game.quest.sea_ending], {"calmed": "The spring runs, and Basinback hums beside it.", "caught": "The spring runs, and Basinback walks with you.", "beaten": "The spring runs, but its guardian is gone."}.get(game.quest.ending, ""), "","Time  " + time, "Monsters knocked out  %d" % s.beaten, "Monsters caught  %d" % s.caught, "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
 		else: _card("You were knocked out", ["Time  " + time, "Monsters knocked out  %d" % s.beaten, "", "Every attack is drawn on the ground first: roll through it.", "Or crouch in the tall grass and go round."], "Press R to wake up at the camp. You keep everything you found.")
+		anew = _button(size * 0.5 + Vector2(0, 212), "N: new game", 260)
+
+func _sure() -> void:
+	_card("Start a new game?", ["You begin again at the first camp, with only Kilnip.", "Your monsters, gear and progress will be gone.", "", ""], "")
+	yes = _button(size * 0.5 + Vector2(-140, 90), "Y: start over", 240)
+	no = _button(size * 0.5 + Vector2(140, 90), "N: keep playing", 240)
+
+## A button on a card, with the key that does the same. Returns where it is, for the mouse.
+func _button(middle: Vector2, text: String, wide: float) -> Rect2:
+	var r := Rect2(middle - Vector2(wide * 0.5, 22), Vector2(wide, 44))
+	var on := r.has_point(get_local_mouse_position())
+	draw_rect(r.grow(3), Color("ffd45a") if on else CREAM)
+	draw_rect(r, Color("6a4a5c") if on else Color("443039"))
+	say(middle + Vector2(0, 8), text, 22, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	return r
+
+## A small picture of something you carry.
+func thing(r: Rect2, id: String) -> void:
+	var t: Color = Dex.ITEMS[id].tint
+	var c := r.get_center()
+	var u := r.size.x / 26.0
+	var line := func(a: Vector2, b: Vector2, col: Color, w: float) -> void: draw_line(c + a * u, c + b * u, col, w * u)
+	var dot := func(a: Vector2, w: float, col: Color) -> void: draw_circle(c + a * u, w * u, col)
+	draw_rect(r.grow(2), INK)
+	draw_rect(r, Color("4d3a48"))
+	match id:
+		"skewer":
+			line.call(Vector2(-9, 9), Vector2(9, -9), Color("d8b27a"), 2.0)
+			for k in 3: dot.call(Vector2(-4 + k * 4.5, 4 - k * 4.5), 4.0, t if k % 2 == 0 else Color("8fae4a"))
+		"broth", "tea":
+			dot.call(Vector2(0, 1), 9.0, Color("c8553a") if id == "broth" else Color("4f8391"))
+			draw_rect(Rect2(c + Vector2(-10, -9) * u, Vector2(20, 9) * u), Color("4d3a48"))
+			line.call(Vector2(-9, 0), Vector2(9, 0), t, 3.5)
+			for x in [-3, 3]: line.call(Vector2(x, -4), Vector2(x + 1.5, -9), CREAM, 1.5)
+		"sugar", "candy":
+			for k in ([Vector2(-4, 4), Vector2(5, 3), Vector2(0, -5)] if id == "sugar" else [Vector2.ZERO]): draw_rect(Rect2(c + (k - Vector2(4, 4)) * u, Vector2(8, 8) * u), t)
+			if id == "candy":
+				line.call(Vector2(-10, -4), Vector2(-4, 0), t, 3.0)
+				line.call(Vector2(10, 4), Vector2(4, 0), t, 3.0)
+		"shell":
+			for k in 5: line.call(Vector2(0, 8), Vector2(sin((k - 2) * 0.5) * 14, 8 - cos((k - 2) * 0.5) * 15), t, 4.5)
+		"moss":
+			draw_rect(Rect2(c + Vector2(-7, -3) * u, Vector2(14, 11) * u), t)
+			draw_rect(Rect2(c + Vector2(-8, -8) * u, Vector2(16, 5) * u), CREAM)
+		_:
+			dot.call(Vector2(0, 1), 9.0, t)
+			dot.call(Vector2(-3, -3), 3.0, t.lerp(Color.WHITE, 0.6))
 
 func _strip(text: String) -> void:
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
@@ -130,6 +206,15 @@ func _speech() -> void:
 
 func _monsters() -> void:
 	var cam: Camera3D = game.cam
+	var calls := []            # who has something new for you
+	if not game.bout:
+		for t in game.trainers: if not t.beaten: calls.append(t.position)
+		for who in game.world.village.people: if game.side.news(who) != "": calls.append(game.world.village.people[who].position)
+		if game.side.news("rook") != "": calls.append(game.rival.position)
+	for p in calls:
+		var over: Vector3 = p + Vector3(0, 2.25, 0)
+		if cam.is_position_behind(over) or p.distance_to(game.hero.position) > 26.0: continue
+		say(cam.unproject_position(over) + Vector2(0, sin(game.clock * 3.0) * 4.0), "!", 38, Color("ffd45a"), HORIZONTAL_ALIGNMENT_CENTER)
 	for w in game.wilds:
 		if not w.alive(): continue
 		var top: Vector3 = w.position + Vector3(0, w.height(), 0)

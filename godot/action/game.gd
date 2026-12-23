@@ -13,13 +13,17 @@ const Dex := preload("res://action/dex.gd")
 const Guardian := preload("res://action/guardian.gd")
 const Pharnacle := preload("res://action/pharnacle.gd")
 const Quest := preload("res://action/quest.gd")
+const Pack := preload("res://action/pack.gd")
+const Side := preload("res://action/side.gd")
+const Trainer := preload("res://action/trainer.gd")
+const People := preload("res://action/people.gd")
 const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
 const KEYS := {"up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL],
-	"dodge": [KEY_SPACE], "heal": [KEY_Q], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "bag": [KEY_I], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
+	"dodge": [KEY_SPACE], "heal": [KEY_Q], "eat": [KEY_G], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "bag": [KEY_I], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
 const CLICKS := {"attack": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE}
 const PAD := {"attack": JOY_BUTTON_X, "heavy": JOY_BUTTON_Y, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_RIGHT_SHOULDER, "crouch": JOY_BUTTON_LEFT_STICK, "partner": JOY_BUTTON_LEFT_SHOULDER,
-	"heal": JOY_BUTTON_DPAD_UP, "lock": JOY_BUTTON_RIGHT_STICK, "start": JOY_BUTTON_START, "again": JOY_BUTTON_Y, "use": JOY_BUTTON_A, "bag": JOY_BUTTON_BACK, "next": JOY_BUTTON_DPAD_RIGHT}
+	"heal": JOY_BUTTON_DPAD_UP, "eat": JOY_BUTTON_DPAD_DOWN, "lock": JOY_BUTTON_RIGHT_STICK, "start": JOY_BUTTON_START, "again": JOY_BUTTON_Y, "use": JOY_BUTTON_A, "bag": JOY_BUTTON_BACK, "next": JOY_BUTTON_DPAD_RIGHT}
 
 var world := World.new()
 var fx := Fx.new()
@@ -33,6 +37,10 @@ var rival := Rival.new()
 var guardian := Guardian.new()
 var crab := Pharnacle.new()  # the guardian of the seaside
 var quest := Quest.new()
+var pack := Pack.new()       # food, tonics, and what lies on the ground
+var side := Side.new()       # side quests, and the dens for swapping monsters
+var trainers: Array = []
+var bout = null              # the trainer you battle now
 var duel := "none"           # none, asked, on, won, lost
 var speech := {}             # who, text, time, rest: what is still to be said
 var toast := {}              # text, time
@@ -54,6 +62,7 @@ var over := false
 var won := false
 var finished := false        # the card at the end is showing
 var paused := false
+var sure := false             # asking whether to throw the game away and start over
 var locked = null
 var clock := 0.0
 var slow := 0.0
@@ -176,6 +185,30 @@ func _ready() -> void:
 	rival.pet.trainer = rival
 	rival.pet.out = true
 	wilds.append(rival)
+	pack.game = self
+	add_child(pack)
+	side.game = self
+	add_child(side)
+	side.build()
+	for id in People.ALL:
+		var p: Dictionary = People.ALL[id]
+		var t := Trainer.new()
+		t.game = self
+		t.id = id
+		t.about = p
+		t.position = world.settle(p.at, 0.34)[0]
+		t.turn = p.turn
+		add_child(t)
+		for k in p.team:
+			_wild(k, p.lv, [t.position + Basis(Vector3.UP, p.turn) * Vector3(-1.3, 0, 0.1)], p.turn)
+			wilds[-1].trainer = t
+			wilds[-1].kind.hp = roundf(wilds[-1].kind.hp * Trainer.TOUGH)
+			wilds[-1].hp = wilds[-1].kind.hp
+			wilds[-1].might *= Trainer.BITE
+			wilds[-1].out = true
+			wilds[-1].visible = t.team.is_empty()
+			t.team.append(wilds[-1])
+		trainers.append(t)
 	add_child(cam)
 	cam.fov = 55
 	cam.far = 240.0
@@ -281,6 +314,7 @@ func catch_it(w) -> void:
 	partner.join(w.species, Dex.xp_for(w.kind.get("lv", 1)))
 	partner.gain(w.worth())
 	stats.caught += 1
+	side.fell(w)
 	if w == guardian: quest.end("caught")
 	if locked == w: locked = null
 	fx.ring(w.position + Vector3(0, 0.3, 0), Color("ffe27a"), 2.0)
@@ -291,13 +325,26 @@ func catch_it(w) -> void:
 	if w != guardian: tell("%s joins you! Press %d to bring it out." % [Dex.MONSTERS[w.species].name, n + 1] if n >= 0 else "%s is caught! Your team is full, so it waits with Tamsin." % Dex.MONSTERS[w.species].name, 6.0)
 	save()
 
+## A wild monster was knocked out.
+func fell(w) -> void:
+	stats.beaten += 1
+	side.fell(w)
+	if "tags" in hero.finds: hero.heal(8.0)
+	if not w in [guardian, crab]: pack.leave(w)
+
+## The trainer you could talk to here, if any.
+func _trainer():
+	for t in trainers: if hero.position.distance_to(t.position) < 2.8: return t
+	return null
+
 ## What the use key would do here, or "" if nothing.
 func usable() -> String:
 	if more_to_say(): return "Go on"
+	if bout: return ""
 	for i in world.CHESTS.size():
 		if not opened.has(i) and hero.position.distance_to(world.CHESTS[i][0]) < 1.9: return "Open the chest"
 	if duel != "on" and not in_fight() and hero.position.distance_to(rival.position) < 3.0 and rival.state == "calm":
-		if quest.rook_news(): return "Talk to Rook"
+		if quest.rook_news() or side.news("rook") != "": return "Talk to Rook"
 		return {"none": "Talk to Rook", "asked": "Accept the duel", "won": "Talk to Rook", "lost": "Ask for a rematch" if quest.step != "none" else "Talk to Rook"}[duel]
 	if quest.step == "asked" and guardian.upset() and guardian.filling <= 0.0 and hero.position.distance_to(guardian.position) < 4.4:
 		if not quest.learned: return "Look closer"
@@ -307,6 +354,9 @@ func usable() -> String:
 	if not in_fight():
 		if hero.position.distance_to(world.outskirts.foot()) < 1.5: return "Climb up"
 		if hero.position.distance_to(world.outskirts.top()) < 1.2: return "Climb down"
+	if not in_fight():
+		if side.offer() != "": return side.offer()
+		if _trainer(): return _trainer().label()
 	var who := quest.near()
 	if who != "" and not in_fight(): return quest.label(who)
 	if not in_fight() and _near_camp() >= 0: return "Rest at the camp"
@@ -330,6 +380,7 @@ func use() -> bool:
 				if not opened.has(i) and hero.position.distance_to(world.CHESTS[i][0]) < 1.9: _open(i)
 		"Talk to Rook":
 			if quest.rook_news(): quest.rook_sea()
+			elif side.news("rook") != "": side.talk("rook")
 			elif quest.passed: speak("Rook", quest.rook_line(), 7.0)
 			else:
 				duel = "asked"
@@ -378,12 +429,14 @@ func use() -> bool:
 			if what.begins_with("Give it water"):
 				guardian.filling = 0.01
 				guardian.notice = 0.0
+			elif side.use(what): pass
+			elif _trainer(): _trainer().talk()
 			else: quest.talk(quest.near())
 	return true
 
 func _open(i: int) -> void:
 	opened[i] = true
-	var item: String = world.CHESTS[i][2]
+	var item = world.CHESTS[i][2]
 	hero.facing = atan2(world.CHESTS[i][0].x - hero.position.x, world.CHESTS[i][0].z - hero.position.z)
 	hero.state = "open"
 	hero.timer = 0.0
@@ -391,15 +444,33 @@ func _open(i: int) -> void:
 	hero.body.restart("Interact", 0.12, 1.4)
 	sound("confirm", -2.0, 0.8)
 	later(0.55, func():
-		give(item)
+		give_all(item if item is Array else [item])
 		fx.ring(world.CHESTS[i][0] + Vector3(0, 0.9, 0), Color("ffe27a"), 1.6)
 		fx.burst(world.CHESTS[i][0] + Vector3(0, 0.9, 0), Color("ffe27a"), 16)
 		save())
 
+## Several things at once. Food and tonics are named together, gear and finds one after the other.
+func give_all(what: Array) -> void:
+	var names := {}
+	for item in what:
+		if not Dex.ITEMS.has(item): continue
+		pack.add(item)
+		names[item] = names.get(item, 0) + 1
+	var big := what.filter(func(item): return not Dex.ITEMS.has(item))
+	for i in big.size():
+		if i == 0: give(big[0])
+		else: later(4.0 * i, give.bind(big[i]))
+	if names.is_empty(): return
+	var text := ", ".join(names.keys().map(func(n): return Dex.ITEMS[n].name + (" x%d" % names[n] if names[n] > 1 else ""))) + "! Press I and look under Items."
+	if big.is_empty():
+		sound("end_victory", -9.0, 1.4)
+		tell(text, 6.0)
+	else: later(4.5 * big.size(), tell.bind(text, 5.0))
+
 ## Adds a weapon or an outfit and puts it on.
 func give(item: String) -> void:
 	if Dex.FINDS.has(item):
-		hero.finds.append(item)
+		if not item in hero.finds: hero.finds.append(item)
 		if item == "flask":
 			hero.most += 1
 			hero.flasks += 1
@@ -428,6 +499,11 @@ func rest() -> void:
 	shots.clear()
 	fires.clear()
 	delayed.clear()
+	for t in trainers:
+		t.stop()
+		t.fresh = true
+	pack.clear()
+	side.rested(camp == INN)
 	sound("heal", -4.0)
 
 func end_duel() -> void:
@@ -464,6 +540,19 @@ func _duel_lost() -> void:
 	shots.clear()
 	speak("Rook", "Up you get. You kept coming, and that's what I wanted to see. Go on in. I'll give you a rematch any time." if not quest.passed else "Closer this time! I'm here if you want another go.", 7.0)
 	_let_in()
+
+## A trainer helps you up as well.
+func _bout_lost() -> void:
+	falling = false
+	over = false
+	bout.helped()
+	hero.hp = 50.0
+	hero.state = "move"
+	hero.safe = 1.0
+	hero.velocity = Vector3.ZERO
+	hero.body.play("Idle", 0.3)
+	for s in shots: s.queue_free()
+	shots.clear()
 
 ## A night at the inn.
 func sleep() -> void:
@@ -526,6 +615,10 @@ func lose() -> void:
 		falling = true
 		later(1.9, _duel_lost)
 		return
+	if bout:
+		falling = true
+		later(1.9, _bout_lost)
+		return
 	later(1.6, _free_mouse)
 	sound("end_defeat", -4.0)
 
@@ -537,6 +630,7 @@ func save() -> void:
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared,
+		"items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -588,6 +682,9 @@ func _load(d: Dictionary) -> void:
 	quest.sea_ending = d.sea_ending
 	quest.by_sea = d.by_sea
 	quest.broken = d.broken.map(func(k): return int(k))
+	for i in d.get("items", {}): if Dex.ITEMS.has(i): pack.count[i] = int(d.items[i])
+	side.load_from(d.get("side", {}))
+	for t in trainers: t.beaten = t.id in d.get("trainers", [])
 	if quest.by_sea: quest.move_rook()
 	if d.get("burnt", false): world.towers.burn()
 	for k in 2: if k in quest.broken or quest.sea_ending != "": world.seaside.snap(k)
@@ -615,7 +712,7 @@ func _free_mouse() -> void:
 
 # ---- input -------------------------------------------------------------
 func _idle() -> Dictionary:
-	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "partner": false, "lock": false, "use": false, "use_held": false, "swap": -1}
+	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "eat": false, "partner": false, "lock": false, "use": false, "use_held": false, "swap": -1}
 
 func _read() -> Dictionary:
 	var i := _idle()
@@ -629,13 +726,16 @@ func _read() -> Dictionary:
 	for k in 5:
 		if Input.is_action_just_pressed(["one", "two", "three", "four", "five"][k]): i.swap = k
 	if Input.is_action_just_pressed("next"): i.swap = (partner.team.find(partner.species) + 1) % partner.team.size()
-	for a in ["crouch", "dodge", "attack", "heavy", "heal", "partner", "lock", "use"]: i[a] = Input.is_action_just_pressed(a)
+	for a in ["crouch", "dodge", "attack", "heavy", "heal", "eat", "partner", "lock", "use"]: i[a] = Input.is_action_just_pressed(a)
 	return i
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= e.relative.x * 0.0030
 		pitch = clampf(pitch + e.relative.y * 0.0024, -0.15, 1.1)
+	elif sure: _answer(e)
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
 	elif looking:
 		if e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
 		else: bag.input(e)
@@ -647,10 +747,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			paused = false
 			begin()
-	elif not started and not saved.is_empty() and e is InputEventKey and e.pressed and e.keycode == KEY_N:
-		saved = {}
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		begin()
 	elif e.is_action_pressed("start") and not started:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		begin()
@@ -661,8 +757,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("again") and over and not falling:
 		get_viewport().set_input_as_handled()
 		if finished:
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
-			get_tree().reload_current_scene()
+			ask_new()
 		else: wake_up()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_ESCAPE: _pause()
@@ -671,6 +766,29 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().scaling_3d_scale = 0.6 if fast else 1.0
 			get_viewport().msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_4X
 			for t in world.tufts: t.visibility_range_end = 20.0 if fast else 40.0
+
+## A new game can be asked for on the title, in the pause, in the bag and after a fall.
+func can_restart() -> bool: return (paused or looking or over and not falling) if started else not saved.is_empty()
+
+func ask_new() -> void:
+	if looking: open_bag(false)
+	if not over: _pause()
+	sure = true
+	sound("hover", -8.0)
+	hud.queue_redraw()
+
+func _answer(e: InputEvent) -> void:
+	var click: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
+	var key: int = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
+	if key == KEY_Y or click and hud.yes.has_point(e.position): new_game()
+	elif key in [KEY_N, KEY_ESCAPE] or click and hud.no.has_point(e.position):
+		sure = false
+		sound("hover", -8.0)
+
+## Everything from the start. The old game is kept beside the new one, in case it was a mistake.
+func new_game() -> void:
+	if file != "" and FileAccess.file_exists(file): DirAccess.rename_absolute(ProjectSettings.globalize_path(file), ProjectSettings.globalize_path(file.get_basename() + "_before.json"))
+	get_tree().reload_current_scene()
 
 func begin() -> void:
 	if started: return
@@ -726,11 +844,11 @@ func step(real: float) -> void:
 	if started and not over and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
 	# a press during a freeze must not be lost
 	if dt == 0.0:
-		for k in ["attack", "dodge", "heal", "crouch", "partner", "use"]: intent[k] = intent[k] or i[k]
+		for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use"]: intent[k] = intent[k] or i[k]
 		intent.heavy_held = i.heavy_held
 	else:
 		if still <= 0.0 and intent.get("kept", false):
-			for k in ["attack", "dodge", "heal", "crouch", "partner", "use"]: i[k] = i[k] or intent[k]
+			for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use"]: i[k] = i[k] or intent[k]
 		intent = i
 	intent.kept = dt == 0.0
 	if i.lock: _lock()
@@ -745,6 +863,9 @@ func step(real: float) -> void:
 		hero.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
+		for t in trainers: t.tick(dt)
+		pack.tick(dt)
+		side.tick(dt)
 		_burning(dt)
 		for s in shots.duplicate():
 			if not s.tick(dt):
@@ -776,6 +897,8 @@ func step(real: float) -> void:
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
 	if speech.who == "You": return true
+	for t in trainers: if t.about.name == speech.who and hero.position.distance_to(t.position) < 7.0: return true
+	if speech.who != "Rook" and not world.village.people.has(speech.who.to_lower()): return false
 	var p: Vector3 = rival.position if speech.who == "Rook" else world.village.people[speech.who.to_lower()].position
 	return hero.position.distance_to(p) < 7.0
 

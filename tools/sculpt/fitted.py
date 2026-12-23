@@ -8,7 +8,8 @@ from scipy.spatial import cKDTree
 
 class Body:
     """Points all over the clothed body, each with its normal and its bone weights."""
-    def __init__(self, src, skip=("HAIR", "Face", "Eye", "AccessoryNeck")):
+    def __init__(self, src, skip=("HAIR", "Face", "Eye", "AccessoryNeck"), exact=False):
+        """`exact` leaves out the points of skipped materials too; without it they count when they share a mesh with the others."""
         j, blob, _ = read_vrm(src); get = lambda i: accessor(j, blob, i)
         self.names = [n.get("name", "") for n in j["nodes"]]; ps, ns, ws = [], [], []
         rng = np.random.default_rng(1)
@@ -22,7 +23,7 @@ class Body:
                 area = L(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])) / 2       # one point for every 3 mm square
                 pick = np.repeat(np.arange(len(t)), np.ceil(area / 9e-6).astype(int)); b = rng.dirichlet((1, 1, 1), len(pick)).astype(np.float32)
                 mix = lambda x: (x[t[pick]] * b[..., None]).sum(1)
-                ps += [v, mix(v)]; ns += [n, mix(n)]; ws += [full, mix(full)]
+                u = np.unique(t) if exact else slice(None); ps += [v[u], mix(v)]; ns += [n[u], mix(n)]; ws += [full[u], mix(full)]
         self.p, self.n, self.w = np.concatenate(ps), np.concatenate(ns), np.concatenate(ws); self.n /= np.maximum(L(self.n)[:, None], 1e-6)
     def weight(self, *bones):
         """How much each point hangs on bones whose names contain one of these."""

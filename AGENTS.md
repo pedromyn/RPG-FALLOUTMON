@@ -55,6 +55,9 @@ The demo:
 - `godot --headless --path godot --script action/check/play.gd -- ending=calmed` plays the whole game with a scripted player. The endings are `calmed`, `caught` and `beaten`. `sea=freed` or `sea=beaten` chooses how the seaside ends. `from=gate` skips to the village `from=sea` to the road to the sea, and `from=hill` plays only the way up to the mountains; from the start it can take two minutes. Look for `WON`.
 - `godot --headless --path godot --script action/check/save.gd` saves and loads a game for each ending.
 
+- `godot --headless --path godot --script action/check/side.gd` tries every side quest, trainer, den, chest and item, and saves them. It ends with the number of failed checks.
+- `godot --headless --path godot --script action/check/bouts.gd -- only=nilo_ruins runs=3 skill=0.65` lets the scripted player battle the trainers, to balance them. Leave out `only` for all of them, which takes some minutes.
+
 - `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
 
 These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
@@ -72,6 +75,8 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - Input becomes an `intent` dictionary once per step. The hero reads the intent, never the keyboard. To play from a script, set `game.bot` to a function that takes the game and returns an intent, set `game.started` to true, turn off its own loop with `set_process(false)`, and call `step(dt)`.
 - `dex.gd` is the content the player reads about: type chart, monsters, specials, weapons, outfits. Wild monsters' health, speed and range are in `KINDS` in `wild.gd`.
 - `quest.gd` holds the village's quest, what everyone says and the goal shown on screen. `guardian.gd` is the quest's monster, a wild monster with its own attacks. `pharnacle.gd` is the crab of the seaside. `soldier.gd` is the body of the soldiers, who are wild monsters to `wild.gd`. `village.gd` places the village, its people and the gate, `outskirts.gd` what lies around it, `road.gd` the way to the sea, `seaside.gd` the drowned town, and `hill.gd` the way up to the mountains.
+- `people.gd` lists the trainers (look, place, team, prize, lines) and `trainer.gd` runs a battle; `game.bout` is the trainer you battle now. Their monsters are ordinary wild ones with `trainer` set. `side.gd` holds the side quests and the dens for swapping monsters: a new town adds its den to `DENS` and its quest to `QUESTS`. `pack.gd` holds food, tonics and what monsters leave behind.
+- Chests, camps and trainers are saved by number or name. Add new chests and camps at the end of their lists.
 - Saving is at the bottom of `game.gd` (`save`, `_load`). Anything new that must last goes into both, and into `check/save.gd`. Nothing is saved while `bot` is set.
 - `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
 - `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing. `settle` also sets the height: 0 almost everywhere, the land in `road.gd`, boardwalks and rooftops in `seaside.gd`, the treehouse in `outskirts.gd`, the slopes in `hill.gd` (warnings in `fx.gd` and shots follow the ground there).

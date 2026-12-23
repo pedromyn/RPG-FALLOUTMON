@@ -41,6 +41,7 @@ var outfit := "coat"
 var weapons := ["blade"]
 var outfits := ["coat"]
 var finds := []           # things that work by themselves, see Dex.FINDS
+var meal := ""            # what you are eating; "" is a flask
 var catching              # the monster on the line
 
 func _ready() -> void:
@@ -139,7 +140,7 @@ func tick(dt: float) -> void:
 	bubble.visible = shield > 0.0
 	edge = maxf(edge - dt, 0.0)
 	rest = maxf(rest - dt, 0.0)
-	if rest <= 0.0 and state != "charge": stamina = minf(stamina + 34.0 * dt, 100.0)
+	if rest <= 0.0 and state != "charge": stamina = minf(stamina + (52.0 if game.pack.on("tea") else 34.0) * dt, 100.0)
 	var goal := Vector3.ZERO
 	noise = 0.8
 	match state:
@@ -148,7 +149,7 @@ func tick(dt: float) -> void:
 			var running: bool = i.sprint and stamina > 0.0 and want.length() > 0.5
 			if running:
 				crouched = false
-				stamina = maxf(stamina - (24.0 if game.in_fight() else 13.0) * dt, 0.0)      # running from a fight tires you
+				stamina = maxf(stamina - (24.0 if game.in_fight() else 13.0) * (0.5 if "laces" in finds else 1.0) * dt, 0.0)      # running from a fight tires you
 				rest = 0.4
 			var speed := 2.1 if crouched else (6.6 if running else 4.7)
 			goal = want * speed
@@ -185,7 +186,12 @@ func tick(dt: float) -> void:
 						crouched = false
 						body.restart("Spell_Simple_Shoot", 0.1, 1.2)
 						game.sound("turn", -6.0, 0.8)
+			elif i.eat and game.pack.best_food() != "":
+				meal = game.pack.best_food()
+				_enter("heal")
+				body.restart("Interact", 0.15, 1.6)
 			elif i.heal and flasks > 0 and hp < 100.0:
+				meal = ""
 				_enter("heal")
 				body.restart("Interact", 0.15, 1.6)
 		"swing":
@@ -233,8 +239,10 @@ func tick(dt: float) -> void:
 			goal = want * 1.2
 			if i.dodge: _roll(want)
 			elif timer > 0.75:
-				flasks -= 1
-				heal(60.0 if "herbs" in finds else 45.0)
+				if meal != "": game.pack.take(meal)
+				else:
+					flasks -= 1
+					heal(60.0 if "herbs" in finds else 45.0)
 				_enter("move")
 		"tether":
 			goal = want * 1.6
@@ -247,7 +255,7 @@ func tick(dt: float) -> void:
 					body.play("Spell_Simple_Idle", 0.2)
 					var weak: float = 1.0 - catching.hp / (catching.kind.hp * catching.weak())
 					catching.held = 0.12
-					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0) * (1.35 if "knot" in finds else 1.0)
+					catching.bond += dt * (0.40 + 0.35 * weak) * catching.kind.get("grip", 1.0) * (1.6 if catching.state in ["stunned", "tired"] else 1.0) * (1.35 if "knot" in finds else 1.0) * (2.0 if game.pack.on("sugar") else 1.0)
 					game.fx.rope(body.hand_place(), catching.position + Vector3(0, catching.middle(), 0), Color("ffe27a"))
 					if catching.bond >= 1.0:
 						game.catch_it(catching)
@@ -255,7 +263,7 @@ func tick(dt: float) -> void:
 		"open":
 			if timer > 0.9: _enter("move")
 		"down": pass
-	noise *= Dex.OUTFITS[outfit].noise
+	noise *= Dex.OUTFITS[outfit].noise * (0.5 if game.pack.on("moss") else 1.0)
 	velocity = velocity.lerp(goal, 1.0 - exp(-((2.2 if game.slick else 16.0) if state != "roll" else 30.0) * dt)) if state != "hurt" else velocity
 	var to := position + velocity * dt
 	for w in game.wilds:                          # monsters are solid too, except while you roll
@@ -287,7 +295,7 @@ func _cut(s: Dictionary) -> void:
 			if charm: damage *= 1.25
 			how.stagger = 0.5 + charge * 0.7
 			how.breaks = tool.breaks or charge > 0.75
-		damage *= tool.damage
+		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0)
 		if edge > 0.0:
 			damage *= 1.5
 			how.crit = true

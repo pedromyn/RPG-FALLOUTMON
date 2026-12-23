@@ -35,10 +35,16 @@ const MONSTERS := {
 const WEAPONS := {
 	"blade": {"name": "Scrap blade", "note": "Balanced", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false},
 	"maul": {"name": "Cog maul", "note": "Slow and heavy. Goes through armour", "damage": 1.6, "speed": 0.76, "reach": 0.1, "stagger": 0.55, "breaks": true},
-	"axe": {"name": "Sign axe", "note": "Quick, with a shorter reach", "damage": 0.84, "speed": 1.30, "reach": -0.25, "stagger": 0.0, "breaks": false}}
+	"axe": {"name": "Sign axe", "note": "Quick, with a shorter reach", "damage": 0.84, "speed": 1.30, "reach": -0.25, "stagger": 0.0, "breaks": false},
+	"harpoon": {"name": "Harpoon", "note": "The longest reach", "damage": 0.92, "speed": 0.94, "reach": 0.75, "stagger": 0.10, "breaks": false},
+	"cleaver": {"name": "Noodle cleaver", "note": "Hits hard and fast, but you must stand close", "damage": 1.08, "speed": 1.10, "reach": -0.35, "stagger": 0.0, "breaks": false},
+	"bell": {"name": "Bell on a pole", "note": "The third swing and heavy ones stun for longer", "damage": 1.18, "speed": 0.84, "reach": 0.0, "stagger": 0.80, "breaks": false}}
 const OUTFITS := {
 	"coat": {"name": "Field coat", "note": "Light and quiet", "guard": 1.0, "roll": 24.0, "noise": 1.0},
-	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35}}
+	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35},
+	"oilskin": {"name": "Yellow oilskin", "note": "Rolling costs a third less", "guard": 1.0, "roll": 16.0, "noise": 1.1},
+	"quilt": {"name": "Night quilt", "note": "Soft and padded. Monsters hear you much later", "guard": 0.92, "roll": 26.0, "noise": 0.6},
+	"diver": {"name": "Diver's plates", "note": "Hits hurt almost half as much. Loud, and rolling is hard work", "guard": 0.55, "roll": 42.0, "noise": 1.5}}
 
 ## Things you find and keep. They work by themselves.
 const FINDS := {
@@ -47,7 +53,26 @@ const FINDS := {
 	"seeds": {"name": "A bag of sunflower seeds", "note": "Your monster's special move comes back a fifth sooner"},
 	"herbs": {"name": "Herbs from a roof garden", "note": "A flask heals a third more"},
 	"knot": {"name": "A sailor's knot", "note": "Your catching line works faster"},
-	"lens": {"name": "A lens from the lighthouse", "note": "The time after a perfect dodge lasts longer"}}
+	"lens": {"name": "A lens from the lighthouse", "note": "The time after a perfect dodge lasts longer"},
+	"gloves": {"name": "Picker's gloves", "note": "Beaten monsters leave something behind more often"},
+	"laces": {"name": "Red laces", "note": "Sprinting tires you half as much"},
+	"whistle": {"name": "A tin whistle", "note": "Your monster's attacks do 15% more damage"},
+	"treats": {"name": "Tamsin's treats", "note": "Your monster learns a quarter more from fights"},
+	"tags": {"name": "Rook's old name tag", "note": "Knocking out a monster heals you a little"}}
+
+## Things you carry and use up. for: seconds it works.
+const CARRY := 9             # of each kind
+const ITEMS := {
+	"bun": {"name": "Honey bun", "note": "Heals 40", "heal": 40.0, "tint": Color("f2b04a")},
+	"skewer": {"name": "Grilled skewer", "note": "Heals 25. Your swings do 25% more damage for 40 seconds", "heal": 25.0, "for": 40.0, "tint": Color("e8622c")},
+	"broth": {"name": "Noodle broth", "note": "Heals you completely", "heal": 100.0, "tint": Color("ffe2a0")},
+	"tea": {"name": "Mint tea", "note": "Fills your stamina, and it comes back faster for a minute", "for": 60.0, "tint": Color("8fd05a")},
+	"sugar": {"name": "Sugar lumps", "note": "Catching works twice as fast for a minute", "for": 60.0, "tint": Color("ffd9e6")},
+	"shell": {"name": "Shell dust", "note": "Blocks the next hit on you, for half a minute", "tint": Color("c2b08c")},
+	"moss": {"name": "Moss balm", "note": "You make half as much noise for a minute", "for": 60.0, "tint": Color("6f9a3c")},
+	"candy": {"name": "Memory candy", "note": "The monster beside you learns a good deal", "tint": Color("a77ac0")}}
+## What a beaten monster may leave behind, by its type.
+const LEAVES := {"Ember": ["skewer", "skewer", "bun"], "Tide": ["tea", "bun", "broth"], "Bloom": ["bun", "bun", "moss"], "Volt": ["sugar", "tea", "candy"], "Stone": ["shell", "shell", "bun"], "Scrap": ["candy", "shell", "skewer"], "": ["bun", "skewer", "broth"]}   # "" are the soldiers
 
 ## What a level needs, counted from the one before.
 static func step_up(level: int) -> int: return 35 + 25 * level
