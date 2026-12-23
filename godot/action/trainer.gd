@@ -1,6 +1,6 @@
 extends Node3D
 ## Someone to battle. A trainer waits at their place, sends out one monster after another when you accept, and shouts orders to it.
-## WHO lists them: `look` is a person in person.gd. Until the owner approves the trainers' designs, all of them borrow the hero's body in other colours.
+## WHO lists them: `look` is a person in person.gd.
 
 const Person := preload("res://showcase/person.gd")
 const Dex := preload("res://action/dex.gd")
@@ -25,10 +25,8 @@ var fresh := true            # ready for a battle; after one they rest until you
 
 func _ready() -> void:
 	body.who = about.look
-	body.outfit = about.get("outfit", "coat")
 	facing = turn
 	add_child(body)
-	if about.look == "hero": body.wear("", body.outfit)      # no weapon in hand
 	game.world.solids.append({"p": Vector2(position.x, position.z), "r": 0.34, "tall": position.y + 1.0})
 
 func label() -> String:

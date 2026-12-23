@@ -76,7 +76,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Food and tonics.** Eight kinds you use up, at most nine of each: honey bun, grilled skewer, noodle broth, mint tea, sugar lumps, shell dust, moss balm and memory candy. G eats the food that wastes the least, also in a fight; everything else is used from the bag, outside fights. About one in three wild monsters leaves something behind when knocked out, and its type decides what. Chests in every area hold some.
 
-**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, ten battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. **Their looks are not approved yet**, so the hero's body in other colours stands in for them.
+**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, ten battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. The owner approved their looks on 22 December 2026.
 
 **Swapping monsters.** Every town has a place for it (owner's wish): Tamsin in the village, and one of her dens on the square of the seaside town.
 
@@ -122,7 +122,7 @@ Wenna, Rook and the others speak about what you did.
 
 ## Waiting for approval
 
-- The looks of the five trainers. Swap them in by setting `look` in `godot/action/people.gd`.
+Nothing at the moment.
 
 ## Look
 
