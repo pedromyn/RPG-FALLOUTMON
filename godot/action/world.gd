@@ -209,7 +209,7 @@ func walker(p: Vector3) -> void:
 	sun.rotation_degrees = Capital.SUN if there else SUN
 	if there:
 		for n in [seaside, road, hill, village, towers, outskirts, water]: n.visible = false
-		sun.light_color = Color("ffdcae")
+		sun.light_color = capital.sunlight()
 		sun.directional_shadow_max_distance = trim.sight(Capital.SHADE)
 		sight = trim.sight(100.0)
 		home.environment.fog_depth_begin = sight * 0.3

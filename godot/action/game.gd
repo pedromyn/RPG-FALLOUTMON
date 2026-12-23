@@ -16,6 +16,7 @@ const Dex := preload("res://action/dex.gd")
 const Guardian := preload("res://action/guardian.gd")
 const Pharnacle := preload("res://action/pharnacle.gd")
 const Stationmaster := preload("res://action/stationmaster.gd")
+const Finale := preload("res://action/finale.gd")
 const Mapinguard := preload("res://action/mapinguard.gd")
 const Quest := preload("res://action/quest.gd")
 const Pack := preload("res://action/pack.gd")
@@ -43,6 +44,7 @@ var bag := Bag.new()
 var rival := Rival.new()
 var guardian := Guardian.new()
 var crab := Pharnacle.new()  # the guardian of the seaside
+var finale := Finale.new()
 var master := Stationmaster.new()   # who keeps the clocks in the soldiers' city
 var stoker := Mapinguard.new()      # the guardian of the mountain town
 var quest := Quest.new()
@@ -71,6 +73,7 @@ var bot = null               # tests put a player of their own here
 var started := false
 var over := false
 var won := false
+var sky_at := 0.0            # the dome does not break before this time
 var finished := false        # the card at the end is showing
 var paused := false
 var sure := false             # asking whether to throw the game away and start over
@@ -203,6 +206,8 @@ func _ready() -> void:
 	master.game = self
 	master.species = "stationmaster"
 	add_child(master)
+	finale.game = self
+	add_child(finale)
 	wilds.append(master)
 	stoker.game = self
 	stoker.species = "mapinguard"
@@ -698,9 +703,7 @@ func _bed() -> Vector3: return world.CAMPS[camp] if camp < world.CAMPS.size() el
 
 ## Rook has heard how it ended, and gives you something for it. Then the card at the end shows.
 func _told() -> void:
-	if quest.city_ending != "" and not won and not more_to_say() and not over and not in_fight():
-		won = true
-		later(7.0, win)
+	if quest.city_ending != "" and not won and not finale.on and not more_to_say() and speech.get("time", 0.0) < 4.0 and not over and not in_fight() and master.beaten and world.capital.visible and stats.time > sky_at: finale.begin()
 	if quest.sea != "done" or more_to_say() or over: return
 	if not hero.finds.any(func(f): return f in ["knot", "lens"]): 
 		give("knot" if quest.sea_ending == "freed" else "lens")
@@ -764,7 +767,7 @@ func save() -> void:
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
-		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
+		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "dome": true, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
 		"move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
@@ -835,7 +838,7 @@ func _load(d: Dictionary) -> void:
 		stoker.visible = false
 	quest.city = d.get("city", "none")
 	quest.city_ending = d.get("city_ending", "")
-	if not d.has("city"): won = false          # a save from before the soldiers' city
+	if not d.has("dome"): won = false          # a save from before the end with the dome
 	master.asked = quest.city == "asked"
 	if quest.city_ending != "": master.kneel()
 	if d.get("burnt", false): world.towers.burn()
@@ -997,9 +1000,11 @@ func step(real: float) -> void:
 	punch = maxf(punch - real * 5.0, 0.0)
 	dark = move_toward(dark, 1.0 if going else 0.0, real * (3.5 if going else 1.8))
 	if going and dark >= 1.0: _arrive()
+	finale.tick(real)
 	var dt := 0.0 if still > 0.0 else real * (0.3 if slow > 0.0 else 1.0)
 	var i := _idle()
 	if started and not over and going.is_empty() and dark < 0.5 and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
+	if finale.on: i = finale.intent(_idle())
 	# a press during a freeze must not be lost
 	if dt == 0.0:
 		for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_"]: intent[k] = intent[k] or i[k]
@@ -1046,7 +1051,8 @@ func step(real: float) -> void:
 	for k in world.lids.size(): world.lids[k].rotation.x = lerpf(world.lids[k].rotation.x, -1.9 if opened.has(k) else 0.0, 1.0 - exp(-5.0 * real))
 	if world.seaside.visible: world.seaside.animate(real)
 	if world.capital.visible:
-		world.capital.halted = master.on
+		world.capital.halted = master.on or finale.on
+		if won: world.capital.shatter(1.0)
 		world.capital.look_in(quest.settled(), stats.time < 1.0 or dark > 0.5)
 		world.capital.live(real, [hero.position, partner.position])
 	if world.railway.visible: world.railway.live(real)
@@ -1191,3 +1197,4 @@ func _follow(dt: float) -> void:
 	cam.look_at(at + jolt * 0.4 + kick * 0.5)
 	cam.rotate_object_local(Vector3.BACK, randf_range(-1, 1) * wobble * 0.05)
 	cam.fov = VIEW - 4.0 * punch
+	if finale.filming(): finale.film(cam, jolt)

@@ -45,6 +45,7 @@ func _draw() -> void:
 	var hero = game.hero
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
 	_dark()
+	if game.finale.on: return
 	if game.flash > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.96, 0.85, game.flash * 0.16))      # soft on purpose: bright flashes hurt some eyes
 	if game.red > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.9, 0.1, 0.05, game.red * 0.22))
 	if game.started and not game.over:

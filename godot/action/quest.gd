@@ -81,6 +81,7 @@ func city_end() -> void:
 	city = "done"
 	game.sound("end_victory", -2.0)
 	game.tell("It is eleven past six.", 6.0)
+	game.sky_at = game.stats.time + 3.0
 	game.later(2.2, func(): game.talk("Stationmaster", ["Eleven past six. I'd forgotten what that sounds like.", "I never found the answer. Maybe it isn't in here. Go on, then. The city is open."]))
 	game.save()
 
