@@ -7,6 +7,7 @@ extends Node3D
 const Looks := preload("res://showcase/looks.gd")
 const Person := preload("res://showcase/person.gd")
 const Village := preload("res://action/village.gd")
+const Gate := preload("res://showcase/gate.gd")
 const DIR := "res://showcase/"
 const G := 4.4                # the ground floor, and the others
 const H := 3.4
@@ -32,6 +33,7 @@ var alive: Array = []
 var trams: Array = []
 var track := Curve3D.new()
 var signs := {}
+var gate: Gate              # its clocks and doors
 
 func _ready() -> void:
 	parts = Village.load_parts()
@@ -247,6 +249,11 @@ func _street() -> void:
 
 func _gate() -> void:
 	all_of("gateway", at(Vector3(0, 0, 44.4)))
+	for n in ["gateway_hand", "gateway_face"]: lots.erase(n)      # the gate has clocks of its own, whose hands can go
+	gate = Gate.new()
+	gate.position = Vector3(0, 0, 44.4)
+	gate.opened = 1.0
+	add_child(gate)
 	words("WELCOME HOME", at(Vector3(0, 13.05, 46.0)), 1.9, look["gold_ink"])
 	words("COME AGAIN SOON", at(Vector3(0, 13.05, 42.8), PI), 1.6, look["gold_ink"])
 	for s in [-1.0, 1.0]:          # the outer wall: houses with their windows painted shut
