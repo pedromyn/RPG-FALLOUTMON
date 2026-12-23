@@ -26,7 +26,8 @@ const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -1
 	[Vector3(12.4, 0, -57.6), -0.8, ["broth", "shell", "shell"]], [Vector3(-39.4, 0, -100.6), 0.8, ["bun", "bun", "tea"]], [Vector3(24.4, 0, -101.6), 0.0, ["sugar", "sugar", "moss"]], [Vector3(-25.4, 0, -244.4), 0.9, ["skewer", "skewer", "candy"]], [Vector3(-49.0, 0, -366.8), 0.6, ["broth", "tea", "tea"]], [Vector3(80.6, 0, -371.4), -0.6, ["candy", "candy", "shell"]], [Vector3(145.1, 3.2, -392.2), -0.8, ["tea", "tea", "moss"]], [Vector3(-25.6, 12.8, -60.6), 0.0, "herbs"],
 	[Railway.AT + Vector3(-55.4, 7, -1.6), 0.9, ["broth", "candy", "shell"]], [Railway.AT + Vector3(39.6, 7, -5.4), -1.2, ["skewer", "skewer", "tea"]],
 	[Railway.AT + Vector3(39.8, 15, -31.0), -1.5, ["broth", "sugar", "sugar"]], [Railway.AT + Vector3(-18.4, 25, -71.6), 0.6, "flask"],
-	[Capital.AT + Vector3(12.6, 0, 69.6), -2.4, ["broth", "broth", "tea"]], [Capital.AT + Vector3(34.6, 0, 4.0), -1.57, ["candy", "candy", "sugar"]], [Capital.AT + Vector3(-34.6, 0, 1.0), 1.57, ["skewer", "skewer", "broth"]], [Capital.AT + Vector3(31.4, 0, -76.6), -0.8, ["broth", "tea", "shell", "shell"]]]     # place, turn, what is inside
+	[Capital.AT + Vector3(12.6, 0, 69.6), -2.4, ["broth", "broth", "tea"]], [Capital.AT + Vector3(34.6, 0, 4.0), -1.57, ["candy", "candy", "sugar"]], [Capital.AT + Vector3(-34.6, 0, 1.0), 1.57, ["skewer", "skewer", "broth"]], [Capital.AT + Vector3(31.4, 0, -76.6), -0.8, ["broth", "tea", "shell", "shell"]],
+	[Vector3(-5.0, 0, 10.5), 1.2, "fan"], [Vector3(-16.0, 0, -72.0), 0.4, "lantern"], [Vector3(8.0, 0, -194.5), -1.2, "vane"], [Vector3(-7.0, 0, -326.5), 1.2, "anchor"], [Vector3(147.5, 5.5, -383.5), 0.6, "globe"]]     # place, turn, what is inside
 
 ## kind, x, z, turn, size
 const RUINS := [

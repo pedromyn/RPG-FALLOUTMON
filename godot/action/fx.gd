@@ -351,6 +351,23 @@ func spot(w, time: float) -> void:
 		n.position = w.position + Vector3(0, 2.5, 0)
 		n.visible = w.alive() and (t < 0.85 or fmod(t * time, 0.2) < 0.12))
 
+## Splinters of ice that stand in the ground around a place.
+func ice(p: Vector3, size: float, many: int, time := 0.8) -> void:
+	var mat := Looks.toon({"tint": Color("bfeeff"), "shade": Color(0.62, 0.74, 0.96), "gloss": 0.9}, true, 1.2)
+	for i in many:
+		var a := i * TAU / many + randf_range(-0.15, 0.15)
+		var o := Vector3(cos(a), 0, sin(a)) * size * randf_range(0.8, 1.0)
+		var m := MeshInstance3D.new()
+		m.mesh = CylinderMesh.new()
+		m.mesh.top_radius = 0.0
+		m.mesh.bottom_radius = randf_range(0.10, 0.19)
+		m.mesh.height = randf_range(0.6, 1.2)
+		m.mesh.radial_segments = 5
+		m.material_override = mat
+		m.rotation = Vector3(sin(a), a, -cos(a)) * Vector3(0.4, 1, 0.4)
+		var tall: float = m.mesh.height
+		_keep(m, time, func(n, t): n.position = p + o + Vector3(0, tall * (minf(t * time * 12.0, 1.0) - maxf(t - 0.8, 0.0) * 5.0 - 0.6), 0))
+
 func thorns(p: Vector3, size: float) -> void:
 	var mat := Looks.toon({"tint": Color("6d8f3a"), "shade": Color(0.46, 0.50, 0.60)}, true, 1.2)
 	for i in 11:

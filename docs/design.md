@@ -67,7 +67,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
 
-**Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type.
+**Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type, except spells, which have the type of their weapon.
 
 | Type | Strong against |
 |---|---|
@@ -78,7 +78,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Stone | Ember, Volt |
 | Scrap | Bloom, Stone |
 
-**Gear.** Six weapons: Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach), Harpoon (longest reach), Noodle cleaver (fast and hard, very short reach) and Bell on a pole (long stuns). Five outfits: Field coat (quiet), Road plates (a third less damage, louder, rolling costs more), Yellow oilskin (cheap rolls), Night quilt (very quiet) and Diver's plates (almost half the damage, loud, expensive rolls). The bag screen has a list each for weapons, outfits, items and finds.
+**Gear.** Eleven weapons (the last five wait for the owner's approval): Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach), Harpoon (longest reach), Noodle cleaver (fast and hard, very short reach) and Bell on a pole (long stuns); two axes with moves of their own, the Anchor axe (slow and wide, the third swing whirls all around, heavy ones split the ground) and the Fan axe (quick, a heavy swing throws it and it comes back); three magic weapons whose swings are spells that cost stamina, the Lantern staff (Ember: flames, a pillar of fire), the Weathervane (Volt: lightning that jumps, bolts on several) and the Snow globe (Tide: splinters close by, a frost that freezes). Without stamina a magic weapon is a weak stick. Five outfits: Field coat (quiet), Road plates (a third less damage, louder, rolling costs more), Yellow oilskin (cheap rolls), Night quilt (very quiet) and Diver's plates (almost half the damage, loud, expensive rolls). The bag screen has a list each for weapons, outfits, items and finds.
 
 **Food and tonics.** Eight kinds you use up, at most nine of each: honey bun, grilled skewer, noodle broth, mint tea, sugar lumps, shell dust, moss balm and memory candy. G eats the food that wastes the least, also in a fight; everything else is used from the bag, outside fights. About one in three wild monsters leaves something behind when knocked out, and its type decides what. Chests in every area hold some.
 
