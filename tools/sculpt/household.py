@@ -1,5 +1,5 @@
 """Sculpts the uneasy household of Act 2 into godot/showcase/<name>.glb: Postigo, a door that wears a doorman, and Mordogosta, a lobster butler.
-Usage: python tools/sculpt/stairs.py [name ...]      (needs numpy, scipy, pillow and fast-simplification)
+Usage: python tools/sculpt/household.py [name ...]      (needs numpy, scipy, pillow and fast-simplification)
 """
 from workers import *
 
