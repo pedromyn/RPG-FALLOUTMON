@@ -68,7 +68,7 @@ Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parco
 
 ## Act 2
 
-The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these is in the game yet. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py` and `tools/sculpt/trades.py`.
+The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these is in the game yet. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
 
 | Monster | Type | What it is | Status |
 | --- | --- | --- | --- |
@@ -76,7 +76,9 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Varalti | Tide | A coati that does the washing; its tail holds up one end of the line, and the clothes never dry | Approved |
 | Mordogosta | Tide | A lobster butler. The dish of the day is small lobsters in bow ties, and they look pleased about it | Approved |
 | Postigo (Aberration) | Stone | A door that wears an aye-aye doorman: what lives behind it holds up the head from behind and reaches out. Its steps do not touch each other | Approved |
-| Regalho | Bloom | A watering can that grew its own garden for hair and keeps pruning it; the spout is its nose, flower pots are its boots | Waiting |
 | Retalhato | Scrap | A tailor's cat made of offcuts who is still sewing himself together, with a cotton reel for a hat and shears at the end of his tail | Waiting |
-| Acendelume | Volt | A firefly lamplighter who never lands: his scarf is his wings, and his goggles are his eyes | Waiting (second version) |
+| Acendelume | Volt | A firefly lamplighter who never lands: his scarf is his wings, and light blue goggles cover his eyes | Waiting (third version) |
 | Fotocorvo (Aberration) | Volt | A crow under a photographer's cloth, with a camera for a face and a tripod for legs. Everyone in its pictures has lost their eyes, except you, so far | Approved |
+| Cartaxim | Scrap | A flying raccoon postman; the letters he never delivered are his wings | Waiting |
+| Ratola | Volt | A rat conjurer under a magic hat far too tall for him, in which a rabbit and a helping hand live | Waiting |
+| Raposiris | Tide | A rainbow fox who paints; her tail is the rainbow, and it ends in her bucket | Waiting |
