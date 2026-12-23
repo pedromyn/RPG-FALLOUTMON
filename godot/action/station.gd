@@ -12,9 +12,9 @@ const LAST := Vector3(-4.2, 5.2, -256.0)          # before the last tram
 const PRIZE := ["candy", "candy", "broth"]
 const QUICK := 3.0           # the bell: so many seconds sooner is a special move ready
 ## Those the bell calls: who, level, and where they come from. The wild ones are there first.
-const CREW := {"woken": [["sodger", 3, 12.4, -133.0], ["parcoil", 3, 12.6, -136.4], ["candelhart", 4, 9.6, -130.8]],
-	"patrol": [["conductor", 3, -12.6, -134.6], ["postman", 3, -12.8, -138.0], ["guard", 3, -10.6, -132.0]]}
-const LATER := 7.0           # and the soldiers this long after them
+const CREW := {"woken": [["sodger", 2, 12.4, -133.0], ["parcoil", 2, 12.6, -136.4], ["candelhart", 3, 9.6, -130.8]],
+	"patrol": [["conductor", 2, -12.6, -134.6], ["postman", 2, -12.8, -138.0], ["guard", 2, -10.6, -132.0]]}
+const LATER := 9.0           # and the soldiers this long after them
 
 var game
 var step := ""               # read, won
@@ -118,9 +118,9 @@ func _away(w) -> void:
 	w.visible = false
 
 ## raid.gd passes on what it is asked about those of ours.
-func targets(w) -> Array: return crew.filter(func(c): return c.band != w.band and c.alive()) + [game.hero]
+func targets(w) -> Array: return crew.filter(func(c): return c.band != w.band and c.alive()) + [game.hero, game.partner]
 ## They wear each other down, but the last blow is yours.
-func dent(w, damage: float) -> float: return clampf(damage * 0.5, 0.0, maxf(w.hp - w.kind.hp * 0.2, 0.0))
+func dent(w, damage: float) -> float: return clampf(damage * 0.7, 0.0, maxf(w.hp - w.kind.hp * 0.2, 0.0))
 
 ## Whoever is nearest, and not already beset by others. At most two are after you, as long as there is somebody else to fight.
 func _pick(w) -> void:
@@ -133,6 +133,7 @@ func _pick(w) -> void:
 		if s < least:
 			least = s
 			best = o
+	if game.partner.alive() and w.position.distance_to(game.partner.position) + 3.0 * crew.filter(func(c): return c != w and c.foe == game.partner).size() < least: best = game.partner
 	w.foe = best
 	if w.state in ["calm", "look", "home"]:
 		w.notice = 1.0

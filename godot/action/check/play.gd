@@ -295,7 +295,7 @@ func _fight(g) -> Dictionary:
 			best = d
 			target = w
 	if target == null: return i
-	i.heal = hero.hp < 45.0 and hero.flasks > 0 and hero.state == "move" and not g.wilds.any(func(w): return w.alive() and w.state in ["wind", "act"])
+	i.heal = hero.hp < 45.0 and hero.flasks > 0 and hero.state == "move" and not g.wilds.any(func(w): return w.alive() and w.state in ["wind", "act"] and w.get("foe") == null and w.position.distance_to(hero.position) < 7.0)
 	i.partner = true
 	for f in g.fires:
 		if not f.slick and f.p.distance_to(hero.position) < f.size + 0.3:      # out of the flames

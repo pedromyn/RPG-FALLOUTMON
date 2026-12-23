@@ -190,9 +190,9 @@ func _station() -> void:
 	_is("walking away ends it", not s.on)
 	g.hero.position = s.DOOR + Vector3(0, 0, 0.6)
 	g.use()
-	_run(8.0)
+	_run(10.0)
 	for w in s.crew: w.hurt(9999.0, Vector3.ZERO, {"type": "", "stagger": 0.0})
-	_run(3.0)
+	_run(11.0)                        # those you could catch lie there for a while
 	_is("the tram runs", s.step == "won" and s.crew.all(func(w): return w.out), s.step)
 	g.hero.position = s.DOOR + Vector3(0, 0, 0.6)
 	_run(0.1)
