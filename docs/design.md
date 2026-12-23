@@ -177,8 +177,8 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | In every area | Battles with at least two trainers, and loot | Built for the areas in the game |
 | Companions | No human companions | Decided |
 | The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`), not built in yet |
-| Other regions after the railway town | | Open |
-| Length, number of monsters, a hero who levels | | Open |
+| Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
+| Number of monsters, a hero who levels | | Open |
 
 Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
 
