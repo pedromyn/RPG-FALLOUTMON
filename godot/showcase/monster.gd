@@ -113,14 +113,13 @@ func _materials() -> Dictionary:
 				"raposiris":
 					var pelt := _c("ecc6a8", Color(0.68, 0.54, 0.70), {"rim": 0.4}, 1.7)
 					var cream := _c("fff6ec", Color(0.72, 0.66, 0.84), {"rim": 0.0}, 0.0)
-					var suit := _c("8a80b4", Color(0.52, 0.48, 0.76), {"rim": 0.4}, 1.4)
-					var mantle := _c("5f5688", Color(0.50, 0.46, 0.76), {"rim": 0.5}, 1.8)
+					var mantle := _c("5f5688", Color(0.50, 0.46, 0.76), {"rim": 0.5}, 1.6)
 					var gold_ := _c("e8c890", Color(0.70, 0.58, 0.62), {"gloss": 1.0}, 0.7)
-					own_.merge({"fur": pelt, "ear": pelt, "tail": pelt, "muzzle": cream, "inner": _c("f7c9cf", Color(0.76, 0.60, 0.74), {"rim": 0.0}, 0.0), "eartip": _c("7a5c74", Color(0.56, 0.46, 0.68), {"rim": 0.0}, 0.0), "nose": iron, "smile": iron, "lock": _c("fff2e4", Color(0.72, 0.64, 0.82), {}, 1.0), "gold": gold_, "suit": suit, "sleeve": suit, "trousers": _c("4e4672", Color(0.50, 0.46, 0.74), {}, 1.4), "vest": white, "lapel": _c("6f659c", Color(0.50, 0.46, 0.76), {}, 0.7), "button": gold_, "cravat": white, "gem": _c("d5bdf2", Color(0.66, 0.58, 0.84), {"gloss": 1.0}, 0.6), "boot": iron, "trim": gold_,
-						"cape": mantle, "hem": gold_, "collar": mantle, "clasp": gold_, "wrist": white, "paw": _c("7a5c74", Color(0.56, 0.46, 0.68), {}, 1.0), "rib": _c("fff2e4", Color(0.72, 0.64, 0.82), {}, 0.4), "rivet": gold_, "tassel": gold_}, true)
+					var umber := _c("7a5c74", Color(0.56, 0.46, 0.68), {"rim": 0.0}, 0.0)
+					own_.merge({"fur": pelt, "ear": pelt, "tail": pelt, "trunk": pelt, "leg": pelt, "muzzle": cream, "bib": cream, "tuft": _c("fff6ec", Color(0.72, 0.66, 0.84), {}, 0.8), "inner": _c("f7c9cf", Color(0.76, 0.60, 0.74), {"rim": 0.0}, 0.0), "eartip": umber, "sock": umber, "paw": _c("7a5c74", Color(0.56, 0.46, 0.68), {}, 1.2), "nose": iron, "smile": iron, "cape": mantle, "hem": gold_, "ruff": _c("fff6ec", Color(0.72, 0.66, 0.84), {}, 1.0), "strap": gold_, "gold": gold_, "gem": _c("d5bdf2", Color(0.66, 0.58, 0.84), {"gloss": 1.0}, 0.0)}, true)
 					var soft := ["ffb8bf", "ffd6b5", "fff1ba", "c4ebcb", "bcdcf8", "d8c2f4"]
 					for i in 6:
-						own_.merge({"tone_%d" % i: _c(soft[i], Color(0.86, 0.82, 0.94), {"rim": 0.0}, 0.0), "tip_%d" % i: _c(soft[i], Color(0.86, 0.82, 0.94), {"rim": 0.0}, 0.0), "fan_%d" % i: _c(soft[i], Color(0.84, 0.80, 0.94), {"rim": 0.0}, 0.7)}, true)
+						own_.merge({"tone_%d" % i: _c(soft[i], Color(0.86, 0.82, 0.94), {"rim": 0.0}, 0.0), "tip_%d" % i: _c(soft[i], Color(0.86, 0.82, 0.94), {"rim": 0.0}, 0.0)}, true)
 			return own_
 		"tabuleira":
 			var oil := Looks.shader("glow.gdshader", {"tint": Color("ff8a1e")})
@@ -710,14 +709,17 @@ func animate(dt: float) -> void:
 			glowing[1].set_shader_parameter("tint", Color("ff6fd0") * (0.80 + 0.15 * sin(t * 3.0) + 0.5 * wind + 0.6 * strike))
 			arms *= 0.3
 		"raposiris":
-			nod = Vector3(0.03 * b, 0.10 * sin(t * 0.7), 0.06 * sin(t * 1.0))
-			_pair("ear", Vector3(0, 0, 0.12 * maxf(0.0, sin(t * 2.1)) * maxf(0.0, sin(t * 9.0))))
-			_bone("tail_1", Vector3(0, 0.08 * sin(t * 1.2), 0))
-			_bone("tail_2", Vector3(0.06 * sin(t * 1.2 - 0.7), 0, 0.12 * sin(t * 1.0)))
-			_bone("cape", Vector3(0.05 * sin(t * 1.3) + 0.22 * minf(walk, 1.0) + 0.20 * strike, 0, 0))
-			_pair("cape", Vector3(0, 0, 0.05 * sin(t * 1.3 - 0.6) + 0.45 * wind + 0.75 * strike))      # the lining shows when the cape opens
-			h *= 0.6
-			arms *= 0.2
+			nod = Vector3(0.03 * b - 0.15 * strike, 0.14 * sin(t * 0.6), 0.05 * sin(t * 0.9))
+			_pair("ear", Vector3(0, 0, 0.14 * maxf(0.0, sin(t * 2.1)) * maxf(0.0, sin(t * 9.0))))
+			_bone("tail_1", Vector3(0.05 * sin(t * 1.2) - 0.35 * minf(walk, 1.0), 0.10 * sin(t * 0.9), 0))
+			_bone("tail_2", Vector3(0.08 * sin(t * 1.2 - 0.8) - 0.25 * minf(walk, 1.0), 0, 0.14 * sin(t * 0.9 - 0.7)))
+			_pair("cape", Vector3(0, 0, 0.10 + 0.05 * sin(t * 1.4) + 0.16 * absf(sin(steps)) * minf(walk, 1.0) + 0.35 * wind + 1.05 * strike))      # the lining shows when the mantle lifts
+			for i in 4:
+				var gait := sin(steps + (PI if i == 0 or i == 3 else 0.0)) * minf(walk, 1.0)
+				_bone("limb_%d" % i, Vector3(0.50 * gait + (0.10 * wind - 0.55 * strike if i < 2 else 0.10 * wind + 0.40 * strike), 0, 0))
+			h = h * 0.6 + 0.16 * strike      # it leaps
+			sway *= 0.3
+			arms = 0.0
 		"flukejaw":
 			h = 0.05 * sin(t * 1.6) + h
 			q *= 0.3
@@ -756,7 +758,7 @@ func animate(dt: float) -> void:
 	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
 	_bone("root", Vector3(0, spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
-	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": 0.5}.get(kind, 1.0)
+	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35}.get(kind, 1.0)
 	_bone("body", Vector3((-0.22 * wind + 0.40 * strike) * lean, 0, sway))
 	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))
