@@ -227,12 +227,29 @@ def aviary():                                        # a golden cage as big as a
 # ---- what grows --------------------------------------------------------------------------------
 def horn():
     """The flower that sings: a trumpet as tall as a man, on a stalk that bends."""
-    m = Facets(); q = [A(0, -.3, 0), A(.05, .8, -.1), A(0, 1.9, -.25), A(0, 2.75, -.1), A(0, 3.1, .35)]; m.tube("stem", q, [.13, .11, .10, .12, .16], 8); n = 24; t = np.arange(n) * TAU / n; rows, d = [], []
+    m = Facets(); q = [A(0, -.3, 0), A(.05, .8, -.1), A(0, 1.9, -.25), A(0, 2.75, -.1), A(0, 3.1, .35)]; m.tube("stem", q, [.13, .11, .10, .12, .16], 9); n = 42; t = np.arange(n) * TAU / n; rows, d = [], []
     for i, (s, r) in enumerate(((0, .16), (.35, .22), (.8, .30), (1.2, .44), (1.5, .72), (1.68, 1.10), (1.70, 1.42), (1.58, 1.60))):
         c = A(0, 3.1 + .10 * np.sin(s * 1.6) - .10 * s, .35 + s); lob = 1 + (.10 * max(0, i - 3) / 4) * np.cos(t * 6); rows.append(np.stack([r * lob * np.cos(t), c[1] + r * lob * np.sin(t), c[2] + (.12 * max(0, i - 4) / 3) * np.cos(t * 6 + np.pi)], 1))
-    m.grid("", rows, True); inner = [r * A(1, 1, 1) for r in rows]; inner = [(r - r.mean(0)) * .97 + r.mean(0) + A(0, 0, .03) for r in rows]; m.grid("in", inner[3:], True, turn=True); m.grid("throat", [inner[1] * 0 + inner[1].mean(0), *inner[1:4]], True, turn=True); c = inner[2].mean(0)
+    m.grid("", rows, True); inner = [r * A(1, 1, 1) for r in rows]; inner = [(r - r.mean(0)) * .97 + r.mean(0) + A(0, 0, .09) for r in rows]; m.grid("in", inner[3:], True, turn=True); m.grid("throat", [inner[1] * 0 + inner[1].mean(0), *inner[1:4]], True, turn=True); c = inner[2].mean(0)
     for k in range(5): a = k * TAU / 5; e = A(.34 * np.cos(a), 3.0 + .34 * np.sin(a), 2.25 + .1 * (k % 2)); m.tube("glow", [c, (c + e) / 2 + A(0, .05, 0), e], [.03, .03, .04], 5); m.at(*e).__enter__(); m.turned("glow", [(0, -.09), (.09, 0), (0, .09)], 6); m.__exit__()
     for k in range(7): blade(m, "leaf", A(0, .1, 0), k * TAU / 7 + .3, 1.7 + .3 * (k % 2), .32, .9, 1.1)
+    return m
+def petal(l, w, rise, tip, cup, ruffle=.0, nu=22, nv=14):
+    """One petal of the great white flower, on its own: it starts at 0 and grows along +Z, l long and up to w to each side. rise and tip: how steep it is at its foot and at its end."""
+    u = np.linspace(0, 1, nu); a = rise + (tip - rise) * u ** 1.3; step = l / (nu - 1); z = np.concatenate([[0], np.cumsum(np.cos(a[:-1]) * step)]); y = np.concatenate([[0], np.cumsum(np.sin(a[:-1]) * step)])
+    half = w * np.sin(np.pi * np.clip(u, 0, 1) ** .72) ** .62 * (1 - .12 * u); half[0] = w * .22; half[-1] = .02; v = np.linspace(-1, 1, nv); rows = []
+    for i in range(nu):
+        up = A(0, np.cos(a[i]), -np.sin(a[i])); lift = cup * half[i] * v ** 2 - .10 * w * np.exp(-(v / .12) ** 2) * (1 - u[i]) + ruffle * np.abs(v) ** 3 * np.sin(u[i] * 23 + (v > 0) * 1.7) * np.sin(np.pi * u[i])
+        rows.append([A(half[i] * k * (1 - .16 * cup * k * k), y[i], z[i]) + up * q for k, q in zip(v, lift)])
+    m = Facets(); m.grid("", rows, turn=True); return m
+def bloom():
+    """The heart of the great white flower, 9 m wide, and the green leaves under it. Its axis is +Y."""
+    m = Facets(); g = np.random.default_rng(8); m.turned("cup", [(2.6, -4.5), (3.4, -3.2), (5.2, -1.6), (5.6, 0), (4.6, .5)], 24); m.turned("heart", [(4.9, .2), (4.6, 1.6), (3.6, 3.0), (2.0, 3.9), (0, 4.2)], 28, wave=lambda a, i: 1 + .05 * np.cos(a * 14 + i * np.pi))
+    for k in range(64):
+        a = k * 2.39996; r = 3.0 + 2.2 * (k % 4) / 3; h = 6.5 + 2.4 * ((k * 7) % 5) / 4; o = r + 3.4 + g.uniform(0, 1.4); c, d = np.sin(a), np.cos(a); m.tube("thread", [(r * c, .8, r * d), (r * 1.15 * c, h * .55, r * 1.15 * d), (o * .85 * c, h * .92, o * .85 * d), (o * c, h, o * d)], [.17, .13, .11, .10], 5)
+        with m.at(o * c, h, o * d, turn=a): m.turned("glow", [(0, -.5), (.36, -.2), (.40, .2), (0, .55)], 8)
+    m.turned("glow", [(.9, 3.6), (.6, 6.5), (.55, 9.0), (1.1, 9.6), (.9, 10.3), (0, 10.6)], 12)
+    for k in range(9): blade(m, "leaf", A(0, -2.2, 0), k * TAU / 9 + .2, 17 + 3 * (k % 2), 4.6, 3.0, 9 + 3 * (k % 3), 12)
     return m
 def blade(m, part, o, a, l, w, up, drop, n=7):
     """A long leaf with a fold along its middle."""
@@ -275,7 +292,7 @@ def jungle_leaf(p):
 jungle = lambda p: least(rope(p, [(0, -.6, 0), (.25, 2.5, .1), (0, 5.8, 0)], [.42, .26, .20], .05, 5), *[rope(p, [(0, 4.2 + .3 * i, 0), (.7 * np.cos(a), 5.6, .7 * np.sin(a)), (1.4 * np.cos(a), 6.5, 1.4 * np.sin(a))], [.14, .11, .05], .03, 4) for i, a in enumerate(np.arange(4) * 1.7)], *[rope(p, [(.25 * np.cos(a), 1.2, .25 * np.sin(a)), (.8 * np.cos(a), .1, .8 * np.sin(a)), (1.2 * np.cos(a), -.4, 1.2 * np.sin(a))], [.16, .13, .05], .03, 4) for a in np.arange(5) * 1.26])
 
 BUILT = {**{"casa_" + k: (lambda k=k: casa(k)) for k in "abcdef"}, "solar": lambda: house(8.6, 3.4, (4.2, 3.8), [-7, -4.67, -2.33, 0, 2.33, 4.67, 7], (1, 3, 5), "crest", "long", crest=3.0, w=.62), "church": church, "market": market, "stump": stump, "shard": shard, "footbridge": footbridge, "fort": fort,
-    "bandstand": bandstand, "fountain": fountain, "drum": drum, "lamp3": lamp, "saveiro": boat, "tramcar": tramcar, "arcade": arcade, "aviary": aviary, "horn": horn, "banana": banana, "fern": fern, "ivy": ivy, "lily": lily}
+    "bandstand": bandstand, "fountain": fountain, "drum": drum, "lamp3": lamp, "saveiro": boat, "tramcar": tramcar, "arcade": arcade, "aviary": aviary, "horn": horn, "petal1": lambda: petal(31, 8.6, .42, -.62, .20, 1.5), "petal2": lambda: petal(25, 7.6, .95, -.10, .34, 1.0), "petal3": lambda: petal(15, 5.6, 1.30, .55, .50, .6), "bloom": bloom, "banana": banana, "fern": fern, "ivy": ivy, "lily": lily}
 CUT = {"giant": (giant, (-10, -1.4, -10), (10, 18.5, 10), .15, .16), "giant_leaf": (giant_leaf, (-14, 11.5, -14), (14, 23.5, 14), .20, .10), "jungle": (jungle, (-1.6, -.7, -1.6), (1.6, 6.9, 1.6), .07, .12), "jungle_leaf": (jungle_leaf, (-3.6, 4.6, -3.6), (3.6, 9.6, 3.6), .11, .12)}
 def one(job):
     if job in BUILT: return BUILT[job]().done(job)
