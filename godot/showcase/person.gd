@@ -8,19 +8,27 @@ const FINGERS := {"f_index": "Index", "f_middle": "Middle", "f_ring": "Ring", "f
 const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation library +Z
 
 ## Which parts belong to which weapon and outfit; everything else is always worn.
-const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "maul_head", "maul_band", "maul_grip"], "axe": ["axe_sign", "axe_ink", "axe_grip"]}
+const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "maul_head", "maul_band", "maul_grip"], "axe": ["axe_sign", "axe_ink", "axe_grip"],
+	"harpoon": ["harpoon_pole", "harpoon_head", "harpoon_rope"], "cleaver": ["cleaver_steel", "cleaver_wave", "cleaver_grip"], "bell": ["bell_cup", "bell_rings", "bell_pole"]}
+## Outfits that are the hero's own clothes in other colours: part -> tint. "plated" ones also wear the plates.
+const OUTFITS := {
+	"oilskin": {"cape": "f0b52c", "yoke": "f0b52c", "cape_trim": "fff1d2", "skirt": "c98a24", "skirt_trim": "fff1d2", "shoulder": "4f8391", "vambrace": "4f8391", "greave_l": "4f8391", "greave_r": "4f8391"},
+	"quilt": {"cape": "2c4f74", "yoke": "2c4f74", "cape_trim": "a9cfe6", "skirt": "24384f", "skirt_trim": "a9cfe6", "shoulder": "8f7a9c", "vambrace": "8f7a9c", "greave_l": "8f7a9c", "greave_r": "8f7a9c"},
+	"diver": {"cape": "1f6f78", "yoke": "1f6f78", "cape_trim": "ffd98a", "skirt": "2c4650", "skirt_trim": "ffd98a", "vambrace": "d08a3c", "greave_l": "d08a3c", "greave_r": "d08a3c", "chest": "d9974a", "chest_paint": "fff1d2", "pads": "d9974a", "tassets": "1f6f78"}}
+const PLATED := ["plates", "diver"]
 const PLATES := ["chest", "chest_rim", "chest_paint", "pads", "pads_rim", "tassets", "tassets_rim", "bolts"]
 ## Villagers: hair, the shade of the hair, brows, size.
 const VILLAGERS := {"olla": ["b5673c", Color(0.62, 0.44, 0.52), "7a4028", 1.14], "tamsin": ["f08a4a", Color(0.64, 0.42, 0.52), "8a4a2a", 1.0], "wenna": ["d6e0f2", Color(0.56, 0.60, 0.82), "7f8bb0", 1.0]}
 ## Soldiers: the tool they carry and their size. They stand in the hero's body, hidden from head to foot.
 const SOLDIERS := {"conductor": ["punch", 1.04], "postman": ["stamp", 0.98], "guard": ["sign", 1.10]}
-const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66}
+const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76}
 
 @export var who := "hero"
 var weapon := "blade"
 var outfit := "coat"
 var parts: Array = []      # [mesh, surface, part name, material]
 var nothing: ShaderMaterial
+var own := {}              # the usual tint of each part
 var clock := 0.0
 var hero: Skeleton3D
 var moves: Skeleton3D
@@ -80,7 +88,7 @@ func _ready() -> void:
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear"] if local else [who + "_gear", "weapons", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear"] if local else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
@@ -139,7 +147,10 @@ func _materials() -> Dictionary:
 	var looks := {
 		"blade": c.call("c9d0d0", steel, {"gloss": 0.6}), "paint": c.call("f0b42a", warm, {}, false), "grip": c.call("5b3526"),
 		"maul_cog": c.call("c4642f", Color(0.56, 0.42, 0.56), {"gloss": 0.35}), "maul_head": c.call("8f989c", steel, {"gloss": 0.5}), "maul_band": c.call("f0b42a", steel, {}, false), "maul_grip": c.call("4a3330"),
-		"axe_sign": c.call("ffc53a", Color(0.70, 0.52, 0.48), {"gloss": 0.4}), "axe_ink": c.call("38303a", steel, {}, false), "axe_grip": c.call("7d4a34")}
+		"axe_sign": c.call("ffc53a", Color(0.70, 0.52, 0.48), {"gloss": 0.4}), "axe_ink": c.call("38303a", steel, {}, false), "axe_grip": c.call("7d4a34"),
+		"harpoon_pole": c.call("a8713d"), "harpoon_head": c.call("a9c4c8", steel, {"gloss": 0.6}), "harpoon_rope": c.call("d9543a", Color(0.60, 0.40, 0.52)),
+		"cleaver_steel": c.call("d5dcdc", steel, {"gloss": 0.6}), "cleaver_wave": c.call("e8622c", steel, {}, false), "cleaver_grip": c.call("7d4a34"),
+		"bell_cup": c.call("e6b04a", Color(0.62, 0.48, 0.52), {"gloss": 0.6}), "bell_rings": c.call("b9793a", Color(0.60, 0.44, 0.52), {"gloss": 0.5}), "bell_pole": c.call("5b3526")}
 	if who == "hero":
 		var plum := Color(0.50, 0.40, 0.66)
 		var dark := Color(0.46, 0.44, 0.68)
@@ -196,9 +207,12 @@ func wear(new_weapon: String, new_outfit: String) -> void:
 		var on := true
 		for w in WEAPONS:
 			if p[2] in WEAPONS[w]: on = w == weapon
-		if p[2] in PLATES: on = outfit == "plates"
-		if who == "hero" and p[2] in ["shoulder", "shoulder_edge", "clasp"]: on = outfit != "plates"      # they would poke through the plates
+		if p[2] in PLATES: on = outfit in PLATED
+		if who == "hero" and p[2] in ["shoulder", "shoulder_edge", "clasp"]: on = not outfit in PLATED      # they would poke through the plates
 		p[0].set_surface_override_material(p[1], p[3] if on else nothing)
+		if who != "hero": continue
+		if not own.has(p[2]): own[p[2]] = p[3].get_shader_parameter("tint")
+		p[3].set_shader_parameter("tint", Color(OUTFITS[outfit][p[2]]) if OUTFITS.get(outfit, {}).has(p[2]) else own[p[2]])
 
 func _pose() -> void:
 	var globals := {}

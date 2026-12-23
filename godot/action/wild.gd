@@ -836,7 +836,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_clear_marks()
 		_enter("faint")
 		notice = 0.0
-		if trainer == null: game.stats.beaten += 1
+		if trainer == null: game.fell(self)
 		game.partner.gain(worth())
 		game.freeze(0.12)
 		game.sound("faint", -4.0)
