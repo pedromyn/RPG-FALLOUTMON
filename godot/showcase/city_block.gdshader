@@ -8,7 +8,7 @@ uniform float bay = 1.5;
 varying vec3 p;
 varying vec3 n;
 float h(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5); }
-void vertex() { p = VERTEX; n = NORMAL; }
+void vertex() { p = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)); n = NORMAL; }
 void fragment() {
 	vec2 c = vec2((abs(n.x) > 0.5 ? p.z : p.x) / bay, p.y / 1.7), f = fract(c), id = floor(c); float side = step(abs(n.y), 0.5);
 	float soft = max(fwidth(c.x), fwidth(c.y)); float near = clamp(1.6 - soft * 2.2, 0.0, 1.0);

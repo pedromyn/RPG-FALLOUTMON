@@ -92,6 +92,30 @@ func _init() -> void:
 		time += 1 / 60.0
 	_is("it runs out after %d seconds" % int(a.LASTS), absf(time - a.LASTS) < 0.5 and not a.visible and a.amount == 0.0, time)
 
+	w.out = false
+	for arm in ["lantern", "vane", "globe"]:                 # three spells in a row are a combo too
+		a.clear()
+		if not arm in g.hero.weapons: g.hero.weapons.append(arm)
+		g.hero.equip(arm)
+		w.reset()
+		w.hp = 9000.0
+		w.position = g.world.settle(g.hero.position + g.hero.forward() * 2.2, 0.5)[0]
+		w.notice = 1.0
+		w.wake()
+		var top := 0.0
+		swing.on = true
+		for i in 240:
+			g.hero.safe = 1.0
+			g.hero.stamina = 100.0
+			g.step(1 / 60.0)
+			top = maxf(top, a.amount)
+			if top >= 1000.0: break
+		swing.on = false
+		for i in 60:
+			g.hero.safe = 1.0
+			g.step(1 / 60.0)
+		_is("three spells with the %s give 1000, once" % arm, a.amount == 1000.0, a.amount)
+
 	a.gain(3000)
 	g.rest()
 	_is("a rest empties it", a.amount == 0.0)

@@ -25,7 +25,7 @@ func _ready() -> void:
 	facing = 0.0
 	leash = 80.0
 	lv = 0
-	might = 1.15
+	might = 1.0
 	super()
 	body.fall = "Fixing_Kneeling"
 	hand = Node3D.new()

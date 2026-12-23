@@ -5,6 +5,7 @@ extends "res://showcase/city.gd"
 
 const Afar := preload("res://action/afar.gd")
 const Veil := preload("res://action/veil.gd")
+const Dome := preload("res://showcase/dome.gd")
 const AT := Vector3(600, 0, 0)
 const START := AT + Vector3(-1.0, 0, 62)
 const STOP := AT + Vector3(10.0, 0, 64.4)         # where the tram back waits
@@ -33,6 +34,8 @@ var half := Vector2(3.0, 1.1)
 var built := false
 var doors := {"p": Vector2(AT.x, AT.z + 43.6), "h": Vector2(8.0, 0.9), "a": 0.0, "tall": 9.0, "big": 12.0}      # solid while they are shut
 var goal := 0.0              # how far the doors should be open
+var broken := -1.0           # how far the dome has come down: -1 nobody knows of it, 1 it is gone for good
+var dome: Node3D
 var halted := false          # the trams stand still while you fight before the hall
 
 func _init() -> void:
@@ -73,6 +76,35 @@ func look_in(settled: Array, at_once := false) -> void:
 		if settled[i] and not gate.going[i]: gate.start(i)
 		elif not settled[i] and gate.going[i]: gate.still(i)
 	if at_once: gate.opened = goal
+
+## The dome breaks, from 0 to 1. What was painted on it falls with it, and the real sky is behind.
+func shatter(v: float) -> void:
+	if not built or v == broken: return
+	if broken < 0.0: evening.sky = Dome.sky()
+	broken = v
+	evening.fog_light_color = Dome.fog(v)
+	if v >= 1.0:
+		if dome: dome.queue_free()
+		dome = null
+		return
+	if dome == null:
+		dome = Dome.new()
+		add_child(dome)
+	dome.broken = v
+## Moves the trams, one behind the other, as far from here as their loop allows.
+func clear_way(from: Vector3) -> void:
+	var long := track.get_baked_length()
+	var gap := half.x * 2.0 + 4.0
+	var best := -1.0
+	var first := 0.0
+	for k in 60:
+		var near := INF
+		for i in trams.size(): near = minf(near, track.sample_baked(fposmod(long * k / 60.0 + gap * i, long), true).distance_to(from))
+		if near > best:
+			best = near
+			first = long * k / 60.0
+	for i in trams.size(): gone[i] = fposmod(first + gap * i, long)
+func sunlight() -> Color: return Dome.sun(maxf(broken, 0.0))
 
 func here(p: Vector2) -> bool: return p.x > AT.x - 150.0
 func height(p: Vector2) -> float:
@@ -121,6 +153,7 @@ func _boxes() -> void:
 		for i in boxes[c].size(): g.multimesh.set_instance_transform(i, Transform3D(boxes[c][i].basis, boxes[c][i].origin - middle))
 		g.position = middle
 		g.material_override = c[0]
+		if c[0].shader.resource_path.ends_with("city_block.gdshader"): g.visibility_range_end = 500.0      # they keep their lit windows, so Afar must leave them alone
 		add_child(g)
 
 func _flush() -> void:
@@ -130,7 +163,7 @@ func _flush() -> void:
 	var fine := {}               # too small to be missed from far away
 	for n in lots:
 		if n.get_slice("_", 0) in FLAT: flat[parts[n]] = true
-		if n.get_slice("_", 1) in FINE or n in FINE: fine[parts[n]] = true
+		if not n.begins_with("spire") and (n.get_slice("_", 1) in FINE or n in FINE): fine[parts[n]] = true
 	for g in find_children("*", "MultiMeshInstance3D", true, false):
 		g.lod_bias = 0.8
 		if fine.has(g.multimesh.mesh): g.visibility_range_end = 38.0

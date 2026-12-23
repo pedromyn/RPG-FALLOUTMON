@@ -32,13 +32,19 @@ const MONSTERS := {
 	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "size": 0.86, "rest": 2.8, "wait": 9.0, "special": "Bad luck", "does": "Lands on an enemy, long stun"},
 	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Red light", "does": "A beam through a line of enemies"},
 	"basinback": {"name": "Basinback", "type": "Stone", "size": 0.80, "rest": 3.8, "wait": 18.0, "special": "High fountain", "does": "Heals you by 25 and shields you"}}
+## type and cost: a magic weapon, whose swings are spells. cost: stamina for each. What they and the new axes do is in arms.gd.
 const WEAPONS := {
 	"blade": {"name": "Scrap blade", "note": "Balanced", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false},
 	"maul": {"name": "Cog maul", "note": "Slow and heavy. Goes through armour", "damage": 1.6, "speed": 0.76, "reach": 0.1, "stagger": 0.55, "breaks": true},
 	"axe": {"name": "Sign axe", "note": "Quick, with a shorter reach", "damage": 0.84, "speed": 1.30, "reach": -0.25, "stagger": 0.0, "breaks": false},
 	"harpoon": {"name": "Harpoon", "note": "The longest reach", "damage": 0.92, "speed": 0.94, "reach": 0.75, "stagger": 0.10, "breaks": false},
 	"cleaver": {"name": "Noodle cleaver", "note": "Hits hard and fast, but you must stand close", "damage": 1.08, "speed": 1.10, "reach": -0.35, "stagger": 0.0, "breaks": false},
-	"bell": {"name": "Bell on a pole", "note": "The third swing and heavy ones stun for longer", "damage": 1.18, "speed": 0.84, "reach": 0.0, "stagger": 0.80, "breaks": false}}
+	"bell": {"name": "Bell on a pole", "note": "The third swing and heavy ones stun for longer", "damage": 1.18, "speed": 0.84, "reach": 0.0, "stagger": 0.80, "breaks": false},
+	"fan": {"name": "Fan axe", "note": "Quick. A heavy swing throws it, and it cuts on its way back too", "damage": 0.95, "speed": 1.18, "reach": -0.05, "stagger": 0.0, "breaks": false},
+	"anchor": {"name": "Anchor axe", "note": "Slow and wide. The third swing whirls around you, heavy ones split the ground", "damage": 1.42, "speed": 0.80, "reach": 0.30, "stagger": 0.25, "breaks": false},
+	"lantern": {"name": "Lantern staff", "note": "Fire magic. Throws flames; heavy ones rise under an enemy and burn on", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Ember", "cost": 9.0},
+	"vane": {"name": "Weathervane", "note": "Storm magic. Lightning jumps between enemies; heavy ones call bolts on several", "damage": 1.0, "speed": 1.05, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Volt", "cost": 10.0},
+	"globe": {"name": "Snow globe", "note": "Ice magic. Splinters for close by; heavy ones freeze all around you", "damage": 1.0, "speed": 1.0, "reach": -0.2, "stagger": 0.0, "breaks": false, "type": "Tide", "cost": 9.0}}
 const OUTFITS := {
 	"coat": {"name": "Field coat", "note": "Light and quiet", "guard": 1.0, "roll": 24.0, "noise": 1.0},
 	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35},

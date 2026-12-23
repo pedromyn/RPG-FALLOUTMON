@@ -1,4 +1,4 @@
-"""Sculpts Cobblekit, Lamperon and Basinback into godot/showcase/<name>.glb with a face sheet each.
+"""Sculpts Cobblekit and Lamperon into godot/showcase/<name>.glb with a face sheet each.
 Usage: python tools/sculpt/newcomers.py [name ...]
 """
 from monsters import *
@@ -161,60 +161,5 @@ def lamperon():
     look = dict(eye=(.074, 1.925, .036, .044), iris=((150, 84, 20), (255, 224, 110)), ink=(26, 28, 48), lash=2, cheek=(.108, 1.868, (255, 160, 130)), mouth=(1.86, "none"), depth=(.12, .40))
     build("lamperon", B, P, dict(core=lambda v: np.zeros(len(v)), limbs=[], neck=(1.28, 1.72)), (head, (-.135, .135), (1.82, 1.99), look, "head", .003))
 
-# ---- Basinback: an old tortoise with a broken fountain for a shell ------
-def basinback():
-    C = V(0, 0, -.10); rad = lambda p: np.hypot(p[..., 0], p[..., 2] - C[2]); ang = lambda p: np.arctan2(p[..., 0], p[..., 2] - C[2])
-    head = lambda p: smin(ell(p, (0, .50, .72), (.200, .175, .195)), ell(p, (0, .435, .80), (.150, .090, .140)), .05)
-    neck = lambda p: cap(p, (0, .34, .34), (0, .47, .66), .150, .115)
-    belly = lambda p: smax(ell(p, (0, .34, -.10), (.50, .24, .56)), .10 - p[..., 1], .04)
-    fore = lambda p: cap(sx(p), (.38, .30, .26), (.46, .10, .36), .135, .130)
-    hind = lambda p: cap(sx(p), (.36, .28, -.46), (.44, .10, -.54), .130, .125)
-    def feet(p, d): return smax(d, .004 - p[..., 1], .02)
-    tail = lambda p: cap(p, (0, .28, -.60), (0, .16, -.86), .080, .018)
-    def skin(p):
-        d = smin(smin(head(p), neck(p), .06), belly(p), .06); d = smin(d, feet(p, fore(p)), .04); d = smin(d, feet(p, hind(p)), .04); return smin(d, tail(p), .05)
-    def claws(p):
-        q = sx(p); d = np.full(p.shape[:-1], 9., np.float32)
-        for x, z in ((.46, .36), (.44, -.54)):
-            for a in (-.5, 0., .5): d = np.minimum(d, ell(q, (x + .125 * np.sin(a), .035, z + .125 * np.cos(a)), (.030, .032, .034)))
-        return d
-    beakline = lambda p: ell(p, (0, .455, .925), (.055, .035, .030))
-    bite = lambda p, c, r: L(p - V(*c)) - r + .016 * np.sin(p[..., 0] * 37 + 1) * np.sin(p[..., 1] * 41) + .012 * np.sin(p[..., 2] * 53)
-    hurt = lambda p: np.minimum(np.minimum(bite(p, (.46, .76, .28), .170), bite(p, (-.60, .74, -.26), .120)), bite(p, (-.20, 1.17, .02), .125))
-    def basin(p):
-        y, r, a = p[..., 1], rad(p), ang(p); flute = .013 * np.cos(a * 18) * np.clip(1 - np.abs(y - .52) / .12, 0, 1); out = .50 + .115 * np.clip((y - .38) / .26, 0, 1) ** .7
-        d = smax(r - out - flute, np.abs(y - .52) - .150, .02); d = smin(d, np.hypot(r - .612, y - .672) - .036, .012); d = smax(d, -np.maximum(r - .545, .555 - y), .012); return smax(d, -hurt(p), .008)
-    def column(p):
-        y, r, a = p[..., 1], rad(p), ang(p); prof = .085 + .030 * np.cos((y - .55) * 15) + .05 * np.clip((.62 - y) / .08, 0, 1); d = smax(r - prof, np.abs(y - .78) - .26, .01)
-        k = np.clip((y - .98) / .13, 0, 1); bowl = smax(r - .10 - .205 * k ** .55 - .008 * np.cos(a * 12) * k, np.abs(y - 1.045) - .065, .01); bowl = smin(bowl, np.hypot(r - .305, y - 1.108) - .021, .008); bowl = smax(bowl, -np.maximum(r - .262, 1.055 - y), .008)
-        d = smin(d, smax(bowl, -hurt(p), .008), .02); bud = smin(cap(p, C + V(0, 1.03, 0), C + V(0, 1.18, 0), .040, .032), ell(p, C + V(0, 1.235, 0), (.062, .072, .062)), .02); return smin(d, bud, .015)
-    def petals(p):                                 # carved leaves round the foot of the bowl
-        a, r = ang(p), rad(p); q = np.abs(((a / (2 * np.pi)) * 9) % 1 - .5) * 2 * np.pi / 9 * r; t = np.clip((p[..., 1] - .66) / .15, 0, 1); return smax(np.abs(r - .100 - .055 * t * t) - .014, np.maximum(q - .036 * np.sqrt(np.clip(1 - t, 0, 1)) , np.abs(p[..., 1] - .735) - .075), .006)
-    crack = lambda f: (lambda p: np.maximum(np.abs(f(p)) - .0065, np.where(p[..., 1] < .70, np.minimum(*[np.abs(((ang(p) - a + np.pi) % (2 * np.pi)) - np.pi + .06 * np.sin(p[..., 1] * 46 + a) + .04 * np.sin(p[..., 1] * 21)) * .55 - .0085 * np.clip((p[..., 1] - .36) / .2, 0, 1) for a in (1.75, -.55)]), 9.)))
-    lump = lambda p, a: .020 * np.sin(p[..., 0] * 19 + a) * np.sin(p[..., 2] * 23 + 1) + .012 * np.sin(p[..., 0] * 41 + p[..., 2] * 37)
-    def moss(p):
-        stone = np.minimum(basin(p), column(p)); w = np.minimum(np.minimum(L(p - V(-.42, .70, .24)) - .23, L(p - V(.36, .68, -.46)) - .27), np.minimum(L(p - V(.17, 1.12, -.22)) - .16, L(p - V(-.10, .56, -.42)) - .20))
-        return np.maximum(stone - .020 + .004 * np.sin(p[..., 0] * 52) * np.sin(p[..., 1] * 47) * np.sin(p[..., 2] * 50), np.maximum(w + lump(p, 0) * 2, .52 - p[..., 1] + lump(p, 2)))
-    def spots(p):                                  # worn, darker scales on the neck and legs
-        d = np.full(p.shape[:-1], 9., np.float32); q = sx(p)
-        for c, r in (((.52, .24, .33), .050), ((.58, .16, .40), .034), ((.50, .30, .22), .030), ((.49, .22, -.53), .045), ((.54, .14, -.60), .034), ((.13, .41, .46), .030), ((.115, .63, .66), .030), ((.06, .665, .72), .022)): d = np.minimum(d, L(q - V(*c)) - r)
-        return np.maximum(np.abs(skin(p)) - .006, d)
-    water = lambda p: np.minimum(np.maximum(rad(p) - .550, np.abs(p[..., 1] - .600) - .050), np.maximum(rad(p) - .266, np.abs(p[..., 1] - 1.075) - .022))
-    def falls(p):                                  # the fountain runs again once the tortoise is well
-        y, r, a = p[..., 1], rad(p), ang(p); d = np.full(p.shape[:-1], 9., np.float32); q = p - C
-        for b in np.arange(5) * 2 * np.pi / 5 + .3:
-            s = V(np.sin(b), 0, np.cos(b)); pts = [s * .300 + V(0, 1.105, 0), s * .370 + V(0, 1.10, 0), s * .425 + V(0, 1.00, 0), s * .455 + V(0, .82, 0), s * .465 + V(0, .64, 0)]; d = np.minimum(d, rope(q, pts, [.030, .032, .030, .028, .036], .02, 4))
-        for b in np.arange(4) * np.pi / 2: s = V(np.sin(b), 0, np.cos(b)); d = np.minimum(d, rope(q, [V(0, 1.29, 0), s * .045 + V(0, 1.38, 0), s * .110 + V(0, 1.36, 0), s * .155 + V(0, 1.24, 0), s * .170 + V(0, 1.09, 0)], [.018, .020, .018, .016, .020], .01, 4))
-        return d
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .30, -.10)), ("head", 1, (0, .42, .46)), ("arm_l", 1, (.38, .30, .26)), ("arm_r", 1, (-.38, .30, .26)), ("leg_l", 1, (.36, .28, -.46)), ("leg_r", 1, (-.36, .28, -.46)), ("tail_1", 1, (0, .28, -.60))]
-    near = lambda v: (v[:, 1] < .42) * (np.abs(v[:, 0]) > .22) * 1.
-    limbs = [("arm_", lambda p: np.minimum(fore(p), claws(p)), .06, lambda v: near(v) * (v[:, 2] > 0)), ("leg_", lambda p: np.minimum(hind(p), claws(p)), .06, lambda v: near(v) * (v[:, 2] < -.2)), ("tail_1", tail, .06, lambda v: (v[:, 2] < -.62) * 1.), ("head", lambda p: np.minimum(head(p), cap(p, (0, .42, .50), (0, .47, .66), .150, .115)), .10, lambda v: (v[:, 2] > .38) * (np.abs(v[:, 0]) < .26) * 1.)]
-    S = ((-.68, .34, -.80), (.68, 1.34, .60))
-    P = {"skin": (skin, (-.64, -.01, -.90), (.64, .72, .98), .0125, "skin"), "spot": (spots, (-.64, .06, -.72), (.64, .72, .86), .0080, "skin"), "claw": (claws, (-.62, -.002, -.60), (.62, .08, .54), .0070, "skin"), "beak": (beakline, (-.07, .41, .87), (.07, .50, .97), .005, "head"),
-         "basin": (basin, *S, .0125, "body"), "column": (column, (-.35, .50, -.45), (.35, 1.33, .25), .0088, "body"), "petal": (petals, (-.22, .64, -.32), (.22, .83, .12), .0055, "body"), "crack": (crack(basin), S[0], (.68, .72, .60), .0080, "body"), "moss": (moss, *S, .0120, "body"),
-         "water": (water, (-.60, .53, -.70), (.60, 1.12, .50), .0120, "body"), "falls": (falls, (-.54, .60, -.64), (.54, 1.44, .44), .0085, "body")}
-    look = dict(eye=(.112, .535, .046, .052), iris=((60, 110, 120), (190, 240, 214)), ink=(52, 48, 52), lid=((112, 150, 128, 255), .12), tilt=-.012, cheek=(.150, .450, (242, 160, 140)), mouth=(.408, "wide"), grin=.036, depth=(.72, 1.05))
-    build("basinback", B, P, dict(core=lambda p: np.minimum(belly(p), neck(p)), limbs=limbs, neck=(9., 10.)), (head, (-.180, .180), (.365, .630), look, "head", .004))
-
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("cobblekit", "lamperon", "basinback"): globals()[n]()
+    for n in sys.argv[1:] or ("cobblekit", "lamperon"): globals()[n]()

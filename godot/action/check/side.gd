@@ -30,7 +30,7 @@ func _game() -> void:
 	g.begin()
 
 func _is(what: String, fine: bool, more = "") -> void:
-	print("%s: %s" % [what, "OK" if fine else "FAILED %s" % more])
+	print("%s: %s" % [what, "OK" if fine else "FAILED " + str(more)])
 	if not fine: bad += 1
 
 func _run(seconds: float) -> void: for i in int(seconds * 60): g.step(1 / 60.0)
@@ -92,7 +92,7 @@ func _items() -> void:
 	g.open_bag(false)
 	for o in g.Dex.OUTFITS: g.give(o)
 	for w in g.Dex.WEAPONS: g.give(w)
-	_is("gear", g.hero.weapon == "bell" and g.hero.outfits.size() == g.Dex.OUTFITS.size())
+	_is("gear", g.hero.weapon == g.Dex.WEAPONS.keys()[-1] and g.hero.outfits.size() == g.Dex.OUTFITS.size())
 	seed(1)
 	var w = g.wilds[0]
 	for i in 20: g.pack.leave(w)
@@ -177,10 +177,12 @@ func _battle(t, win: bool) -> void:
 		_run(0.5)
 		time += 0.5
 		for w in t.team: if w.fighting(): met[w.species] = true
-		if t.out < 0 or t._up().is_empty(): continue
+		if win: g.hero.hp = 100.0
+		if t.out < 0: continue
+		var foe = t.fighter if t._up().is_empty() else t._up()[0]      # the trainer fights as well
+		if foe == null: continue
 		if win:
-			g.hero.hp = 100.0
-			t._up()[0].hurt(60.0, Vector3.ZERO, {"type": "", "stagger": 0.0})
+			foe.hurt(60.0, Vector3.ZERO, {"type": "", "stagger": 0.0})
 		else:
 			g.hero.safe = 0.0
 			g.hero.shield = 0.0

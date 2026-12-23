@@ -57,7 +57,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Candelhart | Volt | A stag with a chandelier for antlers | Candlelight: a ring of flames walks with you for 6 seconds |
 | Delfang (rare) | Ember | A porcelain hound with blue fire | Blue blaze: a wave of fire that no type resists |
 | Lamperon (rare) | Volt | A stained-glass bird that is a street lamp | Floodlight: a beam that hits everything in line |
-| Basinback (the guardian) | Stone | A tortoise carrying a fountain | High fountain: heals and shields you |
+| Basinback (the guardian) | Stone | An upright snapping tortoise with a fountain and glazed tiles for a shell, and a hammer made from a piece of it | High fountain: heals and shields you |
 | Beakerbill | Tide | A platypus in a lab coat | Wild brew: bursts among enemies and stuns them |
 | Bellopus | Tide | An octopus in a diving bell | Big hug: holds one enemy still for long |
 | Barbotter | Ember | An otter living in its grill | Fresh skewer: heals you |
@@ -69,7 +69,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
 
-**Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type.
+**Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type, except spells, which have the type of their weapon.
 
 | Type | Strong against |
 |---|---|
@@ -80,7 +80,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Stone | Ember, Volt |
 | Scrap | Bloom, Stone |
 
-**Gear.** Six weapons: Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach), Harpoon (longest reach), Noodle cleaver (fast and hard, very short reach) and Bell on a pole (long stuns). Five outfits: Field coat (quiet), Road plates (a third less damage, louder, rolling costs more), Yellow oilskin (cheap rolls), Night quilt (very quiet) and Diver's plates (almost half the damage, loud, expensive rolls). The bag screen has a list each for weapons, outfits, items and finds.
+**Gear.** Eleven weapons (the last five approved by the owner on 23 December 2026): Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach), Harpoon (longest reach), Noodle cleaver (fast and hard, very short reach) and Bell on a pole (long stuns); two axes with moves of their own, the Anchor axe (slow and wide, the third swing whirls all around, heavy ones split the ground) and the Fan axe (quick, a heavy swing throws it and it comes back); three magic weapons whose swings are spells that cost stamina, the Lantern staff (Ember: flames, a pillar of fire), the Weathervane (Volt: lightning that jumps, bolts on several) and the Snow globe (Tide: splinters close by, a frost that freezes). Without stamina a magic weapon is a weak stick. Five outfits: Field coat (quiet), Road plates (a third less damage, louder, rolling costs more), Yellow oilskin (cheap rolls), Night quilt (very quiet) and Diver's plates (almost half the damage, loud, expensive rolls). The bag screen has a list each for weapons, outfits, items and finds.
 
 **Food and tonics.** Eight kinds you use up, at most nine of each: honey bun, grilled skewer, noodle broth, mint tea, sugar lumps, shell dust, moss balm and memory candy. G eats the food that wastes the least, also in a fight; everything else is used from the bag, outside fights. About one in three wild monsters leaves something behind when knocked out, and its type decides what. Chests in every area hold some.
 
@@ -136,7 +136,7 @@ The quest's steps, rewards, letters and numbers are the building agent's picks. 
 
 **The soldiers' city.** A tram on the railway town's platform takes you there at any time, but its gate is shut. Each guardian you settle, helped or beaten, sets one of the gate's three clocks going, and the third opens the doors. Inside, everything stands at ten past six: soldiers walk their rounds among shop dummies, and the Stationmaster waits before the clock hall. You talk to him, and then you fight him. He swings the minute hand of the tower clock, thrusts with it, lets a golden hand sweep round him (roll through it) and makes the hours strike one after another. Twice he turns back his own clock and heals until a heavy swing or a monster's special stops him. When he is beaten, the time goes on, the soldiers stop minding you, and the end card shows. You can keep playing after it.
 
-The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. The breaking dome is approved and comes next.
+The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. After his last words the dome breaks: a scene of about 15 seconds before the hall and at the open gate, with Rook beside you (`godot/action/finale.gd`). The real sky stays over the city afterwards. That the other places keep their old sky, and the timing, are the building agent's picks too.
 
 **Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
 
@@ -205,7 +205,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. In the demo you defeat him | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved. Built |
 | What opens the city's gate | Settling all three guardians, by helping or by beating them. Each one sets one of the gate's stopped clocks going again, and the third opens the city | Decided. Built. The look of the clocks and doors (`godot/showcase/gate.gd`) waits for the owner |
 | What the Stationmaster wants | To freeze the world until he finds an answer to what happened | Decided |
-| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | The fight is built, the dome is not: the dome (`godot/showcase/dome.gd`) is approved (23 December 2026) |
+| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | Built. The owner approved the dome on 23 December 2026 |
 | How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided. Built |
 | Number of monsters | | Open |
 
@@ -229,7 +229,7 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
 4. **The mountain railway town.** Built, with Mapinguard. The town and the boss are approved.
-5. **The soldiers' city.** Built as the end of the demo, except for the dome.
+5. **The soldiers' city.** Built as the end of the demo, with the breaking dome.
 6. **What comes after.** What trust changes later (owner, 22 December 2026). Settle the rest with the owner.
 
 ## Open questions

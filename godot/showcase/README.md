@@ -17,7 +17,8 @@ Open `showcase.tscn` in Godot and press F6.
 | `hero_body.glb` | VRoid sample "HairSample_Male" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `hero_*.png` | The sample's clothes and eyes, repainted by `tools/sculpt/hero.py` | CC0 source |
 | `hero_gear.glb` | Made for this project by `tools/sculpt/hero.py` | Project |
-| `cobblekit`, `lamperon`, `basinback` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/newcomers.py` | Project |
+| `cobblekit`, `lamperon` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/newcomers.py` | Project |
+| `basinback` (`.glb`, `_face.png`) | Made for this project by `tools/sculpt/basinback.py` | Project |
 | `beakerbill`, `bellopus`, `barbotter`, `boilpup`, `parcoil`, `flukejaw` (`.glb`, and `_face.png` except for `flukejaw`) | Made for this project by `tools/sculpt/seaside.py` | Project |
 | `sodger_ruined`, `cobblekit_ruined`, `lamperon_ruined` (`.glb`, and `_face.png` except for `lamperon_ruined`) | Made for this project by `tools/sculpt/ruined.py` | Project |
 | `olla_body.glb`, `tamsin_body.glb`, `wenna_body.glb` | VRoid samples "Vivi", "Sendagaya Shibu" and "Sendagaya Shino" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |

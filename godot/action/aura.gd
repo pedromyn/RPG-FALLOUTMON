@@ -14,6 +14,7 @@ const LOSS := Color("ff5a4a")
 var game
 var amount := 0.0
 var on := false
+var owed := false            # the third spell of a combo is on its way
 var pops: Array = []         # what the screen shouts: {text, tint, age, big}
 var shell := MeshInstance3D.new()
 var light := OmniLight3D.new()
@@ -62,6 +63,12 @@ func gain(much: float) -> void:
 	amount = minf(amount + much, FULL)
 	_shout("+%d AURA" % much, GOLD)
 	if amount >= FULL and not on: _start()
+
+## A spell hit something. The third one in a row counts as a whole combo, once.
+func landed() -> void:
+	if not owed: return
+	owed = false
+	gain(1000)
 
 func lose(much: float) -> void:
 	if amount <= 0.0: return

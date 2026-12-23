@@ -17,7 +17,7 @@ func _ready() -> void:
 	var seen := {}
 	for m in body.skins:
 		for one in [m, m.next_pass]:
-			if one == null: continue
+			if one == null or one in veils: continue      # several parts can share one material
 			var from: Shader = one.shader
 			if not seen.has(from):
 				seen[from] = Shader.new()
@@ -30,7 +30,8 @@ func veil(eye: Vector3, at: Vector3, dt: float) -> void:
 	var line := at - eye
 	var t := clampf((c - eye).dot(line) / line.length_squared(), 0.0, 1.0)
 	var hidden := visible and t < 0.96 and (eye + line * t).distance_to(c) < 2.5
-	fade = move_toward(fade, 0.55 if hidden else 0.0, dt * 4.0)
+	var inside := visible and eye.distance_to(c) < 3.0             # it rolls over the camera: better not to see it than to see it from within
+	fade = move_toward(fade, 1.0 if inside else (0.55 if hidden else 0.0), dt * (14.0 if inside else 4.0))
 	for m in veils: m.set_shader_parameter("fade", fade)
 
 func alive() -> bool: return super() and not friend
@@ -77,6 +78,7 @@ func tick(dt: float) -> void:
 		rotation.y = facing
 		body.animate(dt)
 		return
+	body.spin = move_toward(body.spin, 1.0 if state == "act" and move == "roll" else 0.0, dt * 6.0)
 	super(dt)
 	if state == "calm" and hp >= kind.hp: _face(position + Vector3(0, 0, 1), 1.0, dt)
 
