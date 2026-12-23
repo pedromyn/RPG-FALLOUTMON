@@ -11,6 +11,7 @@ var anew := Rect2()        # the buttons on the cards, for the mouse
 var yes := Rect2()
 var no := Rect2()
 var trial := Rect2()       # the button for the fight with the giant
+var trial_two := Rect2()   # and with the second
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -161,7 +162,8 @@ func _draw() -> void:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
 		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   Esc  pause   F2  light graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
-		trial = _button(size * 0.5 + Vector2(0, 374), "B: try the giant fight (test)", 400)
+		trial = _button(size * 0.5 + Vector2(-190, 374), "B: fight Ladeira (test)", 360)
+		trial_two = _button(size * 0.5 + Vector2(190, 374), "V: fight Vão (test)", 360)
 	elif game.giant: game.giant.card(self)
 	elif not game.falling:
 		var s: Dictionary = game.stats
