@@ -129,7 +129,7 @@ func _draw() -> void:
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
-		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and hold to catch a weakened monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   Esc  pause   F2  faster graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
+		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and hold to catch a weakened monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   Esc  pause   F2  light graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 	elif not game.falling:
 		var s: Dictionary = game.stats

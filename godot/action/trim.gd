@@ -42,6 +42,7 @@ func set_light(on: bool) -> void:
 	var view: Viewport = game.get_viewport()
 	view.msaa_3d = Viewport.MSAA_DISABLED if on else Viewport.MSAA_4X
 	view.scaling_3d_scale = 0.75 if on else 1.0
+	view.mesh_lod_threshold = 2.0 if on else 1.0
 	RenderingServer.directional_shadow_atlas_set_size(2048 if on else 4096, true)
 	world.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if on else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	# OpenGL adds a light with shadows on top of the finished colours, where the same light counts for far more
