@@ -178,7 +178,16 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Companions | No human companions | Decided |
 | The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`), not built in yet |
 | Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
-| Number of monsters, a hero who levels | | Open |
+| How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided, not built |
+| Number of monsters | | Open |
+
+**Moves the guardians teach.** The owner approved all six on 23 December. They share one new button, and you pick which one is ready. Helping gives moves that protect you, beating gives moves that hit harder. Costs, cooldowns, damage and what catching a guardian teaches are not settled.
+
+| Guardian | Help it | Beat it |
+|---|---|---|
+| Basinback | Spring guard: a ring of water blocks a hit and heals you a little | Stone drop: leap up and slam the ground, knocking enemies down |
+| Pharnacle | Lighthouse flash: a burst of light stuns everything around you | Great claw: a spectral claw drags an enemy to you |
+| Mapinguard | Kindled blade: your weapon burns for a while | Coal throw: hurl a burning coal that explodes |
 
 Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
 
