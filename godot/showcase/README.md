@@ -26,10 +26,12 @@ Open `showcase.tscn` in Godot and press F6.
 | `hall.glb`, `houses.glb`, `things.glb` (the village) | Made for this project by `tools/sculpt/village.py` | Project |
 | `village_more.glb` (what surrounds the village) | Made for this project by `tools/sculpt/village_more.py` | Project |
 | `tideline.glb` (the way to the seaside) | Made for this project by `tools/sculpt/tideline.py` | Project |
+| `uphill.glb` (the way from the seaside up to the mountain town) | Made for this project by `tools/sculpt/uphill.py`; its trees, tunnel and rails come from `railtown.glb` | Project |
 | `conductor_gear.glb`, `postman_gear.glb`, `guard_gear.glb`, `soldier_tools.glb` (the soldiers; they stand in `hero_body.glb`) | Made for this project by `tools/sculpt/soldiers.py` | Project |
 | `stag_body.glb`, `peacock_body.glb`, `moth_body.glb` | VRoid samples "Sakurada Fumiriya", "HairSample_Male" and "Darkness Shibu" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `stag_*.png`, `peacock_*.png`, `moth_*.png` | The clothes, eyes and hair of those samples and of "Vita", "Sendagaya Shino" and "HairSample_Female", repainted by `tools/sculpt/raiders.py` | CC0 source |
 | `stag_gear.glb`, `peacock_gear.glb` (with the hair of "Vita" and "Sendagaya Shino"), `moth_gear.glb`, `raider_tools.glb` (the masked raiders) | Made for this project by `tools/sculpt/raiders.py` | Project; the hair CC0 |
+| `weapons_more.glb` (harpoon, cleaver, bell) | Made for this project by `tools/sculpt/wardrobe_more.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |

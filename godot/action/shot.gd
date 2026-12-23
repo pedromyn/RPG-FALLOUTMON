@@ -26,9 +26,14 @@ func _ready() -> void:
 
 ## Returns false when the ball is spent.
 func tick(dt: float) -> bool:
+	var was := position
 	position += velocity * dt
 	life -= dt
-	var hit := life <= 0.0 or position.y < 0.05
+	var low := 0.0
+	if game.world.hill.here(Vector2(position.x, position.z)):      # it follows the slope
+		low = game.world.height(Vector2(position.x, position.z))
+		position.y += low - game.world.height(Vector2(was.x, was.z))
+	var hit := life <= 0.0 or position.y < low + 0.05
 	if from_wild:
 		if not hit and _touches(game.hero.position, 0.45):
 			if not game.hero.hurt(damage, velocity.normalized() * 2.5): return true
@@ -38,7 +43,7 @@ func tick(dt: float) -> bool:
 			if not hit and w.alive() and _touches(w.position, w.radius):
 				w.hurt(damage, velocity.normalized() * (1.0 + stagger * 3.0), {"type": type, "stagger": stagger, "own_idea": own_idea})
 				hit = true
-	if not hit and game.world.clear(position - velocity * dt, position) < 1.0: hit = true
+	if not hit and game.world.clear(was, position) < 1.0: hit = true
 	if hit: game.fx.burst(position, tint, 7 + int(size * 30.0), 3.0, size * 0.45)
 	return not hit
 

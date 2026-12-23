@@ -17,7 +17,7 @@ Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and plac
 
 ## Drowned seaside town
 
-In the game since 22 December 2026, except Boitawake. Places are set in `game.gd`, in the coordinates of `godot/showcase/seatown.gd`.
+In the game since 22 December 2026. Places are set in `game.gd`, in the coordinates of `godot/showcase/seatown.gd`.
 
 | Monster | Type | Attack in the wild |
 | --- | --- | --- |
@@ -28,11 +28,21 @@ In the game since 22 December 2026, except Boitawake. Places are set in `game.gd
 | Flukejaw (rare, large) | Tide | Circles you, then lunges with its jaws open; a miss leaves it stuck for a moment |
 | Umisento (large) | Tide | Tips its ladle: a wave rolls out in a straight line and pushes you back. Up close it slams the tub down in a small circle |
 | Shenmira (rare) | Tide | Breathes mist and leaves two mirages of herself. Hitting a mirage makes it burst; only the real one casts a shadow |
-| Boitawake (rare, only at night if the game gets one) | Ember | Nods off, then jerks awake: every eye on its body lights up and shoots a small flame outward in a ring |
+| Boitawake (rare, dozes among the maples on the way up to the mountains, wakes easily) | Ember | Every eye on its body lights up and shoots a small flame outward: one ring, then a second through the gaps of the first |
 
-Older kinds and a few of these also live along the road to the sea, placed in the coordinates of `godot/showcase/tideline.gd`.
+Older kinds and a few of these also live along the road to the sea, placed in the coordinates of `godot/showcase/tideline.gd`, and along the way up to the mountains, in those of `godot/showcase/uphill.gd`.
 
-Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are Claude's picks, open to change in play. New monsters follow the same idea: a creature from folklore with a job or a problem of its own.
+Umisento, Shenmira and Boitawake come from folklore: the Japanese Umibozu, the Chinese Shen and the Brazilian Boitata. Their looks are approved (2026-12-22); the attacks are Claude's picks, open to change in play. The owner wants no more folklore in new designs (22 December 2026): they go back to animals grown together with something people left behind.
+
+## Mountain railway town
+
+The town is not built yet. Until then Ramophone stands under the maples before the tunnel, at the top of the way up.
+
+| Monster | Type | Attack in the wild |
+| --- | --- | --- |
+| Ramophone, a ram whose horns are the bells of a gramophone, with a record on its chest | Volt | Two waves of sound, left and right horn in turn; up close it butts you with its head |
+
+The owner's word on its look (22 December 2026): "kind of decent", the only one kept of that batch. Name, type and attack are Claude's picks. The owner paused new characters the same day.
 
 ## Ruined kinds
 

@@ -3,7 +3,7 @@ extends RefCounted
 
 const STRONG := {"Ember": ["Bloom", "Scrap"], "Tide": ["Ember", "Stone"], "Bloom": ["Tide", "Volt"], "Volt": ["Tide", "Scrap"], "Stone": ["Ember", "Volt"], "Scrap": ["Bloom", "Stone"]}   # same chart as the grid game
 const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color("86c24a"), "Volt": Color("ffd23a"), "Scrap": Color("a77ac0"), "Stone": Color("c2b08c"), "": Color("d8cdb8")}
-const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined"]
+const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone"]
 const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
 const TOP := 10              # the highest level
@@ -26,6 +26,8 @@ const MONSTERS := {
 	"flukejaw": {"name": "Flukejaw", "type": "Tide", "size": 0.50, "rest": 3.2, "wait": 11.0, "special": "Anchor bite", "does": "One very hard bite"},
 	"umisento": {"name": "Umisento", "type": "Tide", "size": 0.62, "rest": 3.4, "wait": 11.0, "special": "Big wave", "does": "Rolls over a line of enemies"},
 	"shenmira": {"name": "Shenmira", "type": "Tide", "size": 0.62, "rest": 2.8, "wait": 14.0, "special": "Sea mist", "does": "Shields you, enemies lose their way"},
+	"ramophone": {"name": "Ramophone", "type": "Volt", "size": 0.70, "rest": 3.0, "wait": 13.0, "special": "Old waltz", "does": "Every enemy nearby stops to listen"},
+	"boitawake": {"name": "Boitawake", "type": "Ember", "size": 0.62, "rest": 2.8, "wait": 11.0, "special": "Wide awake", "does": "A ring of fire around an enemy, stuns all it touches"},
 	"sodger_ruined": {"name": "Ruined Sodger", "type": "Tide", "size": 0.80, "rest": 3.2, "wait": 12.0, "special": "Sunken wall", "does": "Blocks the next hit on you"},
 	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "size": 0.86, "rest": 2.8, "wait": 9.0, "special": "Bad luck", "does": "Lands on an enemy, long stun"},
 	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Red light", "does": "A beam through a line of enemies"},
@@ -33,10 +35,16 @@ const MONSTERS := {
 const WEAPONS := {
 	"blade": {"name": "Scrap blade", "note": "Balanced", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false},
 	"maul": {"name": "Cog maul", "note": "Slow and heavy. Goes through armour", "damage": 1.6, "speed": 0.76, "reach": 0.1, "stagger": 0.55, "breaks": true},
-	"axe": {"name": "Sign axe", "note": "Quick, with a shorter reach", "damage": 0.84, "speed": 1.30, "reach": -0.25, "stagger": 0.0, "breaks": false}}
+	"axe": {"name": "Sign axe", "note": "Quick, with a shorter reach", "damage": 0.84, "speed": 1.30, "reach": -0.25, "stagger": 0.0, "breaks": false},
+	"harpoon": {"name": "Harpoon", "note": "The longest reach", "damage": 0.92, "speed": 0.94, "reach": 0.75, "stagger": 0.10, "breaks": false},
+	"cleaver": {"name": "Noodle cleaver", "note": "Hits hard and fast, but you must stand close", "damage": 1.08, "speed": 1.10, "reach": -0.35, "stagger": 0.0, "breaks": false},
+	"bell": {"name": "Bell on a pole", "note": "The third swing and heavy ones stun for longer", "damage": 1.18, "speed": 0.84, "reach": 0.0, "stagger": 0.80, "breaks": false}}
 const OUTFITS := {
 	"coat": {"name": "Field coat", "note": "Light and quiet", "guard": 1.0, "roll": 24.0, "noise": 1.0},
-	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35}}
+	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35},
+	"oilskin": {"name": "Yellow oilskin", "note": "Rolling costs a third less", "guard": 1.0, "roll": 16.0, "noise": 1.1},
+	"quilt": {"name": "Night quilt", "note": "Soft and padded. Monsters hear you much later", "guard": 0.92, "roll": 26.0, "noise": 0.6},
+	"diver": {"name": "Diver's plates", "note": "Hits hurt almost half as much. Loud, and rolling is hard work", "guard": 0.55, "roll": 42.0, "noise": 1.5}}
 
 ## Things you find and keep. They work by themselves.
 const FINDS := {
@@ -44,7 +52,26 @@ const FINDS := {
 	"glass": {"name": "Sea glass", "note": "Rolling costs a third less"},
 	"seeds": {"name": "A bag of sunflower seeds", "note": "Your monster's special move comes back a fifth sooner"},
 	"knot": {"name": "A sailor's knot", "note": "Your catching line works faster"},
-	"lens": {"name": "A lens from the lighthouse", "note": "The time after a perfect dodge lasts longer"}}
+	"lens": {"name": "A lens from the lighthouse", "note": "The time after a perfect dodge lasts longer"},
+	"gloves": {"name": "Picker's gloves", "note": "Beaten monsters leave something behind more often"},
+	"laces": {"name": "Red laces", "note": "Sprinting tires you half as much"},
+	"whistle": {"name": "A tin whistle", "note": "Your monster's attacks do 15% more damage"},
+	"treats": {"name": "Tamsin's treats", "note": "Your monster learns a quarter more from fights"},
+	"tags": {"name": "Rook's old name tag", "note": "Knocking out a monster heals you a little"}}
+
+## Things you carry and use up. for: seconds it works.
+const CARRY := 9             # of each kind
+const ITEMS := {
+	"bun": {"name": "Honey bun", "note": "Heals 40", "heal": 40.0, "tint": Color("f2b04a")},
+	"skewer": {"name": "Grilled skewer", "note": "Heals 25. Your swings do 25% more damage for 40 seconds", "heal": 25.0, "for": 40.0, "tint": Color("e8622c")},
+	"broth": {"name": "Noodle broth", "note": "Heals you completely", "heal": 100.0, "tint": Color("ffe2a0")},
+	"tea": {"name": "Mint tea", "note": "Fills your stamina, and it comes back faster for a minute", "for": 60.0, "tint": Color("8fd05a")},
+	"sugar": {"name": "Sugar lumps", "note": "Catching works twice as fast for a minute", "for": 60.0, "tint": Color("ffd9e6")},
+	"shell": {"name": "Shell dust", "note": "Blocks the next hit on you, for half a minute", "tint": Color("c2b08c")},
+	"moss": {"name": "Moss balm", "note": "You make half as much noise for a minute", "for": 60.0, "tint": Color("6f9a3c")},
+	"candy": {"name": "Memory candy", "note": "The monster beside you learns a good deal", "tint": Color("a77ac0")}}
+## What a beaten monster may leave behind, by its type.
+const LEAVES := {"Ember": ["skewer", "skewer", "bun"], "Tide": ["tea", "bun", "broth"], "Bloom": ["bun", "bun", "moss"], "Volt": ["sugar", "tea", "candy"], "Stone": ["shell", "shell", "bun"], "Scrap": ["candy", "shell", "skewer"], "": ["bun", "skewer", "broth"]}   # "" are the soldiers
 
 ## What a level needs, counted from the one before.
 static func step_up(level: int) -> int: return 35 + 25 * level

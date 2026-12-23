@@ -3,6 +3,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
+const LADEN := ["ramophone"]      # their arms swing less: they hold things, or something else does the work
 
 @export var species := "kilnip"
 var kind := species         # the monster it moves like: a ruined one moves like the healthy one
@@ -223,6 +224,14 @@ func _materials() -> Dictionary:
 				"skin": hide, "jaw": hide, "ash": _c("7d86a8", Color(0.48, 0.46, 0.72), {"rim": 0.0}, 0.0), "chin": _c("7d86a8", Color(0.48, 0.46, 0.72), {"rim": 0.0}, 0.0), "gum": _c("7a1f3a", Color(0.52, 0.32, 0.54), {"rim": 0.0}, 0.0), "bed": _c("7a1f3a", Color(0.52, 0.32, 0.54), {"rim": 0.0}, 0.0), "throat": _c("2a0a1c", Color(0.5, 0.4, 0.6), {"rim": 0.0}, 0.0), "tongue": _c("b8344e", Color(0.58, 0.36, 0.56), {"gloss": 0.6}, 0.8),
 				"teeth": bone, "fangs": bone, "eye": blood, "gill": blood, "scar": _c("8d93b4", Color(0.5, 0.48, 0.74), {"rim": 0.0}, 0.0), "spine": _c("161a30", Color(0.46, 0.42, 0.66), {"rim": 0.5}, 1.3), "shaft": _c("8a5f42", Color(0.56, 0.44, 0.58), {}, 1.1), "socket": _c("70707e", steel, {"gloss": 0.6}, 1.1), "cord": _c("cdb48a", Color(0.62, 0.54, 0.66), {}, 0.8),
 				"sash": satin, "bow": satin, "tails": satin, "knot": _c("ff5c9c", Color(0.78, 0.44, 0.72), {"gloss": 0.6}, 1.4)}
+		"ramophone":
+			var brass := _c("f2b43c", Color(0.66, 0.48, 0.50), {"gloss": 0.9, "rim": 0.45}, 1.4)
+			var fur := _c("704e50", Color(0.54, 0.44, 0.64), {"rim": 0.4}, 1.5)
+			var fleece := _c("fff3df", Color(0.72, 0.64, 0.80), {}, 1.7)
+			var hoof := _c("2f2836", Color(0.52, 0.46, 0.68), {"gloss": 0.7}, 1.2)
+			return {"fur": fur, "arm": fur, "leg": fur, "ear": fur, "inner": _c("d98c88", Color(0.68, 0.48, 0.62), {"rim": 0.0}, 0.0), "nose": _c("2f2028", Color(0.6, 0.5, 0.7), {"gloss": 0.8}, 0.0), "wool": fleece, "wool_b": fleece, "wool_c": fleece, "wool_d": fleece, "case": _c("a4553a", Color(0.58, 0.40, 0.54), {"gloss": 0.5}, 1.6), "mould": _c("7c3a30", Color(0.54, 0.38, 0.54), {"gloss": 0.5}, 1.3), "panel": _c("7c3a30", Color(0.54, 0.38, 0.54), {"rim": 0.0}, 0.0),
+				"horn": _c("d8b98a", Color(0.64, 0.52, 0.62), {}, 1.4), "ridge": _c("a87f5a", Color(0.60, 0.48, 0.60), {}, 0.8), "gold": brass, "gold_b": brass, "gold_c": brass, "gold_d": brass, "lining": _c("1f7f86", Color(0.42, 0.46, 0.70), {"gloss": 0.4}, 0.0), "ray": _c("ffd98a", Color(0.72, 0.56, 0.56), {"rim": 0.0}, 0.0), "record": _c("25222f", Color(0.52, 0.48, 0.70), {"gloss": 0.8}, 0.9), "label": _c("e2483c", Color(0.6, 0.4, 0.54), {"rim": 0.0}, 0.0), "wedge": _c("ffe2a0", Color(0.72, 0.6, 0.6), {"rim": 0.0}, 0.0), "knob": _c("7c3a30", Color(0.54, 0.38, 0.54), {"gloss": 0.6}, 1.0),
+				"hoof": hoof, "hoof_b": hoof, "sleeve_a": _c("2f8f94", Color(0.42, 0.48, 0.70), {}, 1.0), "sleeve_b": _c("f2a03c", Color(0.68, 0.48, 0.52), {}, 1.0), "sleeve_c": _c("d8483c", Color(0.58, 0.38, 0.54), {}, 1.0)}
 		"sodger": return {
 			"skull": _c("fff8ea", Color(0.70, 0.66, 0.80), {}, 1.8), "coat": _c("8a7f86", Color(0.56, 0.52, 0.70), {}, 1.8), "bib": _c("e8dccb", Color(0.68, 0.62, 0.76), {"rim": 0.0}, 0.0), "ear": _c("54474f", Color(0.60, 0.54, 0.72), {}, 1.4), "inner": _c("f2a9a0", Color(0.74, 0.58, 0.68), {}, 0.0),
 			"mask": _c("5c4e54", Color(0.60, 0.54, 0.72), {"rim": 0.0}, 0.0), "nose": _c("3a2a32", Color(0.6, 0.5, 0.7), {"gloss": 0.9}, 0.0), "claws": _c("fbeed2", Color(0.62, 0.55, 0.72), {}, 0.9),
@@ -426,6 +435,14 @@ func animate(dt: float) -> void:
 			_bone("tress", Vector3(0.03 * sin(t * 1.2), 0, 0.04 * sin(t * 0.9)))
 			_pair("loop", Vector3(0, 0, 0.05 * sin(t * 1.7)))
 			sway *= 0.3
+		"ramophone":
+			nod = Vector3(0.05 * absf(sin(t * 2.4)), 0.12 * sin(t * 0.8), 0.07 * sin(t * 1.2))
+			_bone("disc", Vector3(0, 0, -t * 2.4))
+			_bone("crank", Vector3(t * 1.8, 0, 0))
+			var boom := Vector3.ONE * (1.0 + 0.02 * sin(t * 9.6) - 0.10 * wind + 0.22 * strike)
+			_bone("horn_l", Vector3.ZERO, boom)
+			_bone("horn_r", Vector3.ZERO, boom)
+			arms *= 0.4
 		"flukejaw":
 			h = 0.05 * sin(t * 1.6) + h
 			q *= 0.3
@@ -460,7 +477,7 @@ func animate(dt: float) -> void:
 	h += absf(stride) * 0.05
 	sway += stride * 0.09
 	q += -0.12 * wind + 0.16 * strike
-	arms += 1.5 * wind - 0.5 * strike
+	arms += (1.5 * wind - 0.5 * strike) * (0.2 if kind in LADEN else 1.0)
 	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
 	_bone("root", Vector3.ZERO, Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))

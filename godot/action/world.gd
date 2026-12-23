@@ -6,6 +6,7 @@ const Village := preload("res://action/village.gd")
 const Outskirts := preload("res://action/outskirts.gd")
 const Seaside := preload("res://action/seaside.gd")
 const Road := preload("res://action/road.gd")
+const Hill := preload("res://action/hill.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
 const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
@@ -16,8 +17,9 @@ const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3
 	Vector3(-20.5, -8.5, 3.0), Vector3(-25.5, -13.5, 3.2), Vector3(-31.5, -5.5, 2.8), Vector3(-21, 2, 2.6), Vector3(20.5, -13.5, 2.8), Vector3(25.5, -19.5, 2.8), Vector3(-10.5, -51, 3.4), Vector3(11, -42, 3.2), Vector3(10, -54, 3.0)]
 const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
 const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
-const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4)]
-const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(85.6, 0, -389.4), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"]]     # place, turn, what is inside
+const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4)]
+const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(90.2, 0, -386.2), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"],
+	[Vector3(12.4, 0, -57.6), -0.8, ["broth", "shell", "shell"]], [Vector3(-39.4, 0, -100.6), 0.8, ["bun", "bun", "tea"]], [Vector3(24.4, 0, -101.6), 0.0, ["sugar", "sugar", "moss"]], [Vector3(-25.4, 0, -244.4), 0.9, ["skewer", "skewer", "candy"]], [Vector3(-49.0, 0, -366.8), 0.6, ["broth", "tea", "tea"]], [Vector3(80.6, 0, -371.4), -0.6, ["candy", "candy", "shell"]], [Vector3(145.1, 3.2, -392.2), -0.8, ["tea", "tea", "moss"]]]     # place, turn, what is inside
 
 ## kind, x, z, turn, size
 const RUINS := [
@@ -43,6 +45,7 @@ var goal := Vector3(3.4, 0, -88.0)
 var village := Village.new()
 var seaside := Seaside.new()
 var road := Road.new()
+var hill := Hill.new()
 ## Out of the hall through its side arches, and from the court to the station and on to the road.
 const WAYS := [Rect2(-15.4, -72.3, 2.8, 7.4), Rect2(-15.4, -82.0, 2.8, 7.4), Rect2(-15.4, -91.7, 2.8, 7.4), Rect2(-15.4, -101.4, 2.8, 7.4), Rect2(12.6, -72.3, 2.8, 7.4), Rect2(12.6, -82.0, 2.8, 7.4), Rect2(12.6, -91.7, 2.8, 7.4), Rect2(12.6, -101.4, 2.8, 7.4), Rect2(3.9, -128.6, 7.0, 3.0), Rect2(9.3, -151.0, 4.4, 4.0)]
 var outskirts := Outskirts.new()
@@ -50,6 +53,7 @@ var water: Node3D             # the sea, from the end of the fields on
 var land: Array = LAND + Village.LAND + Outskirts.LAND + WAYS
 var tall: Array = TALL.duplicate()
 var air: Environment
+var skies := [Looks.shader("sky.gdshader"), Looks.shader("rail_sky.gdshader")]      # the mountain has its own
 var sun := DirectionalLight3D.new()
 var lids: Array = []          # one for each chest
 var parts := {}
@@ -67,14 +71,14 @@ static func _to_side(p: Vector3) -> float:
 func on_land(p: Vector2) -> Vector2:
 	var best := p
 	var gap := INF
-	var on_road := road.here(p.y)
-	for r in (land + road.rects if on_road else land):
+	var way = road if road.here(p) else (hill if hill.here(p) else null)      # both have a path with places beside it
+	for r in (land + way.rects if way else land):
 		var q := p.clamp(r.position, r.end)
 		if q.distance_squared_to(p) < gap:
 			gap = q.distance_squared_to(p)
 			best = q
-	if on_road:
-		for l in road.lanes:
+	if way:
+		for l in way.lanes:
 			var ab: Vector2 = l.b - l.a
 			var c: Vector2 = l.a + ab * clampf((p - l.a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 			var q: Vector2 = c + (p - c).limit_length(l.w)
@@ -92,8 +96,8 @@ func on_land(p: Vector2) -> Vector2:
 				best = q
 	return best
 
-## How high the ground is: flat, except on the road and in the seaside town.
-func height(p: Vector2) -> float: return seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
+## How high the ground is: flat, except on the road, in the seaside town and on the hill.
+func height(p: Vector2) -> float: return hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
@@ -143,7 +147,7 @@ func _inside(s: Dictionary, p: Vector3, margin: float) -> bool:
 
 ## Ruins between the camera and the hero are left out of the picture, but keep their shadow.
 func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
-	if road.here(to.z): road.part(eye, to)
+	if road.here(Vector2(to.x, to.z)): road.part(eye, to)
 	for s in solids:
 		if not s.has("node") or s.p.distance_squared_to(Vector2(eye.x, eye.z)) > 200.0: continue
 		var blocks := false
@@ -156,18 +160,22 @@ func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
 func in_tall_grass(p: Vector3) -> bool:
 	for t in tall:
 		if Vector2(p.x - t.x, p.z - t.y).length() < t.z - 0.2: return true
-	return road.here(p.z) and road.hides(p)
+	return road.here(Vector2(p.x, p.z)) and road.hides(p)
 
 func walker(p: Vector3) -> void:
-	seaside.visible = p.z < -236.0
-	road.visible = p.z < -112.0 and p.z > -400.0
+	var up := hill.far_up(Vector2(p.x, p.z))
+	seaside.visible = p.z < -236.0 and up < 0.9
+	road.visible = p.z < -112.0 and p.z > -400.0 and p.x < 60.0
+	hill.visible = p.z < -330.0 and p.x > 20.0
 	village.visible = p.z > -178.0
 	outskirts.visible = p.z < -54.0 and p.z > -178.0
 	water.visible = p.z < -112.0
 	var t := smoothstep(-146.0, -176.0, p.z)      # the air is clearer out here
-	air.fog_light_color = Color("e9d5bd").lerp(Color("cfe6ea"), smoothstep(-160.0, -270.0, p.z))
-	air.fog_depth_begin = lerpf(14.0, 26.0, t)
-	air.fog_depth_end = lerpf(80.0, 190.0, t)
+	air.fog_light_color = Color("e9d5bd").lerp(Color("cfe6ea"), smoothstep(-160.0, -270.0, p.z)).lerp(Color("eadccd"), up)
+	air.fog_depth_begin = lerpf(lerpf(14.0, 26.0, t), 9.0, up)
+	air.fog_depth_end = lerpf(lerpf(80.0, 190.0, t), 105.0, up)
+	air.sky.sky_material = skies[1 if up > 0.5 else 0]
+	sun.light_color = Color("fff1d6").lerp(Color("ffe6c4"), up)
 	sun.directional_shadow_max_distance = lerpf(34.0, 42.0, t)
 	for g in grasses: g.set_shader_parameter("walker", p)
 
@@ -200,9 +208,10 @@ func _ready() -> void:
 	outskirts.build(self)
 	seaside.build(self)
 	road.build(self)
+	hill.build(self)
 	water = road.get_node("sea")
 	water.reparent(self)
-	for m in seaside.find_children("*", "MeshInstance3D", true, false) + road.find_children("*", "MeshInstance3D", true, false) + outskirts.find_children("*", "MeshInstance3D", true, false): m.lod_bias = 0.35      # all are large: simpler shapes from further away
+	for m in seaside.find_children("*", "MeshInstance3D", true, false) + road.find_children("*", "MeshInstance3D", true, false) + hill.find_children("*", "MeshInstance3D", true, false) + outskirts.find_children("*", "MeshInstance3D", true, false): m.lod_bias = 0.35      # all are large: simpler shapes from further away
 	_plant()
 
 func _sky() -> void:
@@ -210,7 +219,7 @@ func _sky() -> void:
 	air = env
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
-	env.sky.sky_material = Looks.shader("sky.gdshader")
+	env.sky.sky_material = skies[0]
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.glow_enabled = true
@@ -324,7 +333,7 @@ func _props() -> void:
 		add_child(lid)
 		_put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
 		lids.append(lid)
-		solids.append({"p": Vector2(ch[0].x, ch[0].z), "h": Vector2(0.57, 0.36), "a": -ch[1], "tall": 0.8})
+		solids.append({"p": Vector2(ch[0].x, ch[0].z), "h": Vector2(0.57, 0.36), "a": -ch[1], "tall": ch[0].y + 0.8})
 	for p in CAMPS:
 		_put(["stones", "logs"], p, 0.0, 1.0, looks)
 		_put(["fire"], p, 0.0, 1.0, {"fire": Looks.shader("flame.gdshader")})[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

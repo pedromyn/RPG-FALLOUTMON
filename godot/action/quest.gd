@@ -38,12 +38,14 @@ func near() -> String:
 	return ""
 
 func label(who: String) -> String:
+	if game.side.news(who) != "": return "Talk to " + who.capitalize()
 	if who in met:
 		if who == "olla": return "Rest at the inn"
 		if who == "tamsin": return "Swap monsters"
 	return "Talk to " + who.capitalize()
 
 func talk(who: String) -> void:
+	if game.side.news(who) != "": return game.side.talk(who)
 	var first := not who in met
 	if first: met.append(who)
 	match who:
