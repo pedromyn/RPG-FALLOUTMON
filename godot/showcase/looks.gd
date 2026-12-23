@@ -1,8 +1,9 @@
 extends RefCounted
 ## Builds the anime materials.
 
-static var light := false      # for weak graphics cards; set before the world is built
 const DIR := "res://showcase/"
+## The game sets this when it draws less, for a simple laptop. See action/trim.gd.
+static var light := false
 
 static func shader(file: String, p := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -30,12 +31,16 @@ static func lens(p := {}) -> MeshInstance3D:
 	m.mesh = QuadMesh.new()
 	m.mesh.size = Vector2(2, 2)
 	ink = shader("ink.gdshader", p)
-	if light:
-		ink.set_shader_parameter("fine", false)
-		ink.set_shader_parameter("corners", 0.0)
+	thin()
 	m.material_override = ink
 	ink.render_priority = -100      # under grass, water and effects
 	m.extra_cull_margin = 16384.0
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position.z = -1.0
 	return m
+
+## Less ink work for weak graphics: harder lines, and no shade in corners.
+static func thin() -> void:
+	if ink == null: return
+	ink.set_shader_parameter("fine", not light)
+	ink.set_shader_parameter("corners", 0.0 if light else 0.55)

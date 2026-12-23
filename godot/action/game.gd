@@ -3,6 +3,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const World := preload("res://action/world.gd")
+const Trim := preload("res://action/trim.gd")
 const Hero := preload("res://action/hero.gd")
 const Partner := preload("res://action/partner.gd")
 const Wild := preload("res://action/wild.gd")
@@ -63,6 +64,7 @@ var bot = null               # tests put a player of their own here
 var started := false
 var over := false
 var won := false
+var visiting = null          # where you were before you went to look at the soldiers' city
 var finished := false        # the card at the end is showing
 var paused := false
 var sure := false             # asking whether to throw the game away and start over
@@ -82,7 +84,7 @@ var stats := {"time": 0.0, "beaten": 0, "sneaks": 0, "dodges": 0, "hurt": 0.0, "
 var delayed: Array = []
 var sounds := {}
 var speakers: Array[AudioStreamPlayer] = []
-var fast := false
+var trim := Trim.new()
 
 func _ready() -> void:
 	quest.game = self
@@ -101,6 +103,8 @@ func _ready() -> void:
 			var e := InputEventJoypadButton.new()
 			e.button_index = PAD[a]
 			InputMap.action_add_event(a, e)
+	trim.ready(self)
+	world.trim = trim
 	add_child(world)
 	add_child(fx)
 	fx.world = world
@@ -217,7 +221,6 @@ func _ready() -> void:
 		trainers.append(t)
 	add_child(cam)
 	cam.fov = 55
-	cam.far = 240.0
 	cam.add_child(Looks.lens())
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -240,6 +243,7 @@ func _ready() -> void:
 	crab.body.add_child(world.seaside.lantern)
 	world.seaside.lantern.light_energy = 0.0
 	world.seaside.hold(crab)
+	trim.set_light(trim.light)
 	_follow(1.0)
 
 func _wild(species: String, lv: int, route: Array, facing: float, naps := false, ghost_of = null) -> void:
@@ -637,7 +641,7 @@ func lose() -> void:
 # ---- saving ------------------------------------------------------------
 ## The game saves by itself whenever something is won, found or decided. You start again where you last rested.
 func save() -> void:
-	if bot or not started or file == "": return
+	if bot or not started or file == "" or visiting != null: return
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
@@ -749,6 +753,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif sure: _answer(e)
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V and (paused or not started): visit()
 	elif looking:
 		if e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
 		else: bag.input(e)
@@ -775,10 +780,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_ESCAPE: _pause()
 		if e.keycode == KEY_F2:
-			fast = not fast
-			get_viewport().scaling_3d_scale = 0.6 if fast else 1.0
-			get_viewport().msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_4X
-			for t in world.tufts: t.visibility_range_end = 20.0 if fast else 40.0
+			trim.choose(not trim.light)
+			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)
 
 ## A new game can be asked for on the title, in the pause, in the bag and after a fall.
 func can_restart() -> bool: return (paused or looking or over and not falling) if started else not saved.is_empty()
@@ -797,6 +800,26 @@ func _answer(e: InputEvent) -> void:
 	elif key in [KEY_N, KEY_ESCAPE] or click and hud.no.has_point(e.position):
 		sure = false
 		sound("hover", -8.0)
+
+## A look at the soldiers' city, the last area. How you get there, and what happens there, is still to be decided, so nothing is saved on the way.
+func visit() -> void:
+	begin()
+	paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	locked = null
+	if visiting == null:
+		if in_fight(): return tell("Not while something is after you.")
+		visiting = hero.position
+		world.open_capital()
+		hero.position = world.capital.START
+		hero.facing = PI
+		tell("The soldiers' city: a first look. It isn't part of the story yet, and nothing you do here is saved.", 7.0)
+	else:
+		hero.position = visiting
+		visiting = null
+	hero.velocity = Vector3.ZERO
+	yaw = hero.facing + PI
+	partner.position = world.settle(hero.position + Vector3(1.2, 0, 0.4), 0.3)[0]
 
 ## Everything from the start. The old game is kept beside the new one, in case it was a mistake.
 func new_game() -> void:
@@ -898,6 +921,7 @@ func step(real: float) -> void:
 	world.walker(hero.position)
 	for k in world.lids.size(): world.lids[k].rotation.x = lerpf(world.lids[k].rotation.x, -1.9 if opened.has(k) else 0.0, 1.0 - exp(-5.0 * real))
 	if world.seaside.visible: world.seaside.animate(real)
+	if world.capital and world.capital.visible: world.capital.live(real, [hero.position, partner.position])
 	if world.road.visible: world.road.animate(real)
 	else: world.village.animate(real, hero.position)
 	if world.outskirts.visible:
@@ -905,6 +929,7 @@ func step(real: float) -> void:
 		world.outskirts.live(real, hero.position)
 	if speech.get("time", 0.0) > 0.0 and speech.rest and (in_fight() or not _hears()): speech.time = 0.0
 	_tips()
+	trim.tick(real)
 	_follow(real)
 	hud.queue_redraw()
 
@@ -996,6 +1021,7 @@ func _follow(dt: float) -> void:
 	var p := at + back * far
 	p.y = maxf(p.y, 0.35)
 	if world.hill.here(Vector2(p.x, p.z)): p.y = maxf(p.y, world.height(Vector2(p.x, p.z)) + 0.4)
+	cam.far = world.sight + 3.0
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)
 	guardian.veil(p, hero.position + Vector3(0, 1.0, 0), dt)
 	cam.position = p + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.35

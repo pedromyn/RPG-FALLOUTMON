@@ -12,14 +12,13 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args(): options[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	root.size = Vector2i(1280, 720)
 	root.msaa_3d = Viewport.MSAA_4X
-	var looks = load("res://showcase/looks.gd")
-	if options.has("light") and "light" in looks: looks.light = true
 	var game = load("res://action/action.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	game.set_process(false)
 	game.bot = func(g): return g._idle()
 	game.started = true
+	game.trim.set_light(options.has("light"))
 	game.hud.visible = false
 	seed(4)
 	for n in SPOTS:

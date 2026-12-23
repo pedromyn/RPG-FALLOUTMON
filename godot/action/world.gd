@@ -8,8 +8,10 @@ const Seaside := preload("res://action/seaside.gd")
 const Road := preload("res://action/road.gd")
 const Hill := preload("res://action/hill.gd")
 const Towers := preload("res://action/towers.gd")
+const Capital := preload("res://action/capital.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
+const SUN := Vector3(-40, 48, 0)
 const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
 const GROVE := Rect2(-35, -17, 19, 22)
 const YARD := Rect2(16, -23, 19, 21)
@@ -48,6 +50,10 @@ var seaside := Seaside.new()
 var road := Road.new()
 var hill := Hill.new()
 var towers := Towers.new()
+var capital = null            # the soldiers' city. It is heavy and far from everything, so it is only built when you go there
+var trim                      # says how far you see on this computer
+var sight := 48.0             # nothing is drawn beyond this
+var home := WorldEnvironment.new()      # the air you breathe
 ## Out of the hall through its side arches, and from the court to the station and on to the road.
 const WAYS := [Rect2(-15.4, -72.3, 2.8, 7.4), Rect2(-15.4, -82.0, 2.8, 7.4), Rect2(-15.4, -91.7, 2.8, 7.4), Rect2(-15.4, -101.4, 2.8, 7.4), Rect2(12.6, -72.3, 2.8, 7.4), Rect2(12.6, -82.0, 2.8, 7.4), Rect2(12.6, -91.7, 2.8, 7.4), Rect2(12.6, -101.4, 2.8, 7.4), Rect2(3.9, -128.6, 7.0, 3.0), Rect2(9.3, -151.0, 4.4, 4.0)]
 var outskirts := Outskirts.new()
@@ -73,7 +79,7 @@ static func _to_side(p: Vector3) -> float:
 func on_land(p: Vector2) -> Vector2:
 	var best := p
 	var gap := INF
-	var way = road if road.here(p) else (hill if hill.here(p) else null)      # both have a path with places beside it
+	var way = road if road.here(p) else (hill if hill.here(p) else capital if capital and capital.here(p) else null)      # these have a path with places beside it
 	for r in (land + way.rects if way else land):
 		var q := p.clamp(r.position, r.end)
 		if q.distance_squared_to(p) < gap:
@@ -99,7 +105,7 @@ func on_land(p: Vector2) -> Vector2:
 	return best
 
 ## How high the ground is: flat, except on the road, in the seaside town and on the hill.
-func height(p: Vector2) -> float: return hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
+func height(p: Vector2) -> float: return capital.height(p) if capital and capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
@@ -168,7 +174,27 @@ func in_tall_grass(p: Vector3) -> bool:
 		if Vector2(p.x - t.x, p.z - t.y).length() < t.z - 0.2: return true
 	return road.here(Vector2(p.x, p.z)) and road.hides(p) or towers.hides(p)
 
+## Builds the soldiers' city if it is not there yet. This takes a moment.
+func open_capital() -> void:
+	if capital: return
+	capital = Capital.new()
+	capital.build(self)
+
 func walker(p: Vector3) -> void:
+	var there: bool = capital != null and capital.here(Vector2(p.x, p.z))
+	if capital: capital.visible = there
+	home.environment = capital.evening if there else air
+	sun.rotation_degrees = Capital.SUN if there else SUN
+	if there:
+		for n in [seaside, road, hill, village, towers, outskirts, water]: n.visible = false
+		sun.light_color = Color("ffdcae")
+		sun.directional_shadow_max_distance = trim.sight(Capital.SHADE)
+		sight = trim.sight(100.0)
+		home.environment.fog_depth_begin = sight * 0.3
+		home.environment.fog_depth_end = sight
+		home.environment.fog_density = 1.0
+		capital.veil.look(true, p + Vector3(0, 1.0, 0))
+		return
 	var up := hill.far_up(Vector2(p.x, p.z))
 	seaside.visible = p.z < -236.0 and up < 0.9
 	road.visible = p.z < -112.0 and p.z > -400.0 and p.x < 60.0
@@ -180,12 +206,13 @@ func walker(p: Vector3) -> void:
 	water.visible = p.z < -112.0
 	var t := smoothstep(-146.0, -176.0, p.z)      # the air is clearer out here
 	air.fog_light_color = Color("e9d5bd").lerp(Color("cfe6ea"), smoothstep(-160.0, -270.0, p.z)).lerp(Color("eadccd"), up)
-	air.fog_depth_begin = lerpf(lerpf(14.0, 26.0, t), 9.0, up)
-	air.fog_depth_end = lerpf(lerpf(80.0, 190.0, t), 105.0, up)
+	sight = trim.sight(lerpf(lerpf(48.0, 72.0, t), 56.0, up))
+	air.fog_depth_begin = sight * lerpf(0.22, 0.12, up)
+	air.fog_depth_end = sight
 	if Looks.ink: Looks.ink.set_shader_parameter("mist", Vector2(air.fog_depth_begin, air.fog_depth_end))
 	air.sky.sky_material = skies[1 if up > 0.5 else 0]
 	sun.light_color = Color("fff1d6").lerp(Color("ffe6c4"), up)
-	sun.directional_shadow_max_distance = lerpf(34.0, 42.0, t)
+	sun.directional_shadow_max_distance = 20.0 if trim.light else lerpf(34.0, 42.0, t)
 	for g in grasses: g.set_shader_parameter("walker", p)
 
 func light_beacon() -> void:
@@ -244,14 +271,12 @@ func _sky() -> void:
 	env.fog_light_color = Color("e9d5bd")
 	env.fog_depth_begin = 14.0
 	env.fog_depth_end = 80.0
-	env.fog_density = 0.8
+	env.fog_density = 1.0
 	env.fog_sky_affect = 0.0
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-	sun.rotation_degrees = Vector3(-40, 48, 0)
+	home.environment = env
+	add_child(home)
+	sun.rotation_degrees = SUN
 	sun.light_color = Color("fff1d6")
-	if RenderingServer.get_rendering_device() == null: sun.light_energy = 0.74      # OpenGL adds the sun on top of the shade after both are brightened
 	sun.shadow_enabled = true
 	sun.shadow_blur = 0.6
 	sun.directional_shadow_max_distance = 34.0
@@ -269,6 +294,7 @@ func _sky() -> void:
 		far.position = Vector3(sin(a), 0, cos(a) * 1.35) * rng.randf_range(84, 100) + Vector3(0, tall * 0.42, -52)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		far.extra_cull_margin = 200.0      # it is drawn although it stands beyond what you see
 		if far.position.z > -140.0: add_child(far)      # open country begins there
 		else: far.free()
 
@@ -475,7 +501,7 @@ func _plant() -> void:
 				g.position = middle
 				g.material_override = mat
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				g.visibility_range_end = 40.0
+				g.visibility_range_end = 32.0
 				add_child(g)
 				tufts.append(g)
 

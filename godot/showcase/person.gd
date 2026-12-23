@@ -46,6 +46,7 @@ var hips_rest: Vector3
 var hair: Array = []
 
 func _ready() -> void:
+	add_to_group("figures")
 	var body: Node3D = load(DIR + ("hero" if SOLDIERS.has(who) else who) + "_body.glb").instantiate()
 	add_child(body)
 	body.rotation.y = PI  # face +Z, like the monsters
@@ -267,6 +268,7 @@ func _pose() -> void:
 	hero.set_bone_pose_position(links[0][1], hero.get_bone_rest(links[0][1]).origin + FACING * d * hips_ratio)
 	for i in hair.size():
 		hero.set_bone_pose_rotation(hair[i], Quaternion(Vector3.RIGHT, sin(clock * 2.1 + i) * 0.035) * Quaternion(Vector3.BACK, sin(clock * 1.6 + i * 0.7) * 0.035))
+	if face.mesh == null: return      # far away: see action/trim.gd
 	var blink := 1.0 if fmod(clock + 1.0, 3.7) < 0.13 else 0.0
 	face.set_blend_shape_value(shut, blink)
 	face.set_blend_shape_value(smile, 0.35)

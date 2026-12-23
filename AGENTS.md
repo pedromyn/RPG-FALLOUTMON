@@ -58,6 +58,7 @@ The demo:
 - `godot --headless --path godot --script action/check/side.gd` tries every side quest, trainer, den, chest and item, and saves them. It ends with the number of failed checks.
 - `godot --headless --path godot --script action/check/bouts.gd -- only=nilo_ruins runs=3 skill=0.65` lets the scripted player battle the trainers, to balance them. Leave out `only` for all of them, which takes some minutes.
 
+- `godot --path godot --script action/check/look.gd -- out=before` takes the same pictures of five places each time and counts triangles, to compare the look before and after a change. `light=1` shows the light mode. It needs a screen.
 - `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
 
 These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
@@ -81,6 +82,7 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
 - `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing. `settle` also sets the height: 0 almost everywhere, the land in `road.gd`, boardwalks and rooftops in `seaside.gd`, the treehouse in `outskirts.gd`, the slopes in `hill.gd`, and several floors above each other in `towers.gd`, where your height says which floor you are on (warnings in `fx.gd` and shots follow the ground there).
 - `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.
+- Outlines: `Looks.toon` is for scenery and has no line of its own. `ink.gdshader`, on a sheet before the camera (`Looks.lens`), draws the scenery's lines and the shade in corners for the whole picture from its depth. `Looks.figure`, for people and monsters, adds a line around the model, which draws it twice. Read the depth texture only inside `fragment()`, or OpenGL refuses the shader. `shade.gdshaderinc` holds the cloud shadows.
 - `showcase/person.gd` and `showcase/monster.gd` show and animate the models. The game sets values such as `walk`, `wind` and `strike`; it does not move bones.
 
 Things that already went wrong once:

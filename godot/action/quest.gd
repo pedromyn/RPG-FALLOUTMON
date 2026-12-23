@@ -16,6 +16,7 @@ var met := []                # villagers you have spoken to
 
 ## What to do next and where, for the corner of the screen.
 func goal() -> Array:
+	if game.visiting: return ["Look round the soldiers' city. Esc, then V, takes you back", game.hero.position]
 	if not passed: return ["Follow the path north to the village", game.rival.home]
 	if step == "none": return ["Talk to Wenna at the far end of the village", _place("wenna")]
 	if step == "asked":
