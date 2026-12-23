@@ -40,22 +40,23 @@ const PARTS := {
 		"mic": ["c8ccd6", STEEL, 0.9, true], "mic_mesh": ["3a3644", COOL, 0.0, true], "mic_cable": ["2a2436", COOL, 0.0, true]}}
 const SWAY := {"streamer": 0.18, "flag": 0.18, "flag_checks": 0.18, "band_ends": 0.18, "tail": 0.16, "tail_line": 0.16, "gown": 0.16, "lining": 0.16, "keys": 0.16, "keys_black": 0.16, "hem_line": 0.16}      # cloth that moves in the wind
 
-static func materials(who: String) -> Dictionary:
+static func materials(who: String) -> Dictionary: return dress(PARTS[who], SWAY)
+static func dress(parts: Dictionary, sway: Dictionary) -> Dictionary:
 	var out := {}
-	for n: String in PARTS[who]:
-		var a: Array = PARTS[who][n]
+	for n: String in parts:
+		var a: Array = parts[n]
 		if a[2] < 0.0: out[n] = Looks.shader("glow.gdshader", {"tint": Color(a[0]), "power": -a[2]})      # it shines
 		else:
 			var p := {"tint": Color(a[0]), "shade": a[1], "gloss": a[2]}
-			if SWAY.has(n): p["cloth"] = SWAY[n]
+			if sway.has(n): p["cloth"] = sway[n]
 			out[n] = Looks.toon(p, a[3])
 	for n: String in out.keys():
 		for side in ["_0", "_1", "_l", "_r"]: if not out.has(n + side): out[n + side] = out[n]
 	return out
 
 ## The look of one surface of the body, by the name of its material. Empty for the eyes and the face lines, which person.gd draws itself.
-static func body(who: String, n: String, dir: String) -> Dictionary:
-	var w: Dictionary = WHO[who]
+static func one(who: String) -> Dictionary: return WHO[who]
+static func body(w: Dictionary, who: String, n: String, dir: String) -> Dictionary:
 	if "HAIR" in n:
 		var second := "HAIR_02" in n or "HairBack" in n and who == "teru"
 		return {"tint": Color(w["streak"] if second else w["hair"]) * 1.15, "shade": w["hair_shade"], "rim": 0.45, "bias": 0.1}
