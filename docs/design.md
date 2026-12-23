@@ -176,7 +176,8 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | In every town | A place to swap monsters and at least one side quest | Built for the first two towns |
 | In every area | Battles with at least two trainers, and loot | Built for the areas in the game |
 | Companions | No human companions | Decided |
-| Regions after the railway town, and the finale's place | "None yet, finish the seaside first" | Open |
+| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in | Decided, no design yet |
+| Other regions after the railway town | | Open |
 | Length, number of monsters, a hero who levels | | Open |
 
 Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
