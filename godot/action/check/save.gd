@@ -34,6 +34,13 @@ func _init() -> void:
 				"beaten":
 					g.crab.hurt(9999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
 					g.quest.rook_sea()
+			for k in {"calmed": [2, 0, 1], "caught": [1], "beaten": []}[how]: g.quest.take_coal(k)      # the mountain town: kindled, begun, beaten
+			g.quest.rail = "told"
+			if how == "calmed":
+				g.quest.rail_end("kindled")
+				g.quest.read_notice()
+			elif how == "beaten": g.stoker.hurt(9999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
+			g.moves.start(g.moves.known()[-1])
 			g.give("flask")
 			g.world.towers.burn()
 			g.raid._settle({"calmed": "raiders", "caught": "soldiers", "beaten": "watched"}[how])
@@ -45,7 +52,7 @@ func _init() -> void:
 		await process_frame
 		g = await _game()
 		var after := _state(g)
-		var fine: bool = before == after and g.quest.ending == how and g.guardian.visible == (how in ["", "calmed"]) and g.crab.visible == (how != "beaten") and g.crab.friend == (how == "calmed")
+		var fine: bool = before == after and g.quest.ending == how and g.guardian.visible == (how in ["", "calmed"]) and g.crab.visible == (how != "beaten") and g.crab.friend == (how == "calmed") and g.stoker.visible == (how != "beaten") and g.stoker.friend == (how == "calmed")
 		print("%s: %s" % [how if how else "before the quest", "OK" if fine else "DIFFERENT\n%s\n%s" % [before, after]])
 		if not fine: bad += 1
 		g.queue_free()
@@ -60,7 +67,7 @@ func _init() -> void:
 	var old := FileAccess.get_file_as_string(FILE).replace("reeleon", "tinhorn").replace("parcoil", "brollibat")
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
 	var d: Dictionary = JSON.parse_string(old)      # and from before the seaside, asleep at the inn
-	for k in ["sea", "sea_ending", "by_sea", "broken", "finds"]: d.erase(k)
+	for k in ["sea", "sea_ending", "by_sea", "broken", "finds", "rail", "rail_ending", "coal", "move"]: d.erase(k)
 	d.camp = 2
 	f.store_string(JSON.stringify(d))
 	f.close()
@@ -84,4 +91,4 @@ func _game():
 
 func _state(g) -> String:
 	return JSON.stringify([g.camp, g.partner.team, g.partner.box, g.partner.xp, g.partner.species, g.hero.weapon, g.hero.outfit, g.hero.weapons, g.hero.outfits, g.hero.most, g.hero.charm,
-		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.world.towers.cleared, g.raid.end, g.raid.trust, g.hero.finds, g.won, g.stats.caught])
+		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.quest.rail, g.quest.rail_ending, g.quest.coal, g.moves.known(), g.moves.ready, g.world.towers.cleared, g.raid.end, g.raid.trust, g.hero.finds, g.won, g.stats.caught])

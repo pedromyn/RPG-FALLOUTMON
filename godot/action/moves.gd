@@ -7,10 +7,15 @@ const ALL := {
 	"guard": {"name": "Spring guard", "from": "Basinback", "note": "Water blocks the next hit and heals you a little", "wait": 14.0, "cost": 15.0, "tint": Color("5fd0ea")},
 	"drop": {"name": "Stone drop", "from": "Basinback", "note": "Leap at them and slam the ground", "wait": 10.0, "cost": 25.0, "tint": Color("d8c6a0")},
 	"flash": {"name": "Lighthouse flash", "from": "Pharnacle", "note": "Light stuns everything around you", "wait": 18.0, "cost": 20.0, "tint": Color("ffe58a")},
+	"kindle": {"name": "Kindled blade", "from": "Mapinguard", "note": "Your weapon burns for a while: more damage, and what it hits goes on burning", "wait": 26.0, "cost": 20.0, "tint": Color("ff9a3a")},
+	"coal": {"name": "Coal throw", "from": "Mapinguard", "note": "Hurls a burning coal that explodes", "wait": 11.0, "cost": 25.0, "tint": Color("ff6a2a")},
 	"claw": {"name": "Great claw", "from": "Pharnacle", "note": "Drags an enemy to you", "wait": 8.0, "cost": 20.0, "tint": Color("ff8a5c")}}
 const LEAP := 0.62           # seconds in the air
 const SLAM := 3.3            # how far the slam reaches
 const SHINE := 7.5           # how far the light reaches
+const HOT := 10.0            # seconds your weapon burns
+const HURL := 13.0           # how far you throw the coal
+const BLAST := 2.8           # and how far it explodes
 const GRAB := 11.0           # how far the claw reaches
 
 var game
@@ -19,6 +24,8 @@ var waits := {}              # move: seconds left
 var told := []               # those you were told about
 var from := Vector3.ZERO     # the leap
 var to := Vector3.ZERO
+var hot := 0.0               # your weapon burns
+var alight := {}             # monsters it set on fire: seconds left
 var mark = null              # what the claw is thrown at
 var prey = null              # on its way to you in it
 
@@ -26,6 +33,7 @@ func known() -> Array:
 	var all := []
 	if game.quest.ending != "": all.append("drop" if game.quest.ending == "beaten" else "guard")      # catching it counts as helping
 	if game.quest.sea_ending != "": all.append("claw" if game.quest.sea_ending == "beaten" else "flash")
+	if game.quest.rail_ending != "": all.append("coal" if game.quest.rail_ending == "beaten" else "kindle")
 	return all
 
 func part(m: String) -> float: return 1.0 - waits.get(m, 0.0) / ALL[m].wait
@@ -50,6 +58,7 @@ func tick(dt: float) -> void:
 		game.tell("%s taught you a move: %s. %s. Press R." % [ALL[m].from, ALL[m].name, ALL[m].note] + (" T picks another." if told.size() > 1 else ""), 8.0)
 		game.sound("confirm", -4.0)
 		game.save()
+	_smoulder(dt)
 	if prey:
 		var d: Vector3 = game.hero.position - prey.position
 		d.y = 0
@@ -58,11 +67,32 @@ func tick(dt: float) -> void:
 			prey.position = game.world.settle(prey.position + d.limit_length(22.0 * dt), prey.radius)[0]
 			game.fx.rope(game.hero.body.hand_place(), prey.position + Vector3(0, prey.middle(), 0), ALL.claw.tint)
 
+## Your weapon burns, and what it struck burns on.
+func _smoulder(dt: float) -> void:
+	hot = maxf(hot - dt, 0.0)
+	if hot > 0.0 and fmod(game.clock, 0.07) < dt:
+		game.fx.burst(game.hero.body.blade(randf_range(0.3, 1.05)), Color("ffb04a") if randf() < 0.6 else Color("ff6a2a"), 1, 0.8, 0.09)
+	for w in alight.keys():
+		if not is_instance_valid(w) or not w.alive() or not w.fighting(): alight.erase(w)
+		else:
+			var was: float = alight[w]
+			alight[w] = was - dt
+			if floorf(was) != floorf(was - dt):
+				game.fx.burst(w.position + Vector3(0, w.middle(), 0), Color("ff8a3a"), 5, 2.0, 0.10)
+				w.hurt(5.0, Vector3.ZERO, {"type": "Ember", "stagger": 0.0})
+			if alight.get(w, 0.0) <= 0.0: alight.erase(w)
+
+## A swing has landed. Returns what its damage is multiplied by.
+func burning(w) -> float:
+	if hot <= 0.0: return 1.0
+	alight[w] = 3.0
+	return 1.3
+
 ## Returns whether it began.
 func cast() -> bool:
 	var h = game.hero
 	if ready == "" or not h.state in ["move", "swing"] or waits.get(ready, 0.0) > 0.0 or h.stamina < ALL[ready].cost: return false
-	if ready == "claw" and _nearest() == null: return false
+	if ready == "claw" and _nearest() == null or ready == "coal" and _nearest(HURL) == null: return false
 	waits[ready] = ALL[ready].wait
 	h.stamina -= ALL[ready].cost
 	h.rest = 0.6
@@ -93,6 +123,18 @@ func cast() -> bool:
 			h.body.restart("Spell_Simple_Shoot", 0.08, 1.2)
 			game.fx.ring(h.position + Vector3(0, 1.6, 0), ALL.flash.tint, 1.0)
 			game.sound("tile_ignite", -6.0, 1.5)
+		"kindle":
+			hot = HOT
+			h.body.restart("Spell_Simple_Shoot", 0.08, 1.3)
+			game.fx.ring(h.position + Vector3(0, 0.2, 0), ALL.kindle.tint, 1.8)
+			game.fx.burst(h.body.blade(0.8), ALL.kindle.tint, 16, 4.0, 0.12)
+			game.sound("tile_ignite", -3.0, 0.9)
+		"coal":
+			h._aim(Vector3.ZERO)
+			var w = _nearest(HURL)
+			mark = w
+			h.facing = atan2(w.position.x - h.position.x, w.position.z - h.position.z)
+			h.body.restart("Sword_Attack", 0.08, 1.2, 0.2)
 		"claw":
 			prey = null
 			h._aim(Vector3.ZERO)
@@ -133,6 +175,25 @@ func act(t: float, was: float) -> bool:
 				game.shake(0.12)
 				for w in _around(SHINE): _strike(w, 5.0, 0.5, 2.4, false)
 			return t > 0.55
+		"kindle": return t > 0.40
+		"coal":
+			if was < 0.24 and t >= 0.24:
+				var w = mark
+				var p: Vector3 = w.position + (w.velocity * 0.4).limit_length(1.5)
+				var over: Vector3 = Vector3(0, w.middle() if w.radius > 1.0 else 0.0, 0)
+				game.fx.lob(h.body.hand_place(), p + over, 0.5, "oil")
+				game.sound("attack_neutral", -4.0, 0.7)
+				game.later(0.5, func():
+					game.fx.ring(p + Vector3(0, 0.15, 0), ALL.coal.tint, BLAST)
+					game.fx.burst(p + Vector3(0, 0.5, 0), Color("ffb04a"), 22, 6.0, 0.13)
+					game.fx.flame(p, 0.7, 1.6)
+					game.sound("hit_super", -3.0, 0.7)
+					game.shake(0.3)
+					for x in game.wilds.filter(func(o): return _fair(o) and Vector2(o.position.x - p.x, o.position.z - p.z).length() < BLAST + o.radius):
+						var d: Vector3 = x.position - p
+						d.y = 0
+						x.hurt(34.0, d.normalized() * 4.0, {"type": "Ember", "stagger": 0.9, "breaks": true}))
+			return t > 0.55
 		"claw":
 			if was < 0.22 and t >= 0.22:
 				var w = mark
@@ -143,7 +204,7 @@ func act(t: float, was: float) -> bool:
 					game.fx.burst(w.position + Vector3(0, w.middle(), 0), ALL.claw.tint, 14, 4.0, 0.10)
 					game.sound("attack_scrap", -3.0, 0.7)
 					_strike(w, 14.0, 0.0, 1.1, true)
-					if w.alive() and w.radius < 0.9 and not w in [game.guardian, game.crab]: prey = w      # guardians are too heavy
+					if w.alive() and w.radius < 0.9 and not w in [game.guardian, game.crab, game.stoker]: prey = w      # guardians are too heavy
 			return t > 0.6
 	return true
 

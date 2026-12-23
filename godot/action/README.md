@@ -1,6 +1,6 @@
 # The game
 
-Real-time fights, avoidable monsters, catching, loot, a rival, a first village, a road through flooded fields, a drowned seaside town and a path up to the mountains. Open `action/action.tscn` and press F6.
+Real-time fights, avoidable monsters, catching, loot, a rival, a first village, a road through flooded fields, a drowned seaside town, a path up to the mountains and a railway town at its end. Open `action/action.tscn` and press F6.
 The grid combat in `src/Core` is separate; only the type names and match-ups are the same.
 
 Goal: get past Rook into the village, help Wenna with the spring, then follow the road past the tram station to the sea and free or beat the crab in chains. N on the title, in the pause (Esc) and in the bag starts a new game; the old save is kept as `save_before.json`.
@@ -35,7 +35,7 @@ Catching: bring a monster below 40% health, then hold F close to it until the ri
 - `raid.gd` is the masked raiders' attack on the soldiers' camp, and `towers.gd` the apartment towers by the plaza.
 - `moves.gd` holds the moves the guardians teach, `trim.gd` what is left out on weak computers, and `capital.gd` the soldiers' city, which you can look at with V in the pause.
 - `people.gd` and `trainer.gd` are the trainers, `side.gd` the side quests and dens, `pack.gd` food, tonics and what monsters leave behind.
-- `outskirts.gd` is what surrounds the village, `road.gd` the way to the sea `seaside.gd` the town there and `hill.gd` the way up to the mountains. Each builds an approved layout from `../showcase/` (`village_more.gd`, `tideline.gd`, `seatown.gd`, `uphill.gd`) and adds what is solid, how high the ground is and where you can walk.
+- `outskirts.gd` is what surrounds the village, `road.gd` the way to the sea `seaside.gd` the town there `hill.gd` the way up to the mountains and `railway.gd` the town there, with `mapinguard.gd`. Each builds an approved layout from `../showcase/` (`railtown.gd`, `village_more.gd`, `tideline.gd`, `seatown.gd`, `uphill.gd`) and adds what is solid, how high the ground is and where you can walk.
 - `wild.gd`: `HP` and `BITE` at the top make every wild monster tougher or softer; the level of each one is set where `game.gd` places it.
 - `check/` plays the whole game from a script and tests saving; see `AGENTS.md`.
 - `world.gd` is the place, with its own simple collision. `fx.gd` holds warnings, trails and numbers. `hud.gd` draws the screen.

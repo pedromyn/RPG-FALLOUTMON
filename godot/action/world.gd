@@ -9,6 +9,7 @@ const Road := preload("res://action/road.gd")
 const Hill := preload("res://action/hill.gd")
 const Towers := preload("res://action/towers.gd")
 const Capital := preload("res://action/capital.gd")
+const Railway := preload("res://action/railway.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
 const SUN := Vector3(-40, 48, 0)
@@ -20,9 +21,11 @@ const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3
 	Vector3(-20.5, -8.5, 3.0), Vector3(-25.5, -13.5, 3.2), Vector3(-31.5, -5.5, 2.8), Vector3(-21, 2, 2.6), Vector3(20.5, -13.5, 2.8), Vector3(25.5, -19.5, 2.8), Vector3(-10.5, -51, 3.4), Vector3(11, -42, 3.2), Vector3(10, -54, 3.0)]
 const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
 const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
-const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4)]
+const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4), Railway.AT + Vector3(-9.4, 0, 14.2), Railway.AT + Vector3(-1.0, 15, -33.4)]
 const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(90.2, 0, -386.2), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"],
-	[Vector3(12.4, 0, -57.6), -0.8, ["broth", "shell", "shell"]], [Vector3(-39.4, 0, -100.6), 0.8, ["bun", "bun", "tea"]], [Vector3(24.4, 0, -101.6), 0.0, ["sugar", "sugar", "moss"]], [Vector3(-25.4, 0, -244.4), 0.9, ["skewer", "skewer", "candy"]], [Vector3(-49.0, 0, -366.8), 0.6, ["broth", "tea", "tea"]], [Vector3(80.6, 0, -371.4), -0.6, ["candy", "candy", "shell"]], [Vector3(145.1, 3.2, -392.2), -0.8, ["tea", "tea", "moss"]], [Vector3(-25.6, 12.8, -60.6), 0.0, "herbs"]]     # place, turn, what is inside
+	[Vector3(12.4, 0, -57.6), -0.8, ["broth", "shell", "shell"]], [Vector3(-39.4, 0, -100.6), 0.8, ["bun", "bun", "tea"]], [Vector3(24.4, 0, -101.6), 0.0, ["sugar", "sugar", "moss"]], [Vector3(-25.4, 0, -244.4), 0.9, ["skewer", "skewer", "candy"]], [Vector3(-49.0, 0, -366.8), 0.6, ["broth", "tea", "tea"]], [Vector3(80.6, 0, -371.4), -0.6, ["candy", "candy", "shell"]], [Vector3(145.1, 3.2, -392.2), -0.8, ["tea", "tea", "moss"]], [Vector3(-25.6, 12.8, -60.6), 0.0, "herbs"],
+	[Railway.AT + Vector3(-55.4, 7, -1.6), 0.9, ["broth", "candy", "shell"]], [Railway.AT + Vector3(39.6, 7, -5.4), -1.2, ["skewer", "skewer", "tea"]],
+	[Railway.AT + Vector3(39.8, 15, -31.0), -1.5, ["broth", "sugar", "sugar"]], [Railway.AT + Vector3(-18.4, 25, -71.6), 0.6, "flask"]]     # place, turn, what is inside
 
 ## kind, x, z, turn, size
 const RUINS := [
@@ -50,6 +53,7 @@ var seaside := Seaside.new()
 var road := Road.new()
 var hill := Hill.new()
 var towers := Towers.new()
+var railway := Railway.new()   # the mountain town behind the tunnel. Built when you first go there
 var capital = null            # the soldiers' city. It is heavy and far from everything, so it is only built when you go there
 var trim                      # says how far you see on this computer
 var sight := 48.0             # nothing is drawn beyond this
@@ -79,7 +83,7 @@ static func _to_side(p: Vector3) -> float:
 func on_land(p: Vector2) -> Vector2:
 	var best := p
 	var gap := INF
-	var way = road if road.here(p) else (hill if hill.here(p) else capital if capital and capital.here(p) else null)      # these have a path with places beside it
+	var way = railway if railway.here(p) else road if road.here(p) else (hill if hill.here(p) else capital if capital and capital.here(p) else null)      # these have a path with places beside it
 	for r in (land + way.rects if way else land):
 		var q := p.clamp(r.position, r.end)
 		if q.distance_squared_to(p) < gap:
@@ -105,7 +109,7 @@ func on_land(p: Vector2) -> Vector2:
 	return best
 
 ## How high the ground is: flat, except on the road, in the seaside town and on the hill.
-func height(p: Vector2) -> float: return capital.height(p) if capital and capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
+func height(p: Vector2) -> float: return railway.height(p) if railway.here(p) else capital.height(p) if capital and capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
@@ -165,7 +169,7 @@ func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
 		var blocks := false
 		for i in 16:
 			var p := eye.lerp(to, i / 17.0)
-			blocks = blocks or _inside(s, p, 0.35) or (s.has("crown") and p.distance_to(Vector3(s.p.x, 3.4 * s.crown, s.p.y)) < 2.3 * s.crown)
+			blocks = blocks or _inside(s, p, 0.35) or (s.has("crown") and p.distance_to(Vector3(s.p.x, s.tall + 0.4 * s.crown, s.p.y)) < 2.3 * s.crown)
 		s.gone = 0.3 if blocks else maxf(s.gone - dt, 0.0)
 		for m in s.node: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if s.gone > 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
@@ -184,6 +188,21 @@ func walker(p: Vector3) -> void:
 	var there: bool = capital != null and capital.here(Vector2(p.x, p.z))
 	if capital: capital.visible = there
 	home.environment = capital.evening if there else air
+	var uphill: bool = railway.here(Vector2(p.x, p.z))
+	if uphill: railway.build(self)
+	railway.visible = uphill
+	if uphill:
+		for n in [seaside, road, hill, village, towers, outskirts, water]: n.visible = false
+		sun.rotation_degrees = Vector3(-42, -38, 0)
+		sight = trim.sight(66.0)
+		var cold: bool = railway.mood == "beaten"
+		air.fog_light_color = Color("cdd6e6") if cold else Color("f0dccb")
+		air.fog_depth_begin = sight * 0.18
+		air.fog_depth_end = sight
+		air.sky.sky_material = skies[1]
+		sun.light_color = Color("dfe6ff") if cold else Color("ffeacb")
+		sun.directional_shadow_max_distance = 20.0 if trim.light else 42.0
+		return
 	sun.rotation_degrees = Capital.SUN if there else SUN
 	if there:
 		for n in [seaside, road, hill, village, towers, outskirts, water]: n.visible = false

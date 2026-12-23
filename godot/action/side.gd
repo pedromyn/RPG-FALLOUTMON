@@ -6,15 +6,22 @@ const Monster := preload("res://showcase/monster.gd")
 const Dex := preload("res://action/dex.gd")
 const Outskirts := preload("res://action/outskirts.gd")
 const Seaside := preload("res://action/seaside.gd")
+const Railway := preload("res://action/railway.gd")
 ## who: whom to talk to; "" is the letter at the place itself. at: where you leave the monster. stay: where it lives then, and how it is turned. up: how high.
 const QUESTS := {
 	"light": {"who": "olla", "give": "filamoth", "at": Vector3(-5.2, 0, -74.6), "stay": Vector3(-6.7, 0, -73.0), "turn": 1.3, "up": 0.0, "short": "A light for the inn: bring Olla a Filamoth", "place": "by the inn's door"},
 	"sleep": {"who": "tamsin", "hunt": ["reeleon"], "many": 3, "short": "Quiet nights: Reeleons chased off"},
 	"grill": {"who": "", "give": "barbotter", "at": Vector3(-31.4, 0, -372.4), "stay": Vector3(-29.0, 0, -372.2), "turn": 0.0, "up": 0.45, "short": "The cold grill: bring a Barbotter to the market", "place": "at the market stall"},
+	"warm": {"who": "", "give": "boilpup", "at": Railway.AT + Vector3(9.4, 7, -7.4), "stay": Railway.AT + Vector3(11.4, 7, -6.6), "turn": 0.0, "up": 0.0, "short": "Warm feet: bring a Boilpup to the green carriage", "place": "with the family in the carriage"},
+	"signals": {"who": "", "hunt": ["lamperon", "ramophone"], "many": 4, "at": Railway.AT + Vector3(-7.2, 15, -30.4), "short": "Wrong signals: Lamperons and Ramophones chased off"},
 	"rest": {"who": "rook", "hunt": ["sodger_ruined", "cobblekit_ruined", "lamperon_ruined"], "many": 4, "short": "Let them rest: ruined monsters stopped"}}
-const PRIZES := {"light": ["quilt", "bun", "bun"], "sleep": ["treats", "sugar"], "grill": ["cleaver", "broth"], "rest": ["tags", "broth"]}
+## The families of the mountain town do not open their doors, so they write.
+const LETTERS := {
+	"warm": ["A letter in the carriage window: \"Our stove went out, and the baby's feet are cold. We don't dare go up and ask Mapinguard.\"", "\"A Boilpup would keep us all warm. It could sleep under the table and have the first pancake, every day. If you have one to spare, please bring it here.\"", "\"We'll leave something by the door. The family in the green carriage.\""],
+	"signals": ["A letter pinned to the station clock: \"Something nests in our signals. Red means go now, and green means sing.\"", "\"It's the Lamperons, for the lamps, and the Ramophones, for the bells. Please chase off four of them before the trains come back. They will come back.\""]}
+const PRIZES := {"light": ["quilt", "bun", "bun"], "sleep": ["treats", "sugar"], "grill": ["cleaver", "broth"], "warm": ["flask", "broth"], "signals": ["candy", "candy", "sugar", "shell"], "rest": ["tags", "broth"]}
 ## Where monsters can be swapped besides Tamsin's own place: where, and how the den is turned. A new town adds its den here.
-const DENS := [[Vector3(4.0, 0, -372.0), 0.0]]
+const DENS := [[Vector3(4.0, 0, -372.0), 0.0], [Railway.AT + Vector3(-9.0, 15, -24.6), PI]]
 var game
 var step := {}               # quest -> open, done
 var count := {}              # quest -> how many so far
@@ -74,6 +81,7 @@ func talk(who: String) -> void:
 ## What the use key would do here, or "".
 func offer() -> String:
 	for d in DENS: if game.hero.position.distance_to(d[0] + Basis(Vector3.UP, d[1]) * Vector3(0, 0, 1.9)) < 1.9: return "Swap monsters"
+	for q in QUESTS: if QUESTS[q].who == "" and QUESTS[q].has("hunt") and not done(q) and game.hero.position.distance_to(QUESTS[q].at) < 1.9: return "Read the letter"
 	for q in QUESTS:
 		var a: Dictionary = QUESTS[q]
 		if not a.has("give") or done(q) or game.hero.position.distance_to(a.at) > 1.7: continue
@@ -92,7 +100,13 @@ func use(what: String) -> bool:
 		else: game.open_bag(true, true)
 		return true
 	if what == "Read the letter":
-		step["grill"] = "open"
+		var which := "grill"
+		for q in LETTERS: if game.hero.position.distance_to(QUESTS[q].at) < 2.0: which = q
+		step[which] = "open"
+		if which != "grill":
+			game.talk("You", LETTERS[which])
+			game.save()
+			return true
 		game.talk("You", ["A letter is pinned to the stall: \"The sea put out my grill, and I had to go up the hill to stay with my sister.\"", "\"If you know a Barbotter that likes company, let it have the stall. It brings its own fire. My good cleaver is under the counter, for your trouble. The cook.\""])
 		game.save()
 		return true
@@ -137,6 +151,8 @@ func _finish(q: String) -> void:
 		"light": game.speak("Olla", "Oh, look at it glow! It'll never be hungry here, I promise. Take this quilt; it kept me warm for ten winters. And there'll be a honey bun for you every morning.", 9.0)
 		"sleep": game.speak("Tamsin", "They slept! All of them, all night! Here, these are my secret treats. Your monsters will learn faster with them.", 7.0)
 		"grill": game.speak("You", "It lights its grill and starts to turn skewers at once. The cook's cleaver is under the counter, just as the letter said.", 8.0)
+		"warm": game.speak("You", "It curls up under the carriage and begins to steam. Somebody laughs behind the curtain, and a bag appears by the door.", 8.0)
+		"signals": game.speak("You", "All the signals turn green, and stay green. There's a box of sweets on the clock, with your name on it.", 8.0)
 		"rest": game.speak("Rook", "Four of them. Thank you. This is the name tag I wore back then. I'd like it to do some good for once.", 7.0)
 	game.later(1.5, func():
 		game.give_all(PRIZES[q])
@@ -148,11 +164,13 @@ func fell(w) -> void:
 	for q in QUESTS:
 		if step.get(q, "") != "open" or not QUESTS[q].has("hunt") or full(q) or not w.species in QUESTS[q].hunt: continue
 		count[q] = count.get(q, 0) + 1
-		if full(q): game.tell({"sleep": "That was the third Reeleon. Tamsin will want to know.", "rest": "That was the fourth. Tell Rook on the beach."}[q], 5.0)
+		if full(q): game.tell({"sleep": "That was the third Reeleon. Tamsin will want to know.", "rest": "That was the fourth. Tell Rook on the beach."}.get(q, "That was the fourth. The signals are still."), 5.0)
+		if full(q) and QUESTS[q].who == "": game.later(3.0, func(): if not done(q): _finish(q))
 
 ## Those you helped cook and care for you when you rest.
 func rested(inn: bool) -> void:
 	if inn and done("light"): game.pack.add("bun")
+	if done("warm") and game.world.railway.here(Vector2(game.hero.position.x, game.hero.position.z)): game.pack.add("broth")
 	if done("grill") and game.hero.position.z < Seaside.EDGE: game.pack.add("skewer")
 
 ## Open quests, for the corner of the screen.

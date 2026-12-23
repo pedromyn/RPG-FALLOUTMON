@@ -1,6 +1,6 @@
 extends SceneTree
 ## A scripted player that plays the whole game, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|sea|hill] [sea=freed|beaten] [style=fight|run]
+##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|sea|hill|town] [rail=kindled|beaten] [sea=freed|beaten] [style=fight|run]
 ## skill is how often it dodges. style=run sprints past everything to the gate, which should not work. It prints one line for each run. STUCK means it got no further for 4 minutes of game time.
 
 const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 0, 8)], ["hunt", "sodger", Vector3(2, 0, 3.2)], ["go", Vector3(0.4, 0, -2.5)],
@@ -16,14 +16,24 @@ const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 
 const FREE := [["sneak", Vector3(9, 0, -404.6)], ["sneak", Vector3(6.6, 0, -405.4)], ["sneak", Vector3(4.2, 0, -412.6)], ["use", "Break the chain", Vector3(3.6, 0, -414)], ["sneak", Vector3(6.6, 0, -405.4)], ["sneak", Vector3(17.6, 0, -405.4)], ["sneak", Vector3(29.4, 0, -413.6)], ["use", "Break the chain", Vector3(30.6, 0, -414)],
 	["go", Vector3(17.6, 0, -405.4)], ["go", Vector3(11.8, 0, -403.6)]]
 const FIGHT := [["crab", Vector3(12, 0, -403.4)]]
-const BACK := [["go", Vector3(11.8, 0, -398)], ["go", Vector3(10.6, 0, -382.5)], ["go", Vector3(8.5, 0, -370)], ["go", Vector3(8.5, 0, -356)], ["go", Vector3(8.5, 0, -340)], ["use", "Talk to Rook", Vector3(12.6, 0, -328.4)], ["listen"], ["rest"]]
+const BACK := [["go", Vector3(11.8, 0, -398)], ["go", Vector3(10.6, 0, -382.5)], ["go", Vector3(8.5, 0, -370)], ["go", Vector3(8.5, 0, -356)], ["go", Vector3(8.5, 0, -340)], ["use", "Talk to Rook", Vector3(12.6, 0, -328.4)], ["listen"], ["wait_", 1], ["top"]]
 
 ## Only the way up, from the soldiers' camp to the tunnel, in the coordinates of its layout.
 const UP := [Vector2(1, 28), Vector2(2, 10), Vector2(8, -6), Vector2(1, -17), Vector2(-7, -27), Vector2(5, -38), Vector2(14, -48), Vector2(4, -60), Vector2(-4, -71), Vector2(5, -83), Vector2(8, -96), Vector2(6, -110), Vector2(4, -121), Vector2(1, -129)]
 
+## The mountain town, in the coordinates of its layout: x, height, z. From the platform to the coal, up to the engine and back to the notice.
+const TOWN := [["use", "Read the notice", [28.6, 0, 9.2]], ["listen"], ["go", [6, 0, 9.6]], ["go", [-15, 0, 7.2]], ["go", [-17.2, 0, 5.4]], ["go", [-16.4, 0, 3.5]], ["go", [-1, 7, 3.5]], ["go", [0, 7, -2.6]], ["go", [1, 7, -9.6]], ["go", [14, 7, -9.6]], ["go", [28, 7, -9.4]], ["go", [36, 7, -11.6]],
+	["use", "Take a load of coal", [39.4, 7, -13.4]], ["go", [28, 7, -9.4]], ["go", [1, 7, -9.6]], ["go", [-20, 7, -9.6]], ["go", [-34, 5, -9.6]], ["go", [-47.4, 7, -9.6]], ["use", "Take a load of coal", [-54.6, 7, -9.0]], ["go", [-47.8, 7, -9.6]], ["go", [-34, 5, -9.6]], ["go", [-20, 7, -9.6]], ["go", [1, 7, -9.6]], ["go", [14, 7, -9.6]],
+	["go", [27.4, 7, -13.0]], ["go", [27.2, 7, -18.2]], ["go", [9.4, 15, -18.2]], ["go", [9.0, 15, -23.4]], ["go", [-4, 15, -28]], ["go", [-13, 15, -28.4]], ["use", "Take a load of coal", [-18.6, 15, -25.0]], ["go", [-13, 15, -28.4]], ["go", [-4.6, 15, -28.4]], ["use", "Rest at the camp", [-1.0, 15, -33.4]], ["go", [1.0, 15, -35.6]], ["go", [0, 16, -37.6]], ["go", [0, 24, -53]]]
+const KINDLE := [["sneak", [2.4, 25, -57.4]], ["stoke"], ["go", [2, 25, -56]], ["go", [22, 25, -52.4]], ["go", [34, 25, -58]], ["use", "Take the cable car", [37.0, 25, -60.0]], ["go", [33, 0, 9.8]]]
+const DUEL := [["stoker"], ["go", [2, 25, -56]], ["go", [0, 24, -53]], ["go", [0, 16, -37.6]], ["go", [1.0, 15, -35.6]], ["go", [3, 15, -30]], ["go", [9.0, 15, -23.4]], ["go", [9.4, 15, -18.2]], ["go", [27.2, 7, -18.2]], ["go", [27.4, 7, -13.0]], ["go", [14, 7, -9.6]], ["go", [1, 7, -9.6]], ["go", [0, 7, -2.6]], ["go", [-1, 7, 3.5]], ["go", [-16.4, 0, 3.5]], ["go", [-17.2, 0, 5.4]], ["go", [-15, 0, 7.2]], ["go", [6, 0, 9.6]]]
+
+func _town() -> Array:
+	return (TOWN + (KINDLE if options.rail == "kindled" else DUEL) + [["use", "Read the notice", [28.6, 0, 9.2]], ["listen"]]).map(func(l): return l.map(func(x): return Vector3(x[0], x[1], x[2]) + load("res://action/railway.gd").AT if x is Array else x))
+
 static func _up(p: Vector2) -> Array: return ["go", Vector3(116.5 - p.y, 0, p.x - 382.0)]
 
-var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start", "style": "fight", "sea": ""}
+var options := {"ending": "calmed", "skill": "0.65", "seed": "1", "runs": "1", "from": "start", "style": "fight", "sea": "", "rail": ""}
 var legs := []
 var leg := 0
 var stuck := 0
@@ -36,7 +46,10 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args(): options[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	if options.sea == "": options.sea = "freed" if options.ending == "calmed" else "beaten"
 	legs = LEGS + (FREE if options.sea == "freed" else FIGHT) + BACK
-	if options.from == "hill": legs = legs.slice(0, legs.find(["shore"]) + 1) + UP.slice(0, 6).map(_up) + [["use", "Rest at the camp", Vector3(156.6, 8.8, -373.0)]] + UP.slice(6).map(_up) + [["top"]]
+	if options.rail == "": options.rail = "kindled" if options.ending == "calmed" else "beaten"
+	var climb: Array = legs.slice(0, legs.find(["shore"]) + 1) + UP.slice(0, 6).map(_up) + [["use", "Rest at the camp", Vector3(156.6, 8.8, -373.0)]] + UP.slice(6).map(_up) + [["top"]]
+	if options.from == "hill": legs = climb
+	if options.from == "town": legs = _town()
 	for i in int(options.runs): await _run(int(options.seed) + i)
 	quit()
 
@@ -62,6 +75,21 @@ func _run(number: int) -> void:
 		g._let_in()
 		g.hero.position = Vector3(0, 0, -58)
 		while legs[leg][0] != "passed": leg += 1
+	if options.from == "town":
+		for s in ["parcoil", "candelhart"]: g.partner.join(s, 600.0)
+		for s in ["kilnip", "bottlenewt", "cobblekit"]: g.partner.xp[s] = 700.0
+		g.quest.passed = true
+		g.quest.step = "thanked"
+		g.quest.ending = "calmed"
+		g.quest.sea = "done"
+		g.quest.sea_ending = options.sea
+		g.guardian.calm_down()
+		g.moves.start("guard")
+		g.hero.most = 5
+		g.hero.flasks = 5
+		for f in ["knot", "laces", "glass"]: g.hero.finds.append(f)
+		g.give("diver")
+		g.hero.position = g.world.railway.START
 	if options.from in ["sea", "hill"]:
 		for s in ["parcoil", "candelhart"]: g.partner.join(s, 250.0)
 		g.partner.xp["kilnip"] = 420.0
@@ -75,13 +103,13 @@ func _run(number: int) -> void:
 		if options.from == "hill": g.hero.position = Vector3(86, 0, -381)
 	var steps := 0
 	var since := [leg, 0.0]
-	while (not g.over or g.falling) and not (g.won and options.from == "hill") and steps < 60 * 1200 and not (options.style == "run" and g.quest.passed):
+	while (not g.over or g.falling) and not g.won and steps < 60 * 1200 and not (options.style == "run" and g.quest.passed):
 		g.step(1 / 60.0)
 		steps += 1
 		if since[0] != leg: since = [leg, g.stats.time]
 		elif g.stats.time - since[1] > 240.0: break
 	print("seed %d: %s after %d s, %d health and %d flasks left, %d damage taken, duel %s, ending %s %s, %d knocked out, level %d, team %s, at %s" % [number, "WON" if g.won or g.duel == "won" and options.style == "run" else ("LOST" if g.over and not g.won else "STUCK"),
-		g.stats.time, g.hero.hp, g.hero.flasks, g.stats.hurt, g.duel, g.quest.ending, g.quest.sea_ending, g.stats.beaten, g.partner.level(), g.partner.team, g.hero.position.round()])
+		g.stats.time, g.hero.hp, g.hero.flasks, g.stats.hurt, g.duel, g.quest.ending, g.quest.sea_ending + " " + g.quest.rail_ending, g.stats.beaten, g.partner.level(), g.partner.team, g.hero.position.round()])
 	g.queue_free()
 	await process_frame
 
@@ -100,7 +128,8 @@ func _intent(g) -> Dictionary:
 			i.move = _steer(g, l[1])
 			next = Vector2(hero.position.x, hero.position.z).distance_to(Vector2(l[1].x, l[1].z)) < 1.3
 		"shore": next = true
-		"top": g.won = true
+		"top": g.won = true             # as far as this run goes
+		"wait_": next = g.quest.sea == "done"
 		"sneak":
 			i.crouch = not hero.crouched and hero.state == "move" and int(g.clock * 60) % 20 == 0
 			i.move = _steer(g, l[1])
@@ -109,6 +138,18 @@ func _intent(g) -> Dictionary:
 			if hero.crouched: i.crouch = int(g.clock * 60) % 20 == 0
 			elif hero.position.distance_to(l[1]) > 1.0: i.move = _steer(g, l[1])
 			next = g.quest.sea_ending != ""
+		"stoke":
+			next = g.quest.rail_ending != ""
+			if g.quest.stoking > 0.0 or next: pass
+			elif g.partner.kind.type != "Ember": i.swap = g.partner.team.find("kilnip")
+			elif g.usable().begins_with("Light the engine"): i.use = _tap(g)
+			else:
+				i.crouch = not hero.crouched and hero.state == "move" and int(g.clock * 60) % 20 == 0
+				i.move = _steer(g, g.world.railway.TURNTABLE + g.world.railway.AT)
+		"stoker":
+			next = g.quest.rail_ending != ""
+			if hero.crouched: i.crouch = int(g.clock * 60) % 20 == 0
+			elif not next: i.move = _steer(g, g.stoker.position)
 		"hunt":
 			var prey = g.wilds.filter(func(w): return w != g.rival and w.species == l[1] and not w.trainer and w.alive() and w.position.distance_to(l[2]) < 14.0)
 			next = prey.is_empty() or g.partner.has(l[1])
@@ -195,10 +236,10 @@ func _dodge(g) -> Vector3:
 			if seen[id]:
 				seen[id] = false
 				return (g.hero.position - w.aim + Vector3(0.01, 0, 0)).normalized()
-		if not w.alive() or w.state != "wind" or w == g.crab or w.move in ["parcel", "brew", "mist"] or w.position.distance_to(g.hero.position) > 9.5: continue
+		if not w.alive() or w.state != "wind" or w == g.crab or w.move in ["parcel", "brew", "mist", "coal"] or w.position.distance_to(g.hero.position) > 9.5: continue
 		var id := str(w.get_instance_id()) + str(int((g.clock - w.timer) * 4))
 		if not seen.has(id): seen[id] = randf() < float(options.skill)
-		if seen[id] and w.timer > {"swing": 0.38, "leap": 0.72, "thorns": 0.85, "stomp": 0.88, "roll": 0.95, "sweep": 0.68, "coals": 0.68, "charge": 0.70, "lunge": 0.80, "tub": 0.72, "wave": 0.98}.get(w.move, 0.55):
+		if seen[id] and w.timer > {"swing": 0.38, "leap": 0.72, "thorns": 0.85, "stomp": 0.88, "roll": 0.95, "sweep": 0.68, "coals": 0.68, "charge": 0.70, "lunge": 0.80, "tub": 0.72, "wave": 0.98, "claws": 0.78, "breath": 0.95}.get(w.move, 0.55):
 			seen[id] = false
 			return (g.hero.position - w.position).normalized().rotated(Vector3.UP, 1.4)
 	return Vector3.ZERO

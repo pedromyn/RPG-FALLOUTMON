@@ -14,6 +14,7 @@ const Rival := preload("res://action/rival.gd")
 const Dex := preload("res://action/dex.gd")
 const Guardian := preload("res://action/guardian.gd")
 const Pharnacle := preload("res://action/pharnacle.gd")
+const Mapinguard := preload("res://action/mapinguard.gd")
 const Quest := preload("res://action/quest.gd")
 const Pack := preload("res://action/pack.gd")
 const Side := preload("res://action/side.gd")
@@ -39,6 +40,7 @@ var bag := Bag.new()
 var rival := Rival.new()
 var guardian := Guardian.new()
 var crab := Pharnacle.new()  # the guardian of the seaside
+var stoker := Mapinguard.new()      # the guardian of the mountain town
 var quest := Quest.new()
 var pack := Pack.new()       # food, tonics, and what lies on the ground
 var moves := Moves.new()     # what the guardians taught you
@@ -81,6 +83,8 @@ var zoom := 4.7
 var tip := ""
 var low := 1.4
 var wide := 0.0              # the camera steps back and up in a fight
+var going := {}              # through a tunnel or up a cable: where to, and how you are turned
+var dark := 0.0              # the screen is black meanwhile
 var stats := {"time": 0.0, "beaten": 0, "sneaks": 0, "dodges": 0, "hurt": 0.0, "seen": {}, "caught": 0}
 var delayed: Array = []
 var sounds := {}
@@ -176,6 +180,17 @@ func _ready() -> void:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(world.hill.place(w[2][k], w[2][k + 1]), 0.5)[0])
 		_wild(w[0], w[1], way, w[3] - PI / 2, w.size() > 4)
+	# the mountain town, in the coordinates of its layout: 7 by the platform, 8 on the street, across the bridge and on the square, 9 at the top
+	for w in [["boilpup", 7, [24.0, 14.6, 31.0, 13.8], 0.5], ["parcoil", 7, [2.0, 14.6, -5.0, 9.4], 1.0], ["ramophone", 8, [9.0, -9.4, 19.0, -9.8], 0.4], ["candelhart", 8, [-14.4, -9.8, -6.0, -9.2], 0.9], ["cobblekit", 8, [38.2, -8.8], -0.9, true],
+		["lamperon", 8, [-53.6, -5.0, -50.0, -2.0], 0.4], ["boitawake", 8, [-50.6, -11.6], 1.4, true], ["reeleon", 8, [29.0, -29.6, 37.0, -30.0], 0.0], ["barbotter", 8, [14.0, -28.8, 21.0, -28.2], 0.3], ["lamperon", 8, [38.6, -36.0, 32.4, -35.4], -1.0],
+		["cobblekit", 8, [-3.8, -39.8], 0.3, true], ["ramophone", 9, [-9.0, -62.4, -5.0, -67.6], 0.8], ["lamperon", 9, [32.6, -68.6, 24.6, -72.0], -0.6], ["boitawake", 9, [36.4, -52.8], -1.2, true]]:
+		var way := []
+		for k in range(0, w[2].size(), 2): way.append(world.settle(world.railway.place(w[2][k], w[2][k + 1]), 0.5)[0])
+		_wild(w[0], w[1], way, w[3], w.size() > 4)
+	stoker.game = self
+	stoker.species = "mapinguard"
+	add_child(stoker)
+	wilds.append(stoker)
 	guardian.game = self
 	guardian.species = "basinback"
 	guardian.position = Vector3(0.2, 0, -118.6)
@@ -294,7 +309,7 @@ func _burning(dt: float) -> void:
 		if f.left <= 0.0: fires.erase(f)
 		elif Vector2(f.p.x - hero.position.x, f.p.z - hero.position.z).length() < f.size + 0.1:
 			if f.slick: slick = true
-			elif hero.safe <= 0.0: hero.hurt(f.damage, Vector3.ZERO)
+			elif hero.safe <= 0.0 and not "mitts" in hero.finds: hero.hurt(f.damage, Vector3.ZERO)
 	if spot:
 		spot.left -= dt
 		if spot.left <= 0.0: spot = {}
@@ -306,6 +321,7 @@ func light_up(who, time: float) -> void:
 ## A region remembers what you did to its guardian: its monsters take longer to mind you, or are quicker to.
 func mood(who) -> float:
 	if who.species.ends_with("_ruined"): return 1.0
+	if world.railway.here(Vector2(who.position.x, who.position.z)): return {"kindled": 0.6, "beaten": 1.3}.get(quest.rail_ending, 1.0)
 	return {"calmed": 0.6, "freed": 0.6, "beaten": 1.3}.get(quest.sea_ending if who.position.z < world.Seaside.EDGE else quest.ending, 1.0)
 
 ## What a hit on this one is multiplied by.
@@ -344,7 +360,7 @@ func fell(w) -> void:
 	stats.beaten += 1
 	side.fell(w)
 	if "tags" in hero.finds: hero.heal(8.0)
-	if not w in [guardian, crab]: pack.leave(w)
+	if not w in [guardian, crab, stoker]: pack.leave(w)
 
 ## The trainer you could talk to here, if any.
 func _trainer():
@@ -368,6 +384,7 @@ func usable() -> String:
 	if not in_fight():
 		if hero.position.distance_to(world.outskirts.foot()) < 1.5: return "Climb up"
 		if hero.position.distance_to(world.outskirts.top()) < 1.2: return "Climb down"
+	if not in_fight() and _far_places() != "": return _far_places()
 	if not in_fight():
 		if side.offer() != "": return side.offer()
 		if _trainer(): return _trainer().label()
@@ -376,6 +393,34 @@ func usable() -> String:
 	if raid.near() and not in_fight(): return "Talk to " + raid.near().kind.name
 	if not in_fight() and _near_camp() >= 0: return "Rest at the camp"
 	return ""
+
+## The tunnel, and what you can use in the mountain town.
+func _far_places() -> String:
+	var town = world.railway
+	if not town.here(Vector2(hero.position.x, hero.position.z)): return "Walk through the tunnel" if hero.position.distance_to(quest._tunnel()) < 2.6 else ""
+	if hero.position.distance_to(town.MOUTH) < 2.0: return "Go back through the tunnel"
+	if hero.position.distance_to(town.NOTICE) < 1.9: return "Read the notice"
+	if quest.rail_ending == "":
+		for k in 3: if not k in quest.coal and hero.position.distance_to(town.COAL[k]) < 2.2: return "Take a load of coal"
+		if quest.coal.size() == 3 and quest.stoking <= 0.0 and partner.kind.type == "Ember" and town.by_engine(hero.position): return "Light the engine with " + partner.kind.name
+	if quest.rail_ending == "kindled": for p in town.LIFTS: if hero.position.distance_to(p) < 2.2: return "Take the cable car"
+	return ""
+
+## Somewhere else, while the screen is dark for a moment.
+func travel(to: Vector3, turn: float, note := "") -> void:
+	if going.is_empty(): going = {"to": to, "turn": turn, "note": note}
+
+func _arrive() -> void:
+	hero.position = going.to
+	hero.facing = going.turn
+	hero.velocity = Vector3.ZERO
+	yaw = hero.facing + PI
+	locked = null
+	partner.position = world.settle(hero.position + Basis(Vector3.UP, hero.facing) * Vector3(1.1, 0, 0.3), 0.3)[0]
+	partner.facing = hero.facing
+	world.walker(hero.position)
+	if going.note: tell(going.note, 5.0)
+	going = {}
 
 func _near_camp() -> int:
 	for i in world.CAMPS.size():
@@ -436,6 +481,26 @@ func use() -> bool:
 			rest()
 			tell("You rest, and the game is saved. The monsters you knocked out have come back.", 5.0)
 			save()
+		"Walk through the tunnel":
+			travel(world.railway.START, -PI / 2, "The mountain railway town" if quest.rail == "none" else "")
+			sound("step_path", -4.0, 0.6)
+		"Go back through the tunnel":
+			travel(quest._tunnel() - Vector3(2.0, 0, 0), -PI / 2)
+			sound("step_path", -4.0, 0.6)
+		"Take the cable car":
+			var up: bool = hero.position.y < 10.0
+			travel(world.railway.LIFTS[1 if up else 0], -PI / 2 if up else 0.0)
+			sound("round", -8.0, 0.7)
+		"Read the notice": quest.read_notice()
+		"Take a load of coal": for k in 3:
+			if not k in quest.coal and hero.position.distance_to(world.railway.COAL[k]) < 2.2:
+				hero.facing = atan2(world.railway.COAL[k].x - hero.position.x, world.railway.COAL[k].z - hero.position.z)
+				hero.body.restart("Interact", 0.12, 1.4)
+				hero.state = "open"
+				hero.timer = 0.0
+				hero.velocity = Vector3.ZERO
+				quest.take_coal(k)
+				break
 		"Look closer":
 			quest.learned = true
 			talk("You", ["Its stone basin is bone dry, and hot to the touch. It isn't angry. It's thirsty.", "A Tide monster could fill it again."])
@@ -444,6 +509,7 @@ func use() -> bool:
 			if what.begins_with("Give it water"):
 				guardian.filling = 0.01
 				guardian.notice = 0.0
+			elif what.begins_with("Light the engine"): quest.stoking = 0.01
 			elif side.use(what): pass
 			elif raid.near() and quest.near() == "" and _trainer() == null: raid.talk(raid.near())
 			elif _trainer(): _trainer().talk()
@@ -582,11 +648,13 @@ func _bed() -> Vector3: return world.CAMPS[camp] if camp < world.CAMPS.size() el
 
 ## Rook has heard how it ended, and gives you something for it. Then the card at the end shows.
 func _told() -> void:
-	if quest.sea != "done" or won or more_to_say() or over: return
-	won = true
-	later(2.5, win)
-	if not hero.finds.any(func(f): return f in ["knot", "lens"]): give("knot" if quest.sea_ending == "freed" else "lens")
-	save()
+	if quest.sea == "done" and quest.step == "thanked" and quest.rail == "done" and not won and not more_to_say() and not over:
+		won = true
+		later(9.0, win)
+	if quest.sea != "done" or more_to_say() or over: return
+	if not hero.finds.any(func(f): return f in ["knot", "lens"]): 
+		give("knot" if quest.sea_ending == "freed" else "lens")
+		save()
 
 ## After a defeat you wake at the last camp and keep what you found.
 func wake_up() -> void:
@@ -647,7 +715,7 @@ func save() -> void:
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
-		"move": moves.ready, "items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
+		"move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -704,6 +772,17 @@ func _load(d: Dictionary) -> void:
 	for t in trainers: t.beaten = t.id in d.get("trainers", [])
 	if quest.by_sea: quest.move_rook()
 	raid.load_from(d.get("raid", {}))
+	quest.rail = d.get("rail", "none")
+	quest.rail_ending = d.get("rail_ending", "")
+	quest.coal = d.get("coal", []).map(func(k): return int(k))
+	if not d.has("rail"): won = false          # a save from before the mountain town
+	world.railway.look_in(quest.rail_ending)
+	if quest.rail_ending == "kindled":
+		stoker.give_back()
+		stoker.position = stoker.home
+	elif quest.rail_ending == "beaten":
+		stoker.out = true
+		stoker.visible = false
 	if d.get("burnt", false): world.towers.burn()
 	for k in 2: if k in quest.broken or quest.sea_ending != "": world.seaside.snap(k)
 	if quest.sea_ending == "freed":
@@ -879,9 +958,11 @@ func step(real: float) -> void:
 		if m.has("time"): m.time -= real
 	red = maxf(red - real * 2.2, 0.0)
 	wobble = maxf(wobble - real * 0.7, 0.0)
+	dark = move_toward(dark, 1.0 if going else 0.0, real * (3.5 if going else 1.8))
+	if going and dark >= 1.0: _arrive()
 	var dt := 0.0 if still > 0.0 else real * (0.3 if slow > 0.0 else 1.0)
 	var i := _idle()
-	if started and not over and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
+	if started and not over and going.is_empty() and dark < 0.5 and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
 	# a press during a freeze must not be lost
 	if dt == 0.0:
 		for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_"]: intent[k] = intent[k] or i[k]
@@ -918,6 +999,7 @@ func step(real: float) -> void:
 			quest.tick()
 			_told()
 			_fill(dt)
+			_stoke(dt)
 			if duel == "on" and hero.position.distance_to(rival.position) > 24.0:
 				duel = "asked"
 				rival.reset()
@@ -927,6 +1009,7 @@ func step(real: float) -> void:
 	for k in world.lids.size(): world.lids[k].rotation.x = lerpf(world.lids[k].rotation.x, -1.9 if opened.has(k) else 0.0, 1.0 - exp(-5.0 * real))
 	if world.seaside.visible: world.seaside.animate(real)
 	if world.capital and world.capital.visible: world.capital.live(real, [hero.position, partner.position])
+	if world.railway.visible: world.railway.live(real)
 	if world.road.visible: world.road.animate(real)
 	else: world.village.animate(real, hero.position)
 	if world.outskirts.visible:
@@ -967,6 +1050,27 @@ func _fill(dt: float) -> void:
 		guardian.calm_down()
 		quest.end("calmed")
 
+## Your Ember monster lights the old engine. That takes a moment too, and Mapinguard must not be after you.
+func _stoke(dt: float) -> void:
+	if quest.stoking <= 0.0: return
+	if partner.kind.type != "Ember" or stoker.fighting() or not world.railway.by_engine(hero.position):
+		quest.stoking = 0.0
+		return
+	quest.stoking += dt / 3.5
+	var p: Vector3 = world.railway.fire.global_position
+	var d := p - partner.position
+	partner.facing = lerp_angle(partner.facing, atan2(d.x, d.z), 1.0 - exp(-8.0 * dt))
+	partner.body.strike = 0.6
+	if fmod(clock, 0.10) < dt: fx.burst(partner.position.lerp(p, randf()) + Vector3(0, 0.7, 0), Color("ffb04a") if randf() < 0.6 else Color("ff6a2a"), 3, 1.6, 0.10)
+	if fmod(clock, 0.6) < dt: sound("tile_ignite", -8.0, 0.8)
+	if quest.stoking >= 1.0:
+		quest.stoking = 0.0
+		fx.ring(p, Color("ffb04a"), 4.0)
+		fx.burst(p, Color("ffb04a"), 26, 6.0, 0.16)
+		sound("round", 0.0, 0.5)
+		shake(0.3)
+		quest.rail_end("kindled")
+
 func _lock() -> void:
 	if locked:
 		locked = null
@@ -985,7 +1089,7 @@ const TIPS := {"stag": "The maul is slow. Step aside, and strike before it comes
 	"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",
 	"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
 	"beakerbill": "Its brew makes the ground slippery. Fight it where it's dry.", "bellopus": "After its big sweep it's dizzy. Wait for it.", "barbotter": "The coals spread. Up close you can step between them.", "boilpup": "It rams far, and ends in a cloud of steam.", "flukejaw": "Make it miss, and its anchor gets stuck.",
-	"umisento": "Roll through the wave. Up close, mind the tub.", "shenmira": "Only one of them is real. The real one has a shadow.", "pharnacle": "When its claw is stuck in the planks, hit it hard."}
+	"umisento": "Roll through the wave. Up close, mind the tub.", "shenmira": "Only one of them is real. The real one has a shadow.", "pharnacle": "When its claw is stuck in the planks, hit it hard.", "mapinguard": "When the oven in its belly opens, step beside the flames and strike it."}
 
 func _tips() -> void:
 	tip = ""
@@ -1002,7 +1106,10 @@ func _tips() -> void:
 	if duel != "on" and in_fight() and hero.position.distance_to(rival.position) < 7.0: tip = "Rook won't talk while something is after you. Deal with it first."
 	if tip == "" and raid.on and raid.side == "" and hero.position.distance_to(raid.CENTER) < 22.0: tip = "They don't mind you yet. Hit one side and the other helps you, or slip past."
 	if tip == "" and world.towers.at_brambles(hero.position): tip = "Brambles block the ramp. E: %s burns them away." % partner.kind.name if partner.kind.type == "Ember" else "Brambles block the ramp. An Ember monster could burn them."
-	if tip == "" and hero.position.distance_to(world.hill.place(world.Hill.GATE.x, world.Hill.GATE.z)) < 7.0: tip = "The tunnel to the mountains is shut. One day the tram will run again."
+	if world.railway.visible and quest.rail_ending == "":
+		if stoker.alive() and not in_fight() and stoker._there(hero.position) and hero.position.distance_to(stoker.position) < 15.0: tip = "Stay beside the engine..." if quest.stoking > 0.0 else "It doesn't hear you." if hero.crouched else "Mapinguard guards the engine. Sneak (C), or it comes for you."
+		if quest.coal.size() == 3 and world.railway.by_engine(hero.position) and partner.kind.type != "Ember": tip = "The coal is in. Bring out an Ember monster to light it."
+	if world.railway.visible and quest.rail_ending != "kindled" and tip == "": for p in world.railway.LIFTS: if hero.position.distance_to(p) < 3.0: tip = "The cable car stands still. Nothing pulls it without a fire."
 	if tip == "" and stats.time < 7.0: tip = "Follow the path. Tall grass hides you while you sneak (C)."
 
 func _follow(dt: float) -> void:
@@ -1019,13 +1126,13 @@ func _follow(dt: float) -> void:
 	wide = move_toward(wide, 1.0 if in_fight() else 0.0, dt * 1.4)
 	var w := smoothstep(0.0, 1.0, wide)
 	var tilt := pitch + 0.16 * w
-	var far := zoom + (3.4 if guardian.fighting() or crab.fighting() else 1.3) * w
+	var far := zoom + (3.4 if guardian.fighting() or crab.fighting() or stoker.fighting() else 1.3) * w
 	low = move_toward(low, 1.05 if hero.crouched else 1.40, dt * 1.6)
 	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.4, 1.0, w), 0, 0)
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
 	var p := at + back * far
 	p.y = maxf(p.y, 0.35)
-	if world.hill.here(Vector2(p.x, p.z)): p.y = maxf(p.y, world.height(Vector2(p.x, p.z)) + 0.4)
+	if world.hill.here(Vector2(p.x, p.z)) or world.railway.here(Vector2(p.x, p.z)): p.y = maxf(p.y, world.height(Vector2(p.x, p.z)) + 0.4)
 	cam.far = world.sight + 3.0
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)
 	guardian.veil(p, hero.position + Vector3(0, 1.0, 0), dt)

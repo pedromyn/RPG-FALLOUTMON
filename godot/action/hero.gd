@@ -207,7 +207,7 @@ func tick(dt: float) -> void:
 			if i.attack: queued = true
 			noise = 5.0
 			if timer >= s.hit - 0.06 and timer <= s.stop + 0.02:
-				game.fx.swing(body.blade(0.1), body.blade(1.05), Color("ffd45a") if edge > 0.0 or s == HEAVY else Color(1.0, 0.97, 0.85))
+				game.fx.swing(body.blade(0.1), body.blade(1.05), Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color(1.0, 0.97, 0.85))
 			if timer >= s.hit and timer <= s.stop: _cut(s)
 			if timer > s.stop:
 				if i.dodge: _roll(want)
@@ -307,7 +307,7 @@ func _cut(s: Dictionary) -> void:
 			if charm: damage *= 1.25
 			how.stagger = 0.5 + charge * 0.7
 			how.breaks = tool.breaks or charge > 0.75
-		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0)
+		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * game.moves.burning(w)
 		if edge > 0.0:
 			damage *= 1.5
 			how.crit = true

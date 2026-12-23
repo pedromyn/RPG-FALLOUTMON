@@ -1,6 +1,6 @@
 extends Node3D
 ## The mountain railway town, a design for the region after the seaside: a valley station and three terraces stacked up a cliff, beside a gorge.
-## Every place you can walk has one height, `ground(x, z)`, except the bridges over the gorge. You arrive by tram at the bottom. Not used by the game yet.
+## Every place you can walk has one height, `ground(x, z)`, except the bridges over the gorge. You arrive by tram at the bottom. The game builds on it in action/railway.gd.
 ##   y = 0   valley platform     y = 7   carriage street     y = 15  station square and viaduct     y = 25  the turntable and its old engine
 
 const Looks := preload("res://showcase/looks.gd")
@@ -27,6 +27,7 @@ const MAPLES := [[-20.5, 9.0, 1.2, 0], [5.5, 5.4, 1.0, 1], [31.0, 6.4, 1.1, 2], 
 const LAMPS := [[-18.4, 6.0, 1.4], [4.6, 7.8, 0.0], [17.8, 7.8, 0.0], [-2.6, -6.6, 1.57], [6.0, -12.4, 0.0], [16.0, -7.0, 3.1], [-12.0, -12.2, 0.0], [27.4, -7.0, 3.1], [-3.2, -23.4, 0.0], [4.2, -24.2, 0.0], [-6.4, -35.2, 0.4], [4.0, -35.0, -0.4], [25.4, -31.4, 3.1], [-3.8, -56.0, 1.57], [3.8, -56.0, -1.57], [17.4, -58.0, -1.0], [-48.4, -10.0, 1.57]]
 const LEAF := ["e2502c", "f2942e", "f6c244"]
 
+var grain := 0.6              # how fine the ground is
 var parts := {}
 var look := {}
 var clock := 0.0
@@ -185,7 +186,7 @@ func _light(at: Vector3, reach: float, power := 0.8, tint := "ffb860") -> void:
 func _ground() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx := 300; var nz := 330; var step := 0.6
+	var step := grain; var nx := ceili(180.0 / step); var nz := ceili(198.0 / step)
 	for j in nz + 1:
 		for i in nx + 1:
 			var x := -98.0 + i * step; var z := 62.0 - j * step

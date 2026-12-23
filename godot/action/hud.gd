@@ -44,6 +44,7 @@ func _draw() -> void:
 	if game == null or game.looking: return
 	var hero = game.hero
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
+	_dark()
 	if game.red > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.9, 0.1, 0.05, game.red * 0.22))
 	if game.started and not game.over:
 		_monsters()
@@ -95,10 +96,10 @@ func _draw() -> void:
 			else: draw_arc(o, 19, -PI / 2, -PI / 2 + TAU * full, 40, m.tint, 12)
 			say(o + Vector2(0, 8), "R", 23, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			say(o + Vector2(-42, 0), m.name, 20, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  the other one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
+			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var goal: Array = game.quest.goal()
 		say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-		if game.quest.sea != "done": say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
+		if goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		var small: Array = game.side.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
@@ -116,6 +117,9 @@ func _draw() -> void:
 		if game.crab.fighting() or game.crab.state == "faint" and not game.crab.out:
 			say(Vector2(size.x * 0.5, 42), "Pharnacle, the lighthouse in chains", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			bar(Rect2(size.x * 0.5 - 260, 54, 520, 16), game.crab.hp / game.crab.kind.hp, Color("e8543c"))
+		if game.stoker.fighting() or game.stoker.state == "faint" and not game.stoker.out and game.stoker.visible:
+			say(Vector2(size.x * 0.5, 42), "Mapinguard, the last stoker", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+			bar(Rect2(size.x * 0.5 - 260, 54, 520, 16), game.stoker.hp / game.stoker.kind.hp, Color("ff9a3a") if game.stoker.open() else Color("e8543c"))
 		if game.in_fight() and game.guardian.fighting():
 			say(Vector2(size.x * 0.5, 42), "Basinback, the troubled guardian", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			bar(Rect2(size.x * 0.5 - 260, 54, 520, 16), game.guardian.hp / game.guardian.kind.hp, Color("ffd45a") if game.guardian.catchable() else Color("e8543c"))
@@ -129,6 +133,7 @@ func _draw() -> void:
 			say(r.position + Vector2(44, 30), use, 24)
 		if game.toast.get("time", 0.0) > 0.0: _strip(game.toast.text)
 		if game.speech.get("time", 0.0) > 0.0: _speech()
+		if game.quest.stoking > 0.0: bar(Rect2(size.x * 0.5 - 130, size.y - 96, 260, 14), game.quest.stoking, Color("ff9a3a"))
 		if game.guardian.filling > 0.0: bar(Rect2(size.x * 0.5 - 130, size.y - 96, 260, 14), game.guardian.filling, Color("5fd0ea"))
 		if hero.crouched and not (game.crab.alive() and game.crab._there(hero.position)): say(Vector2(size.x * 0.5, size.y - 44), "Hidden in the grass" if hero.hidden else "Sneaking", 22, Color("a8e07a") if hero.hidden else CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		elif game.tip != "": say(Vector2(size.x * 0.5, size.y - 44), game.tip, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
@@ -145,9 +150,13 @@ func _draw() -> void:
 	elif not game.falling:
 		var s: Dictionary = game.stats
 		var time := "%d:%02d" % [int(s.time) / 60, int(s.time) % 60]
-		if game.finished: _card("The bay is free!" if game.quest.sea_ending == "freed" else "The light is out", [{"freed": "Pharnacle stays, and holds back the sea because it wants to.", "beaten": "Pharnacle is gone, and the sea remembers."}[game.quest.sea_ending], {"calmed": "The spring runs, and Basinback hums beside it.", "caught": "The spring runs, and Basinback walks with you.", "beaten": "The spring runs, but its guardian is gone."}.get(game.quest.ending, ""), "","Time  " + time, "Monsters knocked out  %d" % s.beaten, "Monsters caught  %d" % s.caught, "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
+		if game.finished: _card("Three guardians, three choices", [{"calmed": "The spring runs, and Basinback hums beside it.", "caught": "The spring runs, and Basinback walks with you.", "beaten": "The spring runs, but its guardian is gone."}.get(game.quest.ending, ""),
+			{"freed": "Pharnacle stays, and holds back the sea because it wants to.", "beaten": "Pharnacle is gone, and the sea remembers."}.get(game.quest.sea_ending, ""), {"kindled": "The old engine breathes, and Mapinguard sleeps beside it.", "beaten": "Mapinguard's fire is out, and the mountain is cold."}.get(game.quest.rail_ending, ""), "","Time  " + time, "Monsters knocked out  %d" % s.beaten, "Monsters caught  %d" % s.caught, "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
 		else: _card("You were knocked out", ["Time  " + time, "Monsters knocked out  %d" % s.beaten, "", "Every attack is drawn on the ground first: roll through it.", "Or crouch in the tall grass and go round."], "Press R to wake up at the camp. You keep everything you found.")
 		anew = _button(size * 0.5 + Vector2(0, 212), "N: new game", 260)
+
+## The screen goes dark in a tunnel.
+func _dark() -> void: if game.dark > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.04, 0.07, minf(game.dark * 1.1, 1.0)))
 
 func _sure() -> void:
 	_card("Start a new game?", ["You begin again at the first camp, with only Kilnip.", "Your monsters, gear and progress will be gone.", "", ""], "")
@@ -234,7 +243,7 @@ func _monsters() -> void:
 		if absf(w.position.y - game.hero.position.y) > 4.5 and w.position.y - game.world.height(Vector2(w.position.x, w.position.z)) > 2.8: continue      # on another floor
 		var p := cam.unproject_position(top)
 		if w.fighting():
-			if w in [game.rival, game.guardian, game.crab]: pass
+			if w in [game.rival, game.guardian, game.crab, game.stoker]: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("ffd45a") if w.catchable() else Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
 			if w != game.rival and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.bond > 0.0:

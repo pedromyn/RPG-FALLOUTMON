@@ -1,5 +1,5 @@
 extends RefCounted
-## The story so far: Rook at the gate, the village and the troubled guardian on its spring, then the seaside and the crab in chains.
+## The story so far: Rook at the gate, the village and the troubled guardian on its spring, the seaside and the crab in chains, and the mountain town with its hungry stoker.
 
 const REACH := 2.6
 const BEACH := Vector3(12.6, 0, -328.4)
@@ -12,11 +12,33 @@ var by_sea := false          # Rook waits on the beach
 var sea := "none"            # none, told, ended, done
 var sea_ending := ""         # freed, beaten
 var broken := []             # which of the two chains
+var rail := "none"           # none, told, ended, done
+var rail_ending := ""        # kindled, beaten
+var coal := []               # which heaps you have taken
+var stoking := 0.0           # 0..1 while your monster lights the old engine
 var met := []                # villagers you have spoken to
 
 ## What to do next and where, for the corner of the screen.
 func goal() -> Array:
 	if game.visiting: return ["Look round the soldiers' city. Esc, then V, takes you back", game.hero.position]
+	var up: bool = game.world.railway.here(Vector2(game.hero.position.x, game.hero.position.z))
+	if up and rail != "done": return _rail_goal()
+	var g := _goal()
+	if up != game.world.railway.here(Vector2(g[1].x, g[1].z)): g[1] = game.world.railway.MOUTH if up else _tunnel()      # it lies on the other side of the mountain
+	return g
+
+func _tunnel() -> Vector3: return game.world.hill.place(game.world.Hill.GATE.x, game.world.Hill.GATE.z)
+
+func _rail_goal() -> Array:
+	var town = game.world.railway
+	if rail == "none": return ["Read the notice on the platform", town.NOTICE]
+	if rail == "ended": return ["Read the new notice on the platform", town.NOTICE]
+	if coal.size() == 3: return ["Light the old engine at the top with an Ember monster, or defeat Mapinguard", town.TURNTABLE + town.AT]
+	var best := Vector3.INF
+	for k in 3: if not k in coal and game.hero.position.distance_to(town.COAL[k]) < game.hero.position.distance_to(best): best = town.COAL[k]
+	return ["Gather coal for the old engine, %d of 3, or defeat Mapinguard" % coal.size(), best]
+
+func _goal() -> Array:
 	if not passed: return ["Follow the path north to the village", game.rival.home]
 	if step == "none": return ["Talk to Wenna at the far end of the village", _place("wenna")]
 	if step == "asked":
@@ -28,7 +50,9 @@ func goal() -> Array:
 		if broken.is_empty(): return ["Free the crab from its two chains, or defeat it", game.world.seaside.post(0)]
 		return ["Break the other chain", game.world.seaside.post(1 if 0 in broken else 0)]
 	if sea == "ended": return ["Tell Rook on the beach", BEACH]
-	return ["Explore the ruins and the sea", game.hero.position]
+	if rail == "none": return ["Take the path past the soldiers' camp up to the mountains", _tunnel()]
+	if rail != "done": return _rail_goal()
+	return ["Explore the ruins, the sea and the mountains", game.hero.position]
 
 func _place(who: String) -> Vector3: return game.world.village.people[who].position
 
@@ -96,6 +120,10 @@ func end(how: String) -> void:
 
 ## Rook goes down to the beach once you are on your way there.
 func tick() -> void:
+	var gift := "mitts" if rail_ending == "kindled" else "cinder"
+	if rail == "done" and not gift in game.hero.finds and not game.more_to_say():
+		game.give(gift)
+		game.save()
 	if by_sea or not passed or game.duel in ["on", "asked"] or game.hero.position.z > -130.0: return
 	by_sea = true
 	move_rook()
@@ -130,6 +158,44 @@ func sea_end(how: String) -> void:
 	for k in 2: game.world.seaside.snap(k)
 	game.sound("end_victory", -4.0)
 	game.tell({"freed": "Pharnacle is free, and it stays. The old light shines again!", "beaten": "Pharnacle sinks into the bay. The light is out."}[how], 6.0)
+	game.save()
+
+## The notice on the platform of the mountain town. The families stay behind their doors.
+func read_notice() -> void:
+	if rail == "none":
+		rail = "told" if rail_ending == "" else "ended"
+		if rail == "told":
+			game.talk("You", ["A notice, in many different hands: \"Dear traveller, please don't knock. We keep our doors shut and our stoves lit.\"",
+				"\"Mapinguard stoked every engine here. When the trains stopped, it swallowed their fire, so that we would stay warm. Now it burns from the inside, and it's always hungry.\"",
+				"\"It would give the fire back to an engine that runs. The old one on the turntable might, with three loads of coal and an Ember monster to light it. The coal lies by the street, by the square and across the bridge.\"",
+				"\"Go quietly up there. It guards that engine. And if there's no other way, put its fire out. Signed, everyone in the carriages.\""])
+			game.save()
+			return
+	if rail == "ended":
+		rail = "done"
+		if rail_ending == "kindled": game.talk("You", ["A new notice: \"The cable car runs! The kettle sings! And it sleeps beside its engine and snores like one.\"", "\"These are the mitts it wore when it was small enough for them. You've earned them. Everyone in the carriages.\""])
+		else: game.talk("You", ["A new notice: \"It's quiet now, and cold. We've put on everything we own.\"", "\"We don't say you were wrong. This was still glowing where it fell. Take it, it frightens the children. Everyone in the carriages.\""])
+		game.save()
+	else: game.talk("You", ["\"Three loads of coal: by the street, by the square, and across the bridge. An Ember monster to light it. And please go quietly.\""] if rail == "told" else ["\"Mind the step. Mind the gap. Mind Mapinguard's tail.\"" if rail_ending == "kindled" else "\"Please shut the door behind you. It lets the cold in.\""])
+
+func take_coal(k: int) -> void:
+	coal.append(k)
+	game.world.railway.take(k)
+	game.tell("A load of coal, %d of 3." % coal.size() + (" That should fill the old engine." if coal.size() == 3 else ""), 4.0)
+	game.sound("step_path", -2.0, 0.6)
+	game.save()
+
+## Mapinguard gave the fire back, or lost it.
+func rail_end(how: String) -> void:
+	if rail_ending != "": return
+	rail_ending = how
+	if rail in ["none", "told"]: rail = "ended"
+	game.world.railway.look_in(how)
+	if how == "kindled":
+		game.stoker.give_back()
+		game.partner.gain(game.stoker.worth())
+	game.sound("end_victory", -4.0)
+	game.tell({"kindled": "The old engine breathes, and Mapinguard gives its fire back. The cable car runs again!", "beaten": "Mapinguard's fire is out. The town grows cold."}[how], 6.0)
 	game.save()
 
 func break_chain(k: int) -> void:

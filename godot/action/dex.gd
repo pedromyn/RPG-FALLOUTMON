@@ -57,6 +57,8 @@ const FINDS := {
 	"gloves": {"name": "Picker's gloves", "note": "Beaten monsters leave something behind more often"},
 	"laces": {"name": "Red laces", "note": "Sprinting tires you half as much"},
 	"whistle": {"name": "A tin whistle", "note": "Your monster's attacks do 15% more damage"},
+	"mitts": {"name": "Stoker's mitts", "note": "Flames on the ground no longer hurt you"},
+	"cinder": {"name": "A cinder that never cools", "note": "Your weapon hits a little harder"},
 	"treats": {"name": "Tamsin's treats", "note": "Your monster learns a quarter more from fights"},
 	"tags": {"name": "Rook's old name tag", "note": "Knocking out a monster heals you a little"}}
 

@@ -5,6 +5,7 @@ extends RefCounted
 
 const Road := preload("res://action/road.gd")
 const Seaside := preload("res://action/seaside.gd")
+const Railway := preload("res://action/railway.gd")
 const ALL := {
 	"nilo_ruins": {"name": "Nilo", "look": "nilo", "at": Vector3(-4.6, 0, -9.0), "turn": 1.2, "lv": 2, "team": ["parcoil", "filamoth"], "prize": ["gloves", "bun", "bun"],
 		"call": "Psst! Stranger! Want to lose a bet?", "hello": ["I'm Nilo. I carry letters, and sometimes I swap them, just to see what happens.", "Here's the bet: my monsters against you two. Win, and you get my spare gloves. Lose, and I get to laugh. Deal?"],
@@ -35,4 +36,10 @@ const ALL := {
 		"go": "Everything on the fire!", "lost": "Cleaned the plate! Here's your lunch. Eat it warm.", "won": "Undercooked! Sit down, get your breath back, and we'll try again.", "after": "Kitchen's closed until you've rested."},
 	"yara_maples": {"name": "Yara", "look": "yara", "at": Vector3(206.5, 20.2, -377.4), "turn": -1.0, "lv": 7, "team": ["ramophone", "beakerbill", "candelhart"], "prize": ["candy", "candy", "sugar", "shell"],
 		"call": "Listen. Somebody left the music on.", "hello": ["Yara, singer. I followed a song up from the sea, and it ended at a shut tunnel.", "So I wait here for the first tram, and practise. Will you be my audience? It's a loud song."],
-		"go": "From the top!", "lost": "Applause! No, that's for you. Take these. They taste like an evening you'd forgotten.", "won": "That was the quiet part. Up, before the leaves cover you.", "after": "My voice needs a rest, and so do you."}}
+		"go": "From the top!", "lost": "Applause! No, that's for you. Take these. They taste like an evening you'd forgotten.", "won": "That was the quiet part. Up, before the leaves cover you.", "after": "My voice needs a rest, and so do you."},
+	"lian_rails": {"name": "Lian", "look": "lian", "at": Railway.AT + Vector3(20.6, 0, 9.0), "turn": 0.3, "lv": 8, "team": ["boilpup", "candelhart", "lamperon"], "prize": ["skewer", "skewer", "candy", "candy"],
+		"call": "Rails! Finally something fast!", "hello": ["Lian, racer. Look at those rails! No sand, no potholes, all the way to the sky.", "They say no train has run here for years. So I need someone to race me on foot. Or on paws. Ready?"],
+		"go": "Full steam, for real this time!", "lost": "You're faster than a train! All right, there are no trains, but still. Here, for the road.", "won": "First stop: the ground. All change! Come on, up.", "after": "We're refuelling. Get some rest, then we race again."},
+	"nilo_square": {"name": "Nilo", "look": "nilo", "at": Railway.AT + Vector3(3.6, 15, -31.4), "turn": -0.8, "lv": 8, "team": ["parcoil", "reeleon", "delfang"], "prize": ["broth", "sugar", "sugar", "tea"],
+		"call": "Psst! Post for the mountain!", "hello": ["Nilo, courier. Every door here is shut, and I have a whole bag of letters. So I read them out loud. They love it.", "There's one for you, too: \"Dear stranger, I bet you can't beat my three. Yours, Nilo.\" Shall I read it again?"],
+		"go": "Express delivery!", "lost": "Paid in full! I'll write home about that one. To everyone's home.", "won": "Stamped! Up you get. I'll write you a nicer letter.", "after": "The post office is closed until you've rested."}}
