@@ -178,7 +178,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Companions | No human companions | Decided |
 | The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`), not built in yet |
 | Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
-| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. He can be fought, joined or talked down | Decided; design (`who` = stationmaster in `person.gd`) waiting for a yes |
+| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. He can be fought, joined or talked down | Decided; second design (long white hair and beard, plain glasses, blue coat; `who` = stationmaster in `person.gd`) waiting for a yes |
 | How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided, not built |
 | Number of monsters | | Open |
 
