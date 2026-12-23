@@ -5,7 +5,12 @@ uniform float seed;
 uniform vec2 size;
 varying vec3 p;
 float h(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5); }
-void vertex() { p = VERTEX; }
+void vertex() {
+	p = VERTEX;
+	POSITION = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	// the last thing before the sky, however far the camera sees
+	POSITION.z = OUTPUT_IS_SRGB ? min(POSITION.z, POSITION.w * 0.99999) : max(POSITION.z, POSITION.w * 0.000001);      // OpenGL counts the other way
+}
 void fragment() {
 	float top = size.y * 0.5 - p.y;                       // distance below the roof
 	float step_x = floor((p.x + size.x) / 0.55);

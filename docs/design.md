@@ -4,7 +4,7 @@ A real-time action RPG about catching creatures, set in a world grown over old r
 
 The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-Last updated 22 December 2026, together with the seaside town, the bigger village, the road between them and the way up to the mountains on `action-prototype`.
+Last updated 23 December 2026, together with the mountain railway town, the new soldiers and the new shading on `action-prototype`.
 
 Every feature below is in one of four states. Do not treat one as another:
 
@@ -28,6 +28,8 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 **Goal of the demo.** Cross the ruins, earn your way into the village, help with its spring, then go down to the drowned seaside town and settle what happens to the crab the soldiers chained there. Guardians replace the old goal of lighting a beacon.
 
 **Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack at once (three on the plaza), and attacks that hit an area are marked on the ground first.
+
+**Climbing.** West of the plaza stand the overgrown apartment towers: a yard, stairs, open homes and a bridge lead up to a garden on the roof, with a chest and a view over the whole starting area. A fallen block is the short way up, but brambles close it until an Ember monster burns them away. That stays so for good. Monsters live on every floor, and one on another floor neither sees nor hits you. Walls between you and the camera get a soft round hole.
 
 **Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet and tall grass hides you while you sneak. Running is not a way through: monsters chase about as fast as you sprint, aim ahead of a runner, call others nearby, and only give up after a long chase or when you hide. Sprinting tires you twice as fast in a fight. Hitting one that has not seen you does 2.5 times the damage.
 
@@ -76,9 +78,9 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Food and tonics.** Eight kinds you use up, at most nine of each: honey bun, grilled skewer, noodle broth, mint tea, sugar lumps, shell dust, moss balm and memory candy. G eats the food that wastes the least, also in a fight; everything else is used from the bag, outside fights. About one in three wild monsters leaves something behind when knocked out, and its type decides what. Chests in every area hold some.
 
-**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, ten battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. **Their looks are not approved yet**, so the hero's body in other colours stands in for them.
+**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, twelve battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains, Lian and Nilo in the railway town. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. The owner approved their looks on 22 December 2026.
 
-**Swapping monsters.** Every town has a place for it (owner's wish): Tamsin in the village, and one of her dens on the square of the seaside town.
+**Swapping monsters.** Every town has a place for it (owner's wish): Tamsin in the village, and one of her dens on the squares of the seaside town and of the railway town.
 
 **Side quests** (owner's wish: at least one in each town):
 
@@ -87,6 +89,8 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | A light for the inn | Village | Give Olla a Filamoth. It stays by her door | Night quilt, and a honey bun after each night at the inn |
 | Quiet nights | Village | Beat or catch three Reeleons for Tamsin | Treats: your monster learns a quarter more |
 | The cold grill | Seaside | Leave a Barbotter at the market stall | Noodle cleaver, and a skewer after each rest by the sea |
+| Warm feet | Railway town | Leave a Boilpup with the family in the green carriage | A blue flask and a broth. Resting in the town gives you a broth |
+| Wrong signals | Railway town | Beat or catch four Lamperons or Ramophones | Memory candy, sugar and shell dust |
 | Let them rest | Seaside | Beat or catch four ruined monsters for Rook | His old name tag: knocking out a monster heals you a little |
 
 **Finds.** Things that work by themselves once you have them: a blue flask (one more flask, soldiers' camp), sea glass (rolling costs a third less, the cove), a sailor's knot (faster catching, for freeing the crab), a lens (a longer bonus after a perfect dodge, for beating it).
@@ -114,6 +118,15 @@ Wenna, Rook and the others speak about what you did.
 | Freed | Sneak along the pier and break the chain at both posts. A ruined monster guards each | A sailor's knot. Pharnacle stays and its light shines again |
 | Beaten | Fight it from the pier | A lens from the lighthouse |
 
+**The last stoker.** Behind the tunnel lies the mountain railway town: a valley platform, a street of carriages people live in, a station square and, at the top, an old engine on its turntable (town and boss approved 23 December 2026). Its people stay behind their doors and write notices. Mapinguard, the railway's last stoker, swallowed the engines' fire to keep them warm; now it burns and is always hungry. The two ways to end it:
+
+| Ending | How | What you get |
+|---|---|---|
+| Kindled | Gather three loads of coal in the town, sneak past Mapinguard and have an Ember monster light the old engine | Stoker's mitts: flames on the ground no longer hurt you. The cable car runs, the town is warm, and Mapinguard sleeps beside its engine |
+| Beaten | Fight it on the top terrace. The oven in its belly is its weak spot while it breathes fire | A cinder that never cools: your weapon hits a little harder. The town's lamps go out and the air turns cold |
+
+The quest's steps, rewards, letters and numbers are the building agent's picks. The town's monsters are approved ones from other places, level 7 to 9. Its side quests are "Warm feet" (give a Boilpup) and "Wrong signals" (four Lamperons or Ramophones); Lian and Nilo battle here; Tamsin has a den on the square.
+
 **Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
 
 **Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
@@ -122,17 +135,17 @@ Wenna, Rook and the others speak about what you did.
 
 ## Waiting for approval
 
-- The looks of the five trainers. Swap them in by setting `look` in `godot/action/people.gd`.
+Nothing at the moment.
 
-## The raid on the soldiers' camp (Decided, not built)
+## The raid on the soldiers' camp (Built)
 
-The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (`who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section is the planning agent's proposal and easy to change.
+The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (on 23 December the owner replaced the stag and the peacock with six men without anything on their heads, `stag_a` to `stag_c` and `peacock_a` to `peacock_c`; every game shows two of them; `who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section was the planning agent's proposal. It is built that way in `raid.gd`, is easy to change, and waits for the owner's verdict.
 
 **Where and when.** The camp at the wrecked ferry, the first time you come near it. From a distance you hear the fight and see the maul swing over the crates, so you can stop and watch before anyone minds you.
 
 **Who.** The stag (cog maul), the peacock (sabre) and the moth (glaive) against a conductor, a postman and a crossing guard. The raiders came for the monsters the soldiers keep there and mean to turn into ruined ones.
 
-**You choose by what you do.** No menu asks you. The first side you hit becomes your enemy and the other one fights beside you. Hit both, and both turn on you.
+**You choose by what you do.** No menu asks you. The first side you hit becomes your enemy and the other one fights beside you. Blows pass those who help you, unless you lock on to one of them: then both sides turn on you. If you beat both, neither trusts you and the captured monsters run free. While you only watch, nobody there falls.
 
 | What you do | What happens there | What changes later |
 |---|---|---|
@@ -152,7 +165,7 @@ The owner chose on 22 December 2026 that you first meet the masked raiders when 
 
 **The world** is sunlit ruins overgrown with grass and moss, with rusted scrap and old road signs. It should feel warm rather than bleak.
 
-**Shading** is flat anime colour with coloured shadows and ink outlines, from the shaders in `godot/showcase/`.
+**Shading** is flat anime colour with deep coloured shadows, drifting cloud shadows and ink outlines (approved by the owner, 23 December 2026), from the shaders in `godot/showcase/`. The scenery gets its lines from one ink layer over the picture, people and monsters have a line of their own.
 
 **Originality.** All names, creatures and art are original. Works named here are references for mood only. Never copy characters, names or assets from them, or from Pokémon or Fallout. Outside assets need a licence that allows use in a released game, recorded in `godot/showcase/README.md`.
 
@@ -166,26 +179,26 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 |---|---|---|
 | World | One connected open world. You can settle the guardians in any order | Decided |
 | Finding your way | Danger, with shortcuts to open: you can walk anywhere from the start, far regions hit much harder, and monsters' powers open shortcuts and secrets | Decided. Shortcuts are not built |
-| Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in two regions |
+| Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in all three regions |
 | What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
-| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers are built; their new look (half masks, sand-coloured uniforms with crystals and lit traces) is approved, branch `soldiers-city`, not in the game yet |
-| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided, not built |
+| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers and the raiders are built. The soldiers wear their second look: faces, half masks, sand-coloured uniforms with crystals and lit traces |
+| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. The raid already counts what both sides think of you; nothing else uses it yet |
 | Ruined monsters | The soldiers make them. You can catch them | Built |
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
-| Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Railway town and towers: not in the game |
-| In every town | A place to swap monsters and at least one side quest | Built for the first two towns |
+| Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built |
+| In every town | A place to swap monsters and at least one side quest | Built |
 | In every area | Battles with at least two trainers, and loot | Built for the areas in the game |
 | Companions | No human companions | Decided |
-| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`), not built in yet |
+| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`). You can look at it with V in the pause; the way in and the story are open |
 | Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
 | Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. In the demo you defeat him | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved, not built in yet |
 | What opens the city's gate | Settling all three guardians, by helping or by beating them. Each one sets one of the gate's stopped clocks going again, and the third opens the city | Decided, not built |
 | What the Stationmaster wants | To freeze the world until he finds an answer to what happened | Decided |
 | How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | Decided; pictures of the dome (`godot/showcase/dome.gd`) waiting for a yes |
-| How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided, not built |
+| How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided. Built |
 | Number of monsters | | Open |
 
-**Moves the guardians teach.** The owner approved all six on 23 December. They share one new button, and you pick which one is ready. Helping gives moves that protect you, beating gives moves that hit harder. Costs, cooldowns, damage and what catching a guardian teaches are not settled.
+**Moves the guardians teach.** The owner approved all six on 23 December. They share one new button, and you pick which one is ready. Helping gives moves that protect you, beating gives moves that hit harder. Costs, cooldowns and damage are the building agent's picks (`ALL` in `godot/action/moves.gd`), and so is that catching Basinback counts as helping it.
 
 | Guardian | Help it | Beat it |
 |---|---|---|
@@ -204,7 +217,8 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 1. **Real-time demo.** Built.
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
-4. **What comes after.** The raid on the soldiers' camp, trust, the overgrown apartment towers and the mountain railway town (owner, 22 December 2026). Settle the rest with the owner.
+4. **The mountain railway town.** Built, with Mapinguard. The town and the boss are approved.
+5. **What comes after.** The soldiers' city, and what trust changes later (owner, 22 December 2026). Settle the rest with the owner.
 
 ## Open questions
 

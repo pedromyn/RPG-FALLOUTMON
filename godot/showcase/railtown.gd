@@ -1,6 +1,6 @@
 extends Node3D
 ## The mountain railway town, a design for the region after the seaside: a valley station and three terraces stacked up a cliff, beside a gorge.
-## Every place you can walk has one height, `ground(x, z)`, except the bridges over the gorge. You arrive by tram at the bottom. Not used by the game yet.
+## Every place you can walk has one height, `ground(x, z)`, except the bridges over the gorge. You arrive by tram at the bottom. The game builds on it in action/railway.gd.
 ##   y = 0   valley platform     y = 7   carriage street     y = 15  station square and viaduct     y = 25  the turntable and its old engine
 
 const Looks := preload("res://showcase/looks.gd")
@@ -27,6 +27,7 @@ const MAPLES := [[-20.5, 9.0, 1.2, 0], [5.5, 5.4, 1.0, 1], [31.0, 6.4, 1.1, 2], 
 const LAMPS := [[-18.4, 6.0, 1.4], [4.6, 7.8, 0.0], [17.8, 7.8, 0.0], [-2.6, -6.6, 1.57], [6.0, -12.4, 0.0], [16.0, -7.0, 3.1], [-12.0, -12.2, 0.0], [27.4, -7.0, 3.1], [-3.2, -23.4, 0.0], [4.2, -24.2, 0.0], [-6.4, -35.2, 0.4], [4.0, -35.0, -0.4], [25.4, -31.4, 3.1], [-3.8, -56.0, 1.57], [3.8, -56.0, -1.57], [17.4, -58.0, -1.0], [-48.4, -10.0, 1.57]]
 const LEAF := ["e2502c", "f2942e", "f6c244"]
 
+var grain := 0.6              # how fine the ground is
 var parts := {}
 var look := {}
 var clock := 0.0
@@ -76,6 +77,7 @@ func _ready() -> void:
 	_homes()
 	_square()
 	_summit()
+	_guardian()
 	_gorge()
 	_cables()
 	_trees()
@@ -94,7 +96,8 @@ func animate(dt: float) -> void:
 		var t: float = fposmod(clock * 0.16 + s[2], 1.0)
 		s[0].position = s[1] + Vector3(1.6 * t * t + 0.2 * sin(t * 9.0), 3.6 * t, -0.5 * t)
 		s[0].scale = Vector3.ONE * s[3] * (0.25 + 0.95 * t) * smoothstep(1.0, 0.75, t)
-	for p in people: p.animate(dt)
+	for p in people:
+		if p.is_node_ready(): p.animate(dt)
 
 func _sky() -> void:
 	var env := Environment.new()
@@ -183,7 +186,7 @@ func _light(at: Vector3, reach: float, power := 0.8, tint := "ffb860") -> void:
 func _ground() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx := 300; var nz := 330; var step := 0.6
+	var step := grain; var nx := ceili(180.0 / step); var nz := ceili(198.0 / step)
 	for j in nz + 1:
 		for i in nx + 1:
 			var x := -98.0 + i * step; var z := 62.0 - j * step
@@ -412,6 +415,17 @@ func _summit() -> void:
 		glow.position = p + Vector3(0, 0.90, 0)
 		glow.material_override = look["raillamp_glow"]
 		add_child(glow)
+
+## The last stoker, between the stairs and the engine he cannot light again.
+func _guardian() -> void:
+	var boss: Node3D = add_body("mapinguard", 13.0, -52.0, -1.35, 1.45)
+	boss.name = "Guardian"
+	_light(boss.position + Vector3(-2.2, 1.8, 0.4), 7.0, 0.9, "ff9a4a")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for i in 9:                                               # what he has gathered to burn
+		var at := Vector3(17.6 + rng.randf_range(-1.6, 1.6), 25.0, -50.6 + rng.randf_range(-0.9, 0.9)); var a := rng.randf_range(-0.7, 0.7)
+		_beam(at + Vector3(-1.3 * cos(a), 0.12 + 0.16 * (i / 3), -1.3 * sin(a)), at + Vector3(1.3 * cos(a), 0.14 + 0.16 * (i / 3), 1.3 * sin(a)), 0.24, "7a4e3c")
 
 func _gorge() -> void:
 	var river := MeshInstance3D.new()

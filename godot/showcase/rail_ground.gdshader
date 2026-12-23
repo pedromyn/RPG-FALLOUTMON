@@ -3,11 +3,12 @@ shader_type spatial;
 render_mode cull_back, ambient_light_disabled, specular_disabled;
 uniform vec4 paved[12];           // low x, low z, high x, high z
 uniform int count = 0;
+#include "res://showcase/shade.gdshaderinc"
 varying vec3 w;
 varying vec3 wn;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = NORMAL; }
+void vertex() { w = VERTEX; wn = NORMAL; }
 void fragment() {
 	float n = n2(w.xz * 0.45) * 0.65 + n2(w.xz * 1.9) * 0.35;
 	vec3 c = mix(vec3(0.60, 0.56, 0.26), vec3(0.76, 0.66, 0.32), step(0.5, n)); c = mix(c, vec3(0.44, 0.50, 0.26), step(0.66, n2(w.xz * 0.3 + 8.0)));
@@ -26,9 +27,9 @@ void fragment() {
 	float y = w.y + n2(w.xz * 0.07) * 7.0 + n2(w.xz * 0.4) * 0.8, bed = floor(y / 2.3), in_bed = fract(y / 2.3), along = w.x * 0.8 + w.z * 0.6;
 	vec3 rock = mix(vec3(0.53, 0.48, 0.52), vec3(0.67, 0.60, 0.59), 0.25 + 0.75 * h(vec2(bed, 3.0))); rock *= mix(1.0, 0.90, step(0.60, n2(vec2(along * 1.1 + bed * 7.0, w.y * 0.35))));
 	rock = mix(rock, vec3(0.42, 0.38, 0.46), step(in_bed, 0.07) * step(0.42, n2(vec2(along * 0.35, bed * 3.0)))); c = mix(c, rock, steep);
-	ALBEDO = c; EMISSION = c * vec3(0.52, 0.50, 0.68);
+	ALBEDO = c; EMISSION = c * vec3(0.52, 0.50, 0.68) * shadow_tone(OUTPUT_IS_SRGB);
 }
 void light() {
-	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.48, 0.46, 0.32) * smoothstep(0.35, 0.65, ATTENUATION) * smoothstep(-0.05, 0.10, dot(NORMAL, LIGHT)) * LIGHT_COLOR / PI; }
+	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.48, 0.46, 0.32) * smoothstep(0.35, 0.65, ATTENUATION) * clouds(w) * smoothstep(-0.05, 0.10, dot(NORMAL, LIGHT)) * LIGHT_COLOR / PI; }
 	else { DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * 0.7; }
 }

@@ -36,6 +36,9 @@ var noise := 0.0          # how far away you can be heard
 var step_in := 0.0
 var shield := 0.0         # Sodger's turf wall: seconds left
 var bubble := MeshInstance3D.new()
+var water := false        # the shield is Basinback's water
+var act := ""             # the guardian's move you are making, see moves.gd
+var lift := 0.0           # how high you leap
 var weapon := "blade"
 var outfit := "coat"
 var weapons := ["blade"]
@@ -95,8 +98,9 @@ func _aim(want: Vector3) -> void:
 	if best == null:
 		var dir := want if want.length() > 0.2 else forward()
 		for w in game.wilds:
-			if not w.alive(): continue
+			if not w.alive() or w.get("band") and game.raid.spares(w): continue
 			var d: Vector3 = w.position - position
+			if absf(d.y) > 2.8: continue
 			d.y = 0
 			var s: float = d.length() + 2.2 * absf(dir.angle_to(d))
 			if d.length() < 4.6 and s < score:
@@ -136,10 +140,14 @@ func tick(dt: float) -> void:
 	timer += dt * (swing.speed * Dex.WEAPONS[weapon].speed if state == "swing" else 1.0)
 	safe = maxf(safe - dt, 0.0)
 	shield = maxf(shield - dt, 0.0)
+	if shield <= 0.0: water = false
 	bubble.visible = shield > 0.0
+	bubble.material_override.set_shader_parameter("tint", Color(0.35, 0.80, 0.95, 0.26) if water else Color(0.55, 0.85, 0.35, 0.22))
+	if i.get("move_", false) and game.moves.cast(): timer = 0.0
 	edge = maxf(edge - dt, 0.0)
 	rest = maxf(rest - dt, 0.0)
 	if rest <= 0.0 and state != "charge": stamina = minf(stamina + (52.0 if game.pack.on("tea") else 34.0) * dt, 100.0)
+	if state != "cast": lift = 0.0
 	var goal := Vector3.ZERO
 	noise = 0.8
 	match state:
@@ -199,7 +207,7 @@ func tick(dt: float) -> void:
 			if i.attack: queued = true
 			noise = 5.0
 			if timer >= s.hit - 0.06 and timer <= s.stop + 0.02:
-				game.fx.swing(body.blade(0.1), body.blade(1.05), Color("ffd45a") if edge > 0.0 or s == HEAVY else Color(1.0, 0.97, 0.85))
+				game.fx.swing(body.blade(0.1), body.blade(1.05), Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color(1.0, 0.97, 0.85))
 			if timer >= s.hit and timer <= s.stop: _cut(s)
 			if timer > s.stop:
 				if i.dodge: _roll(want)
@@ -241,7 +249,7 @@ func tick(dt: float) -> void:
 				if meal != "": game.pack.take(meal)
 				else:
 					flasks -= 1
-					heal(45.0)
+					heal(60.0 if "herbs" in finds else 45.0)
 				_enter("move")
 		"tether":
 			goal = want * 1.6
@@ -259,6 +267,11 @@ func tick(dt: float) -> void:
 					if catching.bond >= 1.0:
 						game.catch_it(catching)
 						_enter("move")
+		"cast":
+			noise = 5.0
+			if game.moves.act(timer, timer - dt):
+				lift = 0.0
+				_enter("move")
 		"open":
 			if timer > 0.9: _enter("move")
 		"down": pass
@@ -268,19 +281,21 @@ func tick(dt: float) -> void:
 	for w in game.wilds:                          # monsters are solid too, except while you roll
 		if not (w.alive() or w.get("friend")) or state == "roll": continue
 		var d: Vector3 = to - w.position
+		if absf(d.y) > 2.8: continue                  # on another floor
 		d.y = 0
 		var gap: float = 0.32 + w.radius - d.length()
 		if gap > 0.0 and d.length() > 0.001: to += d.normalized() * gap
 	position = game.world.settle(to, 0.32)[0]
 	hidden = crouched and game.world.in_tall_grass(position)
 	body.rotation.y = facing
-	body.position.y = lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
+	body.position.y = lift if lift > 0.0 else lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
 func _cut(s: Dictionary) -> void:
 	for w in game.wilds:
 		if w in struck or not w.alive(): continue
 		var d: Vector3 = w.position - position
+		if absf(d.y) > 2.8: continue
 		d.y = 0
 		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (1.75 if s == HEAVY or s == SWINGS[2] else 1.25): continue
 		struck.append(w)
@@ -292,7 +307,7 @@ func _cut(s: Dictionary) -> void:
 			if charm: damage *= 1.25
 			how.stagger = 0.5 + charge * 0.7
 			how.breaks = tool.breaks or charge > 0.75
-		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0)
+		damage *= tool.damage * (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * game.moves.burning(w)
 		if edge > 0.0:
 			damage *= 1.5
 			how.crit = true

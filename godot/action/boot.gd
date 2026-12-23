@@ -1,0 +1,20 @@
+extends Control
+## The first thing on the screen. The world takes a while to build, so this says that it is coming.
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var back := ColorRect.new()
+	back.color = Color("2b2029")
+	back.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(back)
+	var words := Label.new()
+	words.text = "Falloutmon\nLoading the world..."
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	words.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	words.add_theme_font_size_override("font_size", 40)
+	words.add_theme_color_override("font_color", Color("fff1d6"))
+	add_child(words)
+	for i in 3: await get_tree().process_frame
+	print("Falloutmon on ", RenderingServer.get_video_adapter_name(), " (", RenderingServer.get_video_adapter_api_version(), "), ", OS.get_processor_name(), ", ", OS.get_memory_info().physical / 1048576, " MB")
+	get_tree().change_scene_to_file("res://action/action.tscn")

@@ -2,6 +2,7 @@
 // Vertex colour: r sandy, g trodden, b autumn, a wooded.
 shader_type spatial;
 render_mode cull_back, ambient_light_disabled, specular_disabled;
+#include "res://showcase/shade.gdshaderinc"
 uniform float sea = -0.35;
 varying vec3 w;
 varying vec3 wn;
@@ -29,9 +30,9 @@ void fragment() {
 	vec3 sand = mix(vec3(0.80, 0.66, 0.44), vec3(0.88, 0.75, 0.53), step(0.5, n2(w.xz * 0.5) * 0.6 + n2(w.xz * 1.9) * 0.4));
 	c = mix(c, sand, smoothstep(0.47, 0.53, COLOR.r + rough * 0.7));
 	c = mix(vec3(0.62, 0.50, 0.36), c, smoothstep(sea + 0.08, sea + 0.11, w.y + (n - 0.5) * 0.10));
-	ALBEDO = c; EMISSION = c * vec3(0.47, 0.50, 0.65);
+	ALBEDO = c; EMISSION = c * vec3(0.47, 0.50, 0.65) * shadow_tone(OUTPUT_IS_SRGB);
 }
 void light() {
-	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.56, 0.50, 0.36) * smoothstep(0.35, 0.65, ATTENUATION) * smoothstep(0.05, 0.25, dot(NORMAL, LIGHT)) * LIGHT_COLOR / PI; }
+	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.56, 0.50, 0.36) * smoothstep(0.35, 0.65, ATTENUATION) * clouds(w) * smoothstep(0.05, 0.25, dot(NORMAL, LIGHT)) * LIGHT_COLOR / PI; }
 	else { DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * 0.7; }
 }

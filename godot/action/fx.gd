@@ -162,8 +162,8 @@ func puff(p: Vector3, tint := Color("efe2c8"), size := 0.28, count := 6) -> void
 			n.scale = Vector3.ONE * maxf(sin(PI * minf(t + 0.25, 1.0)), 0.01))
 
 ## A beam of light that thins out.
-func beam(a: Vector3, b: Vector3, tint: Color) -> void:
-	for k in [[0.34, tint], [0.16, tint.lerp(Color.WHITE, 0.75)]]:
+func beam(a: Vector3, b: Vector3, tint: Color, wide := 1.0) -> void:
+	for k in [[0.34 * wide, tint], [0.16 * wide, tint.lerp(Color.WHITE, 0.75)]]:
 		var m := MeshInstance3D.new()
 		var c := CylinderMesh.new()
 		c.top_radius = k[0]

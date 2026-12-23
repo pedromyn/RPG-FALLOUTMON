@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_front, shadows_disabled, fog_disabled;
+render_mode unshaded, cull_front, shadows_disabled;
 uniform vec4 ink : source_color = vec4(0.16, 0.07, 0.09, 1.0);
 uniform float width = 1.6;       // pixels at 1080p
 uniform float cloth = 0.0;

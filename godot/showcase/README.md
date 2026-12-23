@@ -25,6 +25,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `olla_gear.glb`, `tamsin_gear.glb`, `wenna_gear.glb` | Made for this project by `tools/sculpt/villagers.py` | Project |
 | `hall.glb`, `houses.glb`, `things.glb` (the village) | Made for this project by `tools/sculpt/village.py` | Project |
 | `village_more.glb` (what surrounds the village) | Made for this project by `tools/sculpt/village_more.py` | Project |
+| `towers.glb` (the apartment towers beside the first ruins) | Made for this project by `tools/sculpt/towers.py` | Project |
 | `tideline.glb` (the way to the seaside) | Made for this project by `tools/sculpt/tideline.py` | Project |
 | `uphill.glb` (the way from the seaside up to the mountain town) | Made for this project by `tools/sculpt/uphill.py`; its trees, tunnel and rails come from `railtown.glb` | Project |
 | `conductor_gear.glb`, `postman_gear.glb`, `guard_gear.glb`, `soldier_tools.glb` (the soldiers; they stand in `hero_body.glb`) | Made for this project by `tools/sculpt/soldiers.py` | Project |
@@ -34,9 +35,13 @@ Open `showcase.tscn` in Godot and press F6.
 | `guard_hair.png`, and the hair in the three soldiers' gear | The VRoid samples "Sakurada Fumiriya", "Vita" and "Sendagaya Shino", put under their hats by `tools/sculpt/soldiers.py` | CC0 source |
 | `dome.gd`, `dome.gdshader`, `open_sky.gdshader`, `city_evening.gdshaderinc` (the dome that breaks at the end, and the real sky) | Made for this project, no files from outside | Project |
 | `city.glb` (the soldiers' city: house fronts, shop windows, dummies, the gate and the clock hall) | Made for this project by `tools/sculpt/city.py`; `city.gd` puts it together with the tram of `seatown.glb` and the car and trees of `props.glb` | Project |
+| `stag_a`, `stag_b`, `stag_c`, `peacock_a`, `peacock_b`, `peacock_c` (`_body.glb`, `_gear.glb`, `*.png`: the male raiders, made by `tools/sculpt/wild_raiders.py`, colours in `wild_raiders.gd`) | Bodies: VRoid samples "Sakurada Fumiriya" and "HairSample_Male" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples); the rest made for this project | CC0; project |
 | `stationmaster_body.glb` and `stationmaster_*.png` (the soldiers' leader) | The VRoid sample "HairSample_Male" without its hair, clothes and eyes repainted by `tools/sculpt/stationmaster.py` | CC0 source |
 | `stationmaster_gear.glb` (hair, beard, field coat, plates, cape), `stationmaster_glasses.glb`, `stationmaster_tools.glb` (the clock hand he fights with) | Made for this project by `tools/sculpt/stationmaster.py` | Project |
 | `weapons_more.glb` (harpoon, cleaver, bell) | Made for this project by `tools/sculpt/wardrobe_more.py` | Project |
+| `nilo_body.glb`, `lian_body.glb`, `teru_body.glb`, `goro_body.glb`, `yara_body.glb` (trainers) | VRoid samples "HairSample_Male", "Darkness_Shibu", "Vita", "Sakurada Fumiriya" and "Victoria_Rubin" by pixiv, some with skin from "HairSample_Female", from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
+| `nilo_*.png`, `lian_*.png`, `teru_*.png`, `goro_*.png`, `yara_*.png` | The samples' clothes and eyes, repainted by `tools/sculpt/trainers.py` | CC0 source |
+| `nilo_gear.glb`, `lian_gear.glb`, `teru_gear.glb`, `goro_gear.glb`, `yara_gear.glb` | Made for this project by `tools/sculpt/trainers.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |

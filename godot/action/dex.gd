@@ -51,11 +51,14 @@ const FINDS := {
 	"flask": {"name": "A blue flask", "note": "You can carry one more"},
 	"glass": {"name": "Sea glass", "note": "Rolling costs a third less"},
 	"seeds": {"name": "A bag of sunflower seeds", "note": "Your monster's special move comes back a fifth sooner"},
+	"herbs": {"name": "Herbs from a roof garden", "note": "A flask heals a third more"},
 	"knot": {"name": "A sailor's knot", "note": "Your catching line works faster"},
 	"lens": {"name": "A lens from the lighthouse", "note": "The time after a perfect dodge lasts longer"},
 	"gloves": {"name": "Picker's gloves", "note": "Beaten monsters leave something behind more often"},
 	"laces": {"name": "Red laces", "note": "Sprinting tires you half as much"},
 	"whistle": {"name": "A tin whistle", "note": "Your monster's attacks do 15% more damage"},
+	"mitts": {"name": "Stoker's mitts", "note": "Flames on the ground no longer hurt you"},
+	"cinder": {"name": "A cinder that never cools", "note": "Your weapon hits a little harder"},
 	"treats": {"name": "Tamsin's treats", "note": "Your monster learns a quarter more from fights"},
 	"tags": {"name": "Rook's old name tag", "note": "Knocking out a monster heals you a little"}}
 

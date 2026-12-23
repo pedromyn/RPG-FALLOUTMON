@@ -3,6 +3,8 @@ extends Node3D
 ## `who` picks the hero, Rook or a villager. `wear` changes the weapon and the outfit.
 
 const Looks := preload("res://showcase/looks.gd")
+const Trainers := preload("res://showcase/trainers.gd")
+const WildRaiders := preload("res://showcase/wild_raiders.gd")
 const DIR := "res://showcase/"
 const FINGERS := {"f_index": "Index", "f_middle": "Middle", "f_ring": "Ring", "f_pinky": "Little", "thumb": "Thumb"}
 const FACING := Quaternion(0, 1, 0, 0)  # the character faces -Z, the animation library +Z
@@ -46,6 +48,7 @@ var hips_rest: Vector3
 var hair: Array = []
 
 func _ready() -> void:
+	add_to_group("figures")
 	var body: Node3D = load(DIR + ("hero" if SOLDIERS.has(who) else who) + "_body.glb").instantiate()
 	add_child(body)
 	body.rotation.y = PI  # face +Z, like the monsters
@@ -54,6 +57,13 @@ func _ready() -> void:
 	var raider: bool = RAIDERS.has(who)
 	var soldier: bool = SOLDIERS.has(who)
 	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
+	var wild: bool = WildRaiders.WHO.has(who)      # one of the six male raiders
+	var trainer: bool = wild or Trainers.WHO.has(who)
+	var cast: Dictionary = WildRaiders.one(who) if wild else Trainers.one(who) if trainer else {}
+	if trainer:
+		body.scale = Vector3.ONE * cast["size"]
+		body.position.y = cast["lift"]
+	if wild: weapon = cast["weapon"]
 	if raider:
 		body.scale = Vector3.ONE * RAIDERS[who][1]
 		weapon = RAIDERS[who][0]
@@ -70,9 +80,11 @@ func _ready() -> void:
 			if soldier:
 				var cover: Array = [Color("4d5563"), Color(0.50, 0.48, 0.70)] if "Body" in n else [Color("c9b28a"), Color(0.62, 0.52, 0.66)] if "Tops" in n else [Color("5d6672"), Color(0.50, 0.50, 0.72)] if "Bottoms" in n else [Color("5a4034"), Color(0.52, 0.42, 0.58)] if "Shoes" in n else []
 				if cover or "HAIR" in n:
-					m.set_surface_override_material(s, Looks.toon({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
+					m.set_surface_override_material(s, Looks.figure({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
 					continue
-			if local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
+			var own: Dictionary = Trainers.body(cast, who, n, DIR) if trainer else {}
+			if own: p.merge(own, true)
+			elif local and "HAIR_02" in n and who != "olla": p.merge({"tint": Color("ffd35a"), "shade": skin_shade}, true)      # a hairpin
 			elif local and "HAIR" in n: p.merge({"tint": Color(VILLAGERS[who][0]) * (1.0 if who == "olla" else 1.15), "shade": VILLAGERS[who][1], "rim": 0.5, "bias": 0.1}, true)
 			elif raider and "HAIR" in n:
 				if who != "moth":      # they wear the hair of another sample, which is in their gear
@@ -96,20 +108,20 @@ func _ready() -> void:
 				ink = false
 				p.merge({"shade": Color(0.9, 0.88, 0.92), "rim": 0.0, "receive": 0.0, "cut": 0.3}, true)
 				if "Iris" in n: p["tex"] = load(DIR + (SOLDIERS[who][6] if soldier else who) + "_iris.png")
-				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color(RAIDERS[who][4]) if raider else Color(SOLDIERS[who][4]) if soldier else Color("5a5a62") if who == "rook" else Color("2c2438")
+				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color(cast["brow"]) if trainer else Color(RAIDERS[who][4]) if raider else Color(SOLDIERS[who][4]) if soldier else Color("5a5a62") if who == "rook" else Color("2c2438")
 				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
 				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
-			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
-	if local or who == "moth": shut = 12; smile = 1
+			m.set_surface_override_material(s, Looks.figure(p, ink, 1.3))
+	if local or who == "moth" or (trainer and not cast["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
-	var looks := _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "stationmaster_tools" if who == "stationmaster" else "raider_tools"] + (["stationmaster_glasses"] if who == "stationmaster" else []) if raider else [who + "_gear"] if local else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	var looks := WildRaiders.materials(who) if wild else Trainers.materials(who) if trainer else _materials()
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "stationmaster_tools" if who == "stationmaster" else "raider_tools"] + (["stationmaster_glasses"] if who == "stationmaster" else []) if raider else [who + "_gear", "weapons" if weapon == "maul" else "raider_tools"] if wild else [who + "_gear"] if local or trainer else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
 				var n: String = m.mesh.surface_get_material(s).resource_name
-				if (soldier or raider) and file in ["soldier_tools", "raider_tools", "stationmaster_tools", "weapons"] and n.get_slice("_", 0) != (RAIDERS[who][0] if raider else SOLDIERS[who][0]):
+				if (soldier or raider or wild) and file in ["soldier_tools", "raider_tools", "stationmaster_tools", "weapons"] and n.get_slice("_", 0) != (weapon if raider or wild else SOLDIERS[who][0]):
 					m.set_surface_override_material(s, nothing)
 					continue
 				parts.append([m, s, n, looks[n]])
@@ -159,7 +171,7 @@ func _materials() -> Dictionary:
 	var c := func(tint: String, shade := Color(0.62, 0.55, 0.72), more := {}, ink := true) -> ShaderMaterial:
 		var p := {"tint": Color(tint), "shade": shade}
 		p.merge(more, true)
-		return Looks.toon(p, ink)
+		return Looks.figure(p, ink)
 	var warm := Color(0.62, 0.55, 0.72)
 	var looks := {
 		"blade": c.call("c9d0d0", steel, {"gloss": 0.6}), "paint": c.call("f0b42a", warm, {}, false), "grip": c.call("5b3526"),
@@ -288,6 +300,7 @@ func _pose() -> void:
 	hero.set_bone_pose_position(links[0][1], hero.get_bone_rest(links[0][1]).origin + FACING * d * hips_ratio)
 	for i in hair.size():
 		hero.set_bone_pose_rotation(hair[i], Quaternion(Vector3.RIGHT, sin(clock * 2.1 + i) * 0.035) * Quaternion(Vector3.BACK, sin(clock * 1.6 + i * 0.7) * 0.035))
+	if face.mesh == null: return      # far away: see action/trim.gd
 	var blink := 1.0 if fmod(clock + 1.0, 3.7) < 0.13 else 0.0
 	face.set_blend_shape_value(shut, blink)
 	face.set_blend_shape_value(smile, 0.35)

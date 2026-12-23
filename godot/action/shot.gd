@@ -6,6 +6,7 @@ var game
 var velocity: Vector3
 var damage := 0.0
 var from_wild := false
+var by = null            # the wild one that threw it
 var size := 0.16
 var life := 2.0
 var tint := Color("5fd0ea")
@@ -35,8 +36,10 @@ func tick(dt: float) -> bool:
 		position.y += low - game.world.height(Vector2(was.x, was.z))
 	var hit := life <= 0.0 or position.y < low + 0.05
 	if from_wild:
-		if not hit and _touches(game.hero.position, 0.45):
-			if not game.hero.hurt(damage, velocity.normalized() * 2.5): return true
+		for who in game.raid.targets(by) if by and by.band else [game.hero]:
+			if hit or not _touches(who.position, 0.45): continue
+			if who != game.hero: who.knock(damage, velocity.normalized() * 2.5)
+			elif not who.hurt(damage, velocity.normalized() * 2.5): return true
 			hit = true
 	else:
 		for w in game.wilds:
@@ -48,4 +51,4 @@ func tick(dt: float) -> bool:
 	return not hit
 
 func _touches(p: Vector3, r: float) -> bool:
-	return Vector2(p.x - position.x, p.z - position.z).length() < r + size and position.y < p.y + 1.7
+	return Vector2(p.x - position.x, p.z - position.z).length() < r + size and position.y < p.y + 1.7 and position.y > p.y - 1.0
