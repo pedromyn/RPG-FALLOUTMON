@@ -30,6 +30,11 @@ const WASHING := [[Vector3(-12.0, 2.45, -71.6), Vector3(-5.4, 2.45, -72.3)], [Ve
 ## who, x, z, turn
 const PEOPLE := [["olla", -6.0, -78.4, 1.35], ["tamsin", 5.9, -79.6, -1.3], ["wenna", 3.0, -101.0, 0.1]]
 
+## The rack with the Act 2 weapons, until the towns they belong to are built. It faces the lane.
+const RACK := Vector3(5.4, 0, -71.7)
+const ON_RACK := ["sword", "fire", "ice", "volt", "leaf", "rock", "scythe"]
+
+var rack := Node3D.new()     # the weapons on it
 var world
 var parts := {}
 var look := {}
@@ -55,6 +60,7 @@ func build(in_world) -> void:
 		if b[0] is Vector2: s.merge({"h": b[0] * t[4], "a": -t[3]})
 		else: s.r = b[0] * t[4]
 		_solid(s, made if t[0] == "stall" else [])
+	_rack()
 	_sign("sign_moon", Vector3(-7.35, 3.05, -76.2), 0.0)
 	_sign("sign_paw", Vector3(6.4, 2.42, -76.9), -0.35, true)
 	_close()
@@ -70,6 +76,34 @@ func build(in_world) -> void:
 		add_child(body)
 		people[p[0]] = body
 		_solid({"p": Vector2(p[1], p[2]), "r": 0.34, "tall": 1.0})
+
+func _rack() -> void:
+	var Held := preload("res://showcase/held.gd")
+	if Held.looks.is_empty(): Held.looks = Held.Arms.materials()
+	var wood: Material = Looks.toon({"tint": Color("8a5a38"), "shade": Color(0.56, 0.44, 0.62)})
+	var stand := Node3D.new()
+	stand.position = RACK
+	stand.rotation.y = -PI / 2                     # its front, +z, looks across the lane
+	add_child(stand)
+	for b in [[Vector3(-1.75, 0.65, 0), Vector3(0.12, 1.3, 0.12)], [Vector3(1.75, 0.65, 0), Vector3(0.12, 1.3, 0.12)], [Vector3(0, 1.12, 0), Vector3(3.7, 0.09, 0.09)], [Vector3(0, 0.12, 0.16), Vector3(3.6, 0.12, 0.34)], [Vector3(-1.75, 0.06, 0), Vector3(0.14, 0.12, 0.8)], [Vector3(1.75, 0.06, 0), Vector3(0.14, 0.12, 0.8)]]:
+		var m := MeshInstance3D.new()
+		m.mesh = BoxMesh.new()
+		m.mesh.size = b[1]
+		m.position = b[0]
+		m.material_override = wood
+		stand.add_child(m)
+	stand.add_child(rack)
+	for k in ON_RACK.size():
+		var gear: Node = load("res://showcase/arms_%s.glb" % ON_RACK[k]).instantiate()
+		var whole: Mesh = gear.find_children("*", "MeshInstance3D", true, false)[0].mesh
+		gear.free()
+		var m := MeshInstance3D.new()
+		m.mesh = Held.part(whole, func(n): return not n.begins_with("shield"), Held.Arms.GRIP)
+		var low := -m.mesh.get_aabb().end.z                     # the end of its hilt stands on the board
+		m.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2 - 0.14), Vector3(-1.5 + 0.5 * k, 0.19 - low, 0.27))
+		m.visibility_range_end = 30.0
+		rack.add_child(m)
+	_solid({"p": Vector2(RACK.x, RACK.z), "h": Vector2(0.3, 1.85), "a": 0.0, "tall": 1.3})
 
 func _solid(s: Dictionary, made := []) -> void:
 	if not made.is_empty(): s.merge({"node": made, "gone": 0.0})

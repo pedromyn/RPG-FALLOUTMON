@@ -7,8 +7,8 @@ const Dex := preload("res://action/dex.gd")
 const SWINGS := [
 	{"from": 0.28, "hit": 0.39, "stop": 0.52, "end": 0.66, "speed": 1.25, "damage": 12.0, "lunge": 2.6, "push": 1.2},
 	{"from": 0.70, "hit": 0.78, "stop": 0.93, "end": 1.02, "speed": 1.10, "damage": 12.0, "lunge": 2.4, "push": 1.2},
-	{"from": 0.18, "hit": 0.39, "stop": 0.52, "end": 0.76, "speed": 1.10, "damage": 22.0, "lunge": 4.0, "push": 4.0}]
-const HEAVY := {"from": 0.30, "hit": 0.38, "stop": 0.54, "end": 0.86, "speed": 1.0, "damage": 24.0, "lunge": 4.6, "push": 5.0}
+	{"from": 0.18, "hit": 0.39, "stop": 0.52, "end": 0.76, "speed": 1.10, "damage": 22.0, "lunge": 4.0, "push": 4.0, "last": true}]
+const HEAVY := {"from": 0.30, "hit": 0.38, "stop": 0.54, "end": 0.86, "speed": 1.0, "damage": 24.0, "lunge": 4.6, "push": 5.0, "heavy": true}
 const REACH := 2.35
 
 var game
@@ -58,7 +58,9 @@ func _ready() -> void:
 	add_child(bubble)
 
 func equip(what: String) -> void:
-	if what in weapons: weapon = what
+	if what in weapons and what != weapon:
+		weapon = what
+		if state in ["swing", "charge"]: _enter("move")      # it was a swing of the other one
 	if what in outfits: outfit = what
 	body.wear(weapon, outfit)
 
@@ -124,10 +126,10 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 	struck.clear()
 	crouched = false
 	_aim(want)
-	game.nudge(forward() * (0.05 if s != HEAVY else 0.09))
+	game.nudge(forward() * (0.05 if not s.has("heavy") else 0.09))
 	game.arms.begin()
-	body.restart("Sword_Attack", 0.07, s.speed * Dex.WEAPONS[weapon].speed, s.from)
-	game.sound("attack_neutral" if s != HEAVY else "attack_scrap", -9.0, randf_range(0.9, 1.15) * Dex.WEAPONS[weapon].speed)
+	body.restart(s.get("move", "Sword_Attack"), 0.07, s.speed * Dex.WEAPONS[weapon].speed, s.get("at", s.from))
+	game.sound("attack_neutral" if not s.has("heavy") else "attack_scrap", -9.0, randf_range(0.9, 1.15) * Dex.WEAPONS[weapon].speed)
 
 func _roll(want: Vector3) -> void:
 	if stamina < 12.0: return
@@ -191,7 +193,7 @@ func tick(dt: float) -> void:
 				body.restart("Sword_Attack", 0.12, 1.6, 0.08)
 			elif i.attack:
 				combo = 0
-				_start_swing(SWINGS[0], want)
+				_start_swing(game.arms.swings()[0], want)
 			elif i.use:
 				var prize = in_reach()
 				if prize == null: game.use()
@@ -213,16 +215,18 @@ func tick(dt: float) -> void:
 		"swing":
 			var s := swing
 			if timer < s.stop: goal = forward() * s.lunge * game.arms.lunge() * (1.0 if timer < s.hit + 0.06 else 0.35)
-			if i.attack: queued = true
+			if i.attack:
+				queued = true
+				game.arms.pressed()
 			noise = 5.0
-			if timer >= s.hit - 0.06 and timer <= s.stop + 0.02:
-				game.fx.swing(body.blade(0.1), body.blade(1.05), game.arms.trail(Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color(1.0, 0.97, 0.85)))
+			if timer >= s.hit - 0.06 and timer <= s.stop + 0.02 and not s.has("bare"):
+				game.fx.swing(body.blade(0.1), body.blade(1.05), game.arms.trail(Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s.has("heavy") else Color(1.0, 0.97, 0.85)))
 			if timer >= s.hit and timer <= s.stop and not game.arms.work(): _cut(s)
 			if timer > s.stop:
 				if i.dodge: _roll(want)
-				elif queued and s != HEAVY and combo < 2:
+				elif queued and not s.has("heavy") and combo < game.arms.swings().size() - 1:
 					combo += 1
-					_start_swing(SWINGS[combo], want)
+					_start_swing(game.arms.swings()[combo], want)
 				elif timer > s.end: _enter("move")
 		"charge":
 			charge = minf(charge + dt / 0.75, 1.0)
@@ -234,10 +238,10 @@ func tick(dt: float) -> void:
 				game.fx.burst(body.blade(0.9), Color("ffd45a"), 6, 2.0, 0.05)
 				game.sound("tile_ignite", -10.0, 1.4)
 			if i.dodge: _roll(want)
-			elif not i.heavy_held:
-				stamina = maxf(stamina - 22.0, 0.0)
+			elif not i.heavy_held or game.arms.spent():
+				stamina = maxf(stamina - game.arms.hard_swing().get("cost", 22.0), 0.0)
 				rest = 0.6
-				_start_swing(HEAVY, want)
+				_start_swing(game.arms.hard_swing(), want)
 		"roll":
 			goal = forward() * lerpf(9.4, 2.2, clampf(timer / 0.52, 0.0, 1.0))
 			noise = 3.0
@@ -246,7 +250,7 @@ func tick(dt: float) -> void:
 				_enter("move")
 				if queued:
 					combo = 0
-					_start_swing(SWINGS[0], want)
+					_start_swing(game.arms.swings()[0], want)
 		"hurt":
 			velocity = velocity.move_toward(Vector3.ZERO, 14.0 * dt)
 			goal = velocity
@@ -276,7 +280,7 @@ func tick(dt: float) -> void:
 	velocity = velocity.lerp(goal, 1.0 - exp(-((2.2 if game.slick else 16.0) if state != "roll" else 30.0) * dt)) if state != "hurt" else velocity
 	var to := position + velocity * dt
 	for w in game.wilds:                          # monsters are solid too, except while you roll
-		if not (w.alive() or w.get("friend")) or state == "roll": continue
+		if not (w.alive() or w.get("friend")) or state == "roll" or game.arms.passes(): continue
 		var d: Vector3 = to - w.position
 		if absf(d.y) > 2.8: continue                  # on another floor
 		d.y = 0
@@ -285,6 +289,7 @@ func tick(dt: float) -> void:
 	position = game.world.settle(to, 0.32)[0]
 	hidden = crouched and game.world.in_tall_grass(position)
 	body.rotation.y = facing + game.arms.turn()
+	game.arms.pose(dt)
 	body.position.y = lift if lift > 0.0 else lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
@@ -295,12 +300,12 @@ func _cut(s: Dictionary) -> void:
 		var d: Vector3 = w.position - position
 		if absf(d.y) > 2.8: continue
 		d.y = 0
-		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (TAU if game.arms.whirls() else 1.75 if s == HEAVY or s == SWINGS[2] else 1.25): continue
+		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (TAU if game.arms.whirls() else s.arc if s.has("arc") else 1.75 if s.has("heavy") or s.has("last") else 1.25): continue
 		struck.append(w)
 		var damage: float = s.damage
 		var tool: Dictionary = Dex.WEAPONS[weapon]
-		var how := {"type": "", "stagger": 0.35 + tool.stagger if s == SWINGS[2] else 0.0, "breaks": tool.breaks}
-		if s == HEAVY:
+		var how := {"type": game.arms.edge(), "stagger": 0.35 + tool.stagger if s.has("last") else 0.0, "breaks": tool.breaks}
+		if s.has("heavy"):
 			damage += 22.0 * charge
 			if charm: damage *= 1.25
 			how.stagger = 0.5 + charge * 0.7
@@ -311,14 +316,16 @@ func _cut(s: Dictionary) -> void:
 			damage *= 1.5
 			how.crit = true
 		w.hurt(damage, d.normalized() * s.push, how)
-		var hard: bool = s == HEAVY or s == SWINGS[2]
+		game.arms.landed(w, damage)
+		var hard: bool = s.has("heavy") or s.has("last")
 		game.freeze(0.13 if hard else 0.065)
-		game.impact((position.lerp(w.position, 0.75) if w.get("giant") == null else Vector3(w.position.x, position.y, w.position.z).move_toward(position, w.radius)) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s == HEAVY else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color("fff2cc"))
-	if first and s == SWINGS[2] and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
+		game.impact((position.lerp(w.position, 0.75) if w.get("giant") == null else Vector3(w.position.x, position.y, w.position.z).move_toward(position, w.radius)) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s.has("heavy") else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s.has("heavy") else Color("fff2cc"))
+	if first and s.has("last") and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
 
 ## Returns false when the blow is dodged.
 func hurt(damage: float, push: Vector3) -> bool:
 	if state == "down" or game.over: return false
+	if safe <= 0.0 and game.arms.blocks(damage, push): return true
 	if safe > 0.0:
 		if state == "roll" and edge <= 0.0:
 			edge = 3.3 if "lens" in finds else 2.2

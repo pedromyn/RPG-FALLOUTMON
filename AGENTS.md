@@ -63,7 +63,7 @@ The demo:
 
 - `godot --headless --path godot --script action/check/aura.gd` tries the aura meter. With a screen, add `-- out=C:/pictures/aura` for pictures.
 - `godot --headless --path godot --script action/check/giant.gd -- skill=0.6 seed=1 runs=2` lets the scripted player fight Ladeira, the first giant. You reach that fight from the title with B; nothing of it is saved.
-- `godot --headless --path godot --script action/check/arms.gd` tries what each axe and magic weapon does and prints its damage.
+- `godot --headless --path godot --script action/check/arms.gd` tries what each axe, magic weapon and Act 2 weapon does and prints its damage. `-- only=act1`, `only=act2` or `only=tricks` runs a part of it, so that you can run them side by side.
 
 These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
 
@@ -87,6 +87,7 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - `trim.gd` keeps the game light: models of figures far away leave the video memory, and the light mode (F2; by itself on weak graphics and always with OpenGL) draws less. How far you see is `world.sight`; nothing is drawn beyond it, and the fog ends there. The owner's laptop is weak: before adding a place or figures, compare `RenderingServer.get_rendering_info` with what it was. The densest view should stay under 6 million triangles in full and 1 million in the light mode.
 - `aura.gd` is the aura meter and aura mode. Call `game.aura.gain()` or `lose()` for anything stylish or clumsy; `might()` and `luck()` are what it multiplies weapon damage and catching by.
 - `arms.gd` holds what the axes and magic weapons do beyond a plain swing; `hero.gd` asks it at each swing. The numbers are in `Dex.WEAPONS`; one with a `cost` is magic. Models: `tools/sculpt/arms.py`.
+- `styles.gd` holds the ten Act 2 weapons: the swings of each (`ALL`), the way the arms go in them (`PATHS`) and what they do beyond cutting. `arms.gd` passes the hero's questions on to it, so a new weapon of this kind needs an entry there, in `Dex.WEAPONS` and in `Person.ACT2`, and no change in `hero.gd`. `showcase/hands.gd` bends the arms to where a swing wants them, `showcase/held.gd` is the weapon in the hands (string, arrow, chain and ball too) and loads only the one in use. Models: `tools/sculpt/arms_act2.py`. They lie on a rack at the village gate (`village.RACK`) until the towns of Act 2 are built.
 - `moves.gd` holds the moves the guardians teach. Which ones you know follows from `quest.ending` and `quest.sea_ending`.
 - `capital.gd` is the soldiers' city, the end of the demo, built when you first ride there. `stationmaster.gd` is who you fight in it, and `finale.gd` the scene after him, in which the dome breaks. `quest.settled()` says which guardians are settled; the gate's clocks and doors follow from it.
 - `afar.gd` makes a town light to draw: beyond some metres all its parts become one mesh for each piece of the town. It needs its parts as MultiMeshes in square cells. Only the city uses it so far.
