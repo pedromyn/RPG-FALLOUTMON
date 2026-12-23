@@ -65,3 +65,19 @@ People, not monsters: they cannot be caught, and no type is strong or weak again
 The guardian of the seaside, in `pharnacle.gd`. It cannot be caught. At the pier it slams its claw (which then sticks in the planks: hit it), sends a wave along the pier, and throws burning lamp oil.
 
 Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parcoil instead (`NOW` in `dex.gd`).
+
+## Act 2
+
+The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these has a home in the game yet: you can fight and lead all nine on a test field (V on the title). What they do in a fight is in `godot/action/tricks.gd`. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
+
+| Monster | Type | What it is | Status |
+| --- | --- | --- | --- |
+| Tabuleira | Ember | A cavy cook with a tray of fritters and a pot of boiling oil on her head | Approved |
+| Varalti | Tide | A coati that does the washing; its tail holds up one end of the line, and the clothes never dry | Approved |
+| Mordogosta | Tide | A lobster butler. The dish of the day is small lobsters in bow ties, and they look pleased about it | Approved |
+| Postigo (Aberration) | Stone | A door that wears an aye-aye doorman: what lives behind it holds up the head from behind and reaches out. Its steps do not touch each other | Approved |
+| Acendelume | Volt | A firefly lamplighter who never lands: his scarf is his wings, and light blue goggles cover his eyes | Approved |
+| Fotocorvo (Aberration) | Volt | A crow under a photographer's cloth, with a camera for a face and a tripod for legs. Everyone in its pictures has lost their eyes, except you, so far | Approved |
+| Guaxinistro | Bloom | A flying raccoon mobster with an eyepatch who deals in poisons; his overcoat is his wings, and its lining is full of vials | Approved |
+| Ratola | Volt | A rat conjurer under a magic hat far too tall for him, in which a rabbit and a helping hand live | Approved |
+| Raposiris | Tide | A fox on four legs in a plain short mantle; the pastel rainbow is in the lining and the tip of the tail | Approved for now (third version) |
