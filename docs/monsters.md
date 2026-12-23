@@ -66,15 +66,14 @@ The guardian of the seaside, in `pharnacle.gd`. It cannot be caught. At the pier
 
 Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parcoil instead (`NOW` in `dex.gd`).
 
-## Salvador, the first city of Act 2: proposals
+## Act 2
 
-**Waiting for the owner's yes, and not in the game.** Names, types, attacks and favours are Claude's proposals. Models: `tools/sculpt/salvador.py`; colours and movement: `godot/showcase/monster.gd`.
+The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these is in the game yet. Models: `tools/sculpt/workers.py` and `tools/sculpt/stairs.py`.
 
-| Monster | Type | What it is |
-| --- | --- | --- |
-| Berimbico | Bloom | A toucan whose beak is the bow of a berimbau, with the gourd on its chest. It never stops swaying |
-| Tabuleira | Ember | A cavy cook with a tray of fritters and a pot of boiling oil on her head |
-| Varalti | Tide | A coati that does the washing; its tail holds up one end of the line, and the clothes never dry |
-| Azuleju | Stone | A tegu covered in painted tiles that together show a ship; its tail ends in a trowel |
-| Trionça (rare) | Volt | A jaguar with a carnival sound truck on its back. It accepts only who follows its parade without stopping |
-| Escadário (Aberration) | Stone | A centipede of steps that lead nowhere; something looks out of the door at its head |
+| Monster | Type | What it is | Status |
+| --- | --- | --- | --- |
+| Tabuleira | Ember | A cavy cook with a tray of fritters and a pot of boiling oil on her head | Approved |
+| Varalti | Tide | A coati that does the washing; its tail holds up one end of the line, and the clothes never dry | Approved |
+| Escaracol | Stone | A snail on night watch; the shell is a tower with stairs round it, and something looks out of each window | Waiting: one of three takes on the same idea |
+| Postigo | Stone | An aye-aye doorman with a door for a chest; a stair comes out of it like a tongue | Waiting: one of three takes on the same idea |
+| Mordopeia | Stone | A centipede butler with steps up its back; the dish it serves looks back | Waiting: one of three takes on the same idea |
