@@ -37,6 +37,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `kyoto.glb` (Kyoto, the fifth city; design only, shown by `kyoto_town.gd`) | Made for this project by `tools/sculpt/kyoto.py`, with `tools/sculpt/facets.py`. The trees come from `castle.glb` | Project |
 | `berlin.glb` (Berlin, the sixth city; design only, shown by `berlin_town.gd`) | Made for this project by `tools/sculpt/berlin.py`, with `tools/sculpt/facets.py`. The trees come from `castle.glb` | Project |
 | `mexico.glb` (Mexico City, the seventh city; design only, shown by `mexico_town.gd`) | Made for this project by `tools/sculpt/mexico.py`, with `tools/sculpt/facets.py`. Some trees come from `castle.glb` | Project |
+| `hongkong.glb` (Hong Kong, the eighth city; design only, shown by `hongkong_town.gd`) | Made for this project by `tools/sculpt/hongkong.py`, with `tools/sculpt/facets.py` and the roofs of `tools/sculpt/kyoto.py`. Some trees come from `castle.glb` | Project |
 | `conductor_gear.glb`, `postman_gear.glb`, `guard_gear.glb`, `soldier_tools.glb` (the soldiers; they stand in `hero_body.glb`) | Made for this project by `tools/sculpt/soldiers.py` | Project |
 | `stag_body.glb`, `peacock_body.glb`, `moth_body.glb` | VRoid samples "Sakurada Fumiriya", "HairSample_Male" and "Darkness Shibu" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `stag_*.png`, `peacock_*.png`, `moth_*.png` | The clothes, eyes and hair of those samples and of "Vita", "Sendagaya Shino" and "HairSample_Female", repainted by `tools/sculpt/raiders.py` | CC0 source |
