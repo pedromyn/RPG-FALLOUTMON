@@ -9,6 +9,10 @@ const LAYERS := {"lay_a": 0.55, "lay_b": -0.38, "lay_c": 0.27, "lay_d": -0.20}  
 var walk := 0.0      # 0 standing, 1 walking
 var steps := 0.0     # where it is in its stride
 var stamp := 0.0     # 1 with its left forefoot raised high; let it drop to 0 for the stamp
+var hoof := 1.0      # which forefoot it stamps with: 1 the left, -1 the right
+var sway := 0.0      # its head turned to the side, in radians
+var kneel := 0.0     # 1 on its knees, with its head on the ground
+var reach := 0.0     # 1 with the core come down before its head; only while it is open
 var bow := 0.0       # 1 with its head down and its trunk along the ground
 var open := 0.0      # 0 a beast, 1 the hill split and the core laid bare
 var asleep := false
@@ -33,9 +37,9 @@ func _glow(tint: String, closed := 1.0) -> ShaderMaterial:
 	return m
 
 func _materials() -> Dictionary:
-	var hide := _c("6d4a5c", Color(0.46, 0.40, 0.66), {"rim": 0.35}, 2.4)
+	var hide := _c("6d4a5c", Color(0.64, 0.56, 0.86), {"rim": 0.35}, 2.4)
 	var cream := _c("f3dfc0", Color(0.64, 0.54, 0.70))
-	var nail := _c("3a2c40", Color(0.50, 0.44, 0.68), {"gloss": 0.4}, 1.6)
+	var nail := _c("4a3850", Color(0.62, 0.55, 0.82), {"gloss": 0.4}, 1.6)
 	var rock := _c("a8765a", Color(0.56, 0.44, 0.62))
 	var turf := _c("7fb648", Color(0.42, 0.56, 0.62))
 	var leaf := _c("4f9a46", Color(0.40, 0.52, 0.62))
@@ -86,29 +90,34 @@ func animate(dt: float) -> void:
 	var go := minf(walk, 1.0)
 	var breath := sin(t * 0.8)
 	_bone("root")
-	_bone("body", Vector3(0.012 * breath - 0.05 * stamp + 0.05 * bow, 0, 0.025 * sin(steps) * go - 0.05 * stamp), Vector3.ONE, Vector3(0, 0.012 * breath + 0.03 * absf(cos(steps)) * go - 0.10 * bow, 0))
-	_bone("head", Vector3(0.03 * sin(t * 0.8 - 0.5) + 0.42 * bow - 0.22 * stamp - 0.18 * open, 0.06 * sin(t * 0.35) * (1.0 - bow), 0.02 * sin(t * 0.5)))
-	_bone("jaw", Vector3(0.03 + 0.03 * sin(t * 0.8) + 0.30 * open, 0, 0))
+	_bone("body", Vector3(0.012 * breath - 0.05 * stamp + 0.05 * bow + 0.24 * kneel, 0, 0.025 * sin(steps) * go - 0.05 * stamp * hoof), Vector3.ONE, Vector3(0, 0.012 * breath + 0.03 * absf(cos(steps)) * go - 0.10 * bow - 0.62 * kneel, 0))
+	_bone("head", Vector3(0.03 * sin(t * 0.8 - 0.5) + 0.42 * bow - 0.22 * stamp - 0.18 * open * (1.0 - kneel) + 0.10 * kneel, 0.06 * sin(t * 0.35) * (1.0 - bow) * (1.0 - kneel) + sway, 0.02 * sin(t * 0.5)))
+	_bone("jaw", Vector3(0.03 + 0.03 * sin(t * 0.8) + 0.30 * open * (1.0 - kneel), 0, 0))
 	_bone("nose_a", Vector3(0.06 * sin(t * 0.9) - 0.35 * bow - 0.30 * stamp - 0.35 * open, 0.10 * sin(t * 0.6), 0))
 	_bone("nose_b", Vector3(0.10 * sin(t * 0.9 - 0.8) - 0.70 * bow - 0.45 * stamp - 0.5 * open, 0.14 * sin(t * 0.6 - 0.7), 0))
 	for s in ["l", "r"]:
 		var m := 1.0 if s == "l" else -1.0
 		_bone("ear_" + s, Vector3(0, 0.12 * m * sin(t * 1.1), 0.20 * m * maxf(0.0, sin(t * 0.9 + m)) * maxf(0.0, sin(t * 7.0)) - 0.35 * m * open))
-		var shut := 1.0 if asleep or fmod(t, 5.3) < 0.22 else 0.0
+		var shut := 1.0 if asleep or kneel > 0.6 and open < 0.5 or fmod(t, 5.3) < 0.22 else 0.0
 		_bone("lid_" + s, Vector3((0.75 * shut - 0.30 * open), 0, 0))
 		for k in ["fore", "hind"]:
 			var u := steps + (0.0 if s == "l" else PI) + (0.0 if k == "fore" else PI * 0.5)      # one foot after the other
 			var lift := maxf(0.0, cos(u)) * go
-			var up := stamp if k == "fore" and s == "l" else 0.0
-			_bone(k + "_" + s, Vector3(-0.24 * sin(u) * go - 0.22 * lift - 1.05 * up - 0.05 * bow, 0, 0))
-			_bone(k + "_low_" + s, Vector3(0.40 * lift + 1.15 * up, 0, 0))
+			var up := stamp if k == "fore" and m == hoof else 0.0
+			var fold := kneel * (1.0 if k == "fore" else 0.62)
+			_bone(k + "_" + s, Vector3(-0.24 * sin(u) * go - 0.22 * lift - 1.05 * up - 0.05 * bow - 0.95 * fold - 0.24 * kneel, 0, 0))
+			_bone(k + "_low_" + s, Vector3(0.40 * lift + 1.15 * up + 1.75 * fold, 0, 0))
 	_bone("tail_1", Vector3(0, 0.3 * sin(t * 1.3), 0))
 	var o := smoothstep(0.0, 1.0, open)
 	_bone("hill_l", Vector3(0.05 * o, 0, -0.42 * o), Vector3.ONE, Vector3(0.95, 0.30 + 0.05 * sin(t * 0.7), 0) * o)
 	_bone("hill_r", Vector3(0.05 * o, 0, 0.42 * o), Vector3.ONE, Vector3(-0.95, 0.30 + 0.05 * sin(t * 0.7 + 1.0), 0) * o)
-	var inside := Vector3.ONE * maxf(0.001, o)
+	var inside := Vector3.ONE * maxf(0.001, o) * lerpf(1.0, 0.55, reach)
 	var high := Vector3(0, 1.05 * o + 0.06 * sin(t * 1.0) * o, 0)
-	_bone("core", Vector3(0.10 * sin(t * 0.4), 0.25 * sin(t * 0.5), 0), inside, high)
+	if reach > 0.0:                    # in a bow over its head and down to the ground
+		var b := bones.find_bone("body")
+		var down: Vector3 = (bones.get_bone_global_pose(b).affine_inverse() * Vector3(0, 0.42, 3.75)) - bones.get_bone_rest(bones.find_bone("core")).origin
+		high = high.lerp(down, smoothstep(0.0, 1.0, reach)) + Vector3(0, 0.9 * sin(reach * PI), 0)
+	_bone("core", Vector3(0.10 * sin(t * 0.4), 0.25 * sin(t * 0.5), 0), inside * lerpf(1.0, 1.25, reach), high)
 	_bone("halo", Vector3(0, 0, t * 0.15), inside * 1.25, high)
 	for k in LAYERS: _bone(k, Vector3(0.10 * sin(t * 0.3 + LAYERS[k] * 9.0), t * LAYERS[k], 0), inside, high)
 	stream[0].set_surface_override_material(stream[1], none if o > 0.02 else stream[2])      # the stream dries up when the hill moves

@@ -1,0 +1,85 @@
+extends SceneTree
+## A scripted player fights the giant, without a screen and faster than real time. Run from the repository root:
+##   godot --headless --path godot --script action/check/giant.gd -- [skill=0..1] [seed=1] [runs=1]
+## skill is how often it gets out of the way. It prints one line for each run: WON or LOST, the time, what the giant had left and which attacks it made.
+
+var options := {"skill": "0.8", "seed": "1", "runs": "1"}
+var seen := {}
+var roll := false
+var used := {}
+var hits := {}
+
+func _init() -> void:
+	for a in OS.get_cmdline_user_args(): options[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	var g = load("res://action/action.tscn").instantiate()
+	g.file = ""
+	root.add_child(g)
+	await process_frame
+	g.set_process(false)
+	g.bot = _intent
+	for i in int(options.runs):
+		seed(int(options.seed) + i)
+		used.clear()
+		seen.clear()
+		hits.clear()
+		g.try_giant()
+		var t := 0.0
+		var last := ""
+		var hp := 100.0
+		while not g.over and t < 900.0:
+			g.step(1.0 / 60.0)
+			t += 1.0 / 60.0
+			var now: String = g.giant.move if g.giant.state in ["wind", "act"] else g.giant.state
+			if now != last: used[now] = used.get(now, 0) + 1
+			last = now
+			if g.hero.hp < hp: hits[now] = hits.get(now, 0) + 1
+			hp = g.hero.hp
+		print("%s  seed %d  %d:%02d  giant %d%%  hero %d  flasks %d  falls %d  %s  hit during %s" % ["WON" if g.giant.state == "done" else "LOST", int(options.seed) + i, int(g.giant.stats.time) / 60, int(g.giant.stats.time) % 60, roundi(g.giant.hp / g.giant.LIFE * 100), g.hero.hp, g.hero.flasks, g.giant.stats.falls, used, hits])
+	quit()
+
+func _intent(g) -> Dictionary:
+	var i: Dictionary = g._idle()
+	var b = g.giant
+	var h = g.hero
+	var skill := float(options.skill)
+	var best = null
+	for l in b.limbs.values(): if l.on and l.position.y < 1.0 and (best == null or l.position.distance_to(h.position) < best.position.distance_to(h.position)): best = l
+	var away := Vector3.ZERO
+	var key := "%s%d" % [b.move, int((b.clock - b.timer) * 10)]
+	if b.state in ["wind", "act"]:
+		if not seen.has(key): seen[key] = randf() < skill
+		if seen[key]:
+			var l: Vector3 = b._in(h.position)
+			match b.move:
+				"sweep": if l.z > 9.0: away = b.position - h.position
+				"charge": away = Basis(Vector3.UP, b.facing) * Vector3(signf(l.x + 0.01), 0, 0) if absf(l.x) < 9.0 and l.z > -4.0 else Vector3.ZERO
+				"drop": away = h.position - b.position if Vector2(l.x, l.z).length() < 12.0 and b.state == "wind" else Vector3.ZERO
+				"stamp":
+					var p: Vector3 = b.aim + Basis(Vector3.UP, b.facing) * (b.FEET["fore_l" if b.body.hoof > 0.0 else "fore_r"])
+					if b.state == "wind" and h.position.distance_to(p) < 8.5: away = h.position - p
+				"houses", "lamps": away = (h.position - b.position).normalized().cross(Vector3.UP) + (b.position - h.position).normalized() * 0.4
+	if b.state == "rise" and h.position.distance_to(b.position) < 13.0: away = h.position - b.position
+	for w in b.waves:
+		var gap: float = Vector2(h.position.x - w.p.x, h.position.z - w.p.z).length() - w.r
+		if gap > 0.0 and gap < 2.6 and h.state == "move" and randf() < skill * 0.5:
+			i.dodge = true
+			i.move = (w.p - h.position).normalized()
+			return i
+	if h.hp < 45.0 and h.flasks > 0 and h.state == "move" and away == Vector3.ZERO:
+		i.heal = true
+		return i
+	if away != Vector3.ZERO:
+		away.y = 0
+		i.move = away.normalized()
+		i.sprint = true
+	elif best:
+		var d: Vector3 = best.position - h.position
+		d.y = 0
+		if d.length() > best.radius + 1.0:
+			i.move = d.normalized()
+			i.sprint = d.length() > 8.0
+		else:
+			i.attack = fmod(g.clock, 0.2) < 0.02
+			i.move = d.normalized() * 0.3
+	if g.partner.ready_part() >= 1.0 and fmod(g.clock, 1.0) < 0.02: i.partner = true
+	return i

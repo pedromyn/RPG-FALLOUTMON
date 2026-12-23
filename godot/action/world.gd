@@ -10,6 +10,7 @@ const Hill := preload("res://action/hill.gd")
 const Towers := preload("res://action/towers.gd")
 const Capital := preload("res://action/capital.gd")
 const Railway := preload("res://action/railway.gd")
+const Field := preload("res://action/field.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
 const SUN := Vector3(-40, 48, 0)
@@ -57,6 +58,7 @@ var hill := Hill.new()
 var towers := Towers.new()
 var railway := Railway.new()   # the mountain town behind the tunnel. Built when you first go there
 var capital := Capital.new()   # the soldiers' city. It is heavy and far from everything, so it is only built when you go there
+var field := Field.new()       # where you try the fight with the giant. Built when you first go there
 var trim                      # says how far you see on this computer
 var sight := 48.0             # nothing is drawn beyond this
 var home := WorldEnvironment.new()      # the air you breathe
@@ -85,7 +87,7 @@ static func _to_side(p: Vector3) -> float:
 func on_land(p: Vector2) -> Vector2:
 	var best := p
 	var gap := INF
-	var way = railway if railway.here(p) else road if road.here(p) else (hill if hill.here(p) else capital if capital.here(p) else null)      # these have a path with places beside it
+	var way = railway if railway.here(p) else road if road.here(p) else (hill if hill.here(p) else capital if capital.here(p) else field if field.here(p) else null)      # these have a path with places beside it
 	for r in (land + way.rects if way else land):
 		var q := p.clamp(r.position, r.end)
 		if q.distance_squared_to(p) < gap:
@@ -111,7 +113,7 @@ func on_land(p: Vector2) -> Vector2:
 	return best
 
 ## How high the ground is: flat, except on the road, in the seaside town and on the hill.
-func height(p: Vector2) -> float: return railway.height(p) if railway.here(p) else capital.height(p) if capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
+func height(p: Vector2) -> float: return 0.0 if field.here(p) else railway.height(p) if railway.here(p) else capital.height(p) if capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
@@ -187,6 +189,21 @@ func in_tall_grass(p: Vector3) -> bool:
 func _mist(env: Environment) -> void: if Looks.ink: Looks.ink.set_shader_parameter("mist", Vector2(env.fog_depth_begin, env.fog_depth_end))
 
 func walker(p: Vector3) -> void:
+	var afield: bool = field.here(Vector2(p.x, p.z))
+	if afield:
+		field.build(self)
+		for n in [seaside, road, hill, village, towers, outskirts, water, capital, railway]: n.visible = false
+		home.environment = air
+		sun.rotation_degrees = SUN
+		sun.light_color = Color("fff1d6")
+		sun.directional_shadow_max_distance = 55.0 if trim.light else 90.0
+		sight = trim.sight(170.0)
+		air.fog_light_color = Color("d9dfe0")
+		air.fog_depth_begin = sight * 0.30
+		air.fog_depth_end = sight
+		_mist(air)
+		air.sky.sky_material = skies[0]
+		return
 	var there: bool = capital.here(Vector2(p.x, p.z))
 	if there: capital.build(self)
 	capital.visible = there

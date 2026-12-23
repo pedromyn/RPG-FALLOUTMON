@@ -313,7 +313,7 @@ func _cut(s: Dictionary) -> void:
 		w.hurt(damage, d.normalized() * s.push, how)
 		var hard: bool = s == HEAVY or s == SWINGS[2]
 		game.freeze(0.13 if hard else 0.065)
-		game.impact(position.lerp(w.position, 0.75) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s == HEAVY else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color("fff2cc"))
+		game.impact((position.lerp(w.position, 0.75) if w.get("giant") == null else Vector3(w.position.x, position.y, w.position.z).move_toward(position, w.radius)) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s == HEAVY else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s == HEAVY else Color("fff2cc"))
 	if first and s == SWINGS[2] and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
 
 ## Returns false when the blow is dodged.
