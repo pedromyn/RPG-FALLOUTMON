@@ -49,7 +49,7 @@ static func dress(parts: Dictionary, sway: Dictionary) -> Dictionary:
 		else:
 			var p := {"tint": Color(a[0]), "shade": a[1], "gloss": a[2]}
 			if sway.has(n): p["cloth"] = sway[n]
-			out[n] = Looks.toon(p, a[3])
+			out[n] = Looks.figure(p, a[3])
 	for n: String in out.keys():
 		for side in ["_0", "_1", "_l", "_r"]: if not out.has(n + side): out[n + side] = out[n]
 	return out

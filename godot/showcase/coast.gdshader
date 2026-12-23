@@ -1,6 +1,7 @@
 // Ground that goes from meadow to mud to sand. COLOR.r: how green it is, COLOR.g: how trodden, COLOR.b: how sandy.
 shader_type spatial;
 render_mode cull_back, ambient_light_disabled, specular_disabled;
+#include "res://showcase/shade.gdshaderinc"
 uniform float sea = -0.35;
 varying vec3 w;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
@@ -18,9 +19,9 @@ void fragment() {
 	vec3 mud = mix(vec3(0.40, 0.36, 0.26), vec3(0.34, 0.38, 0.27), step(0.5, n));
 	vec3 wet = mix(mud, vec3(0.66, 0.52, 0.36), beach);
 	c = mix(wet, c, smoothstep(sea + 0.08, sea + 0.11, w.y + (n - 0.5) * 0.10));
-	ALBEDO = c; EMISSION = c * mix(vec3(0.42, 0.50, 0.66), vec3(0.52, 0.52, 0.68), beach);
+	ALBEDO = c; EMISSION = c * mix(vec3(0.42, 0.50, 0.66), vec3(0.52, 0.52, 0.68), beach) * shadow_tone(OUTPUT_IS_SRGB);
 }
 void light() {
-	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.56, 0.50, 0.34) * smoothstep(0.35, 0.65, ATTENUATION) * LIGHT_COLOR / PI; }
+	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.56, 0.50, 0.34) * smoothstep(0.35, 0.65, ATTENUATION) * clouds(w) * LIGHT_COLOR / PI; }
 	else { DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * 0.7; }
 }

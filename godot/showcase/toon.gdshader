@@ -1,6 +1,7 @@
-// Anime look: a flat lit colour, a flat tinted shadow colour and a thin rim.
+// Anime look: flat tones with a clean line between them (bright, lit, shadow, deep shadow), a warm seam where light turns to shadow, and a thin rim.
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+#include "res://showcase/shade.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec3 shade : source_color = vec3(0.62, 0.55, 0.72);
@@ -18,6 +19,7 @@ uniform float flash = 0.0;       // turns the figure white when it is hit
 uniform float fade = 0.0;        // dissolves something big that stands before the camera
 #endif
 uniform float cloth = 0.0;       // sway of hanging cloth; UV.y is how far it hangs
+uniform float depth = 1.0;       // how dark the deep shadows get
 varying vec3 world;
 varying vec3 world_n;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
@@ -43,7 +45,9 @@ void fragment() {
 		c.rgb = mix(c.rgb, mix(vec3(0.16, 0.33, 0.07), vec3(0.36, 0.52, 0.10), step(0.5, n)), m * moss);
 	}
 	ALBEDO = c.rgb;
-	EMISSION = c.rgb * shade;
+	// the darker a material's shadow already is, the more the undersides sink; skin stays soft
+	vec3 sunk = 1.0 - depth * (1.0 - shade) * vec3(0.72, 0.70, 0.40);
+	EMISSION = c.rgb * shade * mix(sunk, vec3(1.0), smoothstep(-0.35, -0.25, world_n.y) * 0.45 + smoothstep(0.30, 0.42, world_n.y) * 0.30);
 	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	EMISSION += rim * smoothstep(0.66, 0.74, f) * (0.35 + c.rgb) * clamp(world_n.y * 0.6 + 0.5, 0.0, 1.0);
 	EMISSION = mix(EMISSION, vec3(1.2), flash);
@@ -52,8 +56,11 @@ void fragment() {
 void light() {
 	float nl = dot(NORMAL, LIGHT) + bias;
 	if (LIGHT_IS_DIRECTIONAL) {
-		float lit = smoothstep(-edge, edge, nl) * mix(1.0, smoothstep(0.35, 0.65, ATTENUATION), receive);
-		DIFFUSE_LIGHT += (vec3(1.0) - shade) * lit * LIGHT_COLOR / PI;
+		float sun = mix(1.0, smoothstep(0.35, 0.65, ATTENUATION), receive) * clouds(world);
+		float lit = smoothstep(-edge, edge, nl) * sun;
+		float tone = mix(0.80, 1.12, smoothstep(0.52 - edge, 0.52 + edge, nl));
+		DIFFUSE_LIGHT += (vec3(1.0) - shade) * lit * tone * LIGHT_COLOR / PI;
+		DIFFUSE_LIGHT += depth * (1.0 - shade.g) * vec3(0.42, 0.10, -0.08) * smoothstep(-edge, edge, nl) * smoothstep(0.17, 0.05, nl) * sun / PI;
 		float s = dot(normalize(LIGHT + VIEW), NORMAL);
 		SPECULAR_LIGHT += gloss * smoothstep(0.972, 0.978, s) * lit * vec3(0.9) + gloss * 0.35 * smoothstep(0.90, 0.92, s) * lit;
 	} else {

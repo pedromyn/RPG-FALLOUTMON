@@ -184,6 +184,9 @@ func open_capital() -> void:
 	capital = Capital.new()
 	capital.build(self)
 
+## The ink ends where the fog does.
+func _mist(env: Environment) -> void: if Looks.ink: Looks.ink.set_shader_parameter("mist", Vector2(env.fog_depth_begin, env.fog_depth_end))
+
 func walker(p: Vector3) -> void:
 	var there: bool = capital != null and capital.here(Vector2(p.x, p.z))
 	if capital: capital.visible = there
@@ -199,6 +202,7 @@ func walker(p: Vector3) -> void:
 		air.fog_light_color = Color("cdd6e6") if cold else Color("f0dccb")
 		air.fog_depth_begin = sight * 0.18
 		air.fog_depth_end = sight
+		_mist(air)
 		air.sky.sky_material = skies[1]
 		sun.light_color = Color("dfe6ff") if cold else Color("ffeacb")
 		sun.directional_shadow_max_distance = 20.0 if trim.light else 42.0
@@ -212,6 +216,7 @@ func walker(p: Vector3) -> void:
 		home.environment.fog_depth_begin = sight * 0.3
 		home.environment.fog_depth_end = sight
 		home.environment.fog_density = 1.0
+		_mist(home.environment)
 		capital.veil.look(true, p + Vector3(0, 1.0, 0))
 		return
 	var up := hill.far_up(Vector2(p.x, p.z))
@@ -228,6 +233,7 @@ func walker(p: Vector3) -> void:
 	sight = trim.sight(lerpf(lerpf(48.0, 72.0, t), 56.0, up))
 	air.fog_depth_begin = sight * lerpf(0.22, 0.12, up)
 	air.fog_depth_end = sight
+	_mist(air)
 	air.sky.sky_material = skies[1 if up > 0.5 else 0]
 	sun.light_color = Color("fff1d6").lerp(Color("ffe6c4"), up)
 	sun.directional_shadow_max_distance = 20.0 if trim.light else lerpf(34.0, 42.0, t)
@@ -280,6 +286,10 @@ func _sky() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
+	env.adjustment_enabled = RenderingServer.get_rendering_device() != null      # OpenGL applies it once for every light
+	env.adjustment_brightness = 0.88
+	env.adjustment_contrast = 1.22
+	env.adjustment_saturation = 1.12
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_light_color = Color("e9d5bd")

@@ -80,7 +80,7 @@ func _ready() -> void:
 			if soldier:
 				var cover: Array = [Color("4d5563"), Color(0.50, 0.48, 0.70)] if "Body" in n else [Color("c9b28a"), Color(0.62, 0.52, 0.66)] if "Tops" in n else [Color("5d6672"), Color(0.50, 0.50, 0.72)] if "Bottoms" in n else [Color("5a4034"), Color(0.52, 0.42, 0.58)] if "Shoes" in n else []
 				if cover or "HAIR" in n:
-					m.set_surface_override_material(s, Looks.toon({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
+					m.set_surface_override_material(s, Looks.figure({"tint": cover[0], "shade": cover[1]}, true, 1.3) if cover else Looks.shader("none.gdshader"))
 					continue
 			var own: Dictionary = Trainers.body(cast, who, n, DIR) if trainer else {}
 			if own: p.merge(own, true)
@@ -111,7 +111,7 @@ func _ready() -> void:
 				if "Brow" in n: p["tint"] = Color(VILLAGERS[who][2]) if local else Color(cast["brow"]) if trainer else Color(RAIDERS[who][4]) if raider else Color(SOLDIERS[who][4]) if soldier else Color("5a5a62") if who == "rook" else Color("2c2438")
 				if "Eyelash" in n or "Eyeline" in n: p["tint"] = Color("3a2226")
 				if "EyeExtra" in n: p["tint"] = Color(0, 0, 0, 0)
-			m.set_surface_override_material(s, Looks.toon(p, ink, 1.3))
+			m.set_surface_override_material(s, Looks.figure(p, ink, 1.3))
 	if local or who == "moth" or (trainer and not cast["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
@@ -171,7 +171,7 @@ func _materials() -> Dictionary:
 	var c := func(tint: String, shade := Color(0.62, 0.55, 0.72), more := {}, ink := true) -> ShaderMaterial:
 		var p := {"tint": Color(tint), "shade": shade}
 		p.merge(more, true)
-		return Looks.toon(p, ink)
+		return Looks.figure(p, ink)
 	var warm := Color(0.62, 0.55, 0.72)
 	var looks := {
 		"blade": c.call("c9d0d0", steel, {"gloss": 0.6}), "paint": c.call("f0b42a", warm, {}, false), "grip": c.call("5b3526"),

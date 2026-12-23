@@ -38,6 +38,7 @@ func choose(on: bool) -> void:
 func set_light(on: bool) -> void:
 	light = on
 	Looks.light = on
+	Looks.thin()
 	var world = game.world
 	var view: Viewport = game.get_viewport()
 	view.msaa_3d = Viewport.MSAA_DISABLED if on else Viewport.MSAA_4X
@@ -46,12 +47,13 @@ func set_light(on: bool) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if on else 4096, true)
 	world.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if on else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	# OpenGL adds a light with shadows on top of the finished colours, where the same light counts for far more
-	world.sun.light_energy = 0.34 if compatible() else 1.0
+	world.sun.light_energy = 0.60 if compatible() else 1.0
+	world.sun.shadow_normal_bias = 5.0 if on else 2.0      # one coarse map leaves stripes on slopes otherwise
 	world.air.glow_enabled = not on
 	for t in world.tufts:
 		t.visibility_range_end = 18.0 if on else 32.0
 		t.multimesh.visible_instance_count = t.multimesh.instance_count * 2 / 5 if on else -1
-	# scenery goes without its ink line, which is every model drawn a second time
+	# anything in the scenery with an ink line of its own goes without it, which is a model drawn a second time; Looks.lens() still draws lines
 	for m in world.find_children("*", "GeometryInstance3D", true, false):
 		var paint: Material = m.material_override
 		if paint == null: continue

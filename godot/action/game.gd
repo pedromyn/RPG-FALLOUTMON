@@ -1,6 +1,7 @@
 extends Node3D
 ## Cross the ruins to the village and go on to the sea, fighting, catching or avoiding what lives there, and settle what troubles the guardians.
 
+const Looks := preload("res://showcase/looks.gd")
 const World := preload("res://action/world.gd")
 const Moves := preload("res://action/moves.gd")
 const Trim := preload("res://action/trim.gd")
@@ -238,6 +239,7 @@ func _ready() -> void:
 		trainers.append(t)
 	add_child(cam)
 	cam.fov = 55
+	cam.add_child(Looks.lens())
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud.game = self

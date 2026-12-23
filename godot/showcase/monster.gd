@@ -29,7 +29,7 @@ var wet: Array = []    # the fountain's water: [mesh, surface, material]
 func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 	var p := {"tint": Color(tint), "shade": shade, "rim": 0.3}
 	p.merge(more, true)
-	return Looks.toon(p, width > 0.0, width)
+	return Looks.figure(p, width > 0.0, width)
 
 func _materials() -> Dictionary:
 	var steel := Color(0.50, 0.50, 0.68)
@@ -261,7 +261,7 @@ func _ready() -> void:
 	var body: Node3D = load(DIR + species + ".glb").instantiate()
 	add_child(body)
 	bones = body.find_children("*", "Skeleton3D", true, false)[0]
-	if ResourceLoader.exists(DIR + species + "_face.png"): face = Looks.toon({"tex": load(DIR + species + "_face.png"), "cut": 0.5, "uv_scale": Vector2(1, 1.0 / 3.0), "shade": Color(0.86, 0.80, 0.84), "rim": 0.0, "receive": 0.0}, false)
+	if ResourceLoader.exists(DIR + species + "_face.png"): face = Looks.figure({"tex": load(DIR + species + "_face.png"), "cut": 0.5, "uv_scale": Vector2(1, 1.0 / 3.0), "shade": Color(0.86, 0.80, 0.84), "rim": 0.0, "receive": 0.0}, false)
 	var looks := _materials()
 	if face: looks["face"] = face
 	if looks.has("water") and looks.has("glass"): looks["glass"].render_priority = 1  # the bottle is drawn over its water
