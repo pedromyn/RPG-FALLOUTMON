@@ -134,7 +134,7 @@ The quest's steps, rewards, letters and numbers are the building agent's picks. 
 
 **The soldiers' city.** A tram on the railway town's platform takes you there at any time, but its gate is shut. Each guardian you settle, helped or beaten, sets one of the gate's three clocks going, and the third opens the doors. Inside, everything stands at ten past six: soldiers walk their rounds among shop dummies, and the Stationmaster waits before the clock hall. You talk to him, and then you fight him. He swings the minute hand of the tower clock, thrusts with it, lets a golden hand sweep round him (roll through it) and makes the hours strike one after another. Twice he turns back his own clock and heals until a heavy swing or a monster's special stops him. When he is beaten, the time goes on, the soldiers stop minding you, and the end card shows. You can keep playing after it.
 
-The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. The breaking dome is approved and comes next.
+The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. After his last words the dome breaks: a scene of about 15 seconds before the hall and at the open gate, with Rook beside you (`godot/action/finale.gd`). The real sky stays over the city afterwards. That the other places keep their old sky, and the timing, are the building agent's picks too.
 
 **Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
 
@@ -203,7 +203,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. In the demo you defeat him | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved. Built |
 | What opens the city's gate | Settling all three guardians, by helping or by beating them. Each one sets one of the gate's stopped clocks going again, and the third opens the city | Decided. Built. The look of the clocks and doors (`godot/showcase/gate.gd`) waits for the owner |
 | What the Stationmaster wants | To freeze the world until he finds an answer to what happened | Decided |
-| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | The fight is built, the dome is not: the dome (`godot/showcase/dome.gd`) is approved (23 December 2026) |
+| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | Built. The owner approved the dome on 23 December 2026 |
 | How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided. Built |
 | Number of monsters | | Open |
 
@@ -227,7 +227,7 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
 4. **The mountain railway town.** Built, with Mapinguard. The town and the boss are approved.
-5. **The soldiers' city.** Built as the end of the demo, except for the dome.
+5. **The soldiers' city.** Built as the end of the demo, with the breaking dome.
 6. **What comes after.** What trust changes later (owner, 22 December 2026). Settle the rest with the owner.
 
 ## Open questions

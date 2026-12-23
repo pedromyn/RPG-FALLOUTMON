@@ -29,7 +29,7 @@ const KINDLE := [["sneak", [2.4, 25, -57.4]], ["stoke"], ["go", [2, 25, -56]], [
 const DUEL := [["stoker"], ["go", [2, 25, -56]], ["go", [0, 24, -53]], ["go", [0, 16, -37.6]], ["go", [1.0, 15, -35.6]], ["go", [3, 15, -30]], ["go", [9.0, 15, -23.4]], ["go", [9.4, 15, -18.2]], ["go", [27.2, 7, -18.2]], ["go", [27.4, 7, -13.0]], ["go", [14, 7, -9.6]], ["go", [1, 7, -9.6]], ["go", [0, 7, -2.6]], ["go", [-1, 7, 3.5]], ["go", [-16.4, 0, 3.5]], ["go", [-17.2, 0, 5.4]], ["go", [-15, 0, 7.2]], ["go", [6, 0, 9.6]]]
 
 ## The soldiers' city, in the coordinates of its layout: from the tram through the gate to the hall.
-const CITY := [["go", [0, 0, 58]], ["go", [0, 0, 48]], ["go", [4.6, 0, 40]], ["go", [5, 0, 30]], ["go", [0, 0, 14]], ["go", [0, 0, 4]], ["go", [0, 0, -14]], ["go", [0, 0, -30]], ["go", [-9, 0, -40]], ["go", [-14, 0, -54]], ["go", [-8, 0, -68]],
+const CITY := [["go", [0, 0, 58]], ["go", [0, 0, 48]], ["go", [4.6, 0, 40]], ["go", [5, 0, 30]], ["go", [0, 0, 14]], ["go", [0, 0, 5]], ["use", "Rest at the camp", [-13.4, 0, 8.6]], ["go", [0, 0, 4]], ["go", [0, 0, -14]], ["go", [0, 0, -30]], ["go", [-9, 0, -40]], ["go", [-14, 0, -54]], ["go", [-8, 0, -68]],
 	["use", "Talk to the Stationmaster", [0, 0, -74]], ["listen"], ["use", "Fight the Stationmaster", [0, 0, -74]], ["wait_", 1], ["listen"], ["wait_", 2]]
 func _city() -> Array: return CITY.map(func(l): return l.map(func(x): return Vector3(x[0], x[1], x[2]) + load("res://action/capital.gd").AT if x is Array else x))
 
