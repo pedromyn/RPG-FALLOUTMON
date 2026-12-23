@@ -1,7 +1,8 @@
-"""Dresses the Stationmaster, who leads the soldiers from the clock hall: the only one of them who shows a face.
+"""Dresses the Stationmaster, who leads the soldiers from the clock hall: the only one of them who goes without a mask.
 
-An old man with long white hair and a long white beard, in plain glasses: a midnight blue greatcoat cut like the soldiers' own, a wine-red cape with the city's clock on its back, and the minute hand of a tower clock for a greatsword.
-The body and face are the hero's CC0 VRoid sample; the hair, beard and glasses are sculpted.
+An old man with long white hair and a long white beard, behind sharp amber shades. A field coat in the soldiers' own cut, torn at the hem, under a steel breastplate, plates on both shoulders, bracers and greaves with their lit traces;
+a ragged cape with the city's clock glowing on its back, and the minute hand of a tower clock for a greatsword.
+The body and face are the hero's CC0 VRoid sample; the hair, beard and shades are sculpted.
 Usage: python tools/sculpt/stationmaster.py <folder with the .vrm samples> [body] [gear] [tools]      (all of them by default)
 """
 import sys
@@ -16,19 +17,20 @@ low = lambda f: lambda p: f(p + V(0, hero.DROP, 0))          # shapes given in R
 CK = (.985, .26, (.166, .142), (.285, .275))
 skirt = lambda p: shell(p, *CK, 7, .040, .0075, .10)[0]
 def skirt_line(p): _, e, th, t = shell(p, *CK, 7, .040, .0075, .10); return np.maximum(np.abs(e) - .0115, np.maximum(least(np.abs(Y(p) - .325) - .0120, np.abs(Y(p) - .352) - .0040, np.abs(np.abs(th) - .125) * .2 - .0050), np.maximum(.27 - Y(p), (.105 - np.abs(th)) * .15)))
-BUTTONS = [(s * (.052 + .10 * max(y - 1.25, 0)), y) for s in (-1, 1) for y in (1.065, 1.135, 1.205, 1.275, 1.345)]
 def badge_ink(p):                              # ten past six, like every clock in the city, seen from the front
     a, b = X(p) - .112, Y(p) - 1.372; q = np.stack([a, b, 0 * a], -1); r = np.hypot(a, b); th = np.arctan2(a, b); u = ((th / 1.5708 + .5) % 1 - .5) * 1.5708 * r
-    return np.maximum(np.abs(np.where(Z(p) < 0, S.SKIN(p) - .030, 9.)) - .0085, least(cap(q, (0, 0, 0), (-.0185, .0105, 0), .0032, .0022), cap(q, (0, 0, 0), (.0015, -.0145, 0), .0040, .0028), np.maximum(np.abs(u) - .0018, np.abs(r - .0255) - .0028)))
-cuff = lambda p: smax(layer(p, .021, .0095), np.abs(np.abs(X(p)) - .535) - .058, .005)
-cuff_line = lambda p: smax(layer(p, .026, .0085), least(np.abs(np.abs(X(p)) - .480), np.abs(np.abs(X(p)) - .500)) - .0050, .002)
-def board(p, grow=0.):                         # shoulder boards
-    a = np.abs(X(p)); return smax(smax(layer(p, .026, .0080), np.maximum(np.abs(a - .165) - .060, np.abs(Z(p) - .004) - .040 + grow), .005), 1.40 - Y(p), .004)
-board_line = lambda p: np.maximum(smax(layer(p, .030, .0080), np.maximum(np.abs(np.abs(X(p)) - .165) - .062, np.abs(Z(p) - .004) - .042), .004), np.maximum(1.40 - Y(p), .034 - np.maximum(np.abs(Z(p) - .004), np.abs(np.abs(X(p)) - .165) - .020)))
-def fringe(p): a = np.abs(X(p)); k = np.abs(((Z(p) / .013) % 1) - .5); return smax(smax(layer(p, .022, .0110 - .008 * k), np.maximum(np.abs(a - .243) - .026, np.abs(Z(p) - .004) - .050), .004), 1.33 - Y(p), .004)
-CORD = [[(-.150, 1.440, -.060), (-.135, 1.330, -.165), (-.085, 1.255, -.182), (-.052, 1.275, -.168)], [(-.165, 1.440, -.060), (-.160, 1.290, -.158), (-.095, 1.205, -.180), (-.052, 1.275, -.168)]]
-def cords(p):
-    q = np.stack([X(p), Y(p), np.where(Z(p) < 0, SKIN_(p), 9.)], -1); return least(*[rope(q, [(x, y, .030) for x, y, _ in c], [.0072, .0072], .004, 6) for c in CORD]) + .0012 * np.sin((X(p) + Y(p)) * 420)
+    return np.maximum(np.abs(np.where(Z(p) < 0, S.SKIN(p) - .043, 9.)) - .0085, least(cap(q, (0, 0, 0), (-.0185, .0105, 0), .0032, .0022), cap(q, (0, 0, 0), (.0015, -.0145, 0), .0040, .0028), np.maximum(np.abs(u) - .0018, np.abs(r - .0255) - .0028)))
+cuff = lambda p: smax(layer(p, .021, .0095), np.abs(np.abs(X(p)) - .548) - .042, .005)
+cuff_line = lambda p: smax(layer(p, .026, .0085), least(np.abs(np.abs(X(p)) - .514), np.abs(np.abs(X(p)) - .531)) - .0045, .002)
+skirt_rune = lambda p: (lambda s: S.hem_rune(s[1], s[2], Y(p) - .425, .262, .0115))(shell(p, *CK, 7, .040, .0075, .10))
+# ---- the breastplate, open in the middle where the beard hangs, and what is strapped over it ------------
+def chest_(p): x, y = np.abs(X(p)), Y(p); return np.maximum(np.maximum(np.maximum(x - .150 + .22 * np.clip(y - 1.34, 0, 1) + .10 * np.clip(1.24 - y, 0, 1), .012 - x), np.maximum(y - 1.440 - .15 * x, 1.150 + .42 * x - y)), Z(p) + .012)
+chest = lambda p: smax(layer(p, .032 + .06 * np.clip(.06 - np.abs(X(p)), 0, .06), .0070), chest_(p), .005)
+chest_rim = lambda p: np.maximum(layer(p, .032 + .06 * np.clip(.06 - np.abs(X(p)), 0, .06), .0095), np.abs(chest_(p) + .004) - .0055)
+def chest_rune(p): q = np.abs(X(p)); return np.maximum(np.maximum(layer(p, .034 + .06 * np.clip(.06 - q, 0, .06), .0090), Z(p) + .012), S.trace(q, Y(p), [(.128, 1.262), (.100, 1.262), (.084, 1.246), (.040, 1.246)], .0030, [(.128, 1.285, .0120)]))
+straps = lambda p: smax(smax(layer(p, .026, .0065), least(np.abs(Y(p) - 1.108 - .10 * X(p)), np.abs(Y(p) - 1.060 + .10 * X(p))) - .0135, .003), np.abs(X(p)) - .21, .004)
+POUCH = ((-.165, .980), (-.112, .975), (.115, .975), (.168, .980))
+def pouches_(p, grow=0., top=False): return least(*[smax(np.abs(SKIN_(p) - .046) - .020 - grow, np.maximum(np.abs(X(p) - x) - .022 - grow, np.abs(Y(p) - y - (.020 if top else 0)) - (.016 if top else .036)), .005) for x, y in POUCH]) + 9 * (Z(p) > .02)
 SKIN_ = lambda p: S.SKIN(p)
 neck = lambda f: lambda p: f(p + V(0, .020, 0))
 throat = lambda f: lambda p: smax(neck(f)(p), .012 - np.maximum(np.maximum(np.abs(X(p)) - .080, Z(p) + .02), 1.440 - Y(p)), .006)      # open under the beard, or it pokes through when the head bows
@@ -36,7 +38,7 @@ def mantle_cut(p): x = np.abs(X(p)); return np.maximum(np.maximum(1.235 + .020 *
 mantle = lambda p: smax(layer(p, .036, .0070), mantle_cut(p), .005)
 mantle_line = lambda p: np.maximum(np.maximum(layer(p, .039, .0078), mantle_cut(p) - .001), np.minimum(-.013 - mantle_cut(p), np.abs(mantle_cut(p) + .026) - .0035) + 9 * (Y(p) > 1.462))
 # ---- the cape and the clock on it ------------------------------------------------------------
-def cape_(p): x, y = X(p), Y(p); t = np.clip(1.50 - y, 0, 1.3); return np.maximum(np.maximum(np.abs(x) - .175 - t * .21, y - 1.555 + .25 * np.abs(x)), .455 + .10 * np.abs(x) ** 1.5 + .008 * np.cos(x * 60) - y)
+def cape_(p): x, y = X(p), Y(p); t = np.clip(1.50 - y, 0, 1.3); return np.maximum(np.maximum(np.abs(x) - .175 - t * .21, y - 1.555 + .25 * np.abs(x)), .440 + .10 * np.abs(x) ** 1.5 + .16 * np.abs(((x + .05) / .155) % 1 - .5) ** 1.6 + .045 * np.abs(((x + .31) / .049) % 1 - .5) - y)
 cape = lambda p: smax(hero.sheet(p) - .0080, cape_(p), .006)
 on_cape = lambda p, d, t=.0125: np.maximum(hero.sheet(p) - t, d)
 cape_line = lambda p: on_cape(p, np.maximum(cape_(p) - .002, np.minimum(-cape_(p) - .020, np.abs(cape_(p) + .036) - .0045)) + 9 * (Y(p) > 1.46))
@@ -76,11 +78,15 @@ def strands(p):                                # the beard's own locks, each wit
         w = .007 * (-1) ** i; ys = np.interp([0, .25, .5, .75, 1], [0, 1], [1.532, low_]); d = np.minimum(d, rope(p, [(a, ys[0], -.110 - out * .4), (a * .5 + m * .5 + w, ys[1], -.164 - out), (m - w, ys[2], -.190 - out), (m * .5 + e * .5 + w, ys[3], -.198 - out), (e, ys[4], -.188 - out)], [t * .72, t * .86, t * .88, t * .66, .0010], .006, 9))
     return d - .0010 * np.sin(np.arctan2(X(p), Z(p) + .16) * 40 + Y(p) * 30)
 beard_ = lambda p: least(strands(p), tache(p), brow(p))
-# ---- plain glasses ------------------------------------------------------------------------------
-EYE = (.0340, 1.6205, -.1235)
-def glasses(p):
-    q = sx(p); x, y = X(q) - EYE[0], Y(q) - EYE[1]; z = Z(q) - EYE[2] - 5.0 * np.clip(X(q) - .02, 0, 1) ** 2; r = np.hypot(np.maximum(np.abs(x) - .011, 0), np.maximum(np.abs(y) - .007, 0)) - .0125
-    return least(np.hypot(r, z) - .0028, rope(q, [(0, 1.6245, -.1290), (.006, 1.6235, -.1275), (.0110, 1.6205, -.1240)], [.0027, .0027], .001, 5), rope(q, [(.0575, 1.6230, -.1165), (.0790, 1.6235, -.0960), (.0935, 1.6235, -.0200), (.0960, 1.6180, .0080)], [.0027, .0024], .001, 6))
+# ---- sharp shades, bent around the face ------------------------------------------------------------
+def shade_(p):                                 # the outline of one glass, and how far in front of it a point lies
+    q = sx(p); x, y = X(q), Y(q) - 1.6215; top = .0165 + .10 * (x - .010) - .9 * np.clip(x - .066, 0, 1); low = -.0225 + 1.05 * np.clip(.026 - x, 0, 1) + .26 * np.clip(x - .046, 0, 1); f = np.maximum(np.maximum(y - top, low - y) * .8, np.maximum(.0075 - x, x - .0775) * .9); return f, Z(q) + .1300 - 6.2 * np.clip(x - .012, 0, 1) ** 2, q
+shades = lambda p: (lambda f, z, q: np.maximum(f + .001, np.abs(z) - .0022) * .8)(*shade_(p))
+def shade_shine(p): f, z, q = shade_(p); u = X(q) * .8 + (Y(q) - 1.6215) * .6; return np.maximum(f + .0025, np.maximum(np.abs(z + .0014) - .0022, np.minimum(np.abs(u - .030) - .0042, np.abs(u - .040) - .0014))) * .8
+def shade_frame(p):
+    f, z, q = shade_(p); brow_ = np.maximum(np.maximum(np.abs(f) - .0032, np.abs(z) - .0046), 0 * f - 9); bar = np.maximum(np.maximum(np.abs(Y(q) - 1.6310) - .0036, X(q) - .012), np.abs(z) - .0044)
+    arm = np.maximum(np.maximum(np.abs(X(q) - np.interp(Z(q), [-.115, -.080, -.020, .02], [.078, .0880, .0965, .0975])) - .0034, np.abs(Y(q) - 1.6260) - np.interp(Z(q), [-.100, -.040, -.030, .010], [.0125, .0085, .0045, .0035])), np.maximum(Z(q) - .010, -.1065 - Z(q))); return least(brow_, bar, arm) * .85
+shade_bolt = lambda p: (lambda q: np.maximum(np.hypot(Y(q) - 1.6265, Z(q) + .078) - .0065, np.abs(X(q) - .0925) - .0045))(sx(p))
 # ---- the minute hand, measured on Rook's hand ----------------------------------------------------
 def minute_(p):                                # the flat shape: hub, waist, a pierced spade and a long point
     x, z = np.abs(X(p) - people.BX), -Z(p); w = np.interp(z, [.14, .24, .42, .60, .70, .80, .92, 1.02, 1.10, 1.40, 1.52], [.020, .034, .026, .022, .034, .086, .104, .074, .046, .016, .001]).astype(np.float32); d = np.maximum((x - w) * .8, np.maximum(.13 - z, z - 1.52)); d = np.minimum(d, np.hypot(x, z - .27) - .078)
@@ -98,20 +104,21 @@ def main(folder, names):
         global SCALP; bare = Body(sample, ("HAIR", "Eye", "FaceMouth", "FaceBrow", "CLOTH", "AccessoryNeck")); SCALP = bare.only((bare.p[:, 1] > 1.49) & (np.abs(bare.p[:, 0]) < .083)).skin((-.13, 1.49, -.17), (.13, 1.80, .16), fill=.05, h=.0055, soft=2.4)
         T = ((-.27, .88, -.24), (.27, 1.53, .22)); A = ((-.62, .88, -.24), (.62, 1.53, .22)); arms = [((-.62, 1.30, -.12), (-.24, 1.50, .12)), ((.24, 1.30, -.12), (.62, 1.50, .12))]; K = ((-.33, .20, -.33), (.33, 1.0, .33)); up = lambda f, h=.0040: mesh(f, *T, h)
         back = ((-.47, .28, -.12), (.47, 1.46, .46)); hung = lambda f, h: hang(mesh(low(f), *back, h), 1.30)
-        badge = {k: mesh(lambda p, k=k: clock(p, .112, 1.372, .030, k), (.06, 1.32, -.26), (.165, 1.425, -.02), .0026, .5) for k in ("clock", "clock_rim")} | {"clock_ink": mesh(badge_ink, (.06, 1.32, -.26), (.165, 1.425, -.02), .0024, .5)}
+        badge = {k: mesh(lambda p, k=k: clock(p, .112, 1.372, .043, k), (.06, 1.32, -.26), (.165, 1.425, -.02), .0026, .5) for k in ("clock", "clock_rim")} | {"clock_ink": mesh(badge_ink, (.06, 1.32, -.26), (.165, 1.425, -.02), .0024, .5)}
+        hero.BODY = body; hero.fit(body, people.boot); S_ = ((-.36, 1.33, -.16), (.36, 1.58, .16)); two = lambda f: lambda p: np.where(X(p) < 0, f(p, -1), f(p, 1))
         parts = badge | {"locks": mesh(locks, (-.20, 1.05, -.21), (.20, 1.81, .31), .0040, .3), "beard": mesh(beard_, (-.12, 1.10, -.26), (.12, 1.68, .04), .0032, .35), "beard_deep": mesh(beard, (-.12, 1.10, -.26), (.12, 1.68, .04), .0036, .3),
-            "jacket": mesh(jacket, *A, .0058, .25), "collar": mesh(throat(high_collar), (-.15, 1.42, -.15), (.15, 1.60, .16), .0040), "collar_line": mesh(throat(collar_line), (-.15, 1.42, -.15), (.15, 1.60, .16), .0032), "cuffs": split(cuff, arms, .0045), "cuff_line": split(cuff_line, arms, .0036), "flapfront": up(flap), "flap_line": up(flap_line, .0036), "buttons": up(lambda p: dots(p, BUTTONS, .0130, .026), .0036),
-            "skirt": mesh(skirt, *K, .0070), "skirt_line": mesh(skirt_line, *K, .0050), "belt": up(belt_), "buckle": up(buckle_, .0035), "board": split(board, [((-.29, 1.36, -.09), (-.08, 1.53, .09)), ((.08, 1.36, -.09), (.29, 1.53, .09))], .0040), "board_line": split(board_line, [((-.29, 1.36, -.09), (-.08, 1.53, .09)), ((.08, 1.36, -.09), (.29, 1.53, .09))], .0034), "fringe": split(fringe, [((-.30, 1.30, -.09), (-.19, 1.50, .09)), ((.19, 1.30, -.09), (.30, 1.50, .09))], .0034),
-            "cords": up(cords, .0034), "mantle": mesh(mantle, (-.30, 1.18, -.12), (.30, 1.52, .26), .0050), "mantle_line": mesh(mantle_line, (-.30, 1.18, -.12), (.30, 1.52, .26), .0040), "cape": hung(cape, .0052), "cape_line": hung(cape_line, .0044), "cape_dial": hung(cape_dial, .0036), "boot_r": mesh(people.boot, (-.06, .06, -.08), (.17, .44, .17), .0060), "boot_l": mesh(lambda p: people.boot(p * V(-1, 1, 1)), (-.17, .06, -.08), (.06, .44, .17), .0060)}
+            "jacket": mesh(jacket, *A, .0058, .25), "collar": mesh(throat(high_collar), (-.15, 1.42, -.15), (.15, 1.60, .16), .0040), "collar_line": mesh(throat(collar_line), (-.15, 1.42, -.15), (.15, 1.60, .16), .0032), "cuffs": split(cuff, arms, .0045), "cuff_line": split(cuff_line, arms, .0036), "bracer": split(S.bracer, arms, .0042), "bracer_rim": split(S.bracer_rim, arms, .0036), "bracer_rune": split(S.bracer_rune, arms, .0030),
+            "skirt": mesh(S.torn(skirt, S.around, .270, .3), *K, .0064), "skirt_line": mesh(S.torn(skirt_line, S.around, .270, .3), *K, .0050), "skirt_rune": mesh(skirt_rune, *K, .0046), "belt": up(belt_), "buckle": up(buckle_, .0035), "strap": up(straps), "pouch": up(pouches_), "pouch_flap": up(lambda p: pouches_(p, .003, True), .0036), "cuirass": up(chest), "cuirass_rim": up(chest_rim, .0034), "cuirass_rune": up(chest_rune, .0030),
+            "mantle": mesh(mantle, (-.30, 1.18, -.12), (.30, 1.52, .26), .0050), "mantle_line": mesh(mantle_line, (-.30, 1.18, -.12), (.30, 1.52, .26), .0040), "cape": hung(cape, .0052), "cape_line": hung(cape_line, .0044), "cape_dial": hung(cape_dial, .0036), "boot_r": mesh(people.boot, (-.06, .06, -.08), (.17, .44, .17), .0060), "boot_l": mesh(lambda p: people.boot(p * V(-1, 1, 1)), (-.17, .06, -.08), (.06, .44, .17), .0060)} | S.both("shin", hero.greave, (-.05, .14, -.13), (.17, .52, .03), .0045) | {"plate": mesh(two(S.pauldron), *S_, .0040), "plate_rim": mesh(two(S.pauldron_rim), *S_, .0032), "gem": mesh(two(S.gem), *S_, .0030), "gem_ring": mesh(two(S.gem_ring), *S_, .0026)}
         def weights(part, v):
             W = np.zeros((len(v), len(B)), np.float32); y = v[:, 1]
             if part == "locks": k = np.clip((1.58 - y) / .16, 0, .95); W[:, 2] = 1 - k; W[:, 1] = k; return four(W)
             if part.startswith("beard"): k = np.clip((1.50 - v[:, 1]) / .24, 0, .75); W[:, 2] = 1 - k; W[:, 1] = k; return four(W)
-            if part == "glasses": W[:, 2] = 1; return four(W)
-            if part.startswith("cape"): W[:, 1] = 1; return four(W)
+            if part.startswith("shade"): W[:, 2] = 1; return four(W)
+            if part.startswith("cape"): k = np.clip((1.40 - y) / .55, 0, 1); k = k * k * (3 - 2 * k) * .75; W[:, 1] = 1 - k; W[:, 0] = k; return four(W)      # the lower half hangs from the hips, or it stands out when he crouches
             return wt(part, v)
         files.append((OUT / f"{WHO}_gear.glb", "Gear", parts, B, weights))
-        files.append((OUT / f"{WHO}_glasses.glb", "Glasses", {"glasses": mesh(glasses, (-.11, 1.58, -.14), (.11, 1.66, .02), .0016, .4)}, B, weights))      # on their own, so the game can keep them from thinning out far away
+        near = ((-.115, 1.585, -.145), (.115, 1.655, .025)); files.append((OUT / f"{WHO}_glasses.glb", "Glasses", {"shades": mesh(shades, *near, .0016, .4), "shade_shine": mesh(shade_shine, *near, .0013, .5), "shade_frame": mesh(shade_frame, *near, .0016, .4), "shade_bolt": mesh(shade_bolt, *near, .0016, .5)}, B, weights))      # on their own, so the game can keep them from thinning out far away
     if "tools" in names:
         from wardrobe import WEAR, wear
         M = ((people.BX - .16, HY - .045, -1.56), (people.BX + .16, HY + .045, .38)); files.append((OUT / f"{WHO}_tools.glb", "Tools", {"minute": mesh(minute, *M, .0040), "minute_gold": mesh(minute_gold, *M, .0034), "minute_grip": mesh(minute_grip, *M, .0040)}, WEAR, wear))
