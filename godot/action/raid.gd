@@ -52,6 +52,7 @@ static func other(band: String) -> String: return "raiders" if band == "soldiers
 
 ## Is this side after you?
 func minds(band: String) -> bool:
+	if not band in SIDES: return game.side.station.on        # the fight at the station
 	if cross or end in ["watched", "alone"]: return true
 	var with := side if end == "" else end
 	if with == "": return not on
@@ -62,6 +63,7 @@ func spares(w) -> bool: return (side != "" or end != "") and not minds(w.band) a
 
 ## You hit one of them. Returns whether the blow counts.
 func struck(w) -> bool:
+	if not w.band in SIDES: return true
 	if minds(w.band): return true
 	if end == "" and side == "":
 		side = other(w.band)
@@ -76,12 +78,14 @@ func struck(w) -> bool:
 
 ## Whom this one can hit: everyone of the other side, and you if you are its enemy.
 func targets(w) -> Array:
+	if not w.band in SIDES: return game.side.station.targets(w)
 	var all: Array = crew.filter(func(c): return c.band != w.band and c.alive()) if on else []
 	if minds(w.band): all.append_array([game.hero, game.partner])
 	return all
 
 ## How hard they hit each other. The fight does not end while you only watch, and those who help you stay on their feet.
 func dent(w, damage: float) -> float:
+	if not w.band in SIDES: return game.side.station.dent(w, damage)
 	var least: float = w.kind.hp * (0.4 if side == "" else 0.25 if w.band == side else 0.0)
 	return clampf(damage * 0.4, 0.0, maxf(w.hp - least, 0.0))
 

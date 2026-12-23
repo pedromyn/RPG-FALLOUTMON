@@ -8,6 +8,7 @@ const Outskirts := preload("res://action/outskirts.gd")
 const Seaside := preload("res://action/seaside.gd")
 const Railway := preload("res://action/railway.gd")
 const Capital := preload("res://action/capital.gd")
+const Station := preload("res://action/station.gd")
 ## who: whom to talk to; "" is the letter at the place itself. at: where you leave the monster. stay: where it lives then, and how it is turned. up: how high.
 const QUESTS := {
 	"light": {"who": "olla", "give": "filamoth", "at": Vector3(-5.2, 0, -74.6), "stay": Vector3(-6.7, 0, -73.0), "turn": 1.3, "up": 0.0, "short": "A light for the inn: stand by Olla with a Filamoth out", "place": "by the inn's door"},
@@ -32,8 +33,12 @@ var living := {}             # quest -> the monster that stays there
 var sure := ""               # the quest you are about to give a monster for
 var sure_time := 0.0
 var clock := 0.0
+var station := Station.new()    # the tram behind the spring
 
 func build() -> void:
+	station.game = game
+	add_child(station)
+	station.build()
 	for d in DENS:
 		var o = game.world.outskirts
 		var turn: float = d[1]
@@ -83,6 +88,7 @@ func talk(who: String) -> void:
 
 ## What the use key would do here, or "".
 func offer() -> String:
+	if station.offer() != "": return station.offer()
 	for d in DENS: if game.hero.position.distance_to(d[0] + Basis(Vector3.UP, d[1]) * Vector3(0, 0, 1.9)) < 1.9: return "Swap monsters"
 	for q in QUESTS: if QUESTS[q].who == "" and QUESTS[q].has("hunt") and not done(q) and game.hero.position.distance_to(QUESTS[q].at) < 1.9: return "Read the letter"
 	for q in QUESTS:
@@ -98,6 +104,7 @@ func offer() -> String:
 
 ## Returns whether it was something of ours.
 func use(what: String) -> bool:
+	if station.use(what): return true
 	if what == "Swap monsters" and game.quest.near() == "":
 		if not "den" in game.quest.met:
 			game.quest.met.append("den")
@@ -167,6 +174,7 @@ func _finish(q: String) -> void:
 
 ## A monster was beaten or caught.
 func fell(w) -> void:
+	station.fell()
 	for q in QUESTS:
 		if step.get(q, "") != "open" or not QUESTS[q].has("hunt") or full(q) or not w.species in QUESTS[q].hunt: continue
 		count[q] = count.get(q, 0) + 1
@@ -175,13 +183,14 @@ func fell(w) -> void:
 
 ## Those you helped cook and care for you when you rest.
 func rested(inn: bool) -> void:
+	station.stop()
 	if inn and done("light"): game.pack.add("bun")
 	if done("warm") and game.world.railway.here(Vector2(game.hero.position.x, game.hero.position.z)): game.pack.add("broth")
 	if done("grill") and game.hero.position.z < Seaside.EDGE: game.pack.add("skewer")
 
 ## Open quests, for the corner of the screen.
 func lines() -> Array:
-	var l := []
+	var l := [station.line()] if station.line() != "" else []
 	for q in QUESTS:
 		if step.get(q, "") != "open": continue
 		var a: Dictionary = QUESTS[q]
@@ -191,6 +200,7 @@ func lines() -> Array:
 	return l
 
 func tick(dt: float) -> void:
+	station.tick(dt)
 	clock += dt
 	sure_time -= dt
 	if sure_time <= 0.0: sure = ""
@@ -204,6 +214,7 @@ func tick(dt: float) -> void:
 		m.animate(dt)
 
 func load_from(d: Dictionary) -> void:
+	station.load_from(d.get("tram", {}))
 	step = d.get("step", {}).duplicate()
 	for q in d.get("count", {}): count[q] = int(d.count[q])
 	for q in step: if step[q] == "done" and QUESTS[q].has("give"): _settle_in(q)
