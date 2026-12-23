@@ -136,4 +136,4 @@ func _draw() -> void:
 		if on: say(r.position + Vector2(r.size.x - 12, 30), "in use" if row[0] != "monster" else "beside you", 17, Color("a8e07a"), HORIZONTAL_ALIGNMENT_RIGHT)
 	say(Vector2(size.x * 0.5, y - 26), "Tamsin's monsters" if game.keeper else "Bag", 38, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	if hint: say(Vector2(size.x * 0.5, size.y - 76), hint, 22, Color("ffb08a"), HORIZONTAL_ALIGNMENT_CENTER)
-	say(Vector2(size.x * 0.5, size.y - 40), "Click or press Enter to %s        I or Esc to close" % ("leave or fetch one" if game.keeper else "choose"), 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	say(Vector2(size.x * 0.5, size.y - 40), "Click or press Enter to %s        I or Esc to close        N: new game" % ("leave or fetch one" if game.keeper else "choose"), 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)

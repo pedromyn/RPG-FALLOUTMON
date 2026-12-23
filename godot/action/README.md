@@ -3,7 +3,7 @@
 Real-time fights, avoidable monsters, catching, loot, a rival, a first village, a road through flooded fields, a drowned seaside town and a path up to the mountains. Open `action/action.tscn` and press F6.
 The grid combat in `src/Core` is separate; only the type names and match-ups are the same.
 
-Goal: get past Rook into the village, help Wenna with the spring, then follow the road past the tram station to the sea and free or beat the crab in chains.
+Goal: get past Rook into the village, help Wenna with the spring, then follow the road past the tram station to the sea and free or beat the crab in chains. N on the title, in the pause (Esc) and in the bag starts a new game; the old save is kept as `save_before.json`.
 On the way: a grove to the west and a scrapyard to the east with a chest each, and camps to rest at.
 Rook lets you in whether you win or lose; winning gives you his axe. If you fall you wake up where you last rested with everything you had.
 The game saves by itself. At the title, Enter goes on with your game and N starts a new one.

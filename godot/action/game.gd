@@ -54,6 +54,7 @@ var over := false
 var won := false
 var finished := false        # the card at the end is showing
 var paused := false
+var sure := false             # asking whether to throw the game away and start over
 var locked = null
 var clock := 0.0
 var slow := 0.0
@@ -630,6 +631,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= e.relative.x * 0.0030
 		pitch = clampf(pitch + e.relative.y * 0.0024, -0.15, 1.1)
+	elif sure: _answer(e)
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
 	elif looking:
 		if e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
 		else: bag.input(e)
@@ -641,10 +645,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			paused = false
 			begin()
-	elif not started and not saved.is_empty() and e is InputEventKey and e.pressed and e.keycode == KEY_N:
-		saved = {}
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		begin()
 	elif e.is_action_pressed("start") and not started:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		begin()
@@ -655,8 +655,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("again") and over and not falling:
 		get_viewport().set_input_as_handled()
 		if finished:
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
-			get_tree().reload_current_scene()
+			ask_new()
 		else: wake_up()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_ESCAPE: _pause()
@@ -665,6 +664,29 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().scaling_3d_scale = 0.6 if fast else 1.0
 			get_viewport().msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_4X
 			for t in world.tufts: t.visibility_range_end = 20.0 if fast else 40.0
+
+## A new game can be asked for on the title, in the pause, in the bag and after a fall.
+func can_restart() -> bool: return (paused or looking or over and not falling) if started else not saved.is_empty()
+
+func ask_new() -> void:
+	if looking: open_bag(false)
+	if not over: _pause()
+	sure = true
+	sound("hover", -8.0)
+	hud.queue_redraw()
+
+func _answer(e: InputEvent) -> void:
+	var click: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
+	var key: int = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
+	if key == KEY_Y or click and hud.yes.has_point(e.position): new_game()
+	elif key in [KEY_N, KEY_ESCAPE] or click and hud.no.has_point(e.position):
+		sure = false
+		sound("hover", -8.0)
+
+## Everything from the start. The old game is kept beside the new one, in case it was a mistake.
+func new_game() -> void:
+	if file != "" and FileAccess.file_exists(file): DirAccess.rename_absolute(ProjectSettings.globalize_path(file), ProjectSettings.globalize_path(file.get_basename() + "_before.json"))
+	get_tree().reload_current_scene()
 
 func begin() -> void:
 	if started: return

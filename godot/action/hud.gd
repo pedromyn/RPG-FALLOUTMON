@@ -7,6 +7,9 @@ const Dex := preload("res://action/dex.gd")
 var game
 var font: Font
 var shown := 100.0
+var anew := Rect2()        # the buttons on the cards, for the mouse
+var yes := Rect2()
+var no := Rect2()
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,6 +40,7 @@ func face(r: Rect2, species: String) -> void:
 	draw_texture_rect(icons[species], r, false)
 
 func _draw() -> void:
+	anew = Rect2()
 	if game == null or game.looking: return
 	var hero = game.hero
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
@@ -98,14 +102,35 @@ func _draw() -> void:
 		if game.guardian.filling > 0.0: bar(Rect2(size.x * 0.5 - 130, size.y - 96, 260, 14), game.guardian.filling, Color("5fd0ea"))
 		if hero.crouched and not (game.crab.alive() and game.crab._there(hero.position)): say(Vector2(size.x * 0.5, size.y - 44), "Hidden in the grass" if hero.hidden else "Sneaking", 22, Color("a8e07a") if hero.hidden else CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		elif game.tip != "": say(Vector2(size.x * 0.5, size.y - 44), game.tip, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-		if game.paused: _card("Paused", [], "Click to go on")
-	elif not game.started: _card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
-		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and hold to catch a weakened monster", "1 to 5  switch monster          I  bag: monsters and gear", "", "Gamepad works too.   Esc  pause   F2  faster graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Enter: go on with your game      N: new game")
+		if game.sure: _sure()
+		elif game.paused:
+			_card("Paused", ["", ""], "Click to go on")
+			anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
+	elif game.sure: _sure()
+	elif not game.started:
+		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
+		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and hold to catch a weakened monster", "1 to 5  switch monster          I  bag: monsters and gear", "", "Gamepad works too.   Esc  pause   F2  faster graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
+		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 	elif not game.falling:
 		var s: Dictionary = game.stats
 		var time := "%d:%02d" % [int(s.time) / 60, int(s.time) % 60]
 		if game.finished: _card("The bay is free!" if game.quest.sea_ending == "freed" else "The light is out", [{"freed": "Pharnacle stays, and holds back the sea because it wants to.", "beaten": "Pharnacle is gone, and the sea remembers."}[game.quest.sea_ending], {"calmed": "The spring runs, and Basinback hums beside it.", "caught": "The spring runs, and Basinback walks with you.", "beaten": "The spring runs, but its guardian is gone."}.get(game.quest.ending, ""), "","Time  " + time, "Monsters knocked out  %d" % s.beaten, "Monsters caught  %d" % s.caught, "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
 		else: _card("You were knocked out", ["Time  " + time, "Monsters knocked out  %d" % s.beaten, "", "Every attack is drawn on the ground first: roll through it.", "Or crouch in the tall grass and go round."], "Press R to wake up at the camp. You keep everything you found.")
+		anew = _button(size * 0.5 + Vector2(0, 212), "N: new game", 260)
+
+func _sure() -> void:
+	_card("Start a new game?", ["You begin again at the first camp, with only Kilnip.", "Your monsters, gear and progress will be gone.", "", ""], "")
+	yes = _button(size * 0.5 + Vector2(-140, 90), "Y: start over", 240)
+	no = _button(size * 0.5 + Vector2(140, 90), "N: keep playing", 240)
+
+## A button on a card, with the key that does the same. Returns where it is, for the mouse.
+func _button(middle: Vector2, text: String, wide: float) -> Rect2:
+	var r := Rect2(middle - Vector2(wide * 0.5, 22), Vector2(wide, 44))
+	var on := r.has_point(get_local_mouse_position())
+	draw_rect(r.grow(3), Color("ffd45a") if on else CREAM)
+	draw_rect(r, Color("6a4a5c") if on else Color("443039"))
+	say(middle + Vector2(0, 8), text, 22, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	return r
 
 func _strip(text: String) -> void:
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
