@@ -22,8 +22,9 @@ const VILLAGERS := {"olla": ["b5673c", Color(0.62, 0.44, 0.52), "7a4028", 1.14],
 ## Soldiers: the tool they carry and their size. They stand in the hero's body, hidden from head to foot.
 const SOLDIERS := {"conductor": ["punch", 1.04], "postman": ["stamp", 0.98], "guard": ["sign", 1.10]}
 ## The masked raiders of the wild: weapon, size, hair, the shade of the hair, brows.
-const RAIDERS := {"stag": ["maul", 1.04, "a8452e", Color(0.58, 0.40, 0.52), "6a2c22"], "peacock": ["sabre", 1.02, "2a7f88", Color(0.44, 0.46, 0.72), "1f4a58"], "moth": ["glaive", 1.0, "ddd2f0", Color(0.60, 0.54, 0.80), "7a6a98"]}
-const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "sabre": 0.83, "glaive": 0.90}
+const RAIDERS := {"stag": ["maul", 1.04, "a8452e", Color(0.58, 0.40, 0.52), "6a2c22"], "peacock": ["sabre", 1.02, "2a7f88", Color(0.44, 0.46, 0.72), "1f4a58"], "moth": ["glaive", 1.0, "ddd2f0", Color(0.60, 0.54, 0.80), "7a6a98"],
+	"stationmaster": ["minute", 1.12, "", Color(), "4a4e66"]}      # not a raider: the soldiers' leader, who is dressed the same way
+const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "sabre": 0.83, "glaive": 0.90, "minute": 1.30}
 
 @export var who := "hero"
 var weapon := "blade"
@@ -80,6 +81,8 @@ func _ready() -> void:
 			elif who == "hero" and "HAIR" in n: p.merge({"tint": Color(1.5, 1.4, 1.7), "shade": Color(0.60, 0.52, 0.80), "rim": 0.6, "bias": 0.1}, true)
 			elif "HAIR_02" in n: p.merge({"tint": Color("6f8f98"), "shade": Color(0.50, 0.52, 0.72), "rim": 0.5}, true)
 			elif "HAIR" in n: p.merge({"tint": Color("e6e4dc"), "shade": Color(0.56, 0.60, 0.76), "rim": 0.5, "bias": 0.1}, true)
+			elif who == "stationmaster" and "Tops" in n: p = {"tint": Color("f7f1e4"), "shade": Color(0.68, 0.64, 0.82)}
+			elif who == "stationmaster" and "Body" in n: p = {"tint": Color("fbf8f0"), "shade": Color(0.70, 0.68, 0.84)}      # white gloves
 			elif "Face_00_SKIN" in n: p.merge({"tint": skin, "shade": Color(0.88, 0.68, 0.66), "receive": 0.0, "bias": 0.35, "rim": 0.0, "edge": 0.12}, true)
 			elif "SKIN" in n: p.merge({"tint": skin, "shade": skin_shade}, true)
 			elif "Tops" in n: p.merge({"tex": load(DIR + who + "_top.png")}, true)
@@ -99,12 +102,12 @@ func _ready() -> void:
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
 	var looks := _materials()
-	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "raider_tools"] if raider else [who + "_gear"] if local else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
+	for file in ([who + "_gear", "soldier_tools"] if soldier else [who + "_gear", "weapons" if who == "stag" else "stationmaster_tools" if who == "stationmaster" else "raider_tools"] if raider else [who + "_gear"] if local else [who + "_gear", "weapons", "weapons_more", "plates"] if who == "hero" else [who + "_gear", "weapons"]):
 		var gear: Node = load(DIR + file + ".glb").instantiate()
 		for m: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 			for s in m.mesh.get_surface_count():
 				var n: String = m.mesh.surface_get_material(s).resource_name
-				if (soldier or raider) and file in ["soldier_tools", "raider_tools", "weapons"] and n.get_slice("_", 0) != (RAIDERS[who][0] if raider else SOLDIERS[who][0]):
+				if (soldier or raider) and file in ["soldier_tools", "raider_tools", "stationmaster_tools", "weapons"] and n.get_slice("_", 0) != (RAIDERS[who][0] if raider else SOLDIERS[who][0]):
 					m.set_surface_override_material(s, nothing)
 					continue
 				parts.append([m, s, n, looks[n]])
@@ -183,7 +186,7 @@ func _materials() -> Dictionary:
 		var dark: ShaderMaterial = c.call("352c3a", dusk)
 		var hung := func(t: String, s: Color, sway := 0.26, ink := true) -> ShaderMaterial: return c.call(t, s, {"cloth": sway}, ink)
 		looks.merge({"sabre": c.call("b9d4d6", steel, {"gloss": 0.7}), "sabre_gold": gold, "sabre_grip": hide, "glaive": c.call("c9c4dc", steel, {"gloss": 0.7}), "glaive_mark": c.call("d9688a", ember, {}, false), "glaive_pole": dark, "glaive_wrap": c.call("d9688a", ember)})
-		if who != "moth": looks["strands"] = c.call(RAIDERS[who][2], RAIDERS[who][3], {"tex": load(DIR + who + "_hair.png"), "cut": 0.45, "rim": 0.5, "bias": 0.1})
+		if not who in ["moth", "stationmaster"]: looks["strands"] = c.call(RAIDERS[who][2], RAIDERS[who][3], {"tex": load(DIR + who + "_hair.png"), "cut": 0.45, "rim": 0.5, "bias": 0.1})
 		match who:
 			"stag": looks.merge({"m_mask": bone, "m_paint": c.call("b8322e", ember, {}, false), "m_ear": c.call("8a5a3c", ember), "m_antler": c.call("a87c50", Color(0.60, 0.46, 0.56)), "m_ring": gold, "fur": c.call("b8a48c", Color(0.60, 0.50, 0.64)), "cape": hung.call("7e2230", Color(0.50, 0.32, 0.54)), "cape_band": hung.call("e0aa4a", Color(0.60, 0.44, 0.50), 0.26, false),
 				"strap": hide, "studs": gold, "belt": hide, "buckle": gold, "sash": c.call("b8322e", ember), "arm": hide, "arm_rim": gold, "boot_l": dark, "boot_r": dark, "shin_l": iron, "shin_r": iron, "rim_l": gold, "rim_r": gold})
@@ -191,6 +194,14 @@ func _materials() -> Dictionary:
 				var teal := Color(0.40, 0.42, 0.70)
 				looks.merge({"m_cloth": c.call("2a2f4e", dusk), "m_hem": c.call("2a7f86", teal, {}, false), "tail0": hung.call("1f6f78", teal), "tail1": hung.call("2a8f8c", teal), "tail_rim": hung.call("e0aa4a", Color(0.60, 0.44, 0.50), 0.26, false), "tail_eye": hung.call("f0c860", Color(0.62, 0.50, 0.56), 0.26, false), "tail_dot": hung.call("2b2f66", dusk, 0.26, false), "tail_quill": hung.call("185058", teal, 0.26, false),
 					"strap": hide, "studs": gold, "sash": c.call("f0e2c4", ivory), "tasset": hung.call("1f6f78", teal, 0.10), "belt": hide, "buckle": gold, "pauldron": c.call("2a7f86", teal, {"gloss": 0.5}), "pauldron_rim": c.call("164a56", teal), "arm": c.call("2c3550", dusk, {"gloss": 0.6}), "arm_rim": gold, "boot_l": dark, "boot_r": dark, "shin_l": c.call("2c3550", dusk, {"gloss": 0.6}), "shin_r": c.call("2c3550", dusk, {"gloss": 0.6})})
+			"stationmaster":
+				var night := Color(0.44, 0.44, 0.72)
+				var cloth_: ShaderMaterial = c.call("f7f1e4", Color(0.68, 0.64, 0.82))
+				var navy: ShaderMaterial = c.call("2b3560", night)
+				var line: ShaderMaterial = c.call("e0aa4a", Color(0.66, 0.50, 0.54), {}, false)
+				looks = {"jacket": cloth_, "collar": navy, "collar_line": line, "cuffs": navy, "cuff_line": line, "flapfront": cloth_, "flap_line": line, "buttons": gold, "skirt": cloth_, "skirt_line": line, "belt": navy, "buckle": gold, "board": navy, "board_line": line, "fringe": gold, "cords": gold,
+					"cape": hung.call("26305c", night), "cape_line": hung.call("e0aa4a", Color(0.66, 0.50, 0.54), 0.26, false), "cape_dial": hung.call("f0c468", Color(0.68, 0.52, 0.54), 0.26, false), "boot_l": c.call("20243f", night, {"gloss": 0.7}), "boot_r": c.call("20243f", night, {"gloss": 0.7}), "monocle": gold, "chain": gold, "locks": c.call("3a3f58", Color(0.50, 0.48, 0.74), {"rim": 0.5}), "temple": c.call("dfe2ea", Color(0.60, 0.62, 0.80)), "ribbon": gold, "mantle": c.call("26305c", night), "mantle_line": line,
+					"clock": c.call("fff8e8", ivory), "clock_rim": gold, "clock_ink": navy, "minute": c.call("39456e", steel, {"gloss": 0.8}), "minute_gold": gold, "minute_grip": c.call("f7f1e4", ivory)}
 			"moth": looks.merge({"m_mask": c.call("3a2c4e", dusk, {"gloss": 0.3}), "m_eye": c.call("e06a92", ember, {"gloss": 1.0}), "m_feeler": c.call("e8d8c0", ivory), "ruff": c.call("d8c6bc", ivory), "wing": hung.call("6a5482", dusk), "wing_rim": hung.call("ecd9bc", ivory, 0.26, false), "veins": hung.call("4c3a64", dusk, 0.26, false), "spot": hung.call("ecd9bc", ivory, 0.26, false), "spot_in": hung.call("d9688a", ember, 0.26, false), "spot_dot": hung.call("2a2038", dusk, 0.26, false),
 				"clasp": gold, "arm": dark, "arm_rim": gold, "boot_l": dark, "boot_r": dark, "shin_l": c.call("6b6088", steel, {"gloss": 0.6}), "shin_r": c.call("6b6088", steel, {"gloss": 0.6}), "rim_l": gold, "rim_r": gold})
 		return looks
