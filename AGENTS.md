@@ -62,6 +62,7 @@ The demo:
 - `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
 
 - `godot --headless --path godot --script action/check/aura.gd` tries the aura meter. With a screen, add `-- out=C:/pictures/aura` for pictures.
+- `godot --headless --path godot --script action/check/giant.gd -- skill=0.6 seed=1 runs=2` lets the scripted player fight Ladeira, the first giant. You reach that fight from the title with B; nothing of it is saved.
 - `godot --headless --path godot --script action/check/arms.gd` tries what each axe and magic weapon does and prints its damage.
 
 These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
@@ -91,6 +92,7 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - `afar.gd` makes a town light to draw: beyond some metres all its parts become one mesh for each piece of the town. It needs its parts as MultiMeshes in square cells. Only the city uses it so far.
 - `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
 - `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing. `settle` also sets the height: 0 almost everywhere, the land in `road.gd`, boardwalks and rooftops in `seaside.gd`, the treehouse in `outskirts.gd`, the old railway bridge in `road.gd`, the slopes in `hill.gd`, and several floors above each other in `towers.gd`, where your height says which floor you are on (warnings in `fx.gd` and shots follow the ground there).
+- `giant.gd` is the fight with Ladeira, on a field of its own (`field.gd`, x below -450). The parts of it you can hit are `limb.gd`, which are in `game.wilds`; all the rest of it is not solid. `game.giant` is only set during that fight.
 - `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.
 - Outlines: `Looks.toon` is for scenery and has no line of its own. `ink.gdshader`, on a sheet before the camera (`Looks.lens`), draws the scenery's lines and the shade in corners for the whole picture from its depth. `Looks.figure`, for people and monsters, adds a line around the model, which draws it twice. Read the depth texture only inside `fragment()`, or OpenGL refuses the shader. `shade.gdshaderinc` holds the cloud shadows.
 - `showcase/person.gd` and `showcase/monster.gd` show and animate the models. The game sets values such as `walk`, `wind` and `strike`; it does not move bones.

@@ -30,7 +30,7 @@ SCENERY = (0.006, 0.16)
 # What a turned surface costs, as if it had moved this far.
 BEND = 0.02
 # What stands far away or is very large may move more.
-MORE = {"railtown": 0.020, "mapinguard": 0.008, "basinback": 0.004, "city": 0.008, "pharnacle": 0.006}
+MORE = {"railtown": 0.020, "mapinguard": 0.008, "basinback": 0.004, "city": 0.008, "pharnacle": 0.006, "ladeira": 0.008}
 # Large places keep a smaller part.
 FEWER = {"railtown": 0.075, "basinback": 0.12}
 

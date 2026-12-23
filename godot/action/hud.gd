@@ -10,6 +10,7 @@ var shown := 100.0
 var anew := Rect2()        # the buttons on the cards, for the mouse
 var yes := Rect2()
 var no := Rect2()
+var trial := Rect2()       # the button for the fight with the giant
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -46,6 +47,7 @@ func _draw() -> void:
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
 	_dark()
 	if game.finale.on: return
+	if game.giant and game.giant.filming() and not game.over: return game.giant.title(self)
 	if game.flash > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.96, 0.85, game.flash * 0.16))      # soft on purpose: bright flashes hurt some eyes
 	if game.red > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.9, 0.1, 0.05, game.red * 0.22))
 	if game.started and game.aura.on: _glory()
@@ -105,7 +107,7 @@ func _draw() -> void:
 			say(o + Vector2(-42, 0), m.name, 20, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var goal: Array = game.quest.goal()
-		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.master.on or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
+		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.master.on or game.giant != null or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
 		if not big: say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -122,6 +124,7 @@ func _draw() -> void:
 			say(Vector2(size.x * 0.5, 42), "Rook", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			bar(Rect2(size.x * 0.5 - 220, 54, 440, 16), game.rival.hp / game.rival.kind.hp, Color("a05ac0"))
 		var use: String = game.usable()
+		if game.giant: game.giant.bars(self)
 		if game.crab.fighting() or game.crab.state == "faint" and not game.crab.out:
 			say(Vector2(size.x * 0.5, 42), "Pharnacle, the lighthouse in chains", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			bar(Rect2(size.x * 0.5 - 260, 54, 520, 16), game.crab.hp / game.crab.kind.hp, Color("e8543c"))
@@ -151,13 +154,15 @@ func _draw() -> void:
 		elif game.tip != "": say(Vector2(size.x * 0.5, size.y - 44), game.tip, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		if game.sure: _sure()
 		elif game.paused:
-			_card("Paused", ["", ""], "Click to go on")
-			anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
+			_card("Paused", ["", ""], "Click to go on" if game.giant == null else "Click to go on      B: back to the title")
+			if game.giant == null: anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
 		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   Esc  pause   F2  light graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
+		trial = _button(size * 0.5 + Vector2(0, 374), "B: try the giant fight (test)", 400)
+	elif game.giant: game.giant.card(self)
 	elif not game.falling:
 		var s: Dictionary = game.stats
 		var time := "%d:%02d" % [int(s.time) / 60, int(s.time) % 60]
@@ -297,7 +302,7 @@ func _monsters() -> void:
 		if absf(w.position.y - game.hero.position.y) > 4.5 and w.position.y - game.world.height(Vector2(w.position.x, w.position.z)) > 2.8: continue      # on another floor
 		var p := cam.unproject_position(top)
 		if w.fighting():
-			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master]: pass
+			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master] or w.get("part") in ["head", "core"]: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
 			if not w in [game.rival, game.master] and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.state == "chase" and w.timer < 0.9 and w.lost == 0.0 and w.hp == w.kind.hp: say(p + Vector2(0, -18), "!", 44, Color("ff5a3a"), HORIZONTAL_ALIGNMENT_CENTER)
