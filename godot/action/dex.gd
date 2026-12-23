@@ -45,6 +45,7 @@ const FINDS := {
 	"flask": {"name": "A blue flask", "note": "You can carry one more"},
 	"glass": {"name": "Sea glass", "note": "Rolling costs a third less"},
 	"seeds": {"name": "A bag of sunflower seeds", "note": "Your monster's special move comes back a fifth sooner"},
+	"herbs": {"name": "Herbs from a roof garden", "note": "A flask heals a third more"},
 	"knot": {"name": "A sailor's knot", "note": "Your catching line works faster"},
 	"lens": {"name": "A lens from the lighthouse", "note": "The time after a perfect dodge lasts longer"}}
 

@@ -48,4 +48,4 @@ func tick(dt: float) -> bool:
 	return not hit
 
 func _touches(p: Vector3, r: float) -> bool:
-	return Vector2(p.x - position.x, p.z - position.z).length() < r + size and position.y < p.y + 1.7
+	return Vector2(p.x - position.x, p.z - position.z).length() < r + size and position.y < p.y + 1.7 and position.y > p.y - 1.0

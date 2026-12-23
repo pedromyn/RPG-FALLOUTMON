@@ -135,6 +135,7 @@ func _senses() -> float:
 	var hero = game.hero
 	if hero.state == "down": return 0.0
 	var d: Vector3 = hero.position - position
+	if absf(d.y) > 2.8 and d.length() < 9.0: return 0.0      # on another floor
 	d.y = 0
 	var far := d.length()
 	var heard: float = 0.0
@@ -253,7 +254,7 @@ func tick(dt: float) -> void:
 						_go(p, kind.speed * 0.42, dt)
 						timer = 0.0
 		"chase":
-			var sees: bool = far < 15.0 and not (hero.hidden and far > 2.5)
+			var sees: bool = far < 15.0 and absf(hero.position.y - position.y) < 2.8 + 0.3 * maxf(far - 4.0, 0.0) and not (hero.hidden and far > 2.5)
 			if sees:
 				last_seen = hero.position
 				lost = 0.0
@@ -299,6 +300,7 @@ func tick(dt: float) -> void:
 	for w in game.wilds:
 		if w == self or not w.alive(): continue
 		var d: Vector3 = p - w.position
+		if absf(d.y) > 2.8: continue
 		d.y = 0
 		var gap: float = radius + w.radius - d.length()
 		if gap > 0.0 and d.length() > 0.001: p += d.normalized() * gap * 0.5
@@ -792,6 +794,7 @@ func far_to(h) -> float:
 
 func _hit_circle(p: Vector3, size: float, damage: float) -> void:
 	var d: Vector3 = game.hero.position - p
+	if absf(d.y) > 2.8: return
 	d.y = 0
 	if d.length() < size + 0.15: game.hero.hurt(damage * might, d.normalized() * 3.0)
 

@@ -96,6 +96,7 @@ func _aim(want: Vector3) -> void:
 		for w in game.wilds:
 			if not w.alive(): continue
 			var d: Vector3 = w.position - position
+			if absf(d.y) > 2.8: continue
 			d.y = 0
 			var s: float = d.length() + 2.2 * absf(dir.angle_to(d))
 			if d.length() < 4.6 and s < score:
@@ -233,7 +234,7 @@ func tick(dt: float) -> void:
 			if i.dodge: _roll(want)
 			elif timer > 0.75:
 				flasks -= 1
-				heal(45.0)
+				heal(60.0 if "herbs" in finds else 45.0)
 				_enter("move")
 		"tether":
 			goal = want * 1.6
@@ -260,6 +261,7 @@ func tick(dt: float) -> void:
 	for w in game.wilds:                          # monsters are solid too, except while you roll
 		if not (w.alive() or w.get("friend")) or state == "roll": continue
 		var d: Vector3 = to - w.position
+		if absf(d.y) > 2.8: continue                  # on another floor
 		d.y = 0
 		var gap: float = 0.32 + w.radius - d.length()
 		if gap > 0.0 and d.length() > 0.001: to += d.normalized() * gap
@@ -273,6 +275,7 @@ func _cut(s: Dictionary) -> void:
 	for w in game.wilds:
 		if w in struck or not w.alive(): continue
 		var d: Vector3 = w.position - position
+		if absf(d.y) > 2.8: continue
 		d.y = 0
 		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (1.75 if s == HEAVY or s == SWINGS[2] else 1.25): continue
 		struck.append(w)

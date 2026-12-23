@@ -7,6 +7,7 @@ const Outskirts := preload("res://action/outskirts.gd")
 const Seaside := preload("res://action/seaside.gd")
 const Road := preload("res://action/road.gd")
 const Hill := preload("res://action/hill.gd")
+const Towers := preload("res://action/towers.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
 const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
@@ -18,7 +19,7 @@ const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3
 const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
 const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
 const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4)]
-const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(85.6, 0, -389.4), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"]]     # place, turn, what is inside
+const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(85.6, 0, -389.4), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"], [Vector3(-25.6, 12.8, -60.6), 0.0, "herbs"]]     # place, turn, what is inside
 
 ## kind, x, z, turn, size
 const RUINS := [
@@ -29,7 +30,7 @@ const RUINS := [
 	["wall", -8.2, -26.2, 0.08, 1.25], ["wall", 8.4, -26.4, -0.1, 1.25], ["wall", -7.6, 24.0, 0.05, 1.1], ["wall", 7.2, 24.2, -0.06, 1.1],
 	["wall", -27.6, -8.6, 0.7, 0.7], ["rubble", -29.4, 1.6, 0.4, 1.1], ["column", -33.6, -11.4, 0.5, 0.9], ["column", -30.6, -15.8, 1.5, 0.8],
 	["column", -5.4, -38.6, 0.4, 1.2], ["column", 5.0, -38.4, 1.2, 1.1], ["column", -7.4, -44.6, 2.0, 1.0], ["column", 6.6, -45.0, 0.7, 1.25], ["column", -4.8, -50.2, 1.4, 1.15], ["column", 4.4, -50.4, 0.1, 1.0], ["wall", 10.6, -35.0, 0.9, 0.85], ["wall", -11.0, -44.6, 1.3, 0.8], ["rubble", 8.6, -49.0, 0.8, 1.2], ["rubble", -2.8, -33.4, 2.0, 0.9],
-	["wall", -10.6, -62.4, 0.04, 1.2], ["wall", 10.6, -62.2, -0.05, 1.2], ["wall", -16.4, -34, 1.6, 1.15], ["wall", -16.8, -44, 1.53, 1.3], ["wall", -16.4, -55, 1.6, 1.25], ["wall", 16.4, -34, 1.54, 1.2], ["wall", 16.8, -45, 1.6, 1.3], ["wall", 16.4, -56, 1.55, 1.2]]
+	["wall", -10.6, -62.4, 0.04, 1.2], ["wall", 10.6, -62.2, -0.05, 1.2], ["wall", -16.4, -34, 1.6, 1.15], ["wall", -16.6, -39.6, 1.53, 0.8], ["wall", -16.4, -55, 1.6, 1.25], ["wall", 16.4, -34, 1.54, 1.2], ["wall", 16.8, -45, 1.6, 1.3], ["wall", 16.4, -56, 1.55, 1.2]]
 ## The same for the props: trees, bushes, cars, pipes and crates.
 const PROPS := [
 	["tree", -23.4, -5.6, 0.3, 1.0], ["tree", -27.8, 0.4, 1.9, 1.15], ["tree", -30.4, -8.8, 3.1, 0.95], ["tree", -19.6, -13.6, 4.0, 1.1], ["bush", -25.2, -10.4, 0.5, 0.8], ["bush", -22.0, -1.2, 2.2, 0.7], ["tree", 9.4, -20.8, 1.0, 0.9], ["tree", -10.4, 18.4, 2.0, 1.0],
@@ -45,6 +46,7 @@ var village := Village.new()
 var seaside := Seaside.new()
 var road := Road.new()
 var hill := Hill.new()
+var towers := Towers.new()
 ## Out of the hall through its side arches, and from the court to the station and on to the road.
 const WAYS := [Rect2(-15.4, -72.3, 2.8, 7.4), Rect2(-15.4, -82.0, 2.8, 7.4), Rect2(-15.4, -91.7, 2.8, 7.4), Rect2(-15.4, -101.4, 2.8, 7.4), Rect2(12.6, -72.3, 2.8, 7.4), Rect2(12.6, -82.0, 2.8, 7.4), Rect2(12.6, -91.7, 2.8, 7.4), Rect2(12.6, -101.4, 2.8, 7.4), Rect2(3.9, -128.6, 7.0, 3.0), Rect2(9.3, -151.0, 4.4, 4.0)]
 var outskirts := Outskirts.new()
@@ -104,11 +106,14 @@ static func path_x(z: float) -> float:
 ## Moves a round body out of everything solid. The second result says whether it touched something.
 func settle(p: Vector3, r: float) -> Array:
 	if outskirts.on_deck(p): return outskirts.deck(p, r)
-	var q := on_land(Vector2(p.x, p.z))
+	var up := towers.holds(p)              # several floors: how high you are says which one
+	var on := towers.stand(p) if up else p
+	var q := Vector2(on.x, on.z) if up else on_land(Vector2(p.x, p.z))
 	var hit := q.distance_to(Vector2(p.x, p.z)) > 0.001
 	for s in solids:
 		var near: float = s.get("big", 5.5)
 		if absf(s.p.x - q.x) > near or absf(s.p.y - q.y) > near: continue
+		if s.has("low") and (on.y > s.tall - 0.3 or on.y + 1.5 < s.low): continue
 		if s.has("r"):
 			var d: Vector2 = q - s.p
 			var gap: float = r + s.r - d.length()
@@ -124,6 +129,7 @@ func settle(p: Vector3, r: float) -> Array:
 				else: l.y = (s.h.y + r) * (1.0 if l.y >= 0.0 else -1.0)
 				q = l.rotated(s.a) + s.p
 				hit = true
+	if up: return [towers.stand(Vector3(q.x, on.y, q.y)), hit]
 	return [Vector3(q.x, height(q), q.y), hit]
 
 ## How much of the way from a to b is free, 0 to 1. Low rubble does not block a view.
@@ -139,7 +145,7 @@ func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
 	return 1.0
 
 func _inside(s: Dictionary, p: Vector3, margin: float) -> bool:
-	if p.y > s.tall + margin: return false
+	if p.y > s.tall + margin or p.y < s.get("low", -9.0) - margin: return false
 	if s.has("r"): return Vector2(p.x, p.z).distance_to(s.p) < s.r + margin
 	var l: Vector2 = (Vector2(p.x, p.z) - s.p).rotated(-s.a)
 	return absf(l.x) < s.h.x + margin and absf(l.y) < s.h.y + margin
@@ -159,7 +165,7 @@ func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
 func in_tall_grass(p: Vector3) -> bool:
 	for t in tall:
 		if Vector2(p.x - t.x, p.z - t.y).length() < t.z - 0.2: return true
-	return road.here(Vector2(p.x, p.z)) and road.hides(p)
+	return road.here(Vector2(p.x, p.z)) and road.hides(p) or towers.hides(p)
 
 func walker(p: Vector3) -> void:
 	var up := hill.far_up(Vector2(p.x, p.z))
@@ -167,6 +173,8 @@ func walker(p: Vector3) -> void:
 	road.visible = p.z < -112.0 and p.z > -400.0 and p.x < 60.0
 	hill.visible = p.z < -330.0 and p.x > 20.0
 	village.visible = p.z > -178.0
+	towers.visible = p.z > -84.0
+	towers.look_in(p + Vector3(0, 1.0, 0))
 	outskirts.visible = p.z < -54.0 and p.z > -178.0
 	water.visible = p.z < -112.0
 	var t := smoothstep(-146.0, -176.0, p.z)      # the air is clearer out here
@@ -208,9 +216,10 @@ func _ready() -> void:
 	seaside.build(self)
 	road.build(self)
 	hill.build(self)
+	towers.build(self)
 	water = road.get_node("sea")
 	water.reparent(self)
-	for m in seaside.find_children("*", "MeshInstance3D", true, false) + road.find_children("*", "MeshInstance3D", true, false) + hill.find_children("*", "MeshInstance3D", true, false) + outskirts.find_children("*", "MeshInstance3D", true, false): m.lod_bias = 0.35      # all are large: simpler shapes from further away
+	for m in seaside.find_children("*", "MeshInstance3D", true, false) + road.find_children("*", "MeshInstance3D", true, false) + hill.find_children("*", "MeshInstance3D", true, false) + outskirts.find_children("*", "MeshInstance3D", true, false) + towers.find_children("*", "GeometryInstance3D", true, false): m.lod_bias = 0.35      # all are large: simpler shapes from further away
 	_plant()
 
 func _sky() -> void:
@@ -318,7 +327,7 @@ func _props() -> void:
 			place.call(k, p.x, p.y, -(b - a).angle() + rng.randf_range(-0.15, 0.15), rng.randf_range(1.1, 1.4) if k in ["bush", "tree"] else rng.randf_range(1.0, 1.15))
 	var hedge := ["bush", "tree", "bush", "bush"]
 	var scrap := ["pipe", "bush", "car", "bush", "crate", "pipe"]
-	for e in [[-36.2, 5.6, -16, 5.9], [-36.0, -18.2, -16, -18.0], [-36.2, -17, -36.2, 5], [-14.9, -17.5, -14.9, -5.6], [-14.9, 0.9, -14.9, 5.4]]: edge.call(e[0], e[1], e[2], e[3], hedge)
+	for e in [[-36.2, 5.6, -16, 5.9], [-36.0, -18.2, -27.0, -18.1], [-21.0, -18.1, -16, -18.0], [-36.2, -17, -36.2, 5], [-14.9, -17.5, -14.9, -5.6], [-14.9, 0.9, -14.9, 5.4]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	for e in [[17.4, -0.8, 36, -0.8], [16, -24.2, 36, -24.2], [36.2, -23, 36.2, -2], [14.9, -23.5, 14.9, -8.5], [15.2, -2.9, 17.0, -1.2]]: edge.call(e[0], e[1], e[2], e[3], scrap)
 	for e in [[-5.2, -26, -15, -27], [5.2, -26, 15, -27]]: edge.call(e[0], e[1], e[2], e[3], hedge)
 	var court := Village.COURT
@@ -332,7 +341,8 @@ func _props() -> void:
 		add_child(lid)
 		_put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
 		lids.append(lid)
-		solids.append({"p": Vector2(ch[0].x, ch[0].z), "h": Vector2(0.57, 0.36), "a": -ch[1], "tall": 0.8})
+		solids.append({"p": Vector2(ch[0].x, ch[0].z), "h": Vector2(0.57, 0.36), "a": -ch[1], "tall": ch[0].y + 0.8})
+		if ch[0].y > 1.0: solids[-1].low = ch[0].y - 0.3
 	for p in CAMPS:
 		_put(["stones", "logs"], p, 0.0, 1.0, looks)
 		_put(["fire"], p, 0.0, 1.0, {"fire": Looks.shader("flame.gdshader")})[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -422,7 +432,7 @@ func _plant() -> void:
 	for cx in range(-6, 6):
 		for cz in range(-22, 4):
 			var cell := Rect2(cx * CELL, cz * CELL, CELL, CELL)
-			if not land.any(func(r): return r.grow(3.5).intersects(cell)): continue
+			if not land.any(func(r): return r.grow(3.5).intersects(cell)) or cell.end.x < -16.0 and cell.end.y < -17.0: continue      # the towers bring their own
 			var short_ones: Array[Transform3D] = []
 			var tall_ones: Array[Transform3D] = []
 			for i in 1300:

@@ -117,6 +117,11 @@ func _ready() -> void:
 	_wild("reeleon", 3, [Vector3(23, 0, -11), Vector3(31, 0, -9.4)], 1.5)
 	_wild("reeleon", 3, [Vector3(30.0, 0, -13.0), Vector3(25.0, 0, -13.6)], -1.5)
 	_wild("filamoth", 3, [Vector3(27, 0, -15.2), Vector3(31.5, 0, -14.4)], 0.0)
+	# the apartment towers: tenants on every floor
+	for w in [["bottlenewt", 2, [7.0, 0, 3.0, 2.0, 0, -4.6], 0.5], ["reeleon", 3, [-6.0, 0, 5.6, 1.0, 0, 5.4], 1.0], ["parcoil", 2, [9.0, 0, 11.0, 3.6, 0, 14.6], 0.0], ["cobblekit", 3, [-11.4, 6.4, -5.4], 0.3, true], ["filamoth", 3, [-1.0, 6.4, -9.8, 8.0, 6.4, -9.8], 1.5], ["reeleon", 3, [18.0, 9.6, -16.0, 20.4, 9.6, -12.0], 0.0], ["lamperon", 4, [18.6, 12.8, -16.4], 0.4, true]]:
+		var way := []
+		for k in range(0, w[2].size(), 3): way.append(world.settle(world.towers.place(w[2][k], w[2][k + 1], w[2][k + 2]), 0.45)[0])
+		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	# the plaza: statue kittens asleep among the columns, one candle stag, and one street-lamp bird
 	_wild("bottlenewt", 4, [Vector3(-9.6, 0, -36.4), Vector3(-6.0, 0, -35.0)], 0.5)
 	_wild("filamoth", 4, [Vector3(-4.6, 0, -37.6), Vector3(-8.0, 0, -39.4)], 0.5)
@@ -531,7 +536,7 @@ func save() -> void:
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
-		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken,
+		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared,
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -584,6 +589,7 @@ func _load(d: Dictionary) -> void:
 	quest.by_sea = d.by_sea
 	quest.broken = d.broken.map(func(k): return int(k))
 	if quest.by_sea: quest.move_rook()
+	if d.get("burnt", false): world.towers.burn()
 	for k in 2: if k in quest.broken or quest.sea_ending != "": world.seaside.snap(k)
 	if quest.sea_ending == "freed":
 		crab.set_free()
@@ -825,6 +831,7 @@ func _tips() -> void:
 	if guardian.upset() and not guardian.friend and quest.step == "asked" and hero.position.distance_to(guardian.position) < 11.0: tip = "Stay close to it..." if guardian.filling > 0.0 else ("Go closer, slowly. It lets you." if hero.crouched else "It's watching you. Sneak (C) to come closer without a fight.")
 	if crab.alive() and not in_fight() and crab._there(hero.position): tip = "It doesn't mind you." if hero.crouched else "Pharnacle is watching the pier. Sneak (C), or it takes you for a soldier."
 	if duel != "on" and in_fight() and hero.position.distance_to(rival.position) < 7.0: tip = "Rook won't talk while something is after you. Deal with it first."
+	if tip == "" and world.towers.at_brambles(hero.position): tip = "Brambles block the ramp. E: %s burns them away." % partner.kind.name if partner.kind.type == "Ember" else "Brambles block the ramp. An Ember monster could burn them."
 	if tip == "" and hero.position.distance_to(world.hill.place(world.Hill.GATE.x, world.Hill.GATE.z)) < 7.0: tip = "The tunnel to the mountains is shut. One day the tram will run again."
 	if tip == "" and stats.time < 7.0: tip = "Follow the path. Tall grass hides you while you sneak (C)."
 

@@ -107,6 +107,18 @@ func ready_part() -> float:
 
 func ask() -> void:
 	if burst[species] > 0.0 or aiming > 0.0 or dash > 0.0 or jump > 0.0: return
+	if kind.type == "Ember" and game.world.towers.at_brambles(game.hero.position):
+		var to: Vector3 = game.world.towers.PLACE + game.world.towers.BRAMBLES - position
+		facing = atan2(to.x, to.z)
+		body.strike = 1.0
+		burst[species] = wait()
+		game.sound("tile_ignite", -4.0)
+		game.fx.lob(position + Vector3(0, 0.8, 0), position + to, 0.4, "coal")
+		game.later(0.4, func():
+			game.world.towers.burn(game.fx)
+			game.sound("attack_ember", -3.0, 0.7)
+			game.save())
+		return
 	if species in ["bottlenewt", "sodger", "sodger_ruined", "parcoil", "candelhart", "basinback", "barbotter", "shenmira", "ramophone"]: target = null     # these help you, no enemy needed
 	else:
 		target = game.locked if game.locked else _nearest(11.0, false)
@@ -123,6 +135,7 @@ func _nearest(reach: float, own_idea: bool):
 	for w in game.wilds:
 		if not w.alive() or (own_idea and (not w.fighting() or w.catchable())): continue   # it leaves the ones you can catch to you
 		var d: float = w.position.distance_to(position)
+		if absf(w.position.y - position.y) > 2.8 and d < 9.0: continue
 		if d < reach and game.world.clear(position + Vector3(0, 0.8, 0), w.position + Vector3(0, 0.8, 0)) >= 1.0:
 			reach = d
 			best = w
@@ -140,7 +153,7 @@ func tick(dt: float) -> void:
 	if jump > 0.0:
 		_leap(dt)
 		return
-	if to.length() > 14.0:                         # never left behind
+	if to.length() > 14.0 or absf(hero.position.y - position.y) > 2.2 and to.length() < 6.0 and dash <= 0.0:                         # never left behind
 		position = hero.position - hero.forward()
 		game.fx.puff(position)
 	if dash > 0.0:
