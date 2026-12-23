@@ -40,8 +40,11 @@ func _glow(tint: String, closed := 1.0, opened := 1.3) -> ShaderMaterial:
 	return m
 
 func _materials() -> Dictionary:
-	var hide := _c("56409a", Color(0.52, 0.48, 0.80), {"rim": 0.45}, 2.4)
-	var pale := _c("c4d69a", Color(0.52, 0.50, 0.74))
+	var hide := _c("4a3f86", Color(0.52, 0.48, 0.80), {"rim": 0.45}, 2.4)       # its own face, on the left
+	var pale := _c("cfc0ee", Color(0.60, 0.54, 0.82))
+	var rot := _c("7fa648", Color(0.44, 0.44, 0.66), {"rim": 0.3}, 2.4)         # the dead face, on the right
+	var rot_pale := _c("c4d69a", Color(0.52, 0.50, 0.74))
+	var flesh := _c("7a2f86", Color(0.50, 0.40, 0.66), {"gloss": 0.6})
 	var steel := _c("7c43b4", Color(0.48, 0.42, 0.70), {"gloss": 0.5})
 	var trim := _c("7fbf3f", Color(0.44, 0.50, 0.62))
 	var gold := _c("b6cc48", Color(0.52, 0.50, 0.56), {"gloss": 0.8})
@@ -53,10 +56,11 @@ func _materials() -> Dictionary:
 	var eye := _glow("e6ff8a", 1.0, 1.4)
 	var slit := _c("1c1030", Color(0.6, 0.5, 0.7))
 	var bone := _c("dfe2b8", Color(0.54, 0.46, 0.72), {"rim": 0.2}, 1.6)
-	return {"hide": hide, "hide_n": hide, "hide_f": hide, "muzzle": pale, "jaw": pale, "fang": claw, "tooth": claw, "brow": mark, "maw": _glow("8cf03c", 0.8, 1.4), "nose": _c("b45fb8", Color(0.66, 0.46, 0.66), {"gloss": 0.5}),
-		"inner": _c("8fb05a", Color(0.60, 0.46, 0.74)), "tuft": pale, "orb": _c("1e1636", Color(0.5, 0.5, 0.7), {"gloss": 0.8}), "iris": _glow("35c4b0", 1.0, 1.2), "iris_b": eye, "pupil": slit, "glint": _glow("ffffff"), "lid": hide, "lid_b": hide,
+	return {"hide": hide, "hide_n": hide, "hide_f": hide, "muzzle": pale, "jaw": pale, "fang": claw, "tooth": claw, "brow": _glow("7fd8f0", 0.72, 1.35), "maw": _glow("8cf03c", 0.8, 1.4), "nose": _c("e58aa8", Color(0.66, 0.46, 0.66), {"gloss": 0.5}),
+		"inner": _c("b888c8", Color(0.60, 0.46, 0.74)), "tuft": pale, "orb": _c("1e1636", Color(0.5, 0.5, 0.7), {"gloss": 0.8}), "iris": _glow("35c4b0", 1.0, 1.2), "iris_b": eye, "pupil": slit, "glint": _glow("ffffff"), "lid": hide, "lid_b": hide,
 		"third": eye, "third_p": slit, "eye": eye, "eye_p": slit, "core": _glow("eaffc4", 1.0, 1.35), "slit": slit, "ring_a": bone, "ring_b": steel, "heart": _glow("7be836", 0.9, 1.3),
-		"skin": _c("86ad48", Color(0.46, 0.44, 0.66), {"rim": 0.25}, 1.4), "sinew": _c("8a3a86", Color(0.50, 0.40, 0.66), {"gloss": 0.5}), "slime": _c("9cf03a", Color(0.52, 0.66, 0.50), {"gloss": 1.0, "rim": 0.5}), "worn": _c("3a2a56", Color(0.54, 0.48, 0.74), {"gloss": 0.6}), "worn_rim": _c("86ad48", Color(0.46, 0.44, 0.66)), "grin": claw, "stitch": iron,
+		"skin": _c("86ad48", Color(0.46, 0.44, 0.66), {"rim": 0.25}, 1.4), "sinew": _c("8a3a86", Color(0.50, 0.40, 0.66), {"gloss": 0.5}), "slime": _c("9cf03a", Color(0.52, 0.66, 0.50), {"gloss": 1.0, "rim": 0.5}), "worn": _c("3a2a56", Color(0.54, 0.48, 0.74), {"gloss": 0.6}), "worn_rim": flesh, "bare": bone, "flesh": flesh, "rift": mark,
+		"dead_hide": rot, "dead_muzzle": rot_pale, "dead_jaw": rot_pale, "dead_nose": flesh, "dead_inner": flesh, "dead_tuft": rot_pale, "dead_iris": light, "dead_lid_b": flesh, "grin": claw, "stitch": iron,
 		"bone": bone, "crack": mark, "claw": _c("4a4066", Color(0.56, 0.50, 0.78), {"gloss": 0.7}, 1.4), "steel": steel, "steel_b": trim, "plate": _c("4b2f78", Color(0.50, 0.46, 0.74), {"gloss": 0.5}), "chrome": _c("d8dcec", Color(0.54, 0.52, 0.76), {"gloss": 0.9}), "gold": gold, "gold_b": gold, "iron": iron, "dark": iron, "cable": iron,
 		"glow": _glow("b8ff5a", 1.1, 1.3), "road": _c("4a4460", Color(0.54, 0.50, 0.74)), "line": _c("ffe0a0", Color(0.7, 0.6, 0.7)), "spark": spark, "thread": light, "ray": light, "web": light, "lamp": _glow("ccff6a", 1.0, 1.4),
 		"lock_a": _c("a04cc8", Color(0.60, 0.40, 0.60)), "lock_b": _c("6cc23c", Color(0.48, 0.52, 0.74)), "lock_c": _c("d4e06a", Color(0.66, 0.50, 0.56)), "lock_d": _c("c890d8", Color(0.58, 0.48, 0.74))}

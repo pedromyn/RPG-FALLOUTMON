@@ -1,5 +1,5 @@
 """Sculpts Vao, the second of the ten aspects (Yesod, the Foundation: what joins and carries across): a cat's head on a colossus that climbed out of the ground and tore a city in two with its hands.
-It is a dead machine that goes on walking: its left half is broken bridge steel, its right half is bone, and rotten skin hangs from both. A broken bridge across its shoulders and threads of light hold the two together. When it opens, the halves part and the light between them shows.
+It is a dead machine that goes on walking: its left half is bridge steel with the cat's own face, its right half is bone with the same face rotten, and a jagged rift of light runs between them. A broken bridge across its shoulders and threads of light hold the two together. When it opens, the halves part and the light between them shows.
 Written in units of eleven metres, with the ground at 0; the body goes on below it. The scene scales it up. Writes godot/showcase/vao.glb, a skeleton with everything on it.
 Usage: python tools/sculpt/vao.py      (needs numpy, scipy, pillow and fast-simplification)
 """
@@ -37,15 +37,20 @@ EAR = (.37, 3.10, 2.42)
 def ear_(p, g=0., cut=True):
     q = tilt(sx(p), EAR, .10, .34); y = q[..., 1]; w = (.265 + g) * (1 - y / (.84 + g)); x = q[..., 0]
     d = smax(smax(np.abs(x) - w - .05 * np.sin(np.clip(y / .84, 0, 1) * np.pi), np.abs(q[..., 2] + .9 * x * x - .02) - .055 - .05 * np.clip(1 - y, 0, 1) - g, .04), -.16 - y, .03); return smax(d, -smax(smax(np.abs(x) - w + .055, .03 - q[..., 2] - .9 * x * x, .02), .02 - y, .02), .02) if cut else d
-def bite(p): q = tilt(p, EAR, .10, .34); return least(np.hypot(q[..., 0] - .235, q[..., 1] - .40) - .085, np.hypot(q[..., 0] - .20, q[..., 1] - .54) - .060, np.hypot(q[..., 0] + .19, q[..., 1] - .62) - .055) + .012 * np.sin(q[..., 1] * 60) + 9 * (p[..., 0] < 0)
+def bite(p): q = tilt(sx(p), EAR, .10, .34); return least(np.hypot(q[..., 0] - .235, q[..., 1] - .40) - .085, np.hypot(q[..., 0] - .20, q[..., 1] - .54) - .060, np.hypot(q[..., 0] + .19, q[..., 1] - .62) - .055) + .012 * np.sin(q[..., 1] * 60) + 9 * (p[..., 0] > 0)
 ears = lambda p: smax(ear_(p), -bite(p), .012)
 def ear_in(p): q = tilt(sx(p), EAR, .10, .34); return most(.012 - bite(p), np.maximum(np.abs(q[..., 2] + .9 * q[..., 0] ** 2 - .030) - .012, np.abs(q[..., 0]) - .265 * (1 - q[..., 1] / .84) + .045), -.02 - q[..., 1])
 def tufts(p): q = tilt(sx(p), EAR, .10, .34); return least(*[rope(q, [(x, .02, .06), (x * .7 - .02, .22, .13), (x * .5 - .05, .40 + .3 * x, .12)], [.045, .032, .004], .01, 3) for x in (-.13, -.04, .06)])
-worn_at = lambda p: most(np.hypot((p[..., 2] - 2.80) / .27, (p[..., 1] - 2.565 - .25 * (2.80 - p[..., 2])) / .155) * .16 - .16 + .018 * np.sin(p[..., 2] * 41) + .014 * np.sin(p[..., 1] * 57 + p[..., 2] * 23), .14 - p[..., 0])
+worn_at = lambda p: most(np.hypot((p[..., 2] - 2.80) / .27, (p[..., 1] - 2.565 - .25 * (2.80 - p[..., 2])) / .155) * .16 - .16 + .018 * np.sin(p[..., 2] * 41) + .014 * np.sin(p[..., 1] * 57 + p[..., 2] * 23), p[..., 0] + .14)
 worn = paint(head, worn_at, .013); worn_rim = paint(head, lambda p: np.abs(worn_at(p)) - .020, .020)
-def on_skull(z, y): return next((V(x, y, z) for x in np.linspace(.9, 0, 400) if head(V(x, y, z)[None])[0] < 0), V(.3, y, z))
+def on_skull(z, y): return next((V(x, y, z) for x in np.linspace(-.9, 0, 400) if head(V(x, y, z)[None])[0] < 0), V(-.3, y, z))
 GT = [(on_skull(z, 2.565 + .25 * (2.80 - z) + .046 * k), k, z) for z in np.linspace(2.60, 2.98, 6) for k in (-1, 1)]
-grin = lambda p: least(*[smax(cap(p, at(c + V(-.012, .040 * k, 0)), at(c + V(.004, -.040 * k, 0)), .036, .013), -.004 - k * (p[..., 1] - c[1] + .046 * k), .008) for c, k, _ in GT])
+grin = lambda p: least(*[smax(cap(p, at(c + V(.012, .040 * k, 0)), at(c + V(-.004, -.040 * k, 0)), .036, .013), -.004 - k * (p[..., 1] - c[1] + .046 * k), .008) for c, k, _ in GT])
+# the two halves of its head: a jagged line down the middle, original on the left, rotten on the right
+zig = lambda p: p[..., 0] + .055 * (np.abs(every_(p[..., 1] * .8 - p[..., 2] * .8, .34)) / .085 - 1) + .016 * (np.abs(every_(p[..., 1] - p[..., 2] * .6, .13)) / .0325 - 1)
+kept = lambda f: lambda p: np.maximum(f(p), .021 - zig(p)); dead = lambda f: lambda p: np.maximum(f(p), .021 + zig(p))
+rift = lambda f: lambda p: most(f(p) + .016, -f(p) - .075, np.abs(zig(p)) - .034)
+own = lambda f: lambda p: np.maximum(f(p), -p[..., 0]); other = lambda f: lambda p: np.maximum(f(p), p[..., 0])      # for what does not reach the middle
 # eyes: long, slanted, with a slit
 EC, EN = V(.275, 2.838, 2.835), unit(.40, .06, .91); ER = .185; ey = lambda p: sx(p) - EC
 U0 = unit(*(V(0, 1, 0) - EN * EN[1])); S0 = np.cross(U0, EN); A0 = .30; EU = U0 * np.cos(A0) - S0 * np.sin(A0); ES = S0 * np.cos(A0) + U0 * np.sin(A0)       # the outer corners stand higher
@@ -56,6 +61,8 @@ lid_b = lambda p: (lambda q: smax(np.abs(L(q) - ER - .018) - .018, (q @ EU + .08
 T3 = V(0, 3.085, 2.915)                             # a third eye, upright, that is only a line until it opens
 def eye3(k, out): return paint(skull, lambda p: most((np.hypot(np.abs(p[..., 0]) + .20 * k, p[..., 1] - T3[1]) - .245 * k) if k > .4 else np.hypot(p[..., 0] / .30, p[..., 1] - T3[1]) - .115, 2.7 - p[..., 2]), out)
 brow = lambda p: least(*[most(np.abs(skull(p)) - .012, np.abs(np.abs(p[..., 0]) - .10 * i - .9 * np.maximum(p[..., 1] - 3.06, 0) * (.25 * i) - .02) - .016, 3.10 + .035 * i - p[..., 1], p[..., 1] - 3.30, 2.3 - p[..., 2]) for i in (1, 2)])
+bare_at = lambda p: most(np.hypot((p[..., 0] + .30) / .285, (p[..., 1] - 2.90 - .25 * (p[..., 0] + .30) * -1) / .225) * .22 - .22 + .020 * np.sin(p[..., 0] * 37 + p[..., 1] * 11) + .015 * np.sin(p[..., 1] * 61), 2.55 - p[..., 2], .07 + zig(p))
+bare = paint(head, bare_at, .012); flesh = paint(head, lambda p: np.maximum(np.abs(bare_at(p)) - .024, .03 + zig(p)), .021)       # skin gone from around its dead eye: the skull shows
 WH = [[(.18, 2.60, 3.06), (.55, 2.68 + .10 * k, 3.16 - .06 * k), (.95, 2.66 + .24 * k, 3.02 - .10 * k), (1.28, 2.52 + .36 * k, 2.80 - .12 * k)] for k in (-1, 0, 1)]
 
 F = {}
@@ -63,7 +70,7 @@ def fa(b): return F.setdefault(b, Facets())
 sag = lambda t: 4 * t * (1 - t)
 hd = fa("head")
 for q in WH:
-    for s in (-1, 1): c = smooth([(s * x, y, z) for x, y, z in q], 4); hd.tube("cable", c, np.linspace(.020, .007, len(c)), 5); hd.tube("spark", c[-3:], [.010, .020, .004], 5)
+    for s in (-1, 1): c = smooth([(s * x, y - (.22 * x * x if s < 0 else 0), z) for x, y, z in (q if s > 0 or q is WH[2] else q[:3])], 4); hd.tube("cable", c, np.linspace(.020, .007, len(c)), 5); hd.tube("spark", c[-3:], [.010, .020, .004], 5)
 # a collar of cable, with a padlock where a cat has its bell, and the small ones that people left
 CA, CB = V(0, 2.42, 1.70), unit(0, .43, .90); C1 = np.cross(V(1, 0, 0), CB)
 def round_neck(a, out):
@@ -85,7 +92,7 @@ for i, a in enumerate(np.linspace(0, 2 * np.pi, 27)[:-1]):
     lock(ch, c + unit(*d) * .05 + V(0, -.03, 0), .105 + .03 * (i % 3), "lock_" + "abcd"[i % 4], np.arctan2(d[0], max(d[2], .05)), 0)
 
 
-for s in (-1, 1):                                   # a bolt through its neck
+for s in (-1,):                                     # a bolt through its neck
     c = CA + V(s * .50, .02, .02); ch.tube("chrome", [c, c + V(s * .30, .03, 0)], .060, 8); ch.tube("steel", [c + V(s * .24, .024, 0), c + V(s * .36, .036, 0)], .105, 6); ch.tube("gold", [c + V(s * .07, .01, 0), c + V(s * .12, .012, 0)], .115, 12)
 def staple(m, c, d, n, w=.060):
     c, d, n = V(*c), unit(*d), unit(*n); a, b = c - d * w, c + d * w; m.tube("chrome", [a - n * .02, a + n * .022, b + n * .022, b - n * .02], .0095, 5)
@@ -97,6 +104,9 @@ def seam(pts, side):                                # a cut that somebody closed
     for a, b in zip(q, q[1:]):
         c = (a + b) / 2; e = .004; nn = V(*[float(head((c + e * V(*k))[None])[0] - head((c - e * V(*k))[None])[0]) for k in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]); staple(hd, c, np.cross(b - a, nn), nn)
 seam([(-.13, 3.27), (-.19, 3.18), (-.22, 3.09), (-.27, 3.02)], -1); seam([(-.34, 2.70), (-.39, 2.63), (-.42, 2.55), (-.43, 2.46)], -1)
+
+for y in (2.93, 3.02, 3.11, 3.20):                   # clamps that hold the two halves together
+    z = next(z for z in np.linspace(3.4, 1.8, 900) if head(V(0, y, z)[None])[0] < 0); x = -float(zig(V(0, y, z)[None])[0]); staple(hd, V(x, y, z), (1, .15 * (-1) ** round(y * 11), 0), (0, .45, .9), .085)
 
 # ---- arms and hands. Everything is written for the side where x is positive -----------------------
 SH, EL, WR = V(1.62, 2.42, -.25), V(3.55, 3.35, -.95), V(2.80, 1.45, .20)
@@ -136,8 +146,7 @@ arm_skin = skin(lambda p: cap(p, at(SH + (EL - SH) * .06), at(SH + (EL - SH) * .
 fore_skin = skin(lambda p: cap(p, at(EL + (WR - EL) * .10), at(EL + (WR - EL) * .86), .36, .30), 4.1, .10)
 hand_skin = skin(lambda p: ell(in_hand(p), (0, .88, .46), (.86, .26, .66)) * HK, 2.2, .0)
 chest_ = lambda p: ell(p, (0, 1.42, -.06), (1.53, 1.42, 1.18))
-chest_skin = lambda p: np.maximum(skin(chest_, 5.2, .10, .034)(p), .10 - p[..., 0]); steel_skin = lambda p: np.maximum(skin(lambda p: chest_(p) - .07, 3.3, .48, .034)(p), .10 - p[..., 0])
-fore_steel = skin(lambda p: cap(p, at(EL + (WR - EL) * .30), at(EL + (WR - EL) * .82), .66, .54), 6.4, .45); hand_steel = skin(lambda p: ell(in_hand(p), (0, .90, .44), (.98, .30, .72)) * HK, .7, .42)
+chest_skin = lambda p: np.maximum(skin(chest_, 5.2, .10, .034)(p), .10 - p[..., 0])
 finger_skin = lambda i, j, seed: skin(lambda p: cap(in_hand(p), FG[i][j], FG[i][j + 1], FR[i] * 1.16, FR[i] * 1.02) * HK, seed, .15, .026)
 def cords(a, b, n, r, seed):
     g = np.random.default_rng(seed); a, b = V(*a), V(*b); u = unit(*np.cross(b - a, V(.2, .3, 1))); w = unit(*np.cross(b - a, u)); q = []
@@ -145,8 +154,8 @@ def cords(a, b, n, r, seed):
     return lambda p: least(*[rope(p, c, [.045, .085, .070, .030], .02, 5) for c in q])
 def drips(pts): return lambda p: least(*[rope(p, [(x, y + .05, z), (x, y - l * .35, z), (x, y - l * .8, z), (x, y - l, z)], [r * 1.9, r * .8, r * .55, r * 1.25], .03, 4) for x, y, z, l, r in pts])
 g_ = np.random.default_rng(12)
-D_JAW = [(-.10, 2.34, 3.02, .30, .020), (.05, 2.33, 3.06, .46, .024), (.14, 2.35, 2.95, .22, .016), (-.17, 2.36, 2.88, .36, .018)]
-D_CHEST = [(x, y, z, l, .045) for x, y, z, l in ((-.55, .35, .82, .9), (-.90, .75, .62, .7), (-.30, .10, .80, 1.3), (-1.15, .55, .05, .8), (-.70, .02, .30, 1.1))]; D_STEEL = [(x, y, z, l, .045) for x, y, z, l in ((.50, .10, .95, .9), (.95, .10, .72, 1.3), (1.25, .15, .10, .7), (.30, .75, 1.0, .6))]
+D_JAW = [(-.10, 2.34, 3.02, .30, .020), (-.04, 2.33, 3.06, .46, .024), (-.20, 2.37, 2.80, .24, .016), (-.17, 2.36, 2.88, .36, .018)]
+D_CHEST = [(x, y, z, l, .045) for x, y, z, l in ((-.55, .35, .82, .9), (-.90, .75, .62, .7), (-.30, .10, .80, 1.3), (-1.15, .55, .05, .8), (-.70, .02, .30, 1.1))]
 D_EL = [(*(EL + V(x, -.30, z)), l, .042) for x, z, l in ((.05, .15, .9), (-.15, -.10, .6), (.20, -.15, 1.2))]
 D_HAND = [(*hand((x, .72, z)), l, .045) for x, z, l in ((-.42, .55, .62), (.10, .80, .85), (.46, .40, .55), (-.05, .25, .75), (.62, 1.05, .6))]
 
@@ -181,7 +190,7 @@ def plate(m, part, a0, a1, y0, y1, out=.0, th=.10, g=.018):
 YS = [2.52, 2.06, 1.62, 1.20, .80, .42, .06]; AS = [.10, .62, 1.16, 1.75, 2.36, 3.02]
 for i in range(6):
     for j in range(5):
-        if (i, j) in ((1, 0), (2, 0), (3, 1), (4, 0), (5, 3), (0, 1), (2, 2), (4, 2), (5, 1), (3, 4)): continue      # missing plates show the works inside
+        if (i, j) in ((1, 0), (2, 0), (3, 1), (4, 0), (5, 3)): continue      # missing plates show the works inside
         plate(ch, "steel" if (i + j) % 3 else "plate", AS[j] + .05 * (i % 2), AS[j + 1] + .05 * (i % 2) * (j < 4), YS[i + 1], YS[i], .02 * ((i + j) % 2))
 for y in YS: ch.tube("iron", [shell(a, y, -.06) for a in np.linspace(.08, 3.05, 18)], .055, 6)
 for a in AS[1:-1]: ch.tube("iron", [shell(a, y, -.08) for y in YS], .045, 5)
@@ -213,9 +222,7 @@ for i, J in enumerate(FG):
         m = fa(f"f{i}{'abc'[j]}_l"); a, b = P3[j], P3[j + 1]; up = np.cross(b - a, side); up = up if up[1] > 0 or up @ (hand((0, 0, 1)) - hand((0, 0, 0))) > 0 else -up; k = (1., .90, .80)[j]
         axle(m, "iron", a, side, r * 1.02 * k, r * 1.05 * k, 14); axle(m, "gold", a, side, r * .50 * k, r * 1.22 * k, 10)
         with along(m, a, b, up) as l:
-            if i == 3 and j < 2:                    # this finger has lost its armour
-                m.tube("iron", [(0, 0, 0), (0, l, 0)], r * .42, 8); [piston(m, (x * r * .62, .04, 0), (x * r * .55, l - .04, 0), r * .22) for x in (-1, 1)]; m.box("steel", -r * .7, r * .7, l * .70, l * .86, -r * .6, r * .6)
-            elif j < 2:
+            if j < 2:
                 tapered(m, "steel", r * 1.02 * k, r * .92 * k, r * .90 * k, r * .80 * k, r * .62, l - r * .62); tapered(m, "plate", r * .72 * k, r * .40, r * .62 * k, r * .36, r * .9, l - r * .9) if False else None
                 m.box("steel_b", -r * 1.08 * k, r * 1.08 * k, l * .42, l * .50, -r * .97 * k, r * .97 * k); m.box("glow", -r * .5, r * .5, l * .54, l * .58, r * .5, r * .93 * k)
             else: tapered(m, "steel", r * .86, r * .80, r * .74, r * .66, r * .45, l * .42); tapered(m, "chrome", r * .62, r * .56, r * .05, r * .05, l * .38, l)
@@ -229,8 +236,6 @@ M0 = lambda c: V(-c[0], c[1], c[2])
 brace("arm_r", SH, EL, .36, .30); brace("arm_r", SH, EL, .60, .28); brace("fore_r", EL, WR, .34, .36); brace("fore_r", EL, WR, .66, .33)
 for x in (-.42, .42): piston(fa("fore_r"), M0(EL + V(x * .7, -.05, .30)), M0(WR + V(x * .7, .28, .10)), .070)
 drum(fa("fore_r"), M0(EL + V(0, 0, .02)), (-.45, .1, 1), .36, .36)
-for x, a, l in ((.25, .5, 1.1), (-.30, 2., .8), (.40, 3.4, 1.4), (-.05, 5., .9)):       # torn cables hang from the arm of steel
-    q = SH + (EL - SH) * (.45 + x * .5) + V(.1 * np.cos(a), -.30, .28 * np.sin(a)); c = smooth([q, q + V(.08, -l * .4, .06), q + V(-.05, -l * .8, .10), q + V(.06, -l, .16)], 4); U.tube("cable", c, .035, 6); U.tube("spark", [c[-1], c[-1] + V(.02, -.10, .03)], [.05, .004], 5)
 
 # ---- the bridge across its shoulders ---------------------------------------------------------------------------
 BZ, BY, TX = -1.22, 3.22, 1.50
@@ -310,7 +315,12 @@ def build():
         "inner": (ear_in, *EA, .011, "ear_"), "tuft": (tufts, *EA, .012, "ear_"), "brow": (brow, *H_, .010, "head"),
         "orb": (orb, *EB, .011, "head"), "iris": (on_eye(lambda s, u: np.hypot(s, u) - .165, .006), *EB, .008, "head"), "iris_b": (on_eye(lambda s, u: np.hypot(s, u * .9) - .085, .010), *EB, .008, "head"), "pupil": (on_eye(lambda s, u: np.hypot(s / .20, u) - .125, .015), *EB, .006, "head"), "glint": (on_eye(lambda s, u: np.hypot(s + .055, u - .050) - .026, .020), *EB, .006, "head"), "lid": (lid, *EB, .009, "lid_"), "lid_b": (lid_b, *EB, .009, "head"),
         "third": (eye3(1., .014), (-.2, 2.85, 2.6), (.2, 3.35, 3.2), .008, "third"), "third_p": (eye3(.2, .020), (-.2, 2.85, 2.6), (.2, 3.35, 3.2), .007, "third")}
-    P |= {"worn": (worn, *H_, .012, "head"), "worn_rim": (worn_rim, *H_, .012, "head"), "grin": (grin, (.1, 2.35, 2.45), (.8, 2.8, 3.1), .009, "head"), "slime:jaw": (drips(D_JAW), (-.25, 1.8, 2.8), (.22, 2.45, 3.15), .012, "jaw")}
+    P |= {"worn": (worn, *H_, .012, "head"), "worn_rim": (worn_rim, *H_, .012, "head"), "grin": (grin, (-.8, 2.35, 2.45), (-.1, 2.8, 3.1), .009, "head"), "slime:jaw": (drips(D_JAW), (-.25, 1.8, 2.8), (.22, 2.45, 3.15), .012, "jaw")}
+    for k in ("hide", "hide_n", "hide_f", "muzzle", "jaw", "nose", "brow", "inner", "tuft", "iris", "lid_b"):       # each half of the head has its own
+        f, lo, hi, h, b = P[k]; mid = k in ("hide", "hide_n", "muzzle", "jaw", "nose"); P[k] = ((kept if mid else own)(f), lo, hi, h, b); P["dead_" + k.replace("_", ":" if k != "lid_b" else "_")] = ((dead if mid else other)(f), lo, hi, h, b)
+    for k in ("iris_b", "lid", "glint"): P[k] = (own(P[k][0]), *P[k][1:])                                          # the dead eye has no lid and no light of its own
+    del P["dead_brow"]
+    P |= {"rift:head": (rift(head), (-.2, 2.15, 1.95), (.2, 3.45, 3.32), .011, "head"), "rift:neck": (rift(pelt), (-.2, 1.3, .7), (.2, 3.35, 2.8), .016, pelt_skin), "bare": (bare, *H_, .012, "head"), "flesh": (flesh, *H_, .011, "head")}
     set_ = set(P)                                   # these belong to the head and are set on the shoulders afterwards
     P |= {"heart": (heart, (-.9, .3, -.8), (.9, 2.4, .6), .045, "body"), "core": (core, *CO(.45), .024, "core"), "slit": (slit, *CO(.45), .009, "core"), "ring_a": (ring_a, *CO(1.4), .020, "ring_a"), "ring_b": (ring_b, *CO(1.4), .020, "ring_b"),
         "bone:vert": (vert, (-.50, -4.8, -1.80), (.50, 2.95, -.70), .030, "body")}
@@ -318,10 +328,10 @@ def build():
     for k, f, b in (("ribs", ribs, TB), ("breast", breast, TB), ("clav", clav, TB), ("blade", blade, ((-1.9, 1.1, -1.4), (-.3, 2.95, -.4)))): P["bone:" + k] = (flip(f), *b, .026, "bone")
     P["bone:horns"] = (flip(horns), *box([c for q in HORN for c in q], .26), .030, "bone"); P["bone:upper"] = (flip(upper), *box((SH, EL), .55), .030, "arm_r"); P["bone:lower"] = (flip(lower_), *box((EL, WR), .55), .030, "fore_r"); P["bone:palm"] = (flip(palm), *box([hand(c) for c in ((-.9, .55, -.3), (.9, 1.15, 1.1), (-.9, .6, 1.1), (.9, .6, -.3))], .10), .028, "hand_r")
     P["crack:upper"] = (cracks(flip(upper), 1), *P["bone:upper"][1:3], .020, "arm_r"); P["crack:lower"] = (cracks(flip(lower_), 2), *P["bone:lower"][1:3], .020, "fore_r"); P["crack:horns"] = (cracks(flip(horns), 3), *P["bone:horns"][1:3], .020, "bone"); P["crack:ribs"] = (cracks(flip(ribs), 5), *TB, .020, "bone")
-    CB_ = ((-1.75, -.10, -1.35), (-.05, 2.95, 1.25)); SB_ = ((.05, -.10, -1.40), (1.75, 2.95, 1.30)); AB, FB_ = box((SH, EL), .50), box((EL, WR), .75); HB_ = box([hand(c) for c in ((-1.0, .55, -.3), (1.0, 1.25, 1.2), (-1.0, .6, 1.2), (1.0, .6, -.3))], .10); back = lambda b: ((-b[1][0], *b[0][1:]), (-b[0][0], *b[1][1:]))
-    P |= {"skin:arm": (flip(arm_skin), *AB, .032, "arm_r"), "skin:fore": (flip(fore_skin), *FB_, .032, "fore_r"), "skin:hand": (flip(hand_skin), *HB_, .032, "hand_r"), "skin:chest": (flip(chest_skin), *CB_, .036, "bone"), "skin:steel": (steel_skin, *SB_, .036, "steel"), "skin:fore_l": (fore_steel, *back(FB_), .036, "fore_l"), "skin:hand_l": (hand_steel, *back(HB_), .034, "hand_l"),
+    CB_ = ((-1.75, -.10, -1.35), (-.05, 2.95, 1.25)); AB, FB_ = box((SH, EL), .50), box((EL, WR), .75); HB_ = box([hand(c) for c in ((-1.0, .55, -.3), (1.0, 1.25, 1.2), (-1.0, .6, 1.2), (1.0, .6, -.3))], .10)
+    P |= {"skin:arm": (flip(arm_skin), *AB, .032, "arm_r"), "skin:fore": (flip(fore_skin), *FB_, .032, "fore_r"), "skin:hand": (flip(hand_skin), *HB_, .032, "hand_r"), "skin:chest": (flip(chest_skin), *CB_, .036, "bone"),
         "sinew:arm": (flip(cords(SH, EL, 5, .24, 1)), *AB, .030, "arm_r"), "sinew:fore": (flip(cords(EL, WR, 5, .24, 2)), *FB_, .030, "fore_r"),
-        "slime:chest": (drips(D_CHEST), (-1.35, -1.4, -.1), (-.15, .95, 1.0), .028, "bone"), "slime:steel": (drips(D_STEEL), (.15, -1.4, -.1), (1.45, .95, 1.15), .028, "steel"), "slime:el": (flip(drips(D_EL)), *box([V(*d[:3]) for d in D_EL] + [V(*d[:3]) - V(0, d[3], 0) for d in D_EL], .12), .026, "fore_r"), "slime:hand": (flip(drips(D_HAND)), *box([V(*d[:3]) for d in D_HAND] + [V(*d[:3]) - V(0, d[3], 0) for d in D_HAND], .12), .026, "hand_r"), "slime:hand_l": (drips(D_HAND), *back(box([V(*d[:3]) for d in D_HAND] + [V(*d[:3]) - V(0, d[3], 0) for d in D_HAND], .12)), .026, "hand_l")}
+        "slime:chest": (drips(D_CHEST), (-1.35, -1.4, -.1), (-.15, .95, 1.0), .028, "bone"), "slime:el": (flip(drips(D_EL)), *box([V(*d[:3]) for d in D_EL] + [V(*d[:3]) - V(0, d[3], 0) for d in D_EL], .12), .026, "fore_r"), "slime:hand": (flip(drips(D_HAND)), *box([V(*d[:3]) for d in D_HAND] + [V(*d[:3]) - V(0, d[3], 0) for d in D_HAND], .12), .026, "hand_r")}
     for i, j, seed in ((0, 0, 1.1), (1, 1, 2.6), (2, 0, 3.9), (3, 1, .4), (4, 0, 5.3)): P[f"skin:f{i}{j}"] = (flip(finger_skin(i, j, seed)), *box([hand(FG[i][j]), hand(FG[i][j + 1])], .36), .028, f"f{i}{'abc'[j]}_r")
     for i, J in enumerate(FG):
         for j in range(3): P[("bone:" if j < 2 else "claw:") + f"f{i}{j}"] = (flip(digit(i, j)), *box([hand(J[j]), hand(J[j + 1])], .36), .024, f"f{i}{'abc'[j]}_r")
@@ -344,6 +354,7 @@ if __name__ == "__main__":
     import multiprocessing as mp
     P, on_head = build(); ITEMS[:] = P.items(); order = sorted(range(len(ITEMS)), key=lambda i: -np.prod((V(*ITEMS[i][1][2]) - V(*ITEMS[i][1][1])) / ITEMS[i][1][3]))
     with mp.get_context("fork").Pool(4) as pool: got = list(pool.imap_unordered(one, order, 1))
+    print("empty", [k for k, m, _ in got if not len(m[2])])
     print("slowest", sorted(((round(s, 1), k) for k, _, s in got), reverse=True)[:6]); got = {k: m for k, m, _ in got}; heap = {}
     for k in P: v, n, t = got[k]; W = rows(P[k][4], v); heap.setdefault(k.split(":")[0], []).append((to(v) if k in on_head else v, n, t, W))
     for b, m in F.items():
