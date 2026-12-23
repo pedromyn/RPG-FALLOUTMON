@@ -146,7 +146,7 @@ func _intent(g) -> Dictionary:
 		"sneak":
 			i.crouch = not hero.crouched and hero.state == "move" and int(g.clock * 60) % 20 == 0
 			i.move = _steer(g, l[1])
-			next = hero.position.distance_to(l[1]) < 1.0
+			next = hero.position.distance_to(l[1]) < 1.0 or g.quest.sea_ending == "beaten" and l in FREE
 		"crab":
 			if hero.crouched: i.crouch = int(g.clock * 60) % 20 == 0
 			elif hero.position.distance_to(l[1]) > 1.0: i.move = _steer(g, l[1])
@@ -169,6 +169,9 @@ func _intent(g) -> Dictionary:
 			if not next: i.move = _steer(g, prey[0].position)
 		"use":
 			var offer: String = g.usable()
+			if l[1] == "Break the chain" and g.quest.sea_ending == "beaten":      # it came to a fight after all
+				leg += 1
+				return i
 			if offer != "" and hero.state == "move" and hero.position.distance_to(l[2]) < 3.0:
 				i.use = _tap(g)
 				next = i.use and offer == l[1]
