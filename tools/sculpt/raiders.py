@@ -1,7 +1,7 @@
 """Dresses the masked raiders of the wild. They have a face, hair and an outfit like the hero and Rook, and carry the mask of the monster they love.
 
 stag    Candelhart:  a tall fighter in a wine-red cape with a fur collar, the stag mask on the side of his head; swings the cog maul.
-peacock Lamperon:    a long-haired swordsman whose coat falls in feathers, a beaked mask over his mouth; fights with a feather sabre.
+peacock Lamperon:    a long-haired swordsman whose coat falls in feathers, a dark cloth mask over nose and mouth; fights with a feather sabre.
 moth    Filamoth:    a girl in a cape of folded moth wings, her mask pushed up on her forehead; fights with a wing glaive.
 The bodies, faces and hair are CC0 VRoid samples; the stag and the peacock wear the hair of another sample.
 Usage: python tools/sculpt/raiders.py <folder with the .vrm samples> [stag] [peacock] [moth] [tools]
@@ -38,10 +38,10 @@ def feelers(p):                                       # feathered antennae that 
         a, b = V(*a), V(*b); t = np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); r = q - a - t[..., None] * (b - a); d = np.minimum(d, L(r) - .0040); along = (q - a) @ unit(b - a); comb = np.abs((along / .0105) % 1 - .5) * .0105 - .0026
         d = np.minimum(d, np.maximum(np.maximum(np.hypot(X(r), Y(r)) - .020 * np.clip(1.2 - np.abs(X(q) - .065) * 9, .3, 1), np.abs(Z(r)) - .0028), np.maximum(comb, np.maximum(-along, along - L(b - a)))))
     return d
-def beak(p):                                          # covers nose and mouth and runs to a point; origin at the mouth
-    x, y, z = np.abs(X(p)), Y(p), Z(p); tip = np.clip((z + .012) / .092, 0, 1); w = .058 * (1 - tip) ** .95 + .002; h = .031 * (1 - tip) ** .8 + .002; mid = .006 - .026 * tip ** 1.7
-    shell_ = (np.hypot(x / w, (y - mid) / h) - 1) * np.minimum(w, h) * .8; return smax(shell_, np.maximum(z - .084, -.055 - z), .003)
-beak_line = lambda p: np.maximum(beak(p) - .0024, least(np.abs(Y(p) - .002 + .026 * np.clip((Z(p) + .012) / .092, 0, 1) ** 1.7) - .0018, np.abs(Z(p) - .020 + .7 * np.abs(Y(p) - .01)) - .0035) + 9 * (Z(p) < -.0))
+def cloth_(p, face, head, far_from):                            # a folded cloth over nose and mouth that hugs the face and ties at the ears
+    q = p - head; x, y, z = np.abs(X(q)), Y(q), Z(q); top = .036 - .10 * x - 1.2 * np.clip(x - .055, 0, 1) ** 1.2 * .4; low = -.066 + .62 * np.clip(x - .020, 0, 1); return face(p), np.maximum(np.maximum(y - top, low - y), np.maximum(np.maximum(z + .010, x - .094), far_from(p) - .0115)), y - top
+def cloth_mask(p, face, head, far_from): f, edge, _ = cloth_(p, face, head, far_from); y = Y(p) - head[1]; return smax(np.abs(f - .0055 - .0012 * np.sin((y + .25 * np.abs(X(p))) * 260) * (y < .012)) - .0030, edge, .003)
+def cloth_hem(p, face, head, far_from): f, edge, top = cloth_(p, face, head, far_from); return np.maximum(np.maximum(np.abs(f - .0060) - .0042, edge), -top - .0050)
 # ---- the stag, in Rook's measures ------------------------------------------------------------------------
 def fur(p):                                           # a collar of fur over both shoulders
     th = np.arctan2(X(p), -(Z(p) + .005)); y = 1.575 + .012 * np.cos(th * 2) - .030 * np.clip(np.cos(th), 0, 1); r = np.hypot(np.hypot(X(p) / .145, (Z(p) + .002) / .115) - 1, 0) * .122 * np.sign(np.hypot(X(p) / .145, (Z(p) + .002) / .115) - 1); drop = y - Y(p)
@@ -132,10 +132,12 @@ def main(folder, names):
                  "fur": mesh(fur, (-.26, 1.46, -.22), (.26, 1.68, .20), .0046, .25), "cape": hang(mesh(cape, *back, .0050), 1.44), "cape_band": hang(mesh(cape_band, *back, .0042), 1.44), "strap": mesh(cross, (-.19, 1.14, -.17), (.19, 1.57, .15), .005), "studs": mesh(studs, (-.19, 1.14, -.17), (.19, 1.57, .02), .0036),
                  "belt": mesh(belt, (-.2, 1.06, -.18), (.2, 1.21, .16), .005), "buckle": mesh(buckle, (-.05, 1.12, -.19), (.05, 1.22, -.13), .0038), "sash": mesh(sashes, *hip, .0050), "arm": split(bracer, arms, .0042), "arm_rim": split(bracer_rim, arms, .0036)} | pair("boot", boot, (-.06, .06, -.08), (.17, .44, .17), .006) | pair("shin", shin, (-.05, .12, -.13), (.17, .52, .04), .0045) | pair("rim", shin_rim, (-.05, .30, -.13), (.17, .52, .04), .0036)
         if who == "peacock":
-            at = (head + V(0, .000, -.122), (0, -.05, -1.), (0, 1, 0)); tail = ((-.36, .20, .04), (.36, 1.05, .46)); hip = ((-.34, .68, -.30), (.34, 1.06, .28)); body = Body(F / f"{sample}.vrm"); hero.BODY = body; hero.fit(body, boot); left = ((-.36, 1.37, -.13), (-.06, 1.51, .13)); arms = [((-.59, 1.26, -.12), (-.36, 1.54, .11)), ((.36, 1.26, -.12), (.59, 1.54, .11))]
+            tail = ((-.36, .20, .04), (.36, 1.05, .46)); hip = ((-.34, .68, -.30), (.34, 1.06, .28)); body = Body(F / f"{sample}.vrm"); hero.BODY = body; hero.fit(body, boot); left = ((-.36, 1.37, -.13), (-.06, 1.51, .13)); arms = [((-.59, 1.26, -.12), (-.36, 1.54, .11)), ((.36, 1.26, -.12), (.59, 1.54, .11))]
             CLOTH = body.only((body.weight('Hand', 'Arm', 'Head', 'Leg') < .5) & (body.p[:, 1] > .9)).skin((-.24, .98, -.24), (.24, 1.46, .20), fill=.05, h=.0065, soft=2.2); band = lambda p: (X(p) - .125) * .776 + (Y(p) - 1.415) * -.630
+            from scipy.spatial import cKDTree
+            FACE = Body(F / f"{sample}.vrm", ("HAIR", "Eye", "FaceMouth", "FaceBrow", "CLOTH", "AccessoryNeck")); FACE = FACE.only((np.abs(FACE.p[:, 0] - head[0]) < .087) & (FACE.p[:, 2] < head[2] + .03)); tree = cKDTree(FACE.p); far_from = lambda p: tree.query(p)[0].astype(np.float32); FACE = FACE.skin(head + V(-.12, -.12, -.17), head + V(.12, .10, .06), fill=.03, h=.0035, soft=2.4); near = (head + V(-.115, -.085, -.165), head + V(.115, .05, .02))
             low = lambda f: lambda p: f(p + V(0, hero.DROP, 0))
-            T = {"strands": hair(F / "Sendagaya_Shino.vrm", head, "_02")((1.05, 1.04, 1.06), (0, .012, -.004)), "m_beak": put(beak, .0030, *at), "m_line": put(beak_line, .0026, *at),
+            T = {"strands": hair(F / "Sendagaya_Shino.vrm", head, "_02")((1.05, 1.04, 1.06), (0, .012, -.004)), "m_cloth": mesh(lambda p: cloth_mask(p, FACE, head, far_from), *near, .0026), "m_hem": mesh(lambda p: cloth_hem(p, FACE, head, far_from), *near, .0022),
                  "tail0": hang(mesh(plumes((2, 3)), *tail, .0050), .92), "tail1": hang(mesh(plumes((0, 1, 4)), *tail, .0050), .92), "tail_rim": hang(mesh(plume_rim, *tail, .0044), .92), "tail_eye": hang(mesh(lambda p: plume_eye(p, .022, .042, .0090), *tail, .0042), .92), "tail_dot": hang(mesh(lambda p: plume_eye(p, -1, .023, .0100), *tail, .0042), .92), "tail_quill": hang(mesh(quill, *tail, .0040), .92),
                  "tasset": hang(mesh(tassets, *hip, .0060), .95), "belt": mesh(low(hero.wide_belt), (-.23, .93, -.21), (.23, 1.08, .18), .005), "buckle": mesh(low(hero.buckle), (-.05, .98, -.20), (.05, 1.08, -.15), .004),
                  "strap": mesh(lambda p: smax(np.abs(CLOTH(p) - .0085) - .0060, np.maximum(np.abs(band(p)) - .019, np.maximum(1.02 - Y(p), Y(p) - 1.425)), .004), (-.22, 1.00, -.22), (.22, 1.44, .17), .0048), "studs": mesh(lambda p: np.maximum(np.hypot(band(p), np.abs(((X(p) * .63 + Y(p) * .776) / .046) % 1 - .5) * .046) - .0085, np.maximum(np.abs(CLOTH(p) - .015) - .0050, np.maximum(np.maximum(1.05 - Y(p), Y(p) - 1.39), Z(p)))), (-.22, 1.00, -.22), (.22, 1.44, .02), .0036), "sash": mesh(low(lambda p: sashes(p * V(.90, 1, .90) * V(-1, 1, 1))), (-.26, .52, -.26), (.32, 1.10, .22), .0050), "pauldron": mesh(hero.shoulder, *left, .0030), "pauldron_rim": mesh(hero.shoulder_edge, *left, .0026), "arm": split(hero.vambrace, arms, .0042), "arm_rim": split(hero.bands, arms, .0040)} | pair("boot", boot, (-.06, .06, -.08), (.17, .44, .17), .006) | pair("shin", hero.greave, (-.05, .14, -.13), (.17, .52, .03), .0045)
