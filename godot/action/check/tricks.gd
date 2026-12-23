@@ -208,7 +208,7 @@ func _yard() -> void:
 	_is("and does not join twice", (g.partner.team + g.partner.box).count("ratola") == 1)
 	_run(15.0)
 	_is("it comes back", g.giant.places.ratola[0] != w and g.giant.places.ratola[0].alive())
-	_is("you can swap your monsters", g.usable() == "Swap your monsters", g.usable())
+	_is("you can swap your monsters, but not in a fight", g.usable() == ("" if g.in_fight() else "Swap your monsters"), g.usable())
 	g.lose()
 	g.wake_up()
 	_is("and try again", g.giant.places.size() == 9 and g.hero.hp == 100.0 and not g.over)

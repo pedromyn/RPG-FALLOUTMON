@@ -68,7 +68,7 @@ Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parco
 
 ## Act 2
 
-The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these has a home in the game yet: you can fight and lead all nine on a test field (V on the title). What they do in a fight is in `godot/action/tricks.gd`. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
+The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these has a home in the game yet: you can fight and lead the first nine on a test field (V on the title). What they do in a fight is in `godot/action/tricks.gd`. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/citizens.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
 
 | Monster | Type | What it is | Status |
 | --- | --- | --- | --- |
@@ -81,3 +81,8 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Guaxinistro | Bloom | A flying raccoon mobster with an eyepatch who deals in poisons; his overcoat is his wings, and its lining is full of vials | Approved |
 | Ratola | Volt | A rat conjurer under a magic hat far too tall for him, in which a rabbit and a helping hand live | Approved |
 | Raposiris | Tide | A fox on four legs in a plain short mantle; the pastel rainbow is in the lining and the tip of the tail | Approved for now (third version) |
+| Sapatuba | Bloom | City of flowers: a toad bandsman whose tuba is a giant flower. His throat is the bellows, and the notes are seeds | Waiting for the owner |
+| Louvanoiva (Aberration) | Bloom | City of flowers: a mantis in a wedding dress of petals. The thorns of her arms hold the rings of everyone who said yes, and it is the dress that eats | Waiting for the owner |
+| Coruronda | Volt | Torn city: an owl on night watch who stood right in the middle; one half of him is medieval, the other is of the future | Waiting for the owner |
+| Camaleobo | Ember | Village under the castle: a chameleon jester who juggles stolen crowns that still burn. Each eye looks where it likes | Waiting for the owner |
+| Morsorvete | Tide | Village in the violet ice: a walrus on whose back the ice goes on growing, so he sells it. The lollies have fish in them | Waiting for the owner |
