@@ -3,6 +3,10 @@
 shader_type spatial;
 render_mode cull_back, ambient_light_disabled, specular_disabled;
 #include "res://showcase/shade.gdshaderinc"
+uniform vec3 rock_dark = vec3(0.60, 0.36, 0.30);
+uniform vec3 rock_light = vec3(0.80, 0.54, 0.40);
+uniform vec3 green = vec3(1.0);      // what the grass is multiplied by
+uniform float ember = 0.0;      // how brightly the layers of a torn cliff glow
 varying vec3 w;
 varying vec3 wn;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
@@ -19,6 +23,7 @@ void vertex() { w = VERTEX; wn = NORMAL; }
 void fragment() {
 	float n = n2(w.xz * 0.45) * 0.65 + n2(w.xz * 1.9) * 0.35, rag = (n2(w.xz * 1.1) - 0.5) * 0.09;
 	vec3 c = mix(vec3(0.30, 0.52, 0.22), vec3(0.42, 0.64, 0.26), step(0.48, n)); c = mix(c, vec3(0.56, 0.72, 0.30), step(0.68, n2(w.xz * 0.7 + 8.0)));
+	c *= green;
 	vec3 soil = mix(vec3(0.66, 0.42, 0.30), vec3(0.76, 0.51, 0.36), step(0.5, n2(w.xz * 1.3))); c = mix(c, soil, step(0.5, COLOR.a + rag));
 	vec2 l = floor(w.xz * 5.0), lf = fract(w.xz * 5.0) - 0.5; float leaf = step(length(lf * vec2(1.0, 1.6)), 0.30) * step(0.93, h(l + 0.7));      // fallen petals
 	vec3 s = stones(w.xz * 2.6); float shown = step(0.5, COLOR.r + rag);
@@ -31,8 +36,8 @@ void fragment() {
 	float paved = max(shown, max(step(0.5, COLOR.b), step(0.5, COLOR.g)));
 	c = mix(c, vec3(0.38, 0.56, 0.22), paved * step(0.80, n2(w.xz * 0.55 + 31.0)) * step(0.35, n2(w.xz * 5.0))); c = mix(c, mix(vec3(0.98, 0.46, 0.60), vec3(1.0, 0.80, 0.34), step(0.6, h(l + 5.0))), leaf);
 	float steep = smoothstep(0.60, 0.54, normalize(wn).y + (n - 0.5) * 0.16 + 0.22 * smoothstep(20.0, 30.0, w.y) + 0.10 * step(0.55, n2(w.xz * 0.12))), y = w.y + n2(w.xz * 0.07) * 6.0 + n2(w.xz * 0.4) * 0.8, bed = floor(y / 1.9), in_bed = fract(y / 1.9);
-	vec3 rock = mix(vec3(0.60, 0.36, 0.30), vec3(0.80, 0.54, 0.40), 0.2 + 0.8 * h(vec2(bed, 3.0))); rock = mix(rock, vec3(0.44, 0.27, 0.30), step(in_bed, 0.08)); rock = mix(rock, vec3(0.34, 0.54, 0.22), step(0.60, n2(vec2(w.x * 0.5 + w.z * 0.5, w.y * 0.45)))); c = mix(c, rock, steep);
-	ALBEDO = c; EMISSION = c * vec3(0.46, 0.50, 0.70) * shadow_tone(OUTPUT_IS_SRGB);
+	vec3 rock = mix(rock_dark, rock_light, 0.2 + 0.8 * h(vec2(bed, 3.0))); rock = mix(rock, vec3(0.44, 0.27, 0.30), step(in_bed, 0.08)); rock = mix(rock, vec3(0.34, 0.54, 0.22) * green, step(ember, 0.0) * step(0.60, n2(vec2(w.x * 0.5 + w.z * 0.5, w.y * 0.45)))); c = mix(c, rock, steep);
+	ALBEDO = c; EMISSION = c * vec3(0.46, 0.50, 0.70) * shadow_tone(OUTPUT_IS_SRGB) + vec3(0.30, 0.75, 1.0) * ember * steep * step(in_bed, 0.10) * step(0.45, n2(vec2(w.x + w.z, w.y) * 0.3)) * smoothstep(0.0, -30.0, w.y);
 }
 void light() {
 	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.54, 0.48, 0.32) * smoothstep(0.35, 0.65, ATTENUATION) * clouds(w) * smoothstep(-0.05, 0.10, dot(NORMAL, LIGHT)) * LIGHT_COLOR / PI; }

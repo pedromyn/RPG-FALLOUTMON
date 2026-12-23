@@ -1,30 +1,21 @@
-extends Node3D
+extends "res://showcase/townkit.gd"
 ## Salvador, the first city outside the dome, a design: a harbour, a steep street of coloured houses, a square with a church, and a jungle that sings. The aspect Ladeira tore its great lift out and left a footprint in the upper town.
 ## A white flower taller than any tower breaks out of the square: its roots lift the church, carry houses off and run down the street to the sea.
 ## Every place you can walk has one height, `ground(x, z)`, except the broken footbridge. +Z is the sea. You arrive at the harbour.
 ##   y = 0  quay     y = 14  square, upper street and footprint     y = 22  the Concord's garden
 ## All that stands still is gathered in `herd` and drawn as MultiMeshes, one for each part, material and square cell.
 
-const Looks := preload("res://showcase/looks.gd")
-const Person := preload("res://showcase/person.gd")
-const Monster := preload("res://showcase/monster.gd")
-const DIR := "res://showcase/"
 const HIGH := 14.0
 const TOP := 22.0
 const SHORE := 26.0           # z where the quay ends
 const FOOT := 6.0             # z where the steep street begins; it reaches the square at HEAD
 const HEAD := -52.0
-const CELL := 28.0
-const WALL := Color(0.62, 0.56, 0.80)
-const LEAF := Color(0.40, 0.54, 0.64)
-const WOOD := Color(0.56, 0.46, 0.64)
 const PRINT := Vector2(52, -34)        # the footprint: its middle
 const TOES := [[0.0, 0.0, 15.0, 12.5], [-11.5, -11.5, 5.2, 7.6], [-3.6, -16.5, 5.0, 8.2], [5.2, -16.0, 5.0, 8.0], [12.6, -10.0, 4.8, 7.0]]      # x, z, half its width and length
 const GARDEN := Rect2(-56, -98, 29, 37)
 const STEPS := Rect2(-28, -73, 14, 7)  # from the square up to the garden, climbing to the west
 const PAINT := ["f6c844", "f0705c", "4fb4c4", "f39ab0", "8ccf8a", "f7934a", "fbf0dc", "b48ad8", "5f9ee0", "f2a0a0"]
 const DOORS := ["2f7f74", "8c3a48", "2f5f9c", "3f7a40", "6a3f7c", "b5542f"]
-## Houses that do not stand on the steep street: kind, x, z, turn, paint, doors.
 ## The great flower: where it breaks through, and where its heart is.
 const CORE := Vector2(-4, -66)
 const HEART := Vector3(-3, 68, -58)
@@ -35,6 +26,7 @@ const ROOTS := [[1.9, [-5, 1, -65], [-8, 5, -59], [-10.5, 3, -54], [-12, -2.5, -
 ## Roots that have carried something off: thickness, points (x, y, z), then what they hold, its foot, its lean and its paint.
 const ARMS := [[1.5, [[-6, 13, -64], [-13, 22, -60], [-23, 24, -56], [-28, 30, -52]], "casa_b", Vector3(-24.5, 32.5, -49.5), Vector3(0.16, 0.3, -0.24), 1], [1.4, [[-1, 13, -63], [7, 25, -60], [17, 28, -58], [22.5, 34, -54]], "casa_f", Vector3(18.5, 36.5, -52.0), Vector3(-0.14, -0.3, 0.27), 0],
 	[1.4, [[-7, 13, -69], [-17, 27, -73], [-26, 32, -74], [-32, 36, -69]], "casa_d", Vector3(-28.5, 39.5, -65.5), Vector3(0.20, 0.5, 0.18), 6], [1.3, [[-1, 13, -69], [9, 28, -72], [19, 35, -76], [26, 40, -72]], "casa_c", Vector3(22.5, 43.0, -68.5), Vector3(-0.1, -0.5, -0.3), 3]]
+## Houses that do not stand on the steep street: kind, x, z, turn, paint, doors.
 const HOUSES := [["casa_b", 32.0, 0.6, 0.0, 0, 0], ["casa_c", 39.2, 0.8, 0.0, 2, 1], ["casa_d", 45.9, 0.6, 0.0, 6, 2], ["casa_a", 51.9, 0.8, 0.0, 3, 0], ["casa_f", 57.3, 0.6, 0.0, 5, 3], ["casa_b", 63.8, 0.8, 0.0, 4, 1],
 	["casa_f", 11.2, 0.8, 0.0, 7, 0], ["casa_c", 5.2, 1.0, 0.0, 0, 2], ["casa_b", -1.8, 1.4, 0.0, 8, 1], ["casa_a", -22.0, 1.0, 0.0, 5, 0], ["casa_d", -28.2, 0.6, 0.0, 6, 1], ["casa_c", -35.0, 0.8, 0.0, 1, 3], ["casa_b", -42.2, 0.6, 0.0, 2, 1], ["casa_f", -49.0, 0.8, 0.0, 3, 2],
 	["casa_d", 14.4, -13.0, 1.571, 6, 4], ["casa_a", 14.6, -19.4, 1.571, 1, 0], ["casa_b", 14.4, -26.2, 1.571, 4, 1], ["casa_f", 14.6, -33.2, 1.571, 9, 2], ["casa_c", 14.6, -39.6, 1.571, 0, 3], ["casa_b", 29.8, -12.6, -1.571, 2, 5], ["casa_c", 29.6, -19.8, -1.571, 3, 0], ["casa_f", 29.6, -26.0, -1.571, 0, 2],
@@ -44,14 +36,6 @@ const LAMPS := [[-15.0, 9.0], [-7.0, 9.0], [4.0, 23.6], [16.0, 23.6], [30.0, 23.
 const HORNS := [[-20.4, 5.0, 0.6, 0.9], [-4.6, 5.0, -0.4, 1.1], [18.0, -4.0, 0.2, 1.2], [27.0, -3.6, -0.3, 1.0], [35.0, -41.0, -0.9, 1.5], [37.2, -46.6, -0.6, 1.1], [-18.4, -64.0, 1.2, 1.25], [-17.8, -75.6, 1.0, 1.5], [8.0, -88.6, 0.2, 1.4], [28.6, -83.0, -0.7, 1.7], [12.4, -86.4, -0.1, 0.9], [-52.0, -66.0, 1.0, 1.6], [-51.0, -92.0, 0.9, 1.3], [66.0, -20.0, -1.3, 1.6], [69.0, -30.0, -1.4, 1.2], [36.4, -22.0, 1.2, 1.2], [-37.0, -8.0, 0.5, 1.6], [-40.0, -18.0, 0.7, 1.3], [-33.0, -45.0, 0.8, 1.6], [-26.4, -46.0, 0.8, 1.2]]
 const BOATS := [[3.0, 36.0, 0.5, "f04e4a", "fff4dc", 1.0], [-14.0, 33.0, -0.35, "2f8fb8", "ffc24a", 1.05], [27.0, 41.0, 2.4, "f2b640", "f6705c", 1.1], [-36.0, 44.0, 0.9, "3f9a6a", "fff4dc", 1.15], [-62.0, 60.0, -1.0, "b0508c", "8fd0e0", 1.1], [12.0, 66.0, 1.9, "2f6f9c", "ffd98a", 1.1]]
 
-var parts := {}
-var look := {}
-var mixed := {}               # materials made for one paint
-var herd := {}                # [part, material, cell x, cell z] -> places
-var placed := []              # what a body bumps into: x, z, turn, half width, half depth, height of its foot. The game reads it.
-var clock := 0.0
-var people: Array = []
-var moving: Array = []        # boats, the little trains and what floats round the great flower
 var giant: Node3D
 
 func street(z: float) -> float: return -12.0 + 3.4 * sin((z - 4.0) * 0.075)      # the middle of the steep street
@@ -63,7 +47,6 @@ func print_at(x: float, z: float) -> float:                                     
 func core_at(x: float, z: float) -> float:                                        # 1 at the edge of the hole that the great flower tore
 	var d := Vector2(x, z) - CORE; var a := d.angle()
 	return d.length() / (8.0 + 1.3 * sin(a * 5.0) + 0.8 * sin(a * 11.0 + 1.0))
-func inside(r: Rect2, x: float, z: float) -> float: return minf(minf(x - r.position.x, r.end.x - x), minf(z - r.position.y, r.end.y - z))      # metres from its edge
 func ground(x: float, z: float) -> float:
 	if STEPS.has_point(Vector2(x, z)): return lerpf(TOP, HIGH, clampf((x - STEPS.position.x - 1.0) / (STEPS.size.x - 2.0), 0.0, 1.0))
 	var rough := 2.0 * sin(x * 0.21 + z * 0.13) + 1.5 * sin(x * 0.11 - z * 0.23 + 2.0)
@@ -90,11 +73,7 @@ func paving(x: float, z: float) -> Color:
 
 func _ready() -> void:
 	_sky()
-	for file in ["salvador", "railtown", "seatown", "seatown_more", "props", "things", "towers"]:
-		var scene: Node = load(DIR + file + ".glb").instantiate()
-		for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-			if not parts.has(String(m.name)): parts[String(m.name)] = m.mesh
-		scene.free()
+	_load(["salvador", "railtown", "seatown", "seatown_more", "props", "things", "towers"])
 	_looks()
 	_land()
 	_cliffs()
@@ -154,14 +133,6 @@ func _sky() -> void:
 	sun.directional_shadow_max_distance = 110.0
 	add_child(sun)
 
-func _c(tint: String, shade: Color, more := {}) -> ShaderMaterial:
-	var key := [tint, shade, more]
-	if not mixed.has(key):
-		var p := {"tint": Color(tint), "shade": shade, "rim": 0.0}
-		p.merge(more, true)
-		mixed[key] = Looks.toon(p)
-	return mixed[key]
-
 func _looks() -> void:
 	var white := _c("fff6e6", Color(0.66, 0.64, 0.84))
 	var stone := _c("c9b8a8", Color(0.58, 0.52, 0.72), {"moss": 0.45})
@@ -196,64 +167,6 @@ func _looks() -> void:
 		"crag1": _c("c07a58", Color(0.56, 0.42, 0.60), {"moss": 0.95}), "stall": _c("c88a54", WOOD), "stall_band": white, "stall_wood": _c("9a6a44", WOOD), "stall_red": _c("f0705c", WALL), "stall_gold": gold, "stall_fish": _c("8fc4d8", WALL), "crate": _c("c88a54", WOOD), "barrel": _c("a8704a", WOOD), "hoops": iron, "sign": _c("8a5a40", WOOD), "sign_paw": gold, "post": iron,
 		"pot": _c("d8764a", Color(0.62, 0.44, 0.60)), "shrub": green, "blooms": _c("ff7a9c", Color(0.70, 0.50, 0.70)), "baskets": _c("e0a860", WOOD), "track": _c("7a564a", WOOD), "track_rail": _c("9a9cb0", iron.get_shader_parameter("shade"), {"gloss": 0.8}), "track_bed": stone, "bench": _c("b8784c", WOOD)}, true)
 	look["crag2"] = look["crag1"]; look["crag3"] = look["crag1"]
-
-func _hold(key: String, mat: Material, at: Transform3D) -> void:
-	var k := [key, mat, floori(at.origin.x / CELL), floori(at.origin.z / CELL)]
-	if not herd.has(k): herd[k] = []
-	herd[k].append(at)
-## Puts every part of a thing in its place. more: other materials for some of its parts; without: parts to leave out. Things under a node of their own can move.
-func put(what: String, at: Vector3, turn := 0.0, size := 1.0, more := {}, under: Node3D = null, without := [], stretch := Vector3.ONE) -> void:
-	var place := Transform3D(Basis(Vector3.UP, turn) * Basis.from_scale(stretch * size), at)
-	for n: String in parts:
-		if n != what and not n.begins_with(what + "_"): continue
-		var part := n.trim_prefix(what)
-		if part in without: continue
-		var mat: Material = more.get(part, look.get(n))
-		if mat == null: continue
-		if under == null: _hold(n, mat, place); continue
-		var m := MeshInstance3D.new()
-		m.mesh = parts[n]
-		m.material_override = mat
-		m.transform = place
-		under.add_child(m)
-## The same for things that lean every way: lean holds turns round X, Y and Z.
-func _toss(what: String, at: Vector3, lean: Vector3, more := {}) -> void:
-	for n: String in parts:
-		if n != what and not n.begins_with(what + "_"): continue
-		var mat: Material = more.get(n.trim_prefix(what), look.get(n))
-		if mat: _hold(n, mat, Transform3D(Basis.from_euler(lean), at))
-func _on(what: String, x: float, z: float, turn := 0.0, size := 1.0, more := {}) -> void: put(what, Vector3(x, ground(x, z), z), turn, size, more)
-func _draw_herd() -> void:
-	for k in herd:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = parts[k[0]]
-		mm.instance_count = herd[k].size()
-		for i in mm.instance_count: mm.set_instance_transform(i, herd[k][i])
-		var all := MultiMeshInstance3D.new()
-		all.multimesh = mm
-		all.material_override = k[1]
-		add_child(all)
-func _mesh(st: SurfaceTool, mat: Material) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	m.material_override = mat
-	add_child(m)
-	return m
-func _beam(a: Vector3, b: Vector3, thick: float, tint := "8a5a40", wide := -1.0) -> void:
-	var y := b - a
-	var x := (Vector3.UP.cross(y) if absf(y.normalized().y) < 0.98 else Vector3.RIGHT).normalized()
-	_hold("beam", _c(tint, WOOD), Transform3D(Basis(x * (wide if wide > 0.0 else thick), y, x.cross(y.normalized()) * thick), (a + b) / 2.0))
-func _box(low: Vector3, high: Vector3, mat: Material) -> void:
-	if not parts.has("cube"): parts["cube"] = BoxMesh.new()
-	_hold("cube", mat, Transform3D(Basis.from_scale(high - low), (low + high) / 2.0))
-func _light(at: Vector3, reach: float, power := 0.6, tint := "ffc870") -> void:
-	var o := OmniLight3D.new()
-	o.position = at
-	o.omni_range = reach
-	o.light_energy = power
-	o.light_color = Color(tint)
-	add_child(o)
 
 func _land() -> void:
 	var st := SurfaceTool.new()
@@ -378,19 +291,6 @@ func _rail(a: Vector3, b: Vector3) -> void:
 		for v in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]: strips[k].set_normal(Vector3.BACK); strips[k].set_uv(Vector2(i + v[0], v[1])); strips[k].add_vertex(p + side * 0.055 * v[0] - Vector3(0, l * v[1], 0))
 	for k in strips: _mesh(strips[k], _c(["f04e4a", "ffd24a", "38a8c8", "5fb44c", "ff8ab4", "fff6e6"][k], Color(0.72, 0.64, 0.80), {"cloth": 0.16}))
 
-## A string from a to b with little flags, or with washing.
-func _string(a: Vector3, b: Vector3, washing := false, sag := 0.9) -> void:
-	var n := roundi(a.distance_to(b) / (0.95 if washing else 0.42)); var tools := {}
-	var at := func(t: float) -> Vector3: return a.lerp(b, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
-	for i in 8: _beam(at.call(i / 8.0), at.call((i + 1) / 8.0), 0.03, "fff6e6")
-	for i in n:
-		var k := i % 4; var p: Vector3 = at.call((i + 0.1) / n); var q: Vector3 = at.call((i + 0.9) / n)
-		if not tools.has(k): tools[k] = SurfaceTool.new(); tools[k].begin(Mesh.PRIMITIVE_TRIANGLES)
-		var l := 0.8 + 0.35 * (i % 3) if washing else 0.5; var m := (p + q) / 2.0 - Vector3(0, l, 0)
-		var tri := [[p, 0.0], [q, 0.0], [p - Vector3(0, l, 0), 1.0], [q, 0.0], [q - Vector3(0, l, 0), 1.0], [p - Vector3(0, l, 0), 1.0]] if washing else [[p, 0.0], [q, 0.0], [m, 1.0]]
-		for v in tri: tools[k].set_normal((b - a).cross(Vector3.UP).normalized()); tools[k].set_uv(Vector2(i, v[1])); tools[k].add_vertex(v[0])
-	for k in tools: _mesh(tools[k], _c((["fff6e6", "8fd0e0", "f6c844", "f39ab0"] if washing else ["f04e4a", "ffd24a", "38a8c8", "5fb44c"])[k], Color(0.70, 0.62, 0.80), {"cloth": 0.14}))
-
 func _slope() -> void:
 	for i in 9:                                                  # flags across the street
 		var z := -7.5 - i * 5.0; var y := ground(street(z), z) + 6.0 + 0.6 * sin(i * 2.0)
@@ -514,27 +414,6 @@ func _jungle() -> void:
 		var p: Array = placed[i]; var b := Basis(Vector3.UP, p[2])
 		put("ivy", Vector3(p[0], p[5] + 6.3, p[1]) + b * Vector3(p[3] + 0.08, 0, 0.6), p[2] + PI / 2, 1.0); put("ivy", Vector3(p[0], p[5] + 6.5, p[1]) + b * Vector3(p[3] * 0.72, 0, p[4] + 0.12), p[2], 0.5)
 
-## A smooth tube through the points, thick at its start and thin at its end.
-func _root(points: Array, thick: float, end := 0.35, mat: Material = null) -> void:
-	var st := SurfaceTool.new(); var n := points.size(); var rows := (n - 1) * 7 + 1; var u := Vector3.ZERO; var line := []
-	for i in rows:
-		var k := mini(i / 7, n - 2); var t := i / 7.0 - k
-		line.append((points[k] as Vector3).cubic_interpolate(points[k + 1], points[maxi(k - 1, 0)], points[mini(k + 2, n - 1)], t))
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in rows:
-		var along: Vector3 = (line[mini(i + 1, rows - 1)] - line[maxi(i - 1, 0)]).normalized()
-		u = (Vector3.UP.cross(along) if absf(along.y) < 0.9 else Vector3.RIGHT.cross(along)) if i == 0 else u
-		u = (u - along * u.dot(along)).normalized()
-		var v := along.cross(u); var wide := thick * lerpf(1.0, end, float(i) / (rows - 1)) * (1.0 + 0.10 * sin(i * 1.3))
-		for j in 13:
-			var a := j * TAU / 12.0; var out := u * cos(a) + v * sin(a)
-			st.set_normal(out); st.add_vertex(line[i] + out * wide * (1.0 + 0.09 * sin(a * 3.0 + i * 0.35)))
-	for i in rows - 1:
-		for j in 12:
-			var a := i * 13 + j
-			for k in [a, a + 13, a + 1, a + 1, a + 13, a + 14]: st.add_index(k)
-	_mesh(st, mat if mat else look["root"])
-
 ## The great white flower and what it does to the town.
 func _flower() -> void:
 	var foot := Vector3(CORE.x, HIGH - 1.0, CORE.y)
@@ -632,16 +511,3 @@ func add_giant() -> void:
 	isle.scale = Vector3(120, 9, 90)
 	isle.material_override = _c("7cbc5a", LEAF, {"moss": 0.6})
 	add_child(isle)
-
-## Someone to look at: a person (hero, rook, olla ...) or a monster. y: where to stand when it is not on the ground.
-func add_body(who: String, x: float, z: float, turn: float, size := 1.0, y := NAN) -> Node3D:
-	var person := FileAccess.file_exists(DIR + who + "_body.glb") or ResourceLoader.exists(DIR + who + "_body.glb")
-	var body: Node3D = (Person if person else Monster).new()
-	if person: body.who = who
-	else: body.species = who
-	body.position = Vector3(x, ground(x, z) if is_nan(y) else y, z)
-	body.rotation.y = turn
-	body.scale = Vector3.ONE * size
-	add_child(body)
-	people.append(body)
-	return body
