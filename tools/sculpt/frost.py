@@ -1,6 +1,6 @@
-"""Sculpts Svalbard, the fourth city of Act 2, into godot/showcase/frost.glb: plank houses under snow, a stave church, ships, and the violet ice that grows out of the sea and tears them apart, with a cave in its heart.
+"""Sculpts Svalbard, the fourth city of Act 2, into godot/showcase/frost.glb: plank houses under snow, a stave church, ships, and the violet ice that grows out of the sea and tears them apart.
 
-Everything faces +Z and stands on y = 0, but the mound and the cave in it stand where they belong in the world: the village is at the origin and the ice comes from -Z.
+Everything faces +Z and stands on y = 0, but the mound stands where it belongs in the world: the village is at the origin and the ice comes from -Z.
 Usage: python tools/sculpt/frost.py [name ...]      (names of whole things; the others are kept as they are in the file)
 """
 import sys, multiprocessing as mp
@@ -39,16 +39,15 @@ def bloom(seed):                                     # a star of crystals, about
     for i in range(12): a = i * 2.4 + g.uniform(-.3, .3); f = (i + 1) / 12; crystal(m, 1.5 * f * np.sin(a), 0, 1.5 * f * np.cos(a), g.uniform(5, 8.6) * (1.1 - .45 * f), g.uniform(.55, 1.0), a, .25 + .85 * f, g, 5 + i % 2)
     return m
 def mound():
-    """The heart of the ice, 60 m high, over the cave."""
+    """The heart of the ice, 60 m high."""
     m = Facets(); g = np.random.default_rng(6); n = 34; prof = [(66, -4), (60, 9), (54, 24), (43, 40), (26, 54), (0, 60)]; w = 1 + g.uniform(-.09, .09, (6, n)); at = lambda i, j: (prof[i][0] * w[i, j % n] * np.sin(j * TAU / n), prof[i][1] * (1 + .5 * (w[i, j % n] - 1)), -152 + prof[i][0] * w[i, j % n] * np.cos(j * TAU / n))
     for i in range(5):
         for j in range(n):
-            q = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]; c = np.mean(q, 0)
-            if i < 1 and abs(c[0]) < 9 and c[2] > -110: continue
+            q = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]
             m.face("", *q[:3]); m.face("", q[0], q[2], q[3]) if i < 4 else None
-    for s in (-1, 1): [crystal(m, s * x, -3, z, L, r, s * .5, a, g) for x, z, L, r, a in ((9.4, -86, 19, 3.0, .10), (13, -88, 30, 4.4, .22), (8.8, -91, 25, 3.6, -.05))]
-    for x, y, L, r, a in ((-4, 10.5, 15, 2.6, -.25), (3.6, 10.8, 20, 3.0, .22), (0, 11.5, 27, 3.8, .02)): crystal(m, x, y, -91, L, r, 0 if a == .02 else np.sign(a) * 1.5, abs(a), g)
-    m.box("", -9, 9, 10.8, 16, -98, -89); return m
+    for s in (-1, 1): [crystal(m, s * x, -3, z, L, r, s * .5, a, g) for x, z, L, r, a in ((9.4, -86, 19, 3.0, .10), (13, -88, 30, 4.4, .22), (4.2, -87, 25, 3.6, -.05))]
+    for x, y, L, r, a in ((0, -3, 34, 4.6, .02),): crystal(m, x, y, -91, L, r, 0 if a == .02 else np.sign(a) * 1.5, abs(a), g)
+    return m
 def torn(m, f, long=.8):
     """What is left of a thing where f(points) > 0, with a ragged edge."""
     out = Facets()
@@ -66,28 +65,7 @@ def rag(p): return .45 * np.sin(p[..., 1] * 2.1 + p[..., 0]) + .3 * np.sin(p[...
 def half(k): m = cabin(3.0, 3.4, 2, 3.6, .4, seed=2); m.box("wood", -2.9, 2.9, 3.6, 3.75, -3.3, 3.3); m.box("wood", -2.9, 2.9, .75, .9, -3.3, 3.3); return torn(m, lambda p: k * (p[..., 0] + .25 * p[..., 1] - 1.4 + rag(p)))
 def high(make, y, k, a=1.): return torn(make(), lambda p: k * (p[..., 1] - y - .3 * p[..., 0] - a * (.6 * np.sin(p[..., 0] * 2.3 + p[..., 2]) + .4 * np.sin(p[..., 2] * 4.1 - p[..., 0] * 3))))
 def keel(k): return torn(ship(), lambda p: k * (p[..., 2] - 3.5 + .15 * p[..., 1] + 1.6 * rag(p)))
-def cave():
-    """The way into the wave and the hall in its heart, 60 m wide. Its floor is at y = -1.5."""
-    m = Facets(); g = np.random.default_rng(3); Z = -152; n = 40; Y = -1.5
-    q = [(5.2, Y), (5.6, 3)] + [(5.6 * np.cos(a), 3 + 6.6 * np.sin(a)) for a in np.linspace(.3, np.pi - .3, 7)] + [(-5.6, 3), (-5.2, Y)]; zs = np.linspace(-86, Z + 28, 10); rows = [[(x * (1 + g.uniform(-.06, .06)), y if y < 0 else y * (1 + g.uniform(-.05, .05)), z) for x, y in q] for z in zs]; m.grid("tunnel", rows, flat=True)
-    for z in zs[1:-1:2]: m.slab("rib", [(x * .97, y) for x, y in q[::-1]], [(x * 1.04, y + .3) for x, y in q[::-1]], z - .3, z + .3, False)
-    m.slab("rib", [(x, y) for x, y in q[::-1]], [(x * 1.22, y * 1.12 + .6) for x, y in q[::-1]], -90, -84)
-    t = np.linspace(0, 1, 9); prof = [(31 * np.cos(u * 1.5) ** .75, Y + 41 * np.sin(u * 1.571) ** .9) for u in t]; prof[-1] = (.1, Y + 41); w = 1 + g.uniform(-.07, .07, (9, n)); pts = [[(r * w[i, j % n] * np.sin(b), y + (w[i, j % n] - 1) * 20 * (0 < i), Z + r * w[i, j % n] * np.cos(b)) for j, b in enumerate(np.arange(n + 1) % n * TAU / n)] for i, (r, y) in enumerate(prof)]
-    for i in range(8):
-        for j in range(n):
-            q4 = [pts[i][j], pts[i][j + 1], pts[i + 1][j + 1], pts[i + 1][j]]; c = np.mean(q4, 0)
-            if abs(c[0]) < 5.6 and c[2] > Z and c[1] < 9: continue
-            for tri in ((q4[0], q4[1], q4[2]), (q4[0], q4[2], q4[3])): m.face("wall", *tri, out=(-c[0], 10 - c[1], Z - c[2]))
-    m.face("floor", *[(33 * np.sin(b), Y, Z + 33 * np.cos(b)) for b in np.arange(48) * TAU / 48], out=(0, 1, 0)); m.box("floor", -5.6, 5.6, Y - .2, Y - .02, Z + 27, -72, "d")
-    for i in range(70):                               # icicles in the vault
-        b = g.uniform(0, TAU); r = 25 * np.sqrt(g.uniform()); y = Y + 41 * np.sqrt(max(0, 1 - (r / 32) ** 2)) - 1; L = g.uniform(2, 11) * (1.15 - r / 32); m.tube("fang", [(r * np.sin(b), y + 1, Z + r * np.cos(b)), (r * np.sin(b), y - L * .5, Z + r * np.cos(b)), (r * np.sin(b), y - L, Z + r * np.cos(b))], [.35 + L * .08, .2 + L * .04, .03], 5)
-    for i in range(9):                                # pillars where ice ran down
-        b = TAU * (i + 1) / 10; x, z = 25.5 * np.sin(b), Z + 25.5 * np.cos(b); k = 1 + g.uniform(-.15, .15, (6, 8))
-        with m.at(x, Y, z): m.turned("rib", [(3.0, 0), (1.5, 3), (1.0, 9), (1.1, 15), (2.0, 21), (4.0, 27)], 8, True, lambda a, i: k[i])
-    return m
 def shard(): m = Facets(); m.turned("", [(0, -1), (.32, -.25), (.26, .3), (0, 1.1)], 5, True); return m
-def case():                                          # a block of clear ice that keeps a plant, on a foot of stone
-    m = Facets(); m.turned("foot", [(1.9, 0), (1.9, .4), (1.5, .6), (1.4, 1.1), (1.7, 1.3), (0, 1.3)], 8, True, None, TAU / 16); m.turned("gold", [(1.72, 1.1), (1.78, 1.2), (1.72, 1.32)], 8, True, None, TAU / 16); m.turned("ice", [(1.45, 1.3), (1.6, 3.4), (1.25, 5.2), (0, 6.2)], 6, True); return m
 
 # ---- the village
 def snowroof(m, W, D, y0, y1, up, over=.7, thick=.42, parts=("roof", "snow", "ice"), seed=1):
@@ -193,7 +171,7 @@ def arch():                                          # the gate: a steep roof on
     for z in (-1.3, 1.3): m.box("wood", -6.2, 6.2, 7.2, 7.8, z - .25, z + .25); m.box("wood", -.25, .25, 7.8, 12.4, z - .2, z + .2)
     snowroof(m, 6.2, 1.7, 0, 7.8, 5.2, .9, .6, seed=3); return m
 
-BUILT = {**{"blade" + c: lambda i=i: blade(i) for i, c in enumerate("abc", 11)}, **{"spike" + c: lambda i=i: spike(i) for i, c in enumerate("abc", 21)}, **{"bloom" + c: lambda i=i: bloom(i) for i, c in enumerate("abc", 31)}, "mound": mound, "housea": lambda: half(-1), "houseb": lambda: half(1), "churcha": lambda: high(stave, 18.6, -1), "churchb": lambda: high(stave, 18.6, 1), "towera": lambda: high(beacon, 14, -1), "towerb": lambda: high(beacon, 14, 1), "hulka": lambda: keel(-1), "hulkb": lambda: keel(1), "cave": cave, "shard": shard, "case": case, "cabin_a": lambda: cabin(2.6, 3.0, 1, 3.2, -.35, seed=1), "cabin_b": lambda: cabin(3.0, 3.4, 2, 3.6, .4, seed=2), "cabin_c": lambda: cabin(3.8, 3.2, 1, 3.9, 0, seed=3), "cabin_d": lambda: cabin(2.4, 3.0, 2, 3.4, -.3, seed=4), "stave": stave, "ship": ship, "beacon": beacon, "pier": pier, "rack": rack, "sledge": sledge, "fire": fire, "fir": pinewood, "arch": arch}
+BUILT = {**{"blade" + c: lambda i=i: blade(i) for i, c in enumerate("abc", 11)}, **{"spike" + c: lambda i=i: spike(i) for i, c in enumerate("abc", 21)}, **{"bloom" + c: lambda i=i: bloom(i) for i, c in enumerate("abc", 31)}, "mound": mound, "housea": lambda: half(-1), "houseb": lambda: half(1), "churcha": lambda: high(stave, 18.6, -1), "churchb": lambda: high(stave, 18.6, 1), "towera": lambda: high(beacon, 14, -1), "towerb": lambda: high(beacon, 14, 1), "hulka": lambda: keel(-1), "hulkb": lambda: keel(1), "shard": shard, "cabin_a": lambda: cabin(2.6, 3.0, 1, 3.2, -.35, seed=1), "cabin_b": lambda: cabin(3.0, 3.4, 2, 3.6, .4, seed=2), "cabin_c": lambda: cabin(3.8, 3.2, 1, 3.9, 0, seed=3), "cabin_d": lambda: cabin(2.4, 3.0, 2, 3.4, -.3, seed=4), "stave": stave, "ship": ship, "beacon": beacon, "pier": pier, "rack": rack, "sledge": sledge, "fire": fire, "fir": pinewood, "arch": arch}
 def one(job): return BUILT[job]().done(job)
 if __name__ == "__main__":
     path = OUT / "frost.glb"; only = sys.argv[1:]; jobs = [n for n in BUILT if not only or n in only]

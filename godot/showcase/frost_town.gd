@@ -1,10 +1,10 @@
 extends "res://showcase/townkit.gd"
 ## Svalbard, the fourth city of Act 2, the one of Eternity, a design: a village of plank houses under snow, and behind it violet ice that grew out of the sea to 200 m and does not stop growing. What it touches stays as it was in that moment, for ever.
-## It crawls up the streets, lifts houses, splits them, and holds the pieces in the air. The night does not end. A cave leads into its heart, to a hall where plants of the lost world are kept in clear ice.
-## You come through the wooden gate at +Z and walk down to the harbour. The ground is `ground(x, z)`; the cave's floor is at FLOOR, its middle at HALL.
+## It crawls up the streets, lifts houses, splits them, and holds the pieces in the air. The night does not end.
+## You come through the wooden gate at +Z and walk down to the harbour. The ground is `ground(x, z)`; the frozen sea is at FLOOR.
 
 const FLOOR := -1.5
-const HALL := Vector3(0, FLOOR, -152)
+const HEART := Vector2(0, -152)                         # the middle of the ice
 const SHORE := -21.0
 const FIRE := Vector2(0, -8)
 ## The ways the ice took through the village, from the harbour up.
@@ -41,7 +41,6 @@ func _ready() -> void:
 	_village()
 	_harbour()
 	_ice()
-	_hall()
 	_draw_herd()
 	for m in get_children():
 		if not m is MultiMeshInstance3D: continue
@@ -88,15 +87,13 @@ func _glow(tint: String, power := 1.2) -> Material:
 	return mixed[[tint, power]]
 func _looks() -> void:
 	var snow := _c("eef5ff", Color(0.60, 0.68, 0.96)); var trim := _c("f4f0ea", Color(0.60, 0.62, 0.90)); var wood := _c("6c4a40", shade); var dark := _c("3c2c38", shade); var stone := _c("8c8ca0", shade); var gold := _c("ffbe48", Color(0.84, 0.62, 0.60), {"gloss": 0.8}); var lit := _glow("ffc058", 1.2)
-	var ice := Looks.shader("fro_ice.gdshader", {"tall": 9.0}); var ice_in := Looks.shader("fro_ice.gdshader", {"tall": 52.0, "hall": 1.0}); var icicle := _c("dcccff", Color(0.70, 0.62, 0.96), {"gloss": 0.8})
-	look.merge({"mound": Looks.shader("fro_ice.gdshader", {"tall": 85.0}), "cave_wall": ice_in, "cave_tunnel": ice_in, "cave_rib": _c("a880f0", Color(0.62, 0.52, 0.92), {"gloss": 0.5}), "cave_fang": icicle, "cave_floor": Looks.shader("fro_ground.gdshader", {"hall": true}), "shard": _glow("d9b4ff", 0.95),
-		"case_foot": _c("4c5478", shade), "case_gold": gold, "case_ice": Looks.shader("fro_clear.gdshader"),
+	var ice := Looks.shader("fro_ice.gdshader", {"tall": 9.0}); var icicle := _c("dcccff", Color(0.70, 0.62, 0.96), {"gloss": 0.8})
+	look.merge({"mound": Looks.shader("fro_ice.gdshader", {"tall": 85.0}), "shard": _glow("d9b4ff", 0.95),
 		"stave": _c("5c3c38", shade), "stave_stone": stone, "stave_trim": _c("80584a", shade), "stave_glass": lit, "stave_snow": snow, "stave_roof": dark, "stave_ice": icicle, "stave_gold": gold, "stave_door": _c("a03c34", shade), "stave_wood": wood,
 		"ship": _c("6c3c38", shade), "ship_band": _c("c89a50", shade), "ship_trim": _c("4c3438", shade), "ship_glass": lit, "ship_deck": _c("a07858", shade), "ship_sail": _c("d8dcee", Color(0.62, 0.66, 0.92)), "ship_rope": _c("b0b8d0", shade),
 		"beacon": trim, "beacon_stone": stone, "beacon_band": _c("c8403c", shade), "beacon_trim": dark, "beacon_lamp": _glow("ffe08c", 1.9), "beacon_snow": snow, "beacon_gold": gold, "beacon_glass": lit,
 		"pier": _c("8c6a58", shade), "pier_line": wood, "pier_snow": snow, "rack_wood": wood, "rack_fish": _c("b8c4d8", shade), "rack_snow": snow, "sledge_wood": wood, "sledge_pack": _c("c8743c", shade), "sledge_pack2": _c("3c6c8c", shade), "sledge_snow": snow,
-		"fire_wood": wood, "fire_stone": stone, "fire_flame": _glow("ff8a28", 1.5), "fire_core": _glow("ffdc6c", 1.7), "fir_wood": wood, "fir_leaf": _c("2c5a5c", shade), "fir_snow": snow, "arch_wood": wood, "arch_stone": stone, "arch_trim": _c("c8403c", shade), "arch_snow": snow, "arch_roof": dark, "arch_ice": icicle, "post": dark, "sign": wood, "sign_paw": gold, "lamp3": dark, "lamp3_glow": _glow("ffcf78", 1.6), "beam": wood,
-		"fern": _c("5cb04c", Color(0.66, 0.80, 0.82)), "banana_stem": _c("7ca050", Color(0.66, 0.80, 0.82)), "banana_leaf": _c("5cb850", Color(0.66, 0.80, 0.82)), "lily": _c("58b06c", Color(0.66, 0.80, 0.82)), "lily_bloom": _c("ff8cb8", Color(0.80, 0.74, 0.90)), "palm": wood}, true)
+		"fire_wood": wood, "fire_stone": stone, "fire_flame": _glow("ff8a28", 1.5), "fire_core": _glow("ffdc6c", 1.7), "fir_wood": wood, "fir_leaf": _c("2c5a5c", shade), "fir_snow": snow, "arch_wood": wood, "arch_stone": stone, "arch_trim": _c("c8403c", shade), "arch_snow": snow, "arch_roof": dark, "arch_ice": icicle, "post": dark, "sign": wood, "sign_paw": gold, "lamp3": dark, "lamp3_glow": _glow("ffcf78", 1.6), "beam": wood}, true)
 	for k in "abc": look["blade" + k] = Looks.shader("fro_ice.gdshader", {"tall": 92.0}); look["spike" + k] = ice; look["bloom" + k] = ice
 	for k in [["house", "cabin_b"], ["church", "stave"], ["tower", "beacon"], ["hulk", "ship"]]: broken[k[0]] = k[1]
 	for k in "abcd": var n: String = "cabin_" + k; look.merge({n: trim, n + "_line": _c("3a2c44", shade), n + "_trim": trim, n + "_glass": lit, n + "_door": _c("3c5c74", shade), n + "_wood": wood, n + "_stone": stone, n + "_snow": snow, n + "_roof": dark, n + "_ice": icicle})
@@ -216,7 +213,7 @@ func _ice() -> void:
 	rng.seed = 12
 	for i in 90:                                             # thickets at the feet of the great ones
 		var a := rng.randf_range(-1.3, 1.3); var r := rng.randf_range(84.0, 150.0); var x := r * sin(a) * 1.05; var z := 10.0 - r * cos(a)
-		if absf(x) < 13.0 and z > -100.0 or Vector2(x - HALL.x, z - HALL.z).length() < 54.0: continue
+		if absf(x) < 13.0 and z > -100.0 or (Vector2(x, z) - HEART).length() < 54.0: continue
 		_grow("bloom" if i % 3 else "spike", Vector3(x, -3, z), i, rng.randf_range(1.0, 2.4) * (1.6 if i % 3 == 0 else 1.0), Vector3(rng.randf_range(-0.1, 0.35), rng.randf() * 6.0, rng.randf_range(-0.2, 0.2)))
 	var n := 0
 	for v: Array in VEINS:                                   # and what crawls through the village
@@ -237,15 +234,3 @@ func _ice() -> void:
 		if i % 3 == 0 and p.y > -20.0: _hold("cube", _c([PAINT[i % 7], "6c4a40"][i % 2], shade), Transform3D(turn * Basis.from_scale(Vector3(rng.randf_range(0.8, 2.6), 0.10, 0.34)), at))
 		else: _hold("shard", look["shard"], Transform3D(turn * Basis.from_scale(Vector3.ONE * (0.3 + 0.9 * pow(rng.randf(), 3.0))), at))
 	for l in [[30, 5, -9, 22], [38, 7, 12, 22], [-25, 5, -4, 22], [-33, 10, 22, 26], [15, 6, 14, 20], [-15, 7, 27, 18], [23, 8, -48, 36], [0, 10, -92, 40]]: _light(Vector3(l[0], l[1], l[2]), l[3], 1.0, "b45cff")
-
-func _hall() -> void:
-	_hold_all("cave", Transform3D.IDENTITY)
-	for i in 10:                                             # plants of the world before, each in its own block
-		var a := TAU * (i + 0.5) / 10.0; var at := HALL + Vector3(sin(a) * 18.5, 0, cos(a) * 18.5)
-		if i == 0 or i == 9: at = HALL + Vector3(12.0 if i == 0 else -12.0, 0, 21.0)
-		put("case", at, a, 1.5)
-		put(["fern", "banana", "lily"][i % 3], at + Vector3(0, 2.0, 0), a, [1.5, 0.9, 1.5][i % 3])
-		_light(at + Vector3(0, 5.0, 0), 13.0, 0.9, ["7cffb0", "ffd070", "ff9cd0"][i % 3])
-	for l in [[0, 18, 0, 46, 0.8, "b070ff"], [0, 6, 34, 20, 0.8, "ffb060"], [0, 6, 50, 20, 0.7, "ffb060"]]: _light(HALL + Vector3(l[0], l[1], l[2]), l[3], l[4], l[5])
-	_toss("ship", HALL + Vector3(-5, 24, -22), Vector3(0.42, 0.5, 0.30), {}, 0.85)      # it hangs in the ice at the back
-	for s in [-1.0, 1.0]: put("lamp3", HALL + Vector3(s * 4.0, 0, 27), 0.0, 1.0); put("lamp3", HALL + Vector3(s * 4.0, 0, 46), 0.0, 1.0)
