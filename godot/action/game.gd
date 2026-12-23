@@ -15,6 +15,7 @@ const Rival := preload("res://action/rival.gd")
 const Dex := preload("res://action/dex.gd")
 const Guardian := preload("res://action/guardian.gd")
 const Pharnacle := preload("res://action/pharnacle.gd")
+const Stationmaster := preload("res://action/stationmaster.gd")
 const Mapinguard := preload("res://action/mapinguard.gd")
 const Quest := preload("res://action/quest.gd")
 const Pack := preload("res://action/pack.gd")
@@ -41,6 +42,7 @@ var bag := Bag.new()
 var rival := Rival.new()
 var guardian := Guardian.new()
 var crab := Pharnacle.new()  # the guardian of the seaside
+var master := Stationmaster.new()   # who keeps the clocks in the soldiers' city
 var stoker := Mapinguard.new()      # the guardian of the mountain town
 var quest := Quest.new()
 var pack := Pack.new()       # food, tonics, and what lies on the ground
@@ -68,7 +70,6 @@ var bot = null               # tests put a player of their own here
 var started := false
 var over := false
 var won := false
-var visiting = null          # where you were before you went to look at the soldiers' city
 var finished := false        # the card at the end is showing
 var paused := false
 var sure := false             # asking whether to throw the game away and start over
@@ -188,6 +189,16 @@ func _ready() -> void:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(world.railway.place(w[2][k], w[2][k + 1]), 0.5)[0])
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
+	# the soldiers' city, in the coordinates of its layout: 9 along the avenue and in the side streets, 10 on the square
+	for w in [["guard", 9, [-4.2, 34.0], 0.3], ["postman", 9, [-9.6, 27.0, -9.6, 16.0], PI], ["conductor", 9, [5.0, 15.0, 6.0, 24.0], 0.0], ["guard", 9, [24.0, 5.0, 30.0, 6.0], 1.5], ["conductor", 9, [-26.0, 2.0, -20.0, 3.0], -1.5],
+		["postman", 9, [9.8, -21.0, 9.8, -11.0], 0.0], ["guard", 10, [-6.0, -36.0, 4.0, -36.0], 0.0], ["conductor", 10, [-20.0, -58.0, -20.0, -50.0], 0.5], ["postman", 10, [20.0, -50.0, 20.0, -60.0], -0.5]]:
+		var way := []
+		for k in range(0, w[2].size(), 2): way.append(world.settle(world.Capital.AT + Vector3(w[2][k], 0, w[2][k + 1]), 0.5)[0])
+		_wild(w[0], w[1], way, w[3])
+	master.game = self
+	master.species = "stationmaster"
+	add_child(master)
+	wilds.append(master)
 	stoker.game = self
 	stoker.species = "mapinguard"
 	add_child(stoker)
@@ -323,6 +334,7 @@ func light_up(who, time: float) -> void:
 ## A region remembers what you did to its guardian: its monsters take longer to mind you, or are quicker to.
 func mood(who) -> float:
 	if who.species.ends_with("_ruined"): return 1.0
+	if world.capital.here(Vector2(who.position.x, who.position.z)): return 0.0 if quest.city_ending != "" else 1.0      # the soldiers have stopped playing
 	if world.railway.here(Vector2(who.position.x, who.position.z)): return {"kindled": 0.6, "beaten": 1.3}.get(quest.rail_ending, 1.0)
 	return {"calmed": 0.6, "freed": 0.6, "beaten": 1.3}.get(quest.sea_ending if who.position.z < world.Seaside.EDGE else quest.ending, 1.0)
 
@@ -362,7 +374,7 @@ func fell(w) -> void:
 	stats.beaten += 1
 	side.fell(w)
 	if "tags" in hero.finds: hero.heal(8.0)
-	if not w in [guardian, crab, stoker]: pack.leave(w)
+	if not w in [guardian, crab, stoker, master]: pack.leave(w)
 
 ## The trainer you could talk to here, if any.
 func _trainer():
@@ -399,6 +411,11 @@ func usable() -> String:
 ## The tunnel, and what you can use in the mountain town.
 func _far_places() -> String:
 	var town = world.railway
+	if world.capital.here(Vector2(hero.position.x, hero.position.z)):
+		if hero.position.distance_to(world.Capital.STOP) < 2.4: return "Ride the tram back"
+		if quest.city_ending == "" and hero.position.distance_to(master.position) < 3.4: return "Fight the Stationmaster" if master.asked else "Talk to the Stationmaster"
+		return ""
+	if hero.position.distance_to(town.TRAM) < 2.0: return "Ride the tram to the soldiers' city"
 	if not town.here(Vector2(hero.position.x, hero.position.z)): return "Walk through the tunnel" if hero.position.distance_to(quest._tunnel()) < 2.6 else ""
 	if hero.position.distance_to(town.MOUTH) < 2.0: return "Go back through the tunnel"
 	if hero.position.distance_to(town.NOTICE) < 1.9: return "Read the notice"
@@ -489,6 +506,17 @@ func use() -> bool:
 		"Go back through the tunnel":
 			travel(quest._tunnel() - Vector3(2.0, 0, 0), -PI / 2)
 			sound("step_path", -4.0, 0.6)
+		"Ride the tram to the soldiers' city":
+			travel(world.Capital.START, PI, "The soldiers' city")
+			sound("round", -8.0, 0.8)
+		"Ride the tram back":
+			travel(world.railway.TRAM, PI / 2)
+			sound("round", -8.0, 0.8)
+		"Talk to the Stationmaster": quest.meet_master()
+		"Fight the Stationmaster":
+			master.begin()
+			speak("Stationmaster", "Then I'll have to stop you, too.", 3.0)
+			sound("round", -2.0, 0.6)
 		"Take the cable car":
 			var up: bool = hero.position.y < 10.0
 			travel(world.railway.LIFTS[1 if up else 0], -PI / 2 if up else 0.0)
@@ -650,9 +678,9 @@ func _bed() -> Vector3: return world.CAMPS[camp] if camp < world.CAMPS.size() el
 
 ## Rook has heard how it ended, and gives you something for it. Then the card at the end shows.
 func _told() -> void:
-	if quest.sea == "done" and quest.step == "thanked" and quest.rail == "done" and not won and not more_to_say() and not over:
+	if quest.city_ending != "" and not won and not more_to_say() and not over and not in_fight():
 		won = true
-		later(9.0, win)
+		later(7.0, win)
 	if quest.sea != "done" or more_to_say() or over: return
 	if not hero.finds.any(func(f): return f in ["knot", "lens"]): 
 		give("knot" if quest.sea_ending == "freed" else "lens")
@@ -712,12 +740,12 @@ func lose() -> void:
 # ---- saving ------------------------------------------------------------
 ## The game saves by itself whenever something is won, found or decided. You start again where you last rested.
 func save() -> void:
-	if bot or not started or file == "" or visiting != null: return
+	if bot or not started or file == "": return
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
-		"move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
+		"move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "items": pack.count, "side": {"step": side.step, "count": side.count}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -785,6 +813,11 @@ func _load(d: Dictionary) -> void:
 	elif quest.rail_ending == "beaten":
 		stoker.out = true
 		stoker.visible = false
+	quest.city = d.get("city", "none")
+	quest.city_ending = d.get("city_ending", "")
+	if not d.has("city"): won = false          # a save from before the soldiers' city
+	master.asked = quest.city == "asked"
+	if quest.city_ending != "": master.kneel()
 	if d.get("burnt", false): world.towers.burn()
 	for k in 2: if k in quest.broken or quest.sea_ending != "": world.seaside.snap(k)
 	if quest.sea_ending == "freed":
@@ -837,7 +870,6 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif sure: _answer(e)
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
-	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V and (paused or not started): visit()
 	elif looking:
 		if e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
 		else: bag.input(e)
@@ -884,26 +916,6 @@ func _answer(e: InputEvent) -> void:
 	elif key in [KEY_N, KEY_ESCAPE] or click and hud.no.has_point(e.position):
 		sure = false
 		sound("hover", -8.0)
-
-## A look at the soldiers' city, the last area. How you get there, and what happens there, is still to be decided, so nothing is saved on the way.
-func visit() -> void:
-	begin()
-	paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	locked = null
-	if visiting == null:
-		if in_fight(): return tell("Not while something is after you.")
-		visiting = hero.position
-		world.open_capital()
-		hero.position = world.capital.START
-		hero.facing = PI
-		tell("The soldiers' city: a first look. It isn't part of the story yet, and nothing you do here is saved.", 7.0)
-	else:
-		hero.position = visiting
-		visiting = null
-	hero.velocity = Vector3.ZERO
-	yaw = hero.facing + PI
-	partner.position = world.settle(hero.position + Vector3(1.2, 0, 0.4), 0.3)[0]
 
 ## Everything from the start. The old game is kept beside the new one, in case it was a mistake.
 func new_game() -> void:
@@ -1010,7 +1022,10 @@ func step(real: float) -> void:
 	world.walker(hero.position)
 	for k in world.lids.size(): world.lids[k].rotation.x = lerpf(world.lids[k].rotation.x, -1.9 if opened.has(k) else 0.0, 1.0 - exp(-5.0 * real))
 	if world.seaside.visible: world.seaside.animate(real)
-	if world.capital and world.capital.visible: world.capital.live(real, [hero.position, partner.position])
+	if world.capital.visible:
+		world.capital.halted = master.on
+		world.capital.look_in(quest.settled(), stats.time < 1.0 or dark > 0.5)
+		world.capital.live(real, [hero.position, partner.position])
 	if world.railway.visible: world.railway.live(real)
 	if world.road.visible: world.road.animate(real)
 	else: world.village.animate(real, hero.position)
@@ -1026,6 +1041,7 @@ func step(real: float) -> void:
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
 	if speech.who == "You": return true
+	if speech.who == "Stationmaster": return hero.position.distance_to(master.position) < 14.0
 	for t in trainers: if t.about.name == speech.who and hero.position.distance_to(t.position) < 7.0: return true
 	for w in raid.crew: if w.kind.name == speech.who and hero.position.distance_to(w.position) < 9.0: return true
 	if speech.who != "Rook" and not world.village.people.has(speech.who.to_lower()): return false
@@ -1091,7 +1107,7 @@ const TIPS := {"stag": "The maul is slow. Step aside, and strike before it comes
 	"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",
 	"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
 	"beakerbill": "Its brew makes the ground slippery. Fight it where it's dry.", "bellopus": "After its big sweep it's dizzy. Wait for it.", "barbotter": "The coals spread. Up close you can step between them.", "boilpup": "It rams far, and ends in a cloud of steam.", "flukejaw": "Make it miss, and its anchor gets stuck.",
-	"umisento": "Roll through the wave. Up close, mind the tub.", "shenmira": "Only one of them is real. The real one has a shadow.", "pharnacle": "When its claw is stuck in the planks, hit it hard.", "mapinguard": "When the oven in its belly opens, step beside the flames and strike it."}
+	"umisento": "Roll through the wave. Up close, mind the tub.", "shenmira": "Only one of them is real. The real one has a shadow.", "pharnacle": "When its claw is stuck in the planks, hit it hard.", "stationmaster": "When the golden hand sweeps round him, roll through it.", "mapinguard": "When the oven in its belly opens, step beside the flames and strike it."}
 
 func _tips() -> void:
 	tip = ""
@@ -1112,6 +1128,9 @@ func _tips() -> void:
 		if stoker.alive() and not in_fight() and stoker._there(hero.position) and hero.position.distance_to(stoker.position) < 15.0: tip = "Stay beside the engine..." if quest.stoking > 0.0 else "It doesn't hear you." if hero.crouched else "Mapinguard guards the engine. Sneak (C), or it comes for you."
 		if quest.coal.size() == 3 and world.railway.by_engine(hero.position) and partner.kind.type != "Ember": tip = "The coal is in. Bring out an Ember monster to light it."
 	if world.railway.visible and quest.rail_ending != "kindled" and tip == "": for p in world.railway.LIFTS: if hero.position.distance_to(p) < 3.0: tip = "The cable car stands still. Nothing pulls it without a fire."
+	if world.capital.visible and tip == "" and quest.city == "none" and hero.position.distance_to(world.Capital.AT + Vector3(0, 0, 47)) < 9.0:
+		tip = "The gate is shut. A clock hangs on it for each guardian: %d of 3 go." % quest.settled().count(true)
+	if master.fighting() and master.move == "rewind" and master.state == "wind": tip = "He turns back his clock and heals! Stop him with a heavy swing."
 	if tip == "" and stats.time < 7.0: tip = "Follow the path. Tall grass hides you while you sneak (C)."
 
 func _follow(dt: float) -> void:
@@ -1128,7 +1147,7 @@ func _follow(dt: float) -> void:
 	wide = move_toward(wide, 1.0 if in_fight() else 0.0, dt * 1.4)
 	var w := smoothstep(0.0, 1.0, wide)
 	var tilt := pitch + 0.16 * w
-	var far := zoom + (3.4 if guardian.fighting() or crab.fighting() or stoker.fighting() else 1.3) * w
+	var far := zoom + (3.4 if guardian.fighting() or crab.fighting() or stoker.fighting() or master.fighting() else 1.3) * w
 	low = move_toward(low, 1.05 if hero.crouched else 1.40, dt * 1.6)
 	var at := hero.position + Vector3(0, low, 0) + Basis(Vector3.UP, yaw) * Vector3(lerpf(0.4, 1.0, w), 0, 0)
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))

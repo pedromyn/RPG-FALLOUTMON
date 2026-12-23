@@ -3,7 +3,7 @@ extends "res://action/check/play.gd"
 ##   godot --headless --path godot --script action/check/bouts.gd -- [skill=0..1] [seed=1] [runs=3] [only=nilo_ruins]
 ## skill is how often it dodges. It never eats, and uses its three flasks.
 
-const LEARNED := {"ruins": 90.0, "plaza": 160.0, "mill": 250.0, "green": 250.0, "road": 330.0, "sandbar": 400.0, "beach": 450.0, "square": 520.0, "tea": 560.0, "maples": 640.0, "rails": 760.0}
+const LEARNED := {"ruins": 90.0, "plaza": 160.0, "mill": 250.0, "green": 250.0, "road": 330.0, "sandbar": 400.0, "beach": 450.0, "square": 520.0, "tea": 560.0, "maples": 640.0, "rails": 760.0, "gate": 900.0, "street": 960.0}
 
 func _init() -> void:
 	options.merge({"runs": "3", "only": ""}, true)

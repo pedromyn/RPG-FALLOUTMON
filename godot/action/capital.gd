@@ -1,15 +1,18 @@
 extends "res://showcase/city.gd"
 ## The soldiers' city, the last area, as a place in the game: what is solid, where you can walk, trams that wait for you, and its own evening.
-## It stands far from everything else. What opens it and what happens here is not decided: for now `game.visit()` is the only way in.
+## It stands far from everything else, and a tram from the mountain town takes you there. It is only built when you go there, but height() and the paths are known before.
+## Its gate has a clock for each guardian. Those you have settled go, and with the third its doors open.
 
 const Afar := preload("res://action/afar.gd")
 const Veil := preload("res://action/veil.gd")
 const AT := Vector3(600, 0, 0)
-const START := AT + Vector3(0, 0, 58)
+const START := AT + Vector3(-1.0, 0, 62)
+const STOP := AT + Vector3(10.0, 0, 64.4)         # where the tram back waits
 const SHADE := 45.0          # how far shadows reach
 ## Flat parts of the houses. The plain blocks behind them throw nearly the same shadow for far less work.
 const FLAT := ["twin", "bow", "plain", "shop", "entry", "corner", "cornerg", "cornercap", "mans", "stack", "cakes", "sets", "hats", "buckets", "timers", "dummylady", "dummyman", "dummywave", "dummysit", "cseat", "ctable", "planter", "bike", "pup"]
-const FINE := ["drape", "rod", "arm", "brass", "lamp", "belt", "hat", "shirt", "legs", "knob", "tub", "ball", "band", "bloom", "leaf", "pots", "room", "trim", "hand", "red", "dish", "wood"]
+## Parts too small to be seen from afar.
+const FINE := ["drape", "rod", "arm", "brass", "lamp", "belt", "hat", "shirt", "legs", "knob", "tub", "ball", "band", "bloom", "leaf", "pots", "room", "trim", "hand", "red", "dish", "off"]
 const SPEED := 3.2           # of the trams
 const FLOOR := [Rect2(-15, 45, 30, 27), Rect2(-11.7, -34, 23.4, 82), Rect2(-37, -4.1, 74, 16.2), Rect2(-33.7, -80.6, 67.4, 50.4)]
 ## Half the width and depth, or the radius, and how tall.
@@ -26,15 +29,23 @@ var gone: Array = []         # how far each tram has come
 var pace: Array = []
 var hull: Array = []         # the trams, as something solid
 var half := Vector2(3.0, 1.1)
-var walker_ = null           # the postman on his round
-var walker_solid := {}
+
+var built := false
+var doors := {"p": Vector2(AT.x, AT.z + 43.6), "h": Vector2(8.0, 0.9), "a": 0.0, "tall": 9.0, "big": 12.0}      # solid while they are shut
+var goal := 0.0              # how far the doors should be open
+var halted := false          # the trams stand still while you fight before the hall
+
+func _init() -> void:
+	for r in FLOOR: rects.append(Rect2(r.position + Vector2(AT.x, AT.z), r.size))
 
 func build(in_world) -> void:
+	if built: return
+	built = true
 	world = in_world
-	for r in FLOOR: rects.append(Rect2(r.position + Vector2(AT.x, AT.z), r.size))
 	position = AT
 	world.add_child(self)
 	evening = air()
+	for k in ["adjustment_enabled", "adjustment_brightness", "adjustment_contrast", "adjustment_saturation"]: evening.set(k, world.air.get(k))
 	_wall(0, -94, 22.5, 11.0, 18.0)          # the clock hall, and its steps
 	_wall(0, -83.4, 15.5, 1.8, 1.0)
 	_solid(FOUNT, 0.0, 5.0, 3.0)
@@ -49,8 +60,19 @@ func build(in_world) -> void:
 		pace.append(SPEED)
 		hull.append({"p": Vector2.ZERO, "h": half, "a": 0.0, "tall": 3.4, "big": half.x + 2.0})
 	world.solids.append_array(hull)
+	world.solids.append(doors)
 	veil.over(self)
+	gate.opened = goal
 	live(0.0, [])
+
+## settled: which of the three guardians, in the order of the clocks. at_once: without the doors' slow swing.
+func look_in(settled: Array, at_once := false) -> void:
+	goal = 1.0 if settled.all(func(s): return s) else 0.0
+	if not built: return
+	for i in 3:
+		if settled[i] and not gate.going[i]: gate.start(i)
+		elif not settled[i] and gate.going[i]: gate.still(i)
+	if at_once: gate.opened = goal
 
 func here(p: Vector2) -> bool: return p.x > AT.x - 150.0
 func height(p: Vector2) -> float:
@@ -113,7 +135,7 @@ func _flush() -> void:
 		g.lod_bias = 0.8
 		if fine.has(g.multimesh.mesh): g.visibility_range_end = 38.0
 		if flat.has(g.multimesh.mesh): g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Afar.bake(self, 28.0, 20.0, fine)
+	Afar.bake(self, 22.0, 20.0, fine)
 
 func house(p: Vector3, turn: float, floors: int, skin: String, ground: Array, up: Array, roof := "mans", deep := 8.0) -> void:
 	super(p, turn, floors, skin, ground, up, roof, deep)
@@ -124,31 +146,30 @@ func round_corner(p: Vector3, floors: int, skin: String) -> void:
 	super(p, floors, skin)
 	_solid(p, 0.0, 2.5, G + H * floors)
 
-# ---- what moves ----
-func _soldiers() -> void:
+## The tram that brought you, on what is left of its line.
+func _wild() -> void:
 	super()
-	for p in alive:
-		for m in p.find_children("*", "MeshInstance3D", true, false):
-			m.lod_bias = 0.4
-			m.visibility_range_end = 70.0
-		if p.player.current_animation.begins_with("Walk"): walker_ = p
-		else: _solid(p.position, 0.0, 0.32, 1.9)
-	walker_solid = {"p": Vector2(-1000, 0), "r": 0.32, "tall": 1.9}
-	world.solids.append(walker_solid)
+	all_of("tram", Transform3D(Basis.from_scale(Vector3.ONE * TRAM), Vector3(9.4, 0.03, 67.4)))
+	_solid(Vector3(9.4, 0, 67.4), 0.0, Vector2(3.4, 1.2), 3.4)
+	for z in [-0.66, 0.66]: block(Vector3(4.0, 0.0, 67.4 + z - 0.05), Vector3(16.0, 0.10, 67.4 + z + 0.05), Transform3D(), look["steel"])
+
+# ---- what moves ----
+func _soldiers() -> void: pass      # the soldiers here are the game's own, see game.gd
 
 ## The trams wait for whoever stands before them, and for each other.
 func live(dt: float, who: Array) -> void:
 	clock += dt
-	for a in alive: a.animate(dt)
+	if gate.opened != goal: gate.opened = move_toward(gate.opened, goal, dt * 0.35)
+	doors.p.y = AT.z + 43.6 if gate.opened < 0.6 else -9999.0
 	var long := track.get_baked_length()
 	for i in trams.size():
-		var goal := SPEED
+		var want := 0.0 if halted else SPEED
 		var t: Transform3D = trams[i].transform.orthonormalized()
 		for p in who:
 			var l: Vector3 = t.affine_inverse() * (p - AT)
-			if l.x > -half.x and l.x < half.x + 4.0 and absf(l.z) < half.y + 0.9: goal = 0.0
-		if fposmod(gone[(i + 1) % trams.size()] - gone[i], long) < half.x * 2.0 + 3.0: goal = 0.0
-		pace[i] = move_toward(pace[i], goal, dt * (9.0 if goal == 0.0 else 1.6))
+			if l.x > -half.x and l.x < half.x + 4.0 and absf(l.z) < half.y + 0.9: want = 0.0
+		if fposmod(gone[(i + 1) % trams.size()] - gone[i], long) < half.x * 2.0 + 3.0: want = 0.0
+		pace[i] = move_toward(pace[i], want, dt * (9.0 if want == 0.0 else 1.6))
 		gone[i] = fposmod(gone[i] + pace[i] * dt, long)
 		var s: float = gone[i]
 		var way := track.sample_baked(fposmod(s + 2.4, long), true) - track.sample_baked(fposmod(s - 2.4, long), true)
@@ -157,9 +178,3 @@ func live(dt: float, who: Array) -> void:
 		trams[i].transform = Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * TRAM), at_ + Vector3(0, 0.03, 0))
 		hull[i].p = Vector2(at_.x + AT.x, at_.z + AT.z)
 		hull[i].a = -turn
-	if walker_:                                        # up and down the pavement, with his letters
-		var u := fposmod(clock * 1.25, 36.0)
-		var down := u < 18.0
-		walker_.position = Vector3(-10.4, PAVE, -7.5 - (u if down else 36.0 - u))
-		walker_.rotation.y = PI if down else 0.0
-		walker_solid.p = Vector2(walker_.position.x + AT.x, walker_.position.z + AT.z)

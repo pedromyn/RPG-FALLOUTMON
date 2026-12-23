@@ -7,6 +7,7 @@ const Dex := preload("res://action/dex.gd")
 const Outskirts := preload("res://action/outskirts.gd")
 const Seaside := preload("res://action/seaside.gd")
 const Railway := preload("res://action/railway.gd")
+const Capital := preload("res://action/capital.gd")
 ## who: whom to talk to; "" is the letter at the place itself. at: where you leave the monster. stay: where it lives then, and how it is turned. up: how high.
 const QUESTS := {
 	"light": {"who": "olla", "give": "filamoth", "at": Vector3(-5.2, 0, -74.6), "stay": Vector3(-6.7, 0, -73.0), "turn": 1.3, "up": 0.0, "short": "A light for the inn: bring Olla a Filamoth", "place": "by the inn's door"},
@@ -14,14 +15,16 @@ const QUESTS := {
 	"grill": {"who": "", "give": "barbotter", "at": Vector3(-31.4, 0, -372.4), "stay": Vector3(-29.0, 0, -372.2), "turn": 0.0, "up": 0.45, "short": "The cold grill: bring a Barbotter to the market", "place": "at the market stall"},
 	"warm": {"who": "", "give": "boilpup", "at": Railway.AT + Vector3(9.4, 7, -7.4), "stay": Railway.AT + Vector3(11.4, 7, -6.6), "turn": 0.0, "up": 0.0, "short": "Warm feet: bring a Boilpup to the green carriage", "place": "with the family in the carriage"},
 	"signals": {"who": "", "hunt": ["lamperon", "ramophone"], "many": 4, "at": Railway.AT + Vector3(-7.2, 15, -30.4), "short": "Wrong signals: Lamperons and Ramophones chased off"},
+	"song": {"who": "", "give": "ramophone", "at": Capital.AT + Vector3(-8.0, 0, 30.2), "stay": Capital.AT + Vector3(-9.0, 0, 31.6), "turn": 1.2, "up": 0.0, "short": "Another tune: bring a Ramophone to the tea room", "place": "at the tea room"},
 	"rest": {"who": "rook", "hunt": ["sodger_ruined", "cobblekit_ruined", "lamperon_ruined"], "many": 4, "short": "Let them rest: ruined monsters stopped"}}
 ## The families of the mountain town do not open their doors, so they write.
 const LETTERS := {
+	"song": ["A letter under a cup, in a soldier's neat hand: \"I bring the guests their tea every evening. They never drink it. I know they're dummies. I bring it all the same.\"", "\"The radio has played one song since that day. If somebody had a Ramophone to spare, and it stayed here, I think I could bear the rest. Please don't tell the Stationmaster.\""],
 	"warm": ["A letter in the carriage window: \"Our stove went out, and the baby's feet are cold. We don't dare go up and ask Mapinguard.\"", "\"A Boilpup would keep us all warm. It could sleep under the table and have the first pancake, every day. If you have one to spare, please bring it here.\"", "\"We'll leave something by the door. The family in the green carriage.\""],
 	"signals": ["A letter pinned to the station clock: \"Something nests in our signals. Red means go now, and green means sing.\"", "\"It's the Lamperons, for the lamps, and the Ramophones, for the bells. Please chase off four of them before the trains come back. They will come back.\""]}
-const PRIZES := {"light": ["quilt", "bun", "bun"], "sleep": ["treats", "sugar"], "grill": ["cleaver", "broth"], "warm": ["flask", "broth"], "signals": ["candy", "candy", "sugar", "shell"], "rest": ["tags", "broth"]}
+const PRIZES := {"song": ["candy", "candy", "broth", "broth"], "light": ["quilt", "bun", "bun"], "sleep": ["treats", "sugar"], "grill": ["cleaver", "broth"], "warm": ["flask", "broth"], "signals": ["candy", "candy", "sugar", "shell"], "rest": ["tags", "broth"]}
 ## Where monsters can be swapped besides Tamsin's own place: where, and how the den is turned. A new town adds its den here.
-const DENS := [[Vector3(4.0, 0, -372.0), 0.0], [Railway.AT + Vector3(-9.0, 15, -24.6), PI]]
+const DENS := [[Vector3(4.0, 0, -372.0), 0.0], [Railway.AT + Vector3(-9.0, 15, -24.6), PI], [Capital.AT + Vector3(-12.0, 0, 58.6), 1.2]]
 var game
 var step := {}               # quest -> open, done
 var count := {}              # quest -> how many so far
@@ -152,6 +155,7 @@ func _finish(q: String) -> void:
 		"sleep": game.speak("Tamsin", "They slept! All of them, all night! Here, these are my secret treats. Your monsters will learn faster with them.", 7.0)
 		"grill": game.speak("You", "It lights its grill and starts to turn skewers at once. The cook's cleaver is under the counter, just as the letter said.", 8.0)
 		"warm": game.speak("You", "It curls up under the carriage and begins to steam. Somebody laughs behind the curtain, and a bag appears by the door.", 8.0)
+		"song": game.speak("You", "It climbs on the pavement and plays something slow. Behind the window, somebody in uniform puts down a tray and listens.", 8.0)
 		"signals": game.speak("You", "All the signals turn green, and stay green. There's a box of sweets on the clock, with your name on it.", 8.0)
 		"rest": game.speak("Rook", "Four of them. Thank you. This is the name tag I wore back then. I'd like it to do some good for once.", 7.0)
 	game.later(1.5, func():

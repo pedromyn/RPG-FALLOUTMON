@@ -21,11 +21,12 @@ const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3
 	Vector3(-20.5, -8.5, 3.0), Vector3(-25.5, -13.5, 3.2), Vector3(-31.5, -5.5, 2.8), Vector3(-21, 2, 2.6), Vector3(20.5, -13.5, 2.8), Vector3(25.5, -19.5, 2.8), Vector3(-10.5, -51, 3.4), Vector3(11, -42, 3.2), Vector3(10, -54, 3.0)]
 const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
 const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
-const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4), Railway.AT + Vector3(-9.4, 0, 14.2), Railway.AT + Vector3(-1.0, 15, -33.4)]
+const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4), Railway.AT + Vector3(-9.4, 0, 14.2), Railway.AT + Vector3(-1.0, 15, -33.4), Capital.AT + Vector3(-6.0, 0, 62.4), Capital.AT + Vector3(-13.4, 0, 8.6)]
 const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(90.2, 0, -386.2), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"],
 	[Vector3(12.4, 0, -57.6), -0.8, ["broth", "shell", "shell"]], [Vector3(-39.4, 0, -100.6), 0.8, ["bun", "bun", "tea"]], [Vector3(24.4, 0, -101.6), 0.0, ["sugar", "sugar", "moss"]], [Vector3(-25.4, 0, -244.4), 0.9, ["skewer", "skewer", "candy"]], [Vector3(-49.0, 0, -366.8), 0.6, ["broth", "tea", "tea"]], [Vector3(80.6, 0, -371.4), -0.6, ["candy", "candy", "shell"]], [Vector3(145.1, 3.2, -392.2), -0.8, ["tea", "tea", "moss"]], [Vector3(-25.6, 12.8, -60.6), 0.0, "herbs"],
 	[Railway.AT + Vector3(-55.4, 7, -1.6), 0.9, ["broth", "candy", "shell"]], [Railway.AT + Vector3(39.6, 7, -5.4), -1.2, ["skewer", "skewer", "tea"]],
-	[Railway.AT + Vector3(39.8, 15, -31.0), -1.5, ["broth", "sugar", "sugar"]], [Railway.AT + Vector3(-18.4, 25, -71.6), 0.6, "flask"]]     # place, turn, what is inside
+	[Railway.AT + Vector3(39.8, 15, -31.0), -1.5, ["broth", "sugar", "sugar"]], [Railway.AT + Vector3(-18.4, 25, -71.6), 0.6, "flask"],
+	[Capital.AT + Vector3(12.6, 0, 69.6), -2.4, ["broth", "broth", "tea"]], [Capital.AT + Vector3(34.6, 0, 4.0), -1.57, ["candy", "candy", "sugar"]], [Capital.AT + Vector3(-34.6, 0, 1.0), 1.57, ["skewer", "skewer", "broth"]], [Capital.AT + Vector3(31.4, 0, -76.6), -0.8, ["broth", "tea", "shell", "shell"]]]     # place, turn, what is inside
 
 ## kind, x, z, turn, size
 const RUINS := [
@@ -54,7 +55,7 @@ var road := Road.new()
 var hill := Hill.new()
 var towers := Towers.new()
 var railway := Railway.new()   # the mountain town behind the tunnel. Built when you first go there
-var capital = null            # the soldiers' city. It is heavy and far from everything, so it is only built when you go there
+var capital := Capital.new()   # the soldiers' city. It is heavy and far from everything, so it is only built when you go there
 var trim                      # says how far you see on this computer
 var sight := 48.0             # nothing is drawn beyond this
 var home := WorldEnvironment.new()      # the air you breathe
@@ -83,7 +84,7 @@ static func _to_side(p: Vector3) -> float:
 func on_land(p: Vector2) -> Vector2:
 	var best := p
 	var gap := INF
-	var way = railway if railway.here(p) else road if road.here(p) else (hill if hill.here(p) else capital if capital and capital.here(p) else null)      # these have a path with places beside it
+	var way = railway if railway.here(p) else road if road.here(p) else (hill if hill.here(p) else capital if capital.here(p) else null)      # these have a path with places beside it
 	for r in (land + way.rects if way else land):
 		var q := p.clamp(r.position, r.end)
 		if q.distance_squared_to(p) < gap:
@@ -109,7 +110,7 @@ func on_land(p: Vector2) -> Vector2:
 	return best
 
 ## How high the ground is: flat, except on the road, in the seaside town and on the hill.
-func height(p: Vector2) -> float: return railway.height(p) if railway.here(p) else capital.height(p) if capital and capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
+func height(p: Vector2) -> float: return railway.height(p) if railway.here(p) else capital.height(p) if capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
@@ -178,18 +179,13 @@ func in_tall_grass(p: Vector3) -> bool:
 		if Vector2(p.x - t.x, p.z - t.y).length() < t.z - 0.2: return true
 	return road.here(Vector2(p.x, p.z)) and road.hides(p) or towers.hides(p)
 
-## Builds the soldiers' city if it is not there yet. This takes a moment.
-func open_capital() -> void:
-	if capital: return
-	capital = Capital.new()
-	capital.build(self)
-
 ## The ink ends where the fog does.
 func _mist(env: Environment) -> void: if Looks.ink: Looks.ink.set_shader_parameter("mist", Vector2(env.fog_depth_begin, env.fog_depth_end))
 
 func walker(p: Vector3) -> void:
-	var there: bool = capital != null and capital.here(Vector2(p.x, p.z))
-	if capital: capital.visible = there
+	var there: bool = capital.here(Vector2(p.x, p.z))
+	if there: capital.build(self)
+	capital.visible = there
 	home.environment = capital.evening if there else air
 	var uphill: bool = railway.here(Vector2(p.x, p.z))
 	if uphill: railway.build(self)

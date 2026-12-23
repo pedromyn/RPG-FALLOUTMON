@@ -1,5 +1,5 @@
 extends RefCounted
-## The story so far: Rook at the gate, the village and the troubled guardian on its spring, the seaside and the crab in chains, and the mountain town with its hungry stoker.
+## The story so far: Rook at the gate, the village and the troubled guardian on its spring, the seaside and the crab in chains, the mountain town with its hungry stoker, and the soldiers' city where the time stands still.
 
 const REACH := 2.6
 const BEACH := Vector3(12.6, 0, -328.4)
@@ -16,11 +16,13 @@ var rail := "none"           # none, told, ended, done
 var rail_ending := ""        # kindled, beaten
 var coal := []               # which heaps you have taken
 var stoking := 0.0           # 0..1 while your monster lights the old engine
+var city := "none"           # none, open, asked, done
+var city_ending := ""        # beaten
 var met := []                # villagers you have spoken to
 
 ## What to do next and where, for the corner of the screen.
 func goal() -> Array:
-	if game.visiting: return ["Look round the soldiers' city. Esc, then V, takes you back", game.hero.position]
+	if game.world.capital.here(Vector2(game.hero.position.x, game.hero.position.z)): return _city_goal()
 	var up: bool = game.world.railway.here(Vector2(game.hero.position.x, game.hero.position.z))
 	if up and rail != "done": return _rail_goal()
 	var g := _goal()
@@ -52,7 +54,35 @@ func _goal() -> Array:
 	if sea == "ended": return ["Tell Rook on the beach", BEACH]
 	if rail == "none": return ["Take the path past the soldiers' camp up to the mountains", _tunnel()]
 	if rail != "done": return _rail_goal()
-	return ["Explore the ruins, the sea and the mountains", game.hero.position]
+	if city_ending == "": return ["Ride the tram from the mountain town to the soldiers' city", game.world.railway.TRAM]
+	return ["Explore the ruins, the sea, the mountains and the city", game.hero.position]
+
+## Which guardians you have settled, in the order of the clocks on the city's gate.
+func settled() -> Array: return [ending != "", sea_ending != "", rail_ending != ""]
+
+func _city_goal() -> Array:
+	if city_ending != "": return ["Look round the city, or ride the tram back", game.world.Capital.STOP]
+	if false in settled(): return ["Settle all three guardians to open the gate, %d of 3" % settled().count(true), game.world.Capital.STOP]
+	return ["Find who keeps the clocks, before the clock hall", game.master.home]
+
+func meet_master() -> void:
+	city = "asked"
+	game.master.asked = true
+	game.talk("Stationmaster", ["I'm the Stationmaster. One evening everything stopped, and nobody could tell me why. So I stopped the clocks as well.",
+		"As long as it's ten past six, nothing more can be lost. When I know what happened, I'll let the world go on. Not one minute before.",
+		"Rook used to understand that. His post is still open, by the way. You may tell him.",
+		"But you've set three of my clocks going. Do you hear them? Every tick takes the answer further away. Give me my minute back, or take it from me."])
+	game.save()
+
+## The Stationmaster is beaten, and the time goes on.
+func city_end() -> void:
+	if city_ending != "": return
+	city_ending = "beaten"
+	city = "done"
+	game.sound("end_victory", -2.0)
+	game.tell("It is eleven past six.", 6.0)
+	game.later(2.2, func(): game.talk("Stationmaster", ["Eleven past six. I'd forgotten what that sounds like.", "I never found the answer. Maybe it isn't in here. Go on, then. The city is open."]))
+	game.save()
 
 func _place(who: String) -> Vector3: return game.world.village.people[who].position
 
@@ -120,6 +150,10 @@ func end(how: String) -> void:
 
 ## Rook goes down to the beach once you are on your way there.
 func tick() -> void:
+	if city == "none" and not false in settled() and game.world.capital.visible:
+		city = "open"
+		game.tell("All three clocks go. The gate of the soldiers' city opens!", 6.0)
+		game.sound("round", 0.0, 0.5)
 	var gift := "mitts" if rail_ending == "kindled" else "cinder"
 	if rail == "done" and not gift in game.hero.finds and not game.more_to_say():
 		game.give(gift)

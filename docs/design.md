@@ -4,7 +4,7 @@ A real-time action RPG about catching creatures, set in a world grown over old r
 
 The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-Last updated 23 December 2026, together with the mountain railway town, the new soldiers and the new shading on `action-prototype`.
+Last updated 23 December 2026, together with the soldiers' city as the end of the demo on `action-prototype`.
 
 Every feature below is in one of four states. Do not treat one as another:
 
@@ -78,7 +78,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Food and tonics.** Eight kinds you use up, at most nine of each: honey bun, grilled skewer, noodle broth, mint tea, sugar lumps, shell dust, moss balm and memory candy. G eats the food that wastes the least, also in a fight; everything else is used from the bag, outside fights. About one in three wild monsters leaves something behind when knocked out, and its type decides what. Chests in every area hold some.
 
-**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, twelve battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains, Lian and Nilo in the railway town. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. The owner approved their looks on 22 December 2026.
+**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, fourteen battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains, Lian and Nilo in the railway town, Yara and Teru by the soldiers' city. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. The owner approved their looks on 22 December 2026.
 
 **Swapping monsters.** Every town has a place for it (owner's wish): Tamsin in the village, and one of her dens on the squares of the seaside town and of the railway town.
 
@@ -91,6 +91,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | The cold grill | Seaside | Leave a Barbotter at the market stall | Noodle cleaver, and a skewer after each rest by the sea |
 | Warm feet | Railway town | Leave a Boilpup with the family in the green carriage | A blue flask and a broth. Resting in the town gives you a broth |
 | Wrong signals | Railway town | Beat or catch four Lamperons or Ramophones | Memory candy, sugar and shell dust |
+| Another tune | Soldiers' city | Leave a Ramophone at the tea room, for the soldier who serves the dummies | Two memory candies and two broths |
 | Let them rest | Seaside | Beat or catch four ruined monsters for Rook | His old name tag: knocking out a monster heals you a little |
 
 **Finds.** Things that work by themselves once you have them: a blue flask (one more flask, soldiers' camp), sea glass (rolling costs a third less, the cove), a sailor's knot (faster catching, for freeing the crab), a lens (a longer bonus after a perfect dodge, for beating it).
@@ -126,6 +127,10 @@ Wenna, Rook and the others speak about what you did.
 | Beaten | Fight it on the top terrace. The oven in its belly is its weak spot while it breathes fire | A cinder that never cools: your weapon hits a little harder. The town's lamps go out and the air turns cold |
 
 The quest's steps, rewards, letters and numbers are the building agent's picks. The town's monsters are approved ones from other places, level 7 to 9. Its side quests are "Warm feet" (give a Boilpup) and "Wrong signals" (four Lamperons or Ramophones); Lian and Nilo battle here; Tamsin has a den on the square.
+
+**The soldiers' city.** A tram on the railway town's platform takes you there at any time, but its gate is shut. Each guardian you settle, helped or beaten, sets one of the gate's three clocks going, and the third opens the doors. Inside, everything stands at ten past six: soldiers walk their rounds among shop dummies, and the Stationmaster waits before the clock hall. You talk to him, and then you fight him. He swings the minute hand of the tower clock, thrusts with it, lets a golden hand sweep round him (roll through it) and makes the hours strike one after another. Twice he turns back his own clock and heals until a heavy swing or a monster's special stops him. When he is beaten, the time goes on, the soldiers stop minding you, and the end card shows. You can keep playing after it.
+
+The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. The breaking dome is not in the game: its pictures wait for the owner's yes.
 
 **Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
 
@@ -187,14 +192,14 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
 | Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built |
 | In every town | A place to swap monsters and at least one side quest | Built |
-| In every area | Battles with at least two trainers, and loot | Built for the areas in the game |
+| In every area | Battles with at least two trainers, and loot | Built |
 | Companions | No human companions | Decided |
-| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`). You can look at it with V in the pause; the way in and the story are open |
+| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Built. The way there (a tram from the railway town) is the building agent's pick |
 | Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
-| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. In the demo you defeat him | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved, not built in yet |
-| What opens the city's gate | Settling all three guardians, by helping or by beating them. Each one sets one of the gate's stopped clocks going again, and the third opens the city | Decided. The clocks and doors are sculpted (`godot/showcase/gate.gd`), the rule is not built |
+| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. In the demo you defeat him | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved. Built |
+| What opens the city's gate | Settling all three guardians, by helping or by beating them. Each one sets one of the gate's stopped clocks going again, and the third opens the city | Decided. Built. The look of the clocks and doors (`godot/showcase/gate.gd`) waits for the owner |
 | What the Stationmaster wants | To freeze the world until he finds an answer to what happened | Decided |
-| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | Decided; pictures of the dome (`godot/showcase/dome.gd`) waiting for a yes |
+| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | The fight is built, the dome is not: pictures of the dome (`godot/showcase/dome.gd`) waiting for a yes |
 | How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided. Built |
 | Number of monsters | | Open |
 
@@ -218,7 +223,8 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
 3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
 4. **The mountain railway town.** Built, with Mapinguard. The town and the boss are approved.
-5. **What comes after.** The soldiers' city, and what trust changes later (owner, 22 December 2026). Settle the rest with the owner.
+5. **The soldiers' city.** Built as the end of the demo, except for the dome.
+6. **What comes after.** What trust changes later (owner, 22 December 2026). Settle the rest with the owner.
 
 ## Open questions
 

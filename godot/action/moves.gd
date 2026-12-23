@@ -204,7 +204,7 @@ func act(t: float, was: float) -> bool:
 					game.fx.burst(w.position + Vector3(0, w.middle(), 0), ALL.claw.tint, 14, 4.0, 0.10)
 					game.sound("attack_scrap", -3.0, 0.7)
 					_strike(w, 14.0, 0.0, 1.1, true)
-					if w.alive() and w.radius < 0.9 and not w in [game.guardian, game.crab, game.stoker]: prey = w      # guardians are too heavy
+					if w.alive() and w.radius < 0.9 and not w in [game.guardian, game.crab, game.stoker, game.master]: prey = w      # guardians are too heavy
 			return t > 0.6
 	return true
 

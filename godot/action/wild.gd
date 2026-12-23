@@ -34,6 +34,7 @@ const KINDS := {
 	"conductor": {"name": "Conductor", "type": "", "hp": 190.0, "speed": 2.8, "run": 6.2, "radius": 0.36, "near": 1.8, "far": 6.5, "rest": 1.4},
 	"postman": {"name": "Postman", "type": "", "hp": 170.0, "speed": 3.0, "run": 6.4, "radius": 0.36, "near": 1.8, "far": 6.5, "rest": 1.4},
 	"guard": {"name": "Crossing guard", "type": "", "hp": 230.0, "speed": 2.5, "run": 6.0, "radius": 0.40, "near": 1.6, "far": 6.0, "rest": 1.5},
+	"stationmaster": {"name": "The Stationmaster", "type": "", "hp": 2200.0, "speed": 3.0, "run": 6.4, "radius": 0.42, "near": 1.8, "far": 6.0, "rest": 1.3},
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"mapinguard": {"name": "Mapinguard", "type": "Ember", "hp": 1900.0, "speed": 2.4, "run": 5.2, "radius": 1.25, "near": 2.6, "far": 6.4, "rest": 1.5},
 	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "weak": 0.30, "grip": 0.45}}

@@ -6,6 +6,7 @@ extends RefCounted
 const Road := preload("res://action/road.gd")
 const Seaside := preload("res://action/seaside.gd")
 const Railway := preload("res://action/railway.gd")
+const Capital := preload("res://action/capital.gd")
 const ALL := {
 	"nilo_ruins": {"name": "Nilo", "look": "nilo", "at": Vector3(-4.6, 0, -9.0), "turn": 1.2, "lv": 2, "team": ["parcoil", "filamoth"], "prize": ["gloves", "bun", "bun"],
 		"call": "Psst! Stranger! Want to lose a bet?", "hello": ["I'm Nilo. I carry letters, and sometimes I swap them, just to see what happens.", "Here's the bet: my monsters against you two. Win, and you get my spare gloves. Lose, and I get to laugh. Deal?"],
@@ -42,4 +43,10 @@ const ALL := {
 		"go": "Full steam, for real this time!", "lost": "You're faster than a train! All right, there are no trains, but still. Here, for the road.", "won": "First stop: the ground. All change! Come on, up.", "after": "We're refuelling. Get some rest, then we race again."},
 	"nilo_square": {"name": "Nilo", "look": "nilo", "at": Railway.AT + Vector3(3.6, 15, -31.4), "turn": -0.8, "lv": 8, "team": ["parcoil", "reeleon", "delfang"], "prize": ["broth", "sugar", "sugar", "tea"],
 		"call": "Psst! Post for the mountain!", "hello": ["Nilo, courier. Every door here is shut, and I have a whole bag of letters. So I read them out loud. They love it.", "There's one for you, too: \"Dear stranger, I bet you can't beat my three. Yours, Nilo.\" Shall I read it again?"],
-		"go": "Express delivery!", "lost": "Paid in full! I'll write home about that one. To everyone's home.", "won": "Stamped! Up you get. I'll write you a nicer letter.", "after": "The post office is closed until you've rested."}}
+		"go": "Express delivery!", "lost": "Paid in full! I'll write home about that one. To everyone's home.", "won": "Stamped! Up you get. I'll write you a nicer letter.", "after": "The post office is closed until you've rested."},
+	"yara_gate": {"name": "Yara", "look": "yara", "at": Capital.AT + Vector3(-10.6, 0, 66.4), "turn": 0.7, "lv": 7, "team": ["bellopus", "beakerbill", "ramophone"], "prize": ["candy", "candy", "broth"],
+		"call": "Listen. Not one bird sings behind that wall.", "hello": ["Yara, the singer. I came for the city's song, but it only knows one note, over and over.", "Let's play it something longer, you and I. Loud enough for the people in there to hear."],
+		"go": "From the first verse!", "lost": "Did you hear? Something in there sang along, for a moment. Take these for the road.", "won": "You lost the tune. It happens. Take a breath, and up you get.", "after": "Rest your voice. We'll sing again."},
+	"teru_street": {"name": "Teru", "look": "teru", "at": Capital.AT + Vector3(29.4, 0, 9.4), "turn": -1.9, "lv": 8, "team": ["bottlenewt", "filamoth", "parcoil"], "prize": ["broth", "broth", "tea", "sugar"],
+		"call": "Same clouds as yesterday. The very same ones!", "hello": ["Teru, the weather forecaster. This is a dream for me: the weather here never changes, so I'm always right.", "It's also terribly dull. Would you help me make a little rain?"],
+		"go": "Sunset, followed by a storm!", "lost": "Rain, in this city! Did you see the gutters? They'd never been used. Here, you've earned it.", "won": "Dry again. Always dry. Are you all right?", "after": "The forecast says: rest first."}}

@@ -6,6 +6,7 @@ const AT := Vector3(0, 0, 700)
 const MOUTH := AT + Vector3(42.4, 0, 12.0)       # where the tunnel lets you out
 const START := AT + Vector3(39.6, 0, 12.0)
 const NOTICE := AT + Vector3(28.6, 0, 9.2)
+const TRAM := AT + Vector3(9.0, 0, 14.6)        # where you get on for the soldiers' city
 const COAL := [AT + Vector3(-54.6, 7, -9.0), AT + Vector3(39.4, 7, -13.4), AT + Vector3(-18.6, 15, -25.0)]
 const LIFTS := [AT + Vector3(38.6, 0, 9.4), AT + Vector3(37.0, 25, -60.0)]      # the cable car, below and above
 const BRIDGE := [-47.2, -22.6, -9.6]             # from x to x, at z

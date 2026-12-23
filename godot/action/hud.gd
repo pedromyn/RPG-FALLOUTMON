@@ -98,7 +98,7 @@ func _draw() -> void:
 			say(o + Vector2(-42, 0), m.name, 20, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var goal: Array = game.quest.goal()
-		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
+		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.master.on or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
 		if not big: say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -121,6 +121,9 @@ func _draw() -> void:
 		if game.stoker.fighting() or game.stoker.state == "faint" and not game.stoker.out and game.stoker.visible:
 			say(Vector2(size.x * 0.5, 42), "Mapinguard, the last stoker", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			bar(Rect2(size.x * 0.5 - 260, 54, 520, 16), game.stoker.hp / game.stoker.kind.hp, Color("ff9a3a") if game.stoker.open() else Color("e8543c"))
+		if game.master.on:
+			say(Vector2(size.x * 0.5, 42), "The Stationmaster", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+			bar(Rect2(size.x * 0.5 - 260, 54, 520, 16), game.master.hp / game.master.kind.hp, Color("ffd45a") if game.master.move == "rewind" and game.master.state == "wind" else Color("e8543c"))
 		if game.in_fight() and game.guardian.fighting():
 			say(Vector2(size.x * 0.5, 42), "Basinback, the troubled guardian", 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			bar(Rect2(size.x * 0.5 - 260, 54, 520, 16), game.guardian.hp / game.guardian.kind.hp, Color("ffd45a") if game.guardian.catchable() else Color("e8543c"))
@@ -142,7 +145,6 @@ func _draw() -> void:
 		elif game.paused:
 			_card("Paused", ["", ""], "Click to go on")
 			anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
-			say(size * 0.5 + Vector2(0, 66), "V: back to where you were" if game.visiting != null else "V: look at the soldiers' city", 20, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
@@ -151,8 +153,8 @@ func _draw() -> void:
 	elif not game.falling:
 		var s: Dictionary = game.stats
 		var time := "%d:%02d" % [int(s.time) / 60, int(s.time) % 60]
-		if game.finished: _card("Three guardians, three choices", [{"calmed": "The spring runs, and Basinback hums beside it.", "caught": "The spring runs, and Basinback walks with you.", "beaten": "The spring runs, but its guardian is gone."}.get(game.quest.ending, ""),
-			{"freed": "Pharnacle stays, and holds back the sea because it wants to.", "beaten": "Pharnacle is gone, and the sea remembers."}.get(game.quest.sea_ending, ""), {"kindled": "The old engine breathes, and Mapinguard sleeps beside it.", "beaten": "Mapinguard's fire is out, and the mountain is cold."}.get(game.quest.rail_ending, ""), "","Time  " + time, "Monsters knocked out  %d" % s.beaten, "Monsters caught  %d" % s.caught, "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
+		if game.finished: _card("Eleven past six", ["The Stationmaster is beaten, and the clocks go on.", {"calmed": "The spring runs, and Basinback hums beside it.", "caught": "The spring runs, and Basinback walks with you.", "beaten": "The spring runs, but its guardian is gone."}.get(game.quest.ending, ""),
+			{"freed": "Pharnacle stays, and holds back the sea because it wants to.", "beaten": "Pharnacle is gone, and the sea remembers."}.get(game.quest.sea_ending, ""), {"kindled": "The old engine breathes, and Mapinguard sleeps beside it.", "beaten": "Mapinguard's fire is out, and the mountain is cold."}.get(game.quest.rail_ending, ""), "","Time  " + time, "Monsters knocked out  %d      Caught  %d" % [s.beaten, s.caught], "Sneak attacks  %d      Perfect dodges  %d" % [s.sneaks, s.dodges]], "Enter: keep exploring      R: start over")
 		else: _card("You were knocked out", ["Time  " + time, "Monsters knocked out  %d" % s.beaten, "", "Every attack is drawn on the ground first: roll through it.", "Or crouch in the tall grass and go round."], "Press R to wake up at the camp. You keep everything you found.")
 		anew = _button(size * 0.5 + Vector2(0, 212), "N: new game", 260)
 
@@ -220,10 +222,10 @@ func _speech() -> void:
 	var r := Rect2(size.x * 0.5 - 350, size.y - 236 - lines.size() * 30, 700, 30 + lines.size() * 30)
 	draw_rect(r.grow(4), INK)
 	draw_rect(r, CREAM)
-	var tag := Rect2(r.position + Vector2(18, -24), Vector2(104, 34))
+	var tag := Rect2(r.position + Vector2(18, -24), Vector2(maxf(104.0, font.get_string_size(game.speech.who, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 24.0), 34))
 	draw_rect(tag.grow(3), INK)
 	draw_rect(tag, Color("7a3b63"))
-	say(tag.position + Vector2(52, 25), game.speech.who, 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	say(tag.position + Vector2(tag.size.x * 0.5, 25), game.speech.who, 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	for i in lines.size(): draw_string(font, r.position + Vector2(28, 40 + i * 30), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, INK)
 
 func _monsters() -> void:
@@ -244,9 +246,9 @@ func _monsters() -> void:
 		if absf(w.position.y - game.hero.position.y) > 4.5 and w.position.y - game.world.height(Vector2(w.position.x, w.position.z)) > 2.8: continue      # on another floor
 		var p := cam.unproject_position(top)
 		if w.fighting():
-			if w in [game.rival, game.guardian, game.crab, game.stoker]: pass
+			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master]: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("ffd45a") if w.catchable() else Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
-			if w != game.rival and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+			if not w in [game.rival, game.master] and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.bond > 0.0:
 				draw_arc(p + Vector2(0, -40), 20, 0, TAU, 40, INK, 14)
 				draw_arc(p + Vector2(0, -40), 20, -PI / 2, -PI / 2 + TAU * minf(w.bond, 1.0), 40, Color("ffe27a"), 9)

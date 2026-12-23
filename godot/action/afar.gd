@@ -2,7 +2,8 @@ extends RefCounted
 ## Makes a town light to draw. Close by, every kind of part stays a group of its own; further off, all parts of a piece of the town become one mesh, drawn in one go.
 
 const Looks := preload("res://showcase/looks.gd")
-const EDGE := 0.10           # details smaller than this are left out from afar, in metres
+const EDGE := 0.30           # how much coarser a part may get from afar, in metres
+const PLAIN := 1300          # corners. A part with fewer stays as it is: window panes would swell
 
 ## parts: the MultiMeshInstance3Ds of the town, laid out in square cells of this size around each one's position. near: how far the single parts are drawn. skip: meshes too small to be seen from there.
 static func bake(town: Node3D, near: float, cell: float, skip := {}) -> void:
@@ -35,20 +36,21 @@ static func bake(town: Node3D, near: float, cell: float, skip := {}) -> void:
 		far.material_override = paint
 		far.custom_aabb = box
 		far.visibility_range_begin = near
+		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		town.add_child(far)
 
 static func _small(mesh: Mesh, paint: ShaderMaterial) -> ArrayMesh:
 	var from := mesh.surface_get_arrays(0)
 	var index: PackedInt32Array = from[Mesh.ARRAY_INDEX]
-	var data := RenderingServer.mesh_get_surface(mesh.get_rid(), 0)
-	var lods: Array = data.get("lods", [])
-	for k in range(0, lods.size() - 1, 2):                            # an edge length, then the corners. The coarsest that will do
-		if lods[k] > EDGE: break
-		var raw: PackedByteArray = lods[k + 1]
-		index = PackedInt32Array()
-		var wide: int = 2 if data.vertex_count <= 65535 else 4
-		index.resize(raw.size() / wide)
-		for i in index.size(): index[i] = raw.decode_u16(i * 2) if wide == 2 else raw.decode_u32(i * 4)
+	var bare := []
+	bare.resize(Mesh.ARRAY_MAX)
+	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_INDEX]: bare[k] = from[k]
+	var maker := ImporterMesh.new()
+	maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, bare)
+	maker.generate_lods(60.0, 60.0, [])
+	from = maker.get_surface_arrays(0)                                # it may have added corners
+	for k in maker.get_surface_lod_count(0) if index.size() > PLAIN else 0:                          # from fine to coarse. The coarsest that will do
+		if maker.get_surface_lod_size(0, k) <= EDGE: index = maker.get_surface_lod_indices(0, k)
 	var glow := 0.0
 	var tint: Color
 	var shade := Color(0.62, 0.55, 0.72)
