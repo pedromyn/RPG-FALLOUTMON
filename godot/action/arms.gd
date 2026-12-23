@@ -74,6 +74,10 @@ func _hit(w, base: float, push: float, stagger: float, from: Vector3, breaks := 
 	var d: Vector3 = w.position - from
 	d.y = 0
 	w.hurt(_power(w, base), d.normalized() * push, {"type": about().get("type", ""), "stagger": stagger, "breaks": breaks, "crit": game.hero.edge > 0.0})
+	_felt(w, d.normalized(), 0.8 if stagger >= 0.5 else 0.4)
+
+func _felt(w, way: Vector3, power: float) -> void:
+	game.impact(w.position + Vector3(0, minf(w.middle(), 1.2), 0), way, power, trail(Color("ffe0a0")))
 
 func _near(p: Vector3, far: float) -> Array:
 	return game.wilds.filter(func(w): return game.moves._fair(w) and absf(w.position.y - p.y) < 2.8 and Vector2(w.position.x - p.x, w.position.z - p.z).length() < far + w.radius)
@@ -98,6 +102,7 @@ func _ball(from: Vector3, way: Vector3, damage: float, size: float, speed: float
 	s.size = size
 	s.life = life
 	s.stagger = stagger
+	s.blow = 0.6 if size > 0.2 else 0.35
 	s.type = about().type
 	s.tint = Dex.TINT[s.type]
 	game.shots.append(s)
@@ -171,7 +176,7 @@ func _fly(dt: float) -> void:
 		d.y = 0
 		w.hurt(_power(w, fan.damage) * (1.5 if h.edge > 0.0 else 1.0), d.normalized() * 1.5, {"type": "", "stagger": 0.3, "crit": h.edge > 0.0})
 		game.freeze(0.04)
-		game.shake(0.07)
+		_felt(w, d.normalized(), 0.5)
 
 func _catch() -> void:
 	fan.node.queue_free()
