@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, ambient_light_disabled, specular_disabled;
+#include "res://showcase/shade.gdshaderinc"
 uniform float path = 0.0;         // half width of the trodden path, 0 for none
 uniform vec4 side_a = vec4(0.0);   // narrower paths, from x, z to x, z
 uniform vec4 side_b = vec4(0.0);
@@ -41,9 +42,9 @@ void fragment() {
 		vec3 slab = mix(vec3(0.66, 0.60, 0.53), vec3(0.76, 0.70, 0.60), h(id)) * mix(0.93, 1.0, step(0.5, n2(root.xz * 2.6)));
 		c = mix(c, mix(earth, slab, step(0.42, h(id + 7.0)) * step(0.05, gap)), inside);
 	}
-	ALBEDO = c; EMISSION = c * vec3(0.42, 0.50, 0.66);
+	ALBEDO = c; EMISSION = c * vec3(0.42, 0.50, 0.66) * shadow_tone(OUTPUT_IS_SRGB);
 }
 void light() {
-	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.60, 0.52, 0.36) * smoothstep(0.35, 0.65, ATTENUATION) * LIGHT_COLOR / PI; }
+	if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += vec3(0.60, 0.52, 0.36) * smoothstep(0.35, 0.65, ATTENUATION) * clouds(root) * LIGHT_COLOR / PI; }
 	else { DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * 0.7; }
 }

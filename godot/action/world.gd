@@ -182,6 +182,7 @@ func walker(p: Vector3) -> void:
 	air.fog_light_color = Color("e9d5bd").lerp(Color("cfe6ea"), smoothstep(-160.0, -270.0, p.z)).lerp(Color("eadccd"), up)
 	air.fog_depth_begin = lerpf(lerpf(14.0, 26.0, t), 9.0, up)
 	air.fog_depth_end = lerpf(lerpf(80.0, 190.0, t), 105.0, up)
+	if Looks.ink: Looks.ink.set_shader_parameter("mist", Vector2(air.fog_depth_begin, air.fog_depth_end))
 	air.sky.sky_material = skies[1 if up > 0.5 else 0]
 	sun.light_color = Color("fff1d6").lerp(Color("ffe6c4"), up)
 	sun.directional_shadow_max_distance = lerpf(34.0, 42.0, t)
@@ -234,6 +235,10 @@ func _sky() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
+	env.adjustment_enabled = RenderingServer.get_rendering_device() != null      # OpenGL applies it once for every light
+	env.adjustment_brightness = 0.88
+	env.adjustment_contrast = 1.22
+	env.adjustment_saturation = 1.12
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_light_color = Color("e9d5bd")
@@ -246,6 +251,7 @@ func _sky() -> void:
 	add_child(we)
 	sun.rotation_degrees = Vector3(-40, 48, 0)
 	sun.light_color = Color("fff1d6")
+	if RenderingServer.get_rendering_device() == null: sun.light_energy = 0.74      # OpenGL adds the sun on top of the shade after both are brightened
 	sun.shadow_enabled = true
 	sun.shadow_blur = 0.6
 	sun.directional_shadow_max_distance = 34.0

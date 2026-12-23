@@ -20,7 +20,7 @@ float cells(vec2 p) {                                  // the net of light on sh
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float z = texture(depth_tex, SCREEN_UV).r;
-	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0); v.xyz /= v.w;
+	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, OUTPUT_IS_SRGB ? z * 2.0 - 1.0 : z, 1.0); v.xyz /= v.w;
 	vec3 floor_ = (INV_VIEW_MATRIX * vec4(v.xyz, 1.0)).xyz;
 	float down = max(w.y - floor_.y, 0.0), far = length(VERTEX);
 	float n = n2(w.xz * 0.35 + TIME * 0.05) * 0.6 + n2(w.xz * 1.1 - TIME * 0.08) * 0.4;
