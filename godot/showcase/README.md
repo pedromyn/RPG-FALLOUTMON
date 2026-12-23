@@ -29,6 +29,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `towers.glb` (the apartment towers beside the first ruins) | Made for this project by `tools/sculpt/towers.py` | Project |
 | `tideline.glb` (the way to the seaside) | Made for this project by `tools/sculpt/tideline.py` | Project |
 | `uphill.glb` (the way from the seaside up to the mountain town) | Made for this project by `tools/sculpt/uphill.py`; its trees, tunnel and rails come from `railtown.glb` | Project |
+| `salvador.glb` (Salvador, the first city of Act 2; design only, shown by `salvador.gd`) | Made for this project by `tools/sculpt/salvador.py`, with flat walls and roofs from `tools/sculpt/facets.py`. Its palms, stalls, boats' barrels and other small things come from the earlier `.glb` files named in `salvador.gd` | Project |
 | `conductor_gear.glb`, `postman_gear.glb`, `guard_gear.glb`, `soldier_tools.glb` (the soldiers; they stand in `hero_body.glb`) | Made for this project by `tools/sculpt/soldiers.py` | Project |
 | `stag_body.glb`, `peacock_body.glb`, `moth_body.glb` | VRoid samples "Sakurada Fumiriya", "HairSample_Male" and "Darkness Shibu" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `stag_*.png`, `peacock_*.png`, `moth_*.png` | The clothes, eyes and hair of those samples and of "Vita", "Sendagaya Shino" and "HairSample_Female", repainted by `tools/sculpt/raiders.py` | CC0 source |
