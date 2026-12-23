@@ -32,6 +32,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `stag_*.png`, `peacock_*.png`, `moth_*.png` | The clothes, eyes and hair of those samples and of "Vita", "Sendagaya Shino" and "HairSample_Female", repainted by `tools/sculpt/raiders.py` | CC0 source |
 | `stag_gear.glb`, `peacock_gear.glb` (with the hair of "Vita" and "Sendagaya Shino"), `moth_gear.glb`, `raider_tools.glb` (the masked raiders) | Made for this project by `tools/sculpt/raiders.py` | Project; the hair CC0 |
 | `guard_hair.png`, and the hair in the three soldiers' gear | The VRoid samples "Sakurada Fumiriya", "Vita" and "Sendagaya Shino", put under their hats by `tools/sculpt/soldiers.py` | CC0 source |
+| `dome.gd`, `dome.gdshader`, `open_sky.gdshader`, `city_evening.gdshaderinc` (the dome that breaks at the end, and the real sky) | Made for this project, no files from outside | Project |
 | `city.glb` (the soldiers' city: house fronts, shop windows, dummies, the gate and the clock hall) | Made for this project by `tools/sculpt/city.py`; `city.gd` puts it together with the tram of `seatown.glb` and the car and trees of `props.glb` | Project |
 | `stationmaster_body.glb` and `stationmaster_*.png` (the soldiers' leader) | The VRoid sample "HairSample_Male" without its hair, clothes and eyes repainted by `tools/sculpt/stationmaster.py` | CC0 source |
 | `stationmaster_gear.glb` (hair, beard, field coat, plates, cape), `stationmaster_glasses.glb`, `stationmaster_tools.glb` (the clock hand he fights with) | Made for this project by `tools/sculpt/stationmaster.py` | Project |

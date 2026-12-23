@@ -178,8 +178,10 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Companions | No human companions | Decided |
 | The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Decided; design approved (`godot/showcase/city.gd`), not built in yet |
 | Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
-| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. He can be fought, joined or talked down | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved, not built in yet |
+| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. In the demo you defeat him | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved, not built in yet |
 | What opens the city's gate | Settling all three guardians, by helping or by beating them. Each one sets one of the gate's stopped clocks going again, and the third opens the city | Decided, not built |
+| What the Stationmaster wants | To freeze the world until he finds an answer to what happened | Decided |
+| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | Decided; pictures of the dome (`godot/showcase/dome.gd`) waiting for a yes |
 | How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided, not built |
 | Number of monsters | | Open |
 
@@ -190,6 +192,8 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Basinback | Spring guard: a ring of water blocks a hit and heals you a little | Stone drop: leap up and slam the ground, knocking enemies down |
 | Pharnacle | Lighthouse flash: a burst of light stuns everything around you | Great claw: a spectral claw drags an enemy to you |
 | Mapinguard | Kindled blade: your weapon burns for a while | Coal throw: hurl a burning coal that explodes |
+
+**The end of the demo.** In the owner's words, 23 December: "Stationmaster quer congelar o mundo até que ele encontre uma resposta pro que aconteceu, depois de derrotar ele a cidade se abre e a demo acaba com o domo cercando os protagonistas quebrando". The building agent's reading, not confirmed: the dome covers everything you have walked through, nobody knew it was there, and the evening over the city was painted on it. It cracks from above the clock hall, falls in pieces that still show their bit of evening, and the real sky is behind it. The demo ends before you see what lies outside. The four endings with the factions belong to the full game after the demo.
 
 Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
 
