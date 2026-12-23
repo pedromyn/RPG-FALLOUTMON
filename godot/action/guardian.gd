@@ -17,7 +17,7 @@ func _ready() -> void:
 	var seen := {}
 	for m in body.skins:
 		for one in [m, m.next_pass]:
-			if one == null: continue
+			if one == null or one in veils: continue      # several parts can share one material
 			var from: Shader = one.shader
 			if not seen.has(from):
 				seen[from] = Shader.new()
@@ -77,6 +77,7 @@ func tick(dt: float) -> void:
 		rotation.y = facing
 		body.animate(dt)
 		return
+	body.spin = move_toward(body.spin, 1.0 if state == "act" and move == "roll" else 0.0, dt * 6.0)
 	super(dt)
 	if state == "calm" and hp >= kind.hp: _face(position + Vector3(0, 0, 1), 1.0, dt)
 

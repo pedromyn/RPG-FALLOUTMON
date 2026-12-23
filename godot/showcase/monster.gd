@@ -22,6 +22,7 @@ var strike := 0.0    # 1 at the moment of the attack, falling to 0
 var asleep := false
 var dizzy := false
 var tuck := 0.0      # Parcoil: 1 inside its shell
+var spin := 0.0      # Basinback: 1 while it whirls round with its hammer
 var empty := false   # Reeleon: its reel is in the air
 var steps := 0.0
 var wet: Array = []    # the fountain's water: [mesh, surface, material]
@@ -56,10 +57,22 @@ func _materials() -> Dictionary:
 				"lead": iron, "lantern": iron, "amber": stain.call("ffb43c"), "teal": stain.call("2fc4b4"), "rose": stain.call("f0567e"), "eyes": lamp, "wick": lamp,
 				"feather": _c("4f79a8", Color(0.48, 0.50, 0.76), {}, 1.7), "wing": _c("35598a", Color(0.48, 0.50, 0.76), {}, 1.6), "quill": _c("243a63", Color(0.54, 0.54, 0.78), {}, 1.3), "plume": _c("f7efdc", Color(0.70, 0.66, 0.82), {}, 1.0), "beak": _c("f0a63c", Color(0.70, 0.50, 0.52), {"gloss": 0.6}, 1.2),
 				"leg": iron, "iron": iron, "collar": _c("e9b44c", Color(0.66, 0.48, 0.50), {"gloss": 0.7}, 1.0), "pane": Looks.shader("glass.gdshader", {"tint": Color(1.0, 0.86, 0.45, 0.42), "ink": Color("5a3a2a")}), "lamp": lamp}
-		"basinback": return {
-			"skin": _c("8fb59c", Color(0.52, 0.54, 0.72), {}, 1.9), "spot": _c("6d9684", Color(0.52, 0.54, 0.72), {"rim": 0.0}, 0.0), "claw": _c("fbeed2", Color(0.62, 0.55, 0.72), {}, 1.0), "beak": _c("d8c79a", Color(0.64, 0.56, 0.68), {}, 1.0),
-			"basin": _c("e2d8c4", Color(0.62, 0.58, 0.74), {}, 1.9), "column": _c("e2d8c4", Color(0.62, 0.58, 0.74), {}, 1.6), "petal": _c("cdbfa4", Color(0.62, 0.56, 0.72), {}, 1.0), "crack": _c("7a6f80", Color(0.62, 0.58, 0.74), {"rim": 0.0}, 0.0), "moss": _c("7fb14a", Color(0.48, 0.60, 0.62), {"rim": 0.15}, 1.4),
-			"water": _c("5cc8dc", Color(0.60, 0.72, 0.84), {"gloss": 0.6}, 0.0), "falls": _c("d8f7fb", Color(0.70, 0.80, 0.90), {"gloss": 0.4}, 0.0)}
+		"basinback":
+			var hide := _c("3f8f86", Color(0.42, 0.46, 0.70), {"gloss": 0.1, "rim": 0.45}, 2.0)
+			var speck := _c("6fc0a4", Color(0.46, 0.54, 0.72), {"rim": 0.0}, 0.0)
+			var ridge := _c("23565e", Color(0.44, 0.46, 0.70), {"gloss": 0.4, "rim": 0.4}, 1.3)
+			var ivory := _c("fbeccb", Color(0.66, 0.54, 0.68), {"gloss": 0.5}, 1.1)
+			var stone := _c("eadfca", Color(0.60, 0.56, 0.76), {}, 1.9)
+			var tile := _c("fdfbf4", Color(0.62, 0.66, 0.88), {"gloss": 0.9, "rim": 0.4}, 0.0)
+			var cobalt := _c("2456b8", Color(0.46, 0.44, 0.76), {"gloss": 0.9, "rim": 0.0}, 0.0)
+			var bronze := _c("dc9a3c", Color(0.62, 0.44, 0.52), {"gloss": 0.9, "rim": 0.4}, 1.2)
+			var hemp := _c("f0c46a", Color(0.66, 0.50, 0.56), {}, 1.0)
+			var green := _c("86b548", Color(0.44, 0.56, 0.62), {"rim": 0.15}, 1.4)
+			return {
+				"skin": hide, "skin_b": hide, "skin_c": hide, "skin_d": hide, "skin_e": hide, "speck": speck, "speck_b": speck, "speck_c": speck, "belly": _c("f3d9a4", Color(0.68, 0.54, 0.66), {"rim": 0.0}, 0.0), "scale": ridge, "crown": ridge, "beak": _c("f0b24a", Color(0.68, 0.48, 0.54), {"gloss": 0.6}, 1.2), "grim": _c("16303a", Color(0.5, 0.5, 0.7), {"rim": 0.0}, 0.0), "nares": _c("5a3420", Color(0.6, 0.5, 0.6), {"rim": 0.0}, 0.0), "tusk": ivory, "horn": ivory, "claw": ivory, "claw_b": ivory, "claw_c": ivory,
+				"shell": stone, "stump": stone, "basin": stone, "drum": stone, "tile": tile, "tile_b": tile, "tile_c": tile, "glaze": cobalt, "glaze_b": cobalt, "glaze_c": cobalt, "fish": bronze, "hoop": bronze, "pipe": bronze, "bolt": bronze, "wrap": _c("8a4a3a", Color(0.58, 0.42, 0.56), {}, 0.9), "rope": hemp, "rope_b": hemp, "trim": hemp, "cloth": _c("d8432f", Color(0.60, 0.36, 0.54), {}, 1.6), "crest": tile, "wheel": _c("e8503a", Color(0.62, 0.38, 0.54), {"gloss": 0.9}, 1.1),
+				"moss": green, "moss_b": green, "vine": _c("4f8a42", Color(0.44, 0.54, 0.64), {}, 0.7), "leaf": green, "pad": _c("5a9a4c", Color(0.44, 0.56, 0.66), {"gloss": 0.5}, 1.0), "petal": _c("ff9ec4", Color(0.80, 0.56, 0.78), {}, 1.0), "pollen": _c("ffd84a", Color(0.8, 0.6, 0.5), {}, 0.0),
+				"water": _c("5cc8dc", Color(0.60, 0.72, 0.84), {"gloss": 0.6}, 0.0), "falls": _c("d8f7fb", Color(0.70, 0.80, 0.90), {"gloss": 0.4}, 0.0)}
 		"beakerbill":
 			var acid := Looks.shader("glow.gdshader", {"tint": Color("7dff4a")})
 			glowing = [acid]
@@ -358,10 +371,18 @@ func animate(dt: float) -> void:
 		"basinback":
 			q *= 0.25
 			h *= 0.3
-			nod = Vector3(0.05 * sin(t * 0.9), 0.10 * sin(t * 0.4), 0.05 * sin(t * 0.6))
-			sway *= 0.3
 			arms = 0.0
-			_bone("tail_1", Vector3(0, 0.25 * sin(t * 1.1), 0))
+			sway *= 0.4
+			nod = Vector3(0.04 * sin(t * 0.9) - 0.60 * strike, 0.12 * sin(t * 0.45), 0.05 * sin(t * 0.6))
+			_bone("reach_r", Vector3(0.03 * sin(t * 1.1) - 1.70 * wind + 0.75 * strike - 0.25 * spin, 0.25 * wind - 0.35 * strike, 0.02 * b - 0.15 * wind - 0.75 * spin))      # the hammer goes up over the shoulder, then down
+			_bone("fore_r", Vector3(-0.15 * wind + 0.45 * strike, 0, 0))
+			_bone("hammer", Vector3(0.02 * sin(t * 1.1 - 0.5) + 1.20 * wind + 0.95 * strike + 1.1 * spin, 0, 0.25 * strike))
+			_bone("reach_l", Vector3(0.02 * b + 0.45 * sin(steps) * minf(walk, 1.0) - 0.45 * wind - 0.30 * strike, 0, 0.30 * wind + 0.55 * spin))
+			_bone("fore_l", Vector3(-0.35 * wind - 0.55 * strike - 0.15 * absf(sin(steps)) * minf(walk, 1.0), 0, 0))
+			_bone("tail_1", Vector3(0.04 * sin(t * 0.8), 0.22 * sin(t * 1.1) - 0.3 * strike, 0))
+			_bone("apron", Vector3(-0.05 - 0.05 * sin(t * 1.4) - 0.25 * absf(sin(steps)) * minf(walk, 1.0) - 0.5 * spin, 0, 0.03 * sin(t * 1.0)))
+			_bone("valve", Vector3(0, 0, 0.15 * sin(t * 0.5) + 2.4 * wind))
+			_bone("fountain", Vector3(0.012 * sin(t * 0.9 - 0.6), 0, 0.014 * sin(t * 0.7 - 0.6)))
 		"beakerbill":
 			nod = Vector3(0.04 * b, 0.14 * sin(t * 0.6), 0.05 * sin(t * 1.1))
 			_bone("jaw", Vector3(0.02 + 0.02 * sin(t * 1.6) + 0.30 * wind + (0.22 * absf(sin(t * 9.0)) if happy else 0.0), 0, 0))
@@ -516,7 +537,7 @@ func animate(dt: float) -> void:
 	arms += (1.5 * wind - 0.5 * strike) * (0.2 if kind in LADEN else 1.0)
 	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
-	_bone("root", Vector3.ZERO, Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
+	_bone("root", Vector3(0, spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
 	_bone("body", Vector3(-0.22 * wind + 0.40 * strike, 0, sway))
 	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))
