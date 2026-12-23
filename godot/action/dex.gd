@@ -66,6 +66,7 @@ const FINDS := {
 	"mitts": {"name": "Stoker's mitts", "note": "Flames on the ground no longer hurt you"},
 	"cinder": {"name": "A cinder that never cools", "note": "Your weapon hits a little harder"},
 	"treats": {"name": "Tamsin's treats", "note": "Your monster learns a quarter more from fights"},
+	"bell_brass": {"name": "The driver's bell", "note": "Each monster you beat or catch brings your monster's special move back 3 seconds sooner"},
 	"tags": {"name": "Rook's old name tag", "note": "Knocking out a monster heals you a little"}}
 
 ## Things you carry and use up. for: seconds it works.

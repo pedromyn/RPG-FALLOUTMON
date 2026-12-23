@@ -14,6 +14,7 @@ func _init() -> void:
 	_places()
 	_items()
 	_quests()
+	_station()
 	for t in g.trainers: _battle(t, true)
 	_battle(g.trainers[0], false)
 	await _saving()
@@ -161,6 +162,55 @@ func _quests() -> void:
 		_is("swap at the den", g.partner.leave("cobblekit") and "cobblekit" in g.partner.box and g.partner.take("cobblekit"))
 		g.open_bag(false)
 
+## The tram behind the spring: its note, the fight for it, and the end of the bridge.
+func _station() -> void:
+	var s = g.side.station
+	_calm()
+	_near("the station's tram", s.DOOR, 2.2)
+	g.hero.position = s.DOOR + Vector3(0, 0, 0.6)
+	g.quest.step = "asked"
+	_is("no tram before the spring runs", s.offer() == "", s.offer())
+	g.quest.step = "thanked"
+	_use("Read the note on the tram")
+	_use("Ring the tram's bell")
+	_run(3.0)
+	_is("the bell wakes them", s._of("woken").all(func(w): return w.fighting()) and s._of("patrol").all(func(w): return w.out))
+	g.rest()
+	_is("resting ends the fight", not s.on and s.crew.all(func(w): return w.out and not w.visible) and g.usable() == "Ring the tram's bell", g.usable())
+	g.use()
+	var fought := {}
+	for i in 60:                      # everyone against each other, while you only stand there
+		g.hero.hp = 100.0
+		_run(0.5)
+		for w in s.crew: if w.foe: fought[w.band] = true
+	_is("they fight each other", fought.size() == 2 and s.crew.any(func(w): return w.hp < w.kind.hp), fought)
+	_is("but leave the end to you", s.crew.all(func(w): return w.alive()) or g.partner.xp.size() > 0)
+	g.hero.position = s.DOOR + Vector3(0, 0, 60)
+	_run(0.2)
+	_is("walking away ends it", not s.on)
+	g.hero.position = s.DOOR + Vector3(0, 0, 0.6)
+	g.use()
+	_run(8.0)
+	for w in s.crew: w.hurt(9999.0, Vector3.ZERO, {"type": "", "stagger": 0.0})
+	_run(3.0)
+	_is("the tram runs", s.step == "won" and s.crew.all(func(w): return w.out), s.step)
+	g.hero.position = s.DOOR + Vector3(0, 0, 0.6)
+	_run(0.1)
+	_use("Ride the tram to the bridge")
+	_run(2.0)
+	_is("the end of the bridge", g.hero.position.distance_to(s.LAST) < 4.0 and g.hero.position.y > 5.0, g.hero.position)
+	g.hero.position = s.LAST
+	_use("Search the last tram")
+	_run(8.0)
+	_is("the driver's bell", s.done() and "bell_brass" in g.hero.finds and g.pack.count.get("candy", 0) >= 2 and s.line() == "", g.hero.finds)
+	g.partner.burst[g.partner.species] = 5.0
+	s.fell()
+	_is("the bell helps", g.partner.burst[g.partner.species] == 2.0)
+	g.hero.position = s.LAST
+	_use("Ring for the tram")
+	_run(2.0)
+	_is("back at the station", g.hero.position.distance_to(s.DOOR) < 1.5, g.hero.position)
+
 ## A battle, played by a hero who cannot fall, or who falls at once.
 func _battle(t, win: bool) -> void:
 	_calm()
@@ -193,7 +243,7 @@ func _battle(t, win: bool) -> void:
 	else: _is("losing to " + t.id, not g.over and g.bout == null and g.hero.hp >= 50.0 and g.hero.state == "move", [g.over, g.hero.hp])
 	_is("tired after " + t.id, not win or g.usable() == "Talk to " + t.about.name, g.usable())
 
-func _state() -> String: return JSON.stringify([g.pack.count, g.side.step, g.side.count, g.trainers.map(func(t): return t.beaten), g.hero.weapons, g.hero.outfits, g.hero.finds, g.partner.team, g.partner.box, g.quest.met])
+func _state() -> String: return JSON.stringify([g.pack.count, g.side.station.keep(), g.side.step, g.side.count, g.trainers.map(func(t): return t.beaten), g.hero.weapons, g.hero.outfits, g.hero.finds, g.partner.team, g.partner.box, g.quest.met])
 
 func _saving() -> void:
 	g.save()
@@ -210,6 +260,6 @@ func _saving() -> void:
 	f.store_string(JSON.stringify(d))
 	f.close()
 	await _game()
-	_is("a save from before side quests", g.pack.count.is_empty() and g.side.step.is_empty() and g.partner.team.size() > 0)
+	_is("a save from before side quests", g.pack.count.is_empty() and g.side.step.is_empty() and g.side.station.step == "" and g.partner.team.size() > 0)
 	g.queue_free()
 	await process_frame

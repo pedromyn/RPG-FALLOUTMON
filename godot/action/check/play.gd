@@ -1,6 +1,6 @@
 extends SceneTree
 ## A scripted player that plays the whole game, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|sea|hill|town|city] [rail=kindled|beaten] [sea=freed|beaten] [style=fight|run]
+##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|tram|sea|hill|town|city] [rail=kindled|beaten] [sea=freed|beaten] [style=fight|run]
 ## skill is how often it dodges. style=run sprints past everything to the gate, which should not work. It prints one line for each run. STUCK means it got no further for 4 minutes of game time.
 
 const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 0, 8)], ["hunt", "sodger", Vector3(2, 0, 3.2)], ["go", Vector3(0.4, 0, -2.5)],
@@ -56,6 +56,9 @@ func _init() -> void:
 	if options.from == "hill": legs = climb
 	if options.from == "town": legs = _town() + [["top"]]
 	if options.from == "city": legs = [["use", "Ride the tram to the soldiers' city", load("res://action/railway.gd").TRAM]] + _city()
+	if options.from == "tram":              # the side quest at the station behind the spring
+		var s := load("res://action/station.gd")
+		legs = [["go", Vector3(6.6, 0, -122)], ["go", Vector3(7.2, 0, -132)], ["go", Vector3(3, 0, -135)], ["use", "Read the note on the tram", s.DOOR], ["listen"], ["use", "Ring the tram's bell", s.DOOR], ["tram"], ["use", "Ride the tram to the bridge", s.DOOR], ["use", "Search the last tram", s.LAST], ["listen"], ["top"]]
 	for i in int(options.runs): await _run(int(options.seed) + i)
 	quit()
 
@@ -72,7 +75,7 @@ func _run(number: int) -> void:
 	g.set_process(false)
 	g.bot = _intent
 	g.begin()
-	if options.from in ["gate", "sea", "hill"]:
+	if options.from in ["gate", "sea", "hill", "tram"]:
 		for s in ["bottlenewt", "cobblekit"]: g.partner.join(s, 80.0)
 		g.partner.xp["kilnip"] = 250.0
 		g.give("plates")
@@ -80,7 +83,7 @@ func _run(number: int) -> void:
 		g.duel = "won"
 		g._let_in()
 		g.hero.position = Vector3(0, 0, -58)
-		while legs[leg][0] != "passed": leg += 1
+		while options.from != "tram" and legs[leg][0] != "passed": leg += 1
 	if options.from in ["town", "city"]:
 		for s in ["parcoil", "candelhart"]: g.partner.join(s, 600.0)
 		for s in ["kilnip", "bottlenewt", "cobblekit"]: g.partner.xp[s] = 700.0
@@ -103,7 +106,7 @@ func _run(number: int) -> void:
 			else: g.stoker.out = true
 			for s in g.partner.xp: g.partner.xp[s] = 1000.0
 			g.hero.position = g.world.railway.TRAM + Vector3(-3, 0, 0)
-	if options.from in ["sea", "hill"]:
+	if options.from in ["sea", "hill", "tram"]:
 		for s in ["parcoil", "candelhart"]: g.partner.join(s, 250.0)
 		g.partner.xp["kilnip"] = 420.0
 		g.quest.step = "thanked"
@@ -112,7 +115,7 @@ func _run(number: int) -> void:
 		g.hero.most = 4
 		g.hero.flasks = 4
 		g.hero.position = Vector3(0, 0, -106)
-		while legs[leg][0] != "shore": leg += 1
+		while options.from != "tram" and legs[leg][0] != "shore": leg += 1
 		if options.from == "hill": g.hero.position = Vector3(86, 0, -381)
 	var steps := 0
 	var since := [leg, 0.0]
@@ -141,6 +144,7 @@ func _intent(g) -> Dictionary:
 			i.move = _steer(g, l[1])
 			next = Vector2(hero.position.x, hero.position.z).distance_to(Vector2(l[1].x, l[1].z)) < 1.3
 		"shore": next = true
+		"tram": next = g.side.station.step == "won"
 		"top": g.won = true             # as far as this run goes
 		"wait_": next = g.quest.city_ending != "" and l[1] == 1 if options.from == "city" else g.quest.sea == "done"
 		"sneak":
