@@ -435,6 +435,7 @@ func usable() -> String:
 		if hero.position.distance_to(world.outskirts.top()) < 1.2: return "Climb down"
 	if not in_fight() and _far_places() != "": return _far_places()
 	if not in_fight():
+		if at_rack(): return "Take the ten weapons"
 		if side.offer() != "": return side.offer()
 		if _trainer(): return _trainer().label()
 	var who := quest.near()
@@ -442,6 +443,20 @@ func usable() -> String:
 	if raid.near() and not in_fight(): return "Talk to " + raid.near().kind.name
 	if not in_fight() and _near_camp() >= 0: return "Rest at the camp"
 	return ""
+
+## The rack in the village is full until you have what is on it.
+func at_rack() -> bool: return hero.position.distance_to(world.village.RACK) < 2.3 and not arms.styles.ALL.keys().all(func(w): return w in hero.weapons)
+
+func _take_arms() -> void:
+	var new: Array = arms.styles.ALL.keys()
+	new.reverse()                                     # the bag shows the newest first
+	for w in new: if not w in hero.weapons: hero.weapons.append(w)
+	hero.equip("sword")
+	world.village.rack.visible = false
+	fx.ring(world.village.RACK + Vector3(0, 1.0, 0), Color("ffe27a"), 2.0)
+	sound("end_victory", -9.0, 1.4)
+	tell("Ten new weapons! Each one fights its own way. Press I to change gear and read about them.", 7.0)
+	save()
 
 ## The tunnel, and what you can use in the mountain town.
 func _far_places() -> String:
@@ -530,6 +545,7 @@ func use() -> bool:
 				sound("attack_scrap", 0.0, 0.7)
 				shake(0.2)
 				break
+		"Take the ten weapons": _take_arms()
 		"Rest at the camp":
 			camp = _near_camp()
 			rest()
@@ -826,6 +842,7 @@ func _load(d: Dictionary) -> void:
 	partner.swap = 0.0
 	hero.weapons = d.weapons.duplicate()
 	hero.outfits = d.outfits.duplicate()
+	world.village.rack.visible = not arms.styles.ALL.keys().all(func(w): return w in hero.weapons)
 	hero.equip(d.weapon)
 	hero.equip(d.outfit)
 	hero.most = int(d.most)
