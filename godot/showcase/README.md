@@ -44,6 +44,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `severity.glb` (the city of Severity, home of the new power; design only, shown by `severity_town.gd`) | Made for this project by `tools/sculpt/severity.py`, with `tools/sculpt/facets.py` | Project |
 | `mercy.glb` (the city of Mercy, in place of Mexico City; design only, shown by `mercy_town.gd`) | Made for this project by `tools/sculpt/mercy.py`, with `tools/sculpt/facets.py` and `tools/sculpt/sculpt.py` | Project |
 | `funeral.glb` (the impossible city: grey temple, mourners, the old world under a sheet; design only, shown by `funeral_town.gd`) | Made for this project by `tools/sculpt/funeral.py`, with `tools/sculpt/facets.py` | Project |
+| `willow.glb` (the second city of Mercy: willow of light, lake town, animals of light; design only, shown by `willow_town.gd`) | Made for this project by `tools/sculpt/willow.py`, with `tools/sculpt/facets.py` | Project |
 | `conductor_gear.glb`, `postman_gear.glb`, `guard_gear.glb`, `soldier_tools.glb` (the soldiers; they stand in `hero_body.glb`) | Made for this project by `tools/sculpt/soldiers.py` | Project |
 | `stag_body.glb`, `peacock_body.glb`, `moth_body.glb` | VRoid samples "Sakurada Fumiriya", "HairSample_Male" and "Darkness Shibu" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) | CC0 |
 | `stag_*.png`, `peacock_*.png`, `moth_*.png` | The clothes, eyes and hair of those samples and of "Vita", "Sendagaya Shino" and "HairSample_Female", repainted by `tools/sculpt/raiders.py` | CC0 source |
