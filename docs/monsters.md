@@ -86,7 +86,7 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Coruronda | Volt | Torn city: an owl on night watch who stood right in the middle; one half of him is feathers and wool, the other is riveted iron with a small boiler | Liked; the neon half was replaced by metal, waiting for the owner |
 | Camaleobo | Ember | Village under the castle: a chameleon jester who juggles stolen crowns that still burn. Each eye looks where it likes | Approved |
 | Morsorvete | Tide | Village in the violet ice: a walrus on whose back the ice goes on growing, so he sells it. The lollies have fish in them | Approved |
-| Abelixir | Bloom | City of flowers: a bee who makes perfume. Her abdomen is the bottle, her wings are petals, and the bulb in her hand sprays from her hat | Waiting for the owner |
-| Guardarcego | Volt | Torn city: a bat who sells umbrellas. His wings are two half umbrellas, night on the outside and still that evening on the inside; his hat is a lightning rod | Waiting for the owner |
-| Abutrono (Aberration) | Ember | Village under the castle: a vulture king who would not get up, until his throne grew legs. Embers burn behind his bare ribs, and his neck is much too long | Waiting for the owner |
-| Naufraguim | Tide | Village in the violet ice: a penguin captain who wears his own shipwreck. The ice went through the hull and became his beard | Waiting for the owner |
+| Abeluz | Bloom | City of flowers: a pink bee who is a magical girl. Striped curls, a sailor bow, wings of honeycomb, a sceptre with a heart, and a heart for a sting | Waiting for the owner |
+| Morcelata | Volt | Torn city: a wind-up robot bat. Radar ears, headlights with shutters, a fan in the chest, wings of sheet metal on pistons | Waiting for the owner |
+| Abutrono (Aberration) | Ember | Village under the castle: a vulture king who would not get up, until his throne grew legs. Embers burn behind his bare ribs, and his neck is much too long | Approved |
+| Naufraguim | Tide | Harbour of the village in the violet ice: the ghost of a penguin captain, stuck in the mud of the sea floor with his ship. An anchor holds him down | Second version, waiting for the owner |
