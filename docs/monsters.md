@@ -117,3 +117,4 @@ Looks only: no attacks, not in the game. `tools/sculpt/dwellers.py`, Tubalanca i
 | Cavaluto | Volt | Grey temple: the sheet over the old world got up in the shape of a horse. There is a city under it, no horse. The first version, kept beside Cavabreu | Approved |
 | Cavabreu | Volt | Grey temple: a horse from vaults without light. It has no eyes and feels its way with hair and whiskers; the moths follow the glow in its mouth | Approved |
 | Salguelote | Tide | Lake of Mercy: gathers the drops of light that fall into the lake and broods them on its back until they look back | Waiting |
+| Lumeboi | Tide | Lake of Mercy: a manatee that grazes on the drops of light caught in its weed and broods the rest on its back. Offered in place of Salguelote, whose gills are too much like Bottlenewt's | Waiting |
