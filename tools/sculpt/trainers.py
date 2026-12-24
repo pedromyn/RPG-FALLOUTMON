@@ -33,8 +33,13 @@ def snug(f, lo, hi, h):
     """A box close around the shape. The given one may cut a little off it, so the search goes 4 cm further."""
     lo, hi, g = V(*lo) - .04, V(*hi) + .04, max(h * 2.5, .011); ax = [np.arange(lo[i], hi[i] + g, g, dtype=np.float32) for i in range(3)]; p = np.stack(np.meshgrid(*ax, indexing="ij"), -1); near = np.argwhere(np.concatenate([f(p[i:i + 16]) for i in range(0, len(p), 16)]) < g * 1.3)
     return lo + g * (near.min(0) - 1), lo + g * (near.max(0) + 1)
+class Ready:
+    """A mesh that is made already, with its own picture places."""
+    def __init__(self, mesh, on): self.mesh, self.on = mesh, on
 def work(i):
-    a = JOBS[i]; m = thin(a.f, sculpt.mesh(a.f, *snug(a.f, a.lo, a.hi, a.h), a.h), a.keep); assert len(m[2]), i
+    a = JOBS[i]
+    if isinstance(a, Ready): return a.mesh
+    m = thin(a.f, sculpt.mesh(a.f, *snug(a.f, a.lo, a.hi, a.h), a.h), a.keep); assert len(m[2]), i
     if a.flip: m = mirror(m)
     if a.hang is not None: m = (*m, np.column_stack([m[0][:, 0], np.maximum(a.hang - m[0][:, 1], 0)]).astype(np.float32))      # how far each point hangs, for the wind
     return m

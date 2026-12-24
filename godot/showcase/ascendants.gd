@@ -2,6 +2,7 @@ extends RefCounted
 ## The Ascendants: three grunts in living armour and their champion. Measures and colours, for person.gd.
 ## The models come from tools/sculpt/ascendants.py. The columns are explained in trainers.gd. Names and colours are Claude's picks.
 
+const Looks := preload("res://showcase/looks.gd")
 const Trainers := preload("res://showcase/trainers.gd")
 const Act2 := preload("res://showcase/act2_trainers.gd")
 const COOL := Trainers.COOL
@@ -12,7 +13,7 @@ const BONE := Color(0.66, 0.54, 0.66)
 
 ## bones: parts of the body made larger or smaller than the sample's. mood: face shapes, by number, instead of the usual light smile.
 const WHO := {
-	"asc_common": {"title": "Ascendant fighter", "size": 1.02, "male": true, "hair": "c4c2c6", "hair_shade": Color(0.50, 0.49, 0.62), "streak": "8a8890", "brow": "3a3840", "tone": Act2.TAN, "mood": {2: 0.35}},
+	"asc_common": {"title": "Ascendant fighter", "size": 1.02, "male": true, "hair": "565a74", "hair_shade": Color(0.50, 0.48, 0.70), "streak": "8a8890", "brow": "3a3840", "tone": Act2.TAN, "mood": {2: 0.35}},
 	"asc_seer": {"title": "Ascendant seer", "size": 1.08, "male": false, "hair": "e6e2ee", "hair_shade": Color(0.60, 0.54, 0.80), "streak": "c43050", "brow": "8a80a0", "tone": Act2.FAIR, "mood": {0: 0.45}},
 	"asc_brute": {"title": "Ascendant elite", "size": 1.20, "male": true, "hair": "2a2834", "hair_shade": COOL, "streak": "2a2834", "brow": "2a2834", "tone": Act2.TAN},
 	"asc_champion": {"title": "Champion of the Ascendants", "size": 1.32, "male": true, "hair": "5a3a30", "hair_shade": Color(0.52, 0.38, 0.58), "streak": "5a3a30", "brow": "2c1a18", "tone": Act2.TAN, "bones": {"C_Head": 0.88, "L_Hand": 1.25, "R_Hand": 1.25}, "mood": {2: 0.65}}}
@@ -49,4 +50,7 @@ const PARTS := {
 const SWAY := {"tail": 0.14, "tail_line": 0.14, "hide": 0.12, "stripe": 0.12, "fringe": 0.12, "loin": 0.12, "weave": 0.12, "cord": 0.12, "wrap": 0.08, "wrap_line": 0.08}
 
 static func one(who: String) -> Dictionary: return {"lift": 0.0}.merged(WHO[who]).merged(WHO[who]["tone"])
-static func materials(who: String) -> Dictionary: return Trainers.dress(PARTS[who].merged(KIT), SWAY)
+static func materials(who: String) -> Dictionary:
+	var out := Trainers.dress(PARTS[who].merged(KIT), SWAY)
+	if who == "asc_common": out["hair"] = Looks.figure({"tint": Color(WHO[who]["hair"]) * 1.15, "shade": WHO[who]["hair_shade"], "tex": load("res://showcase/asc_hair.png"), "cloth": 0.10, "rim": 0.45, "bias": 0.1})
+	return out

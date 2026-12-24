@@ -157,9 +157,58 @@ def common(s):
     P["bands"] = Part(lambda p: both(np.abs(flesh(p) - .005 - .0025 * sin((-X(p) + .35 * (Y(p) - arm)) * 260)) - .0065, .500 + X(p), -X(p) - .600), (-.62, arm - .09, -.12), (-.48, arm + .10, .10), .0040, "body", .32); P["armlet"] = Part(lambda p: both(np.abs(flesh(p) - .006) - .0065, np.abs(X(p) + .375) - .012), (-.41, arm - .10, -.12), (-.34, arm + .10, .10), .0040, "body", .32)
     face_paint(P, h, [[(-.052, .034), (-.050, -.010)], [(-.038, .024), (-.036, -.026)], [(.052, .034), (.050, -.010)], [(.038, .024), (.036, -.026)], [(0, -.052), (0, -.070)]])
     string = [(x, y) for x, y in ((-.082, neck + .012), (-.070, neck - .040), (-.035, neck - .085), (.010, neck - .100), (.045, neck - .080))]; sp = [onto(flesh, x, y, .008) for x, y in string]; P["string"] = Part(lambda p: rope(p, sp, (.0040, .0040), n=6), *box_of(sp, .03), .0032, "body", .4); cv = curve(sp, 5); P["tusk"] = Part(lambda p: spikes(p, [(cv[i], cv[i] + V(.004 * (i - 10) * .3, -.040 - .012 * (i % 3), -.006), .0072) for i in range(4, 20, 2)]), *box_of(sp, .08), .0032, "body", .4)
-    locks(P, [([h + V(x * .6, .155, .030), h + V(x * 1.1, .125, .110), h + V(x * 1.6, .02, .150), h + V(x * 2.1, -.10 - z, .165), h + V(x * 2.6, -.20 - z, .195 + z)], .0135) for x, z in ((-.075, .02), (-.045, .06), (-.015, .03), (.015, .08), (.045, .04), (.075, .02))])
+    P["hair"] = T.Ready(long_hair(h), falls(h)); hair_picture(OUT / "asc_hair.png"); locks(P, [([h + V(-x * .098, .115, z), h + V(-x * .124, .040, z - .012), h + V(-x * .134, -.06, z - .040), h + V(-x * .128, -.15 - l * .5, z - .080), h + V(-x * .122, -.18 - l, z - .092)], .0085) for x, z, l in ((1, -.030, .10), (1.02, .000, .17), (-1, -.024, .13))])
     slacks(P, s, .30, .016, .024); cloth_(P, s, w, .50); feet(P, s, "r")
     return P
+SCALP = V(.098, .114, .106)
+def long_hair(h, seed=3):
+    """Long loose hair parted near the middle: pointed locks that run over the skull and then fall. Each point's second picture place says how far it hangs, for the wind."""
+    R = np.random.default_rng(seed); c = h + V(0, .090, 0); out = [[], [], [], []]; count = 0
+    look = lambda phi, up: V(np.sin(np.radians(phi)) * np.cos(np.radians(up)), np.sin(np.radians(up)), -np.cos(np.radians(phi)) * np.cos(np.radians(up)))      # 0 is the face, 180 the back
+    def add(v, n, uv, t):
+        nonlocal count; out[0].append(v); out[1].append(n); out[2].append(t + count); out[3].append(uv); count += len(v)
+    def lock(root, phi, over, fall, w, lift, n=26, start=0., low_=2.):
+        """root: where it leaves the parting (direction); over: how far above the middle of the head it lets go (degrees); fall: points from there on, from the middle of the head."""
+        a, b = root / L(root), look(phi, over); pts = [c + (a + (b - a) * k) / L(a + (b - a) * k) * (SCALP + .004 + (lift - .004) * min(1., k * 1.7)) for k in np.linspace(start, 1, 5)]; m = len(pts); pts += [c + V(*q) for q in fall]
+        q = curve(pts, 9); s = np.r_[0, np.cumsum(L(np.diff(q, axis=0)))]; free = s[min((m - 1) * 9, len(s) - 1)]; k = np.linspace(0, 1, n) ** .92 * s[-1]; q = np.stack([np.interp(k, s, q[:, i]) for i in range(3)], 1); go = np.gradient(q, axis=0); go /= L(go)[:, None]; e = k / s[-1]
+        out_ = (q - c) * V(1, .25, 1) + V(0, .05, 0) * (q[:, 1:2] > c[1]); out_ -= (out_ * go).sum(1)[:, None] * go; out_ /= L(out_)[:, None]; side = np.cross(go, out_)
+        W = w * np.interp(e, (0, .12, .45, .75, .92, 1), (.35, .85, 1, .84, .46, .012)); H = np.maximum(W * .34, .0006); th = np.linspace(0, TAU, 9)[:-1]; C, S = cos(th), sin(th)
+        v = q[:, None] + side[:, None] * (C * W[:, None])[..., None] + out_[:, None] * ((S - .55 * C * C) * H[:, None])[..., None]; nn = side[:, None] * (C * .55)[None, :, None] + out_[:, None] * S[None, :, None]; nn = nn + out_[:, None] * .35; nn /= L(nn)[..., None]
+        u0 = R.random() * 3; hang = np.where(k < free, .10 * k / max(free, 1e-3), .10 + (k - free)); uv = np.stack([u0 + C[None] * W[:, None] * 3.2, np.repeat(hang[:, None], 8, 1)], -1)
+        i = np.arange(n - 1)[:, None] * 8; j = np.arange(8)[None]; A, B, D, E = i + j, i + (j + 1) % 8, i + 8 + j, i + 8 + (j + 1) % 8; t = np.stack([A, D, B, B, D, E], -1).reshape(-1, 3)
+        if np.einsum("ij,ij->i", np.cross(v.reshape(-1, 3)[t[:, 1]] - v.reshape(-1, 3)[t[:, 0]], v.reshape(-1, 3)[t[:, 2]] - v.reshape(-1, 3)[t[:, 0]]), nn.reshape(-1, 3)[t[:, 0]]).mean() < 0: t = t[:, ::-1]
+        add(v.reshape(-1, 3), nn.reshape(-1, 3), uv.reshape(-1, 2), t)
+    # the scalp under the locks, down to the hairline
+    ph = np.linspace(-180, 180, 73); k = np.linspace(0, 1, 15); low_ = np.interp(np.abs(ph), (0, 40, 62, 78, 95, 130, 180), (40, 36, 24, -8, -22, -34, -38)); g = np.stack([look(ph, 90 + (l - 90) * k_) for k_ in k for l in [low_]], 0).transpose(0, 2, 1); v = c + g * (SCALP + .005); i, j = np.meshgrid(np.arange(14) * 73, np.arange(72), indexing="ij"); a = (i + j).ravel(); t = np.concatenate([np.stack([a, a + 1, a + 73], 1), np.stack([a + 1, a + 74, a + 73], 1)])
+    f = v.reshape(-1, 3); t = t if (np.cross(f[t[:, 1]] - f[t[:, 0]], f[t[:, 2]] - f[t[:, 0]]) * g.reshape(-1, 3)[t[:, 0]]).sum(1).mean() > 0 else t[:, ::-1]; add(f, g.reshape(-1, 3), np.stack([np.tile(ph / 60, 15), np.repeat(k * .09, 73)], 1), t)
+    part = lambda z, x=.0: V(.10 + x, .95, z)      # the parting, a little to one side
+    wob = lambda a: (R.random() - .5) * 2 * a
+    # the back: two layers to the waist
+    for layer, (lift, long_, w, N) in enumerate(((.016, .64, .034, 13), (.030, .55, .032, 13), (.040, .34, .026, 12))):
+        for phi in np.linspace(98, 262, N) + (layer % 2) * 5:
+            r = np.radians(phi + wob(3)); x, z = np.sin(r), -np.cos(r); l = long_ * (1 - .10 * abs(x)) + wob(.045); o = .012 * layer + wob(.006); f = .5 * x + wob(.10)
+            lock(part(.35 + .5 * R.random(), .05 * np.sign(x)), phi, -4 - 6 * R.random(), [(x * (.112 + o), -.11, .030 + z * (.085 + o)), (x * (.125 + o), -.22, .060 + z * (.095 + o)), (x * (.135 + o) + f * .03, -.11 - l * .45, .075 + z * (.100 + o) + wob(.012)), (x * .140 + f * .05 + wob(.015), -.11 - l * .75, .075 + z * (.105 + o)), (x * .145 + f * .11, -.10 - l, .085 + z * (.125 + o) + abs(wob(.03)))], w, lift, 34)
+    # before the ears, down to the chest
+    for s in (-1, 1):
+        for phi, l, w, lift, out_ in ((86, .40, .022, .018, .010), (74, .46, .022, .024, .004), (66, .36, .018, .030, .016), (92, .26, .018, .034, .030)):
+            r = np.radians(phi); x, z = s * np.sin(r), -np.cos(r); l += wob(.03)
+            lock(part(-.15 + wob(.1), s * .05), s * phi, 4, [(x * (.118 + out_ * .5), -.055, z * .10 - .012), (x * (.118 + out_), -.12, z * .10 - .022), (x * (.112 + out_), -.06 - l * .55, z * .09 - .055), (x * (.118 + out_), -.06 - l * .8, z * .09 - .085), (x * (.105 + out_), -.06 - l, z * .09 - .080)], w, lift, 30)
+        # the fringe: it opens at the parting and curves round the eyes
+        for phi, y, x, z, w, lift in ((20, .030, .050, -.130, .0130, .024), (33, -.012, .082, -.120, .0165, .030), (46, -.050, .108, -.100, .0180, .034), (58, -.090, .124, -.078, .0185, .034)):
+            lock(part(-.55, s * .04), s * phi, 40, [(s * x * .80, (.075 + y) * .5 + .012, z - .012), (s * x * 1.04, y + .004, z - .004), (s * (x * 1.12 + .012), y - .024, z + .008)], w, lift, 24)
+        lock(part(-.55, s * .05), s * (6 if s > 0 else 13), 42, [(s * (.012 if s > 0 else .030), .036, -.134), (s * (.020 if s > 0 else .040), -.004 if s > 0 else .012, -.130)], .0085 if s > 0 else .0070, .026, 20)
+        # short loose locks on top, for the ragged outline
+        for phi, over, l, w in ((60, 28, .10, .0150), (100, 34, .13, .0170), (135, 30, .15, .0180), (165, 38, .14, .0170)):
+            b = look(s * phi, over); lock(part(.1 + .4 * (phi > 90), s * .06), s * phi, over, [b * (SCALP + .046) + V(0, -.030, 0), b * (SCALP + .046) * V(1.10, 0, 1.10) + V(0, b[1] * .10 - l * .75, 0), b * (SCALP + .046) * V(1.28, 0, 1.28) + V(0, b[1] * .10 - l, 0)], w, .036, 20)
+    return tuple(np.concatenate(o).astype(np.float32 if i != 2 else np.int64) for i, o in enumerate(out))
+def hair_picture(path):
+    """Strands with a ragged band of light, in grey: the game gives them their colour."""
+    from PIL import Image
+    R = np.random.default_rng(5); W, H = 512, 1024; u = np.arange(W); v = np.arange(H)[:, None] / H; line = lambda n, k: sum(np.cos(TAU * (f * u / W + R.random())) * R.random() for f in R.integers(n, n * 4, k)) / k ** .5
+    a, b, jag = line(6, 9), line(24, 12), line(9, 10); g = 168 + 24 * np.round(a * 1.5) / 1.5 + 11 * b
+    ring = np.maximum(clip(1 - np.abs(v - .066 - .010 * jag) / (.010 + .006 * np.abs(b)), 0, 1), .8 * clip(1 - np.abs(v - .30 - .035 * jag) / (.035 * np.abs(a) + .008), 0, 1)); g = g + 80 * clip(ring * 3, 0, 1) - 34 * clip(1 - v / .035, 0, 1) - 26 * clip((v - .42) / .2, 0, 1)
+    Image.fromarray(np.repeat(clip(g, 0, 255).astype(np.uint8)[..., None], 3, 2)).save(path)
+def falls(h): return lambda v: (lambda k: {"C_Head": 1 - k, "C_UpperChest": k})(clip((h[1] - .02 - v[:, 1]) / .20, 0, .85))      # above, it goes with the head; below, mostly with the back
 def face_paint(P, h, lines, on="C_Head"):
     F = Body(FOLDER / "Sakurada_Fumiriya.vrm", ("HAIR", "Eye", "FaceMouth", "FaceBrow", "CLOTH", "AccessoryNeck")); F = F.only((np.abs(F.p[:, 0] - h[0]) < .087) & (F.p[:, 2] < h[2] + .03) & (F.p[:, 1] > h[1] - .06)); face = F.skin(h + V(-.12, -.10, -.17), h + V(.12, .20, .06), fill=.02, h=.0035, soft=1.2)
     P["paint"] = Part(lambda p: both(trail(p, lambda q: face(q) - .0010, [[(a, float(h[1]) + b) for a, b in l] for l in lines], .0042, .0018), Z(p) - h[2] + .03), h + V(-.10, -.10, -.17), h + V(.10, .16, 0), .0020, on, .6)
@@ -284,7 +333,7 @@ def champion(s):
 
 bald = lambda name, c: none(c)
 CAST = {      # name: sample, skin picture from, shapes, what to keep of the body, iris colours
-    "asc_common": ("Sakurada_Fumiriya", "HairSample_Male", common, rule(off, None, lambda c: ((c[:, 1] > .32) & (c[:, 1] < 1.10)) | (np.abs(c[:, 0]) > .585) | (c[:, 1] > 1.68)), ((90, 24, 6), (255, 160, 60))),
+    "asc_common": ("Sakurada_Fumiriya", "HairSample_Male", common, rule(off, bald, lambda c: ((c[:, 1] > .32) & (c[:, 1] < 1.10)) | (np.abs(c[:, 0]) > .585) | (c[:, 1] > 1.68)), ((90, 24, 6), (255, 160, 60))),
     "asc_seer": ("Sendagaya_Shino", "Sendagaya_Shino", seer, bare(.32, .16, .44), ((90, 20, 60), (255, 130, 170))),
     "asc_brute": ("Sakurada_Fumiriya", "HairSample_Male", brute, rule(off + ("Face", "Eye"), bald, lambda c: (c[:, 1] > .32) & (c[:, 1] < 1.10)), ((90, 24, 6), (255, 160, 60))),
     "asc_champion": ("Sakurada_Fumiriya", "HairSample_Male", champion, rule(off, None, lambda c: ((c[:, 1] > .32) & (c[:, 1] < 1.10)) | (np.abs(c[:, 0]) > .585) | (c[:, 1] > 1.68)), ((90, 50, 6), (255, 200, 90)))}
