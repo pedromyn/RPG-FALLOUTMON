@@ -26,7 +26,7 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
-const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd")}
+const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -506,6 +506,7 @@ func _near_camp() -> int:
 
 func use() -> bool:
 	var what := usable()
+	if giant and giant.has_method("use") and giant.use(): return true
 	match what:
 		"": return false
 		"Swap your monsters": open_bag(true, true)
@@ -762,7 +763,7 @@ func wake_up() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## A fight with one of the giants (the same one again if none is named), on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
-## "yard" is the nine monsters of Act 2 instead, one at a time or all together.
+## "yard" is the nine monsters of Act 2 instead, one at a time or all together, and "mercy" a visit to the city of Mercy.
 func try_giant(which := "") -> void:
 	file = ""
 	over = false
@@ -951,6 +952,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant("ladeira")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial_two.has_point(e.position)): try_giant("vao")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant("yard")
+	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_M or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.town.has_point(e.position)): try_giant("mercy")
 	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
@@ -1123,6 +1125,7 @@ func step(real: float) -> void:
 		world.capital.look_in(quest.settled(), stats.time < 1.0 or dark > 0.5)
 		world.capital.live(real, [hero.position, partner.position])
 	if world.railway.visible: world.railway.live(real)
+	if world.willow.visible: world.willow.live(real, hero.position)
 	if world.road.visible: world.road.animate(real)
 	else: world.village.animate(real, hero.position)
 	if world.outskirts.visible:
@@ -1262,6 +1265,7 @@ func _follow(dt: float) -> void:
 	if giant: far = giant.space(at, back, far, dt)
 	var p := at + back * far
 	p.y = maxf(p.y, 0.35)
+	if world.willow.here(Vector2(p.x, p.z)): p.y = maxf(p.y, minf(world.height(Vector2(p.x, p.z)), hero.position.y) + 0.4)
 	if world.hill.here(Vector2(p.x, p.z)) or world.railway.here(Vector2(p.x, p.z)): p.y = maxf(p.y, world.height(Vector2(p.x, p.z)) + 0.4)
 	cam.far = world.sight + 3.0
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)

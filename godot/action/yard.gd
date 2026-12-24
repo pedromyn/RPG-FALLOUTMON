@@ -15,8 +15,11 @@ var state := "fight"
 var places := {}             # species: [monster, seconds until the next one]
 var beaten := 0
 
+## Where you begin.
+func start() -> Vector3: return Field.AT
+
 func _ready() -> void:
-	game.world.walker(Field.AT)
+	game.world.walker(start())
 	var h = game.hero
 	for s in game.shots: s.queue_free()
 	game.shots.clear()
@@ -43,7 +46,7 @@ func _ready() -> void:
 	h.crouched = false
 	h.velocity = Vector3.ZERO
 	h.safe = 1.0
-	h.position = Field.AT
+	h.position = start()
 	h.facing = PI
 	h.body.play("Idle", 0.0)
 	game.partner.position = h.position + Vector3(1.4, 0, 0.6)
@@ -53,7 +56,7 @@ func _ready() -> void:
 	for m in Tricks.ALL: _place(m)
 	game.tell("The nine stand around you, and each minds its own ground. Beaten ones come back.", 8.0)
 
-func _spot(m: String) -> Vector3: return Field.AT + Vector3.FORWARD.rotated(Vector3.UP, Tricks.ALL.find(m) * TAU / 9.0) * FAR
+func _spot(m: String) -> Vector3: return start() + Vector3.FORWARD.rotated(Vector3.UP, Tricks.ALL.find(m) * TAU / 9.0) * FAR
 
 func _place(m: String) -> void:
 	var w := Wild.new()
@@ -63,7 +66,7 @@ func _place(m: String) -> void:
 	var p := _spot(m)
 	w.route = [p, p + Vector3(2.4, 0, 1.2)]
 	w.position = p
-	w.facing = atan2(Field.AT.x - p.x, Field.AT.z - p.z)
+	w.facing = atan2(start().x - p.x, start().z - p.z)
 	game.add_child(w)
 	game.wilds.append(w)
 	places[m] = [w, AGAIN]
@@ -93,6 +96,7 @@ func leave() -> void:
 func lends() -> String: return "" if game.in_fight() else "Swap your monsters"
 func filming() -> bool: return false
 func film(_cam: Camera3D, _jolt: Vector3) -> void: pass
+func use() -> bool: return false
 func title(_hud) -> void: pass
 func bars(_hud) -> void: pass
 func space(_at: Vector3, _back: Vector3, far: float, _dt: float) -> float: return far

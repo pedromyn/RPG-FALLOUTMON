@@ -1,0 +1,154 @@
+extends "res://action/yard.gd"
+## A visit to the city of Mercy, from the title. You walk through the whole town, up the stair round the willow and over the footbridges; some of the monsters of Act 2 roam there. Nothing of it is saved.
+## The willow lets drops of light fall near you. Catch one: it heals you, and turns into a small animal of light that swims along with you.
+
+const Willow := preload("res://action/willow.gd")
+const SIGN := Willow.AT + Vector3(-15.0, 3, 34.5)       # here monsters are exchanged
+## Who roams where: direction from the trunk, how far from it, and how high the ground is there.
+const HOMES := {"tabuleira": [-0.30, 189.0, 3.0], "varalti": [0.45, 189.5, 3.0], "acendelume": [0.95, 189.0, 3.0], "guaxinistro": [-0.95, 189.0, 3.0], "mordogosta": [0.30, 117.5, 11.0], "ratola": [-0.34, 117.5, 11.0], "raposiris": [0.32, 82.0, 20.0], "postigo": [-0.34, 82.0, 20.0], "fotocorvo": [0.0, 48.0, 29.0]}
+const EVERY := 4.5           # seconds between two drops
+const FALL := 5.0            # how long one falls
+const MOST := 6              # animals that go with you
+const GIFTS := [["broth", "sugar"], ["broth", "tea"], ["skewer", "sugar"], ["broth", "broth"], ["tea", "sugar"]]
+var drops: Array = []        # node, where it lands, seconds
+var school: Array = []       # the animals that follow you
+var next := 2.0
+var caught := 0
+var chests: Array = []       # place, turn, lid, open
+var clock := 0.0
+
+func _ready() -> void:
+	species = "mercy"
+	super()
+	game.hero.safe = 2.0
+	_chests()
+	game.tell("The city of Mercy. Catch the drops of light that fall from the willow.", 8.0)
+
+func start() -> Vector3: return Willow.START
+
+func _spot(m: String) -> Vector3:
+	var o: Array = HOMES[m]
+	return game.world.settle(Willow.AT + Willow.TREE + Vector3(sin(o[0]) * o[1], o[2], cos(o[0]) * o[1]), 0.5)[0]
+
+func tick(dt: float) -> void:
+	super(dt)
+	clock += dt
+	next -= dt
+	var h = game.hero
+	if next <= 0.0:
+		next = EVERY
+		_drop()
+	for d in drops.duplicate():
+		d[2] -= dt
+		d[0].position = d[1] + Vector3(0.5 * sin(clock * 2.0), 0.9 + 22.0 * maxf(d[2], 0.0) / FALL, 0)
+		var near: bool = h.position.distance_to(d[1]) < 1.7 and d[2] < 0.6
+		if near: _catch(d)
+		elif d[2] < -6.0:
+			game.fx.burst(d[0].position, Color("ffe2a0"), 5, 1.6)
+			_forget(d)
+	for i in school.size():
+		var a := clock * 0.9 + i * TAU / school.size()
+		var to: Vector3 = h.position + Vector3(sin(a) * (1.05 + 0.15 * (i % 3)), 1.5 + 0.28 * (i % 3) + 0.15 * sin(clock * 1.7 + i), cos(a) * (1.05 + 0.15 * (i % 3)))
+		var was: Vector3 = school[i].position
+		school[i].position = was.lerp(to, 1.0 - exp(-3.0 * dt)) if was.distance_to(to) < 20.0 else to
+		var go: Vector3 = school[i].position - was
+		if go.length() > 0.002: school[i].rotation.y = lerp_angle(school[i].rotation.y, atan2(go.x, go.z), 1.0 - exp(-6.0 * dt))
+
+func _drop() -> void:
+	if drops.size() > 3: return
+	var h = game.hero
+	var p: Vector3 = game.world.settle(h.position + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(4.0, 9.0), 0.4)[0]
+	if absf(p.y - h.position.y) > 2.5: return
+	var node := Node3D.new()
+	add_child(node)
+	var m := MeshInstance3D.new()
+	m.mesh = game.world.willow.parts["mote"]
+	m.scale = Vector3.ONE * 0.8
+	m.material_override = game.world.willow._glow("ffe2a0", 1.5)
+	node.add_child(m)
+	node.position = p + Vector3(0, 23, 0)
+	drops.append([node, p, FALL])
+	game.fx.ring(p + Vector3(0, 0.15, 0), Color("ffe2a0"), 1.7)
+
+func _forget(d: Array) -> void:
+	drops.erase(d)
+	d[0].queue_free()
+
+func _catch(d: Array) -> void:
+	caught += 1
+	game.hero.heal(12.0)
+	game.fx.ring(d[0].position, Color("8ee8dc"), 1.8)
+	game.fx.burst(d[0].position, Color("ffe2a0"), 14)
+	game.sound("confirm", -8.0, 1.5)
+	if school.size() < MOST:
+		var node := Node3D.new()
+		add_child(node)
+		game.world.willow.put("koi", Vector3.ZERO, 0.0, 0.042 + 0.010 * (caught % 3), {}, node)
+		for m in node.get_children(): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.position = d[0].position
+		school.append(node)
+	_forget(d)
+
+# ---- chests: one on each terrace, one before a hanging house, one at the very top ----
+func _chests() -> void:
+	var w = game.world.willow
+	var tree: Vector3 = Willow.AT + Willow.TREE
+	var spots := [tree + Vector3(sin(1.2) * 171.0, 3, cos(1.2) * 171.0), tree + Vector3(sin(-1.2) * 117.0, 11, cos(-1.2) * 117.0), tree + Vector3(sin(0.95) * 80.0, 20, cos(0.95) * 80.0), Willow.AT + w.porches[1], Willow.AT + w.lookout + (w.lookout - Willow.TREE - Vector3(0, w.lookout.y, 0)).normalized() * 6.0]
+	var looks := {"chest": w._c("2c6474", w.shade), "lid": w._c("2c6474", w.shade), "bands": w._glow("ffd27a", 1.1), "lid_bands": w._glow("ffd27a", 1.1), "lock": w._glow("ffe2a0", 1.4)}
+	for s: Vector3 in spots:
+		var p: Vector3 = game.world.settle(s, 0.7)[0]
+		var turn := atan2(tree.x - p.x, tree.z - p.z) + (0.0 if p.y > 60.0 else PI)
+		var box := Node3D.new()
+		add_child(box)
+		box.position = p
+		box.rotation.y = turn
+		game.world._put(["chest", "bands"], Vector3.ZERO, 0.0, 1.1, looks, box)
+		var lid := Node3D.new()
+		lid.position = Vector3(0, 0.48, -0.32) * 1.1
+		lid.scale = Vector3.ONE * 1.1
+		box.add_child(lid)
+		game.world._put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
+		var solid := {"p": Vector2(p.x, p.z), "h": Vector2(0.57, 0.36), "a": -turn, "low": p.y - 0.3, "tall": p.y + 0.8}
+		game.world.willow.block(solid)
+		chests.append([p, solid, lid, false])
+
+func _by() -> int:
+	for i in chests.size(): if not chests[i][3] and game.hero.position.distance_to(chests[i][0]) < 1.9: return i
+	return -1
+
+func lends() -> String:
+	if game.in_fight(): return ""
+	if _by() >= 0: return "Open the chest"
+	return "Swap your monsters" if game.hero.position.distance_to(SIGN) < 4.5 else ""
+
+## The use key. Says whether it did something.
+func use() -> bool:
+	var i := _by() if lends() == "Open the chest" else -1
+	if i < 0: return false
+	chests[i][3] = true
+	var h = game.hero
+	h.facing = atan2(chests[i][0].x - h.position.x, chests[i][0].z - h.position.z)
+	h.state = "open"
+	h.timer = 0.0
+	h.velocity = Vector3.ZERO
+	h.body.restart("Interact", 0.12, 1.4)
+	game.sound("confirm", -2.0, 0.8)
+	for g in GIFTS[i]: game.pack.add(g)
+	var lid: Node3D = chests[i][2]
+	create_tween().tween_property(lid, "rotation:x", -1.9, 0.6).set_delay(0.4)
+	game.fx.ring(chests[i][0] + Vector3(0, 0.9, 0), Color("ffe27a"), 1.6)
+	game.tell("Food for the way. %d of %d chests found." % [chests.filter(func(c): return c[3]).size(), chests.size()], 4.0)
+	return true
+
+func leave() -> void:
+	for c in chests: game.world.willow.unblock(c[1])
+	super()
+
+func tip() -> String:
+	var t: String = super()
+	if t != "Walk up to one of them to begin. E: your monster's special.": return t
+	if not drops.is_empty() and school.size() < MOST: return "A drop of light! Stand where it lands."
+	return "The stairs lead up to the willow. A stair winds round its trunk." if game.stats.time < 60.0 else ""
+
+func card(hud) -> void:
+	hud._card("You were knocked out", ["Drops of light caught: %d" % caught, "", "This was a visit. Your own game is just as you left it."], "R: try again      B: back to the title")
