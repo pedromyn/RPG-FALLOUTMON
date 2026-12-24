@@ -365,12 +365,12 @@ func _materials() -> Dictionary:
 					own_.merge({"skin": skin, "pale": _c("bfe6e4", Color(0.62, 0.66, 0.84), {"rim": 0.0}, 0.0), "smile": _c("1d4a72", Color(0.44, 0.46, 0.72), {}, 0.0), "toe": skin, "palm": _c("7fd0c8", Color(0.52, 0.60, 0.82), {}, 0.0), "eye": _c("151a30", Color(0.50, 0.54, 0.80), {"gloss": 1.0}, 0.5), "glint": white, "cheek": _c("ff9fb8", Color(0.86, 0.66, 0.80), {"rim": 0.0}, 0.0), "fin": Looks.shader("glass.gdshader", {"tint": Color(0.50, 0.90, 0.92, 0.55), "ink": Color("2f7fa8")}), "finray": _c("4fb0b8", Color(0.48, 0.56, 0.80), {}, 0.0), "egg": Looks.shader("glass.gdshader", {"tint": Color(0.80, 1.0, 0.96, 0.22), "ink": Color("8fd8d8")}), "yolk": gold_, "pup": night, "speck": Looks.shader("glow.gdshader", {"tint": Color("9ff5e0"), "power": 1.0})}, true)
 					for i in 6: own_.merge({"gill_%d" % i: _c("d86a8c", Color(0.62, 0.44, 0.72), {"rim": 0.4}, 1.0), "frond_%d" % i: _c("ff9fb0", Color(0.74, 0.52, 0.76), {"rim": 0.3}, 0.3), "tip_%d" % i: gold_}, true)
 				"atrilebre":      # standing still, it nearly goes out
-					var fire := Looks.shader("glow.gdshader", {"tint": Color("ff7a26"), "power": 1.2})
-					var heart := Looks.shader("glow.gdshader", {"tint": Color("ffe27a"), "power": 1.3})
-					var hide := _c("6a3f3c", Color(0.52, 0.38, 0.62), {"rim": 0.45}, 1.6)
-					var dark := _c("33242e", Color(0.52, 0.44, 0.66), {"rim": 0.4}, 1.2)
+					var fire := Looks.shader("glow.gdshader", {"tint": Color("ff8a2e"), "power": 1.2})
+					var blaze := Looks.shader("blaze.gdshader")
+					var hide := _c("7a5672", Color(0.52, 0.44, 0.70), {"rim": 0.5}, 1.8)
+					var cream := _c("ffe9cc", Color(0.76, 0.62, 0.72), {}, 1.2)
 					glowing = [fire]
-					own_.merge({"hide": hide, "rub": fire, "leg": hide, "sole": heart, "wear": fire, "ear": hide, "inner": fire, "eye": _c("ffd98a", Color(0.84, 0.62, 0.60), {"gloss": 1.0}, 0.8), "pupil": night, "nose": dark, "whisker": _c("ffe9cf", Color(0.76, 0.62, 0.72), {}, 0.0), "tuft": _c("512e30", Color(0.52, 0.40, 0.62), {"rim": 0.4}, 0.8), "cheek": _c("e8b48c", Color(0.68, 0.48, 0.62), {}, 0.7), "flame_tail": fire, "flame_ear": fire, "flame_heel": fire, "core_tail": heart, "core_ear": heart, "core_heel": heart}, true)
+					own_.merge({"hide": hide, "cream": _c("ffe9cc", Color(0.76, 0.62, 0.72), {"rim": 0.0}, 0.0), "puff": cream, "tuft": hide, "rub": fire, "ring": fire, "leg": hide, "sock": _c("3c2838", Color(0.52, 0.42, 0.66), {"rim": 0.0}, 0.0), "sole": fire, "ear": hide, "inner": _c("ffb98a", Color(0.76, 0.54, 0.62), {"rim": 0.0}, 0.0), "nose": _c("4a2028", Color(0.56, 0.42, 0.62), {"gloss": 0.9}, 0.0), "blaze_ear": blaze, "blaze_tail": blaze, "blaze_heel": blaze}, true)
 				"represano":      # it holds back a whole valley, and its breath
 					var grey := _c("e6e9ee", Color(0.60, 0.62, 0.84), {"rim": 0.4}, 1.6)
 					var slate := _c("41608a", Color(0.46, 0.48, 0.74), {"rim": 0.4}, 1.0)
@@ -404,12 +404,14 @@ func _materials() -> Dictionary:
 					glowing = [moon]
 					own_.merge({"skin": skin, "clear": Looks.shader("glass.gdshader", {"tint": Color(0.70, 0.90, 1.0, 0.10), "ink": Color("33508f")}), "pleat": _c("22386e", Color(0.46, 0.46, 0.76), {"rim": 0.0}, 0.0), "lip": _c("1b2a58", Color(0.46, 0.46, 0.76), {"rim": 0.0}, 0.0), "sea": Looks.shader("glass.gdshader", {"tint": Color(0.05, 0.58, 0.72, 0.62), "ink": Color("0f6f94")}), "foam": white, "sand": _c("f2dcae", Color(0.72, 0.62, 0.72), {"rim": 0.0}, 0.0), "weed": _c("1f8f78", Color(0.42, 0.50, 0.70), {}, 0.0), "moon": moon, "crater": Looks.shader("glow.gdshader", {"tint": Color("d8bf8a"), "power": 0.9}), "bone": _c("f4f7ff", Color(0.70, 0.72, 0.92), {}, 0.6), "ringeye": _c("9fc4e4", Color(0.58, 0.60, 0.84), {"rim": 0.0}, 0.0), "eye": night, "glint": stare, "flipper": skin, "fluke": skin, "dorsal": skin, "star": Looks.shader("glow.gdshader", {"tint": Color("cfe8ff"), "power": 0.95}), "barn": _c("dfe6ea", Color(0.64, 0.64, 0.84), {}, 0.5)}, true)
 				"heleao":      # it swallowed a very small sun, and is polite about it
-					var hide := _c("f0b45e", Color(0.72, 0.50, 0.58), {"rim": 0.45}, 1.6)
-					var brown := _c("7a2f36", Color(0.56, 0.36, 0.60), {"rim": 0.45}, 1.2)
-					var sun := Looks.shader("glow.gdshader", {"tint": Color("ffd23e"), "power": 1.4})
-					var flare := Looks.shader("glow.gdshader", {"tint": Color("ff8426"), "power": 1.2})
-					glowing = [sun, flare]
-					own_.merge({"hide": hide, "hollow": _c("8a2a22", Color(0.66, 0.40, 0.52), {"rim": 0.0, "receive": 0.0}, 0.0), "sun": sun, "sunspot": _c("a8431c", Color(0.8, 0.6, 0.6), {"rim": 0.0}, 0.0), "loop": flare, "lock": brown, "lockglow": flare, "face": hide, "mane": brown, "mane_b": _c("b8483a", Color(0.62, 0.38, 0.58), {"rim": 0.4}, 1.0), "ear": hide, "earin": brown, "eye": _c("2a1420", Color(0.60, 0.46, 0.64), {"gloss": 0.6}, 0.6), "glint": stare, "brow": brown, "nose": brown, "mouth": brown, "fang": white, "leg": hide, "toe": brown, "tail": hide, "tuft": brown, "tuftglow": sun, "atom": Looks.shader("glow.gdshader", {"tint": Color("fff3b8"), "power": 1.2})}, true)
+					var hide := _c("ffc868", Color(0.74, 0.54, 0.60), {"rim": 0.45}, 1.8)
+					var cream := _c("fff0d2", Color(0.76, 0.64, 0.72), {"rim": 0.0}, 0.0)
+					var amber := _c("e8703a", Color(0.66, 0.42, 0.58), {"rim": 0.4}, 1.3)
+					var brown := _c("7a2f36", Color(0.56, 0.36, 0.60), {"rim": 0.3}, 0.0)
+					var sun := Looks.shader("glow.gdshader", {"tint": Color("ffe25a"), "power": 1.3})
+					var blaze := Looks.shader("blaze.gdshader")
+					glowing = [sun]
+					own_.merge({"hide": hide, "hollow": _c("b8421e", Color(0.70, 0.44, 0.52), {"rim": 0.0, "receive": 0.0}, 0.0), "cream": cream, "sun": sun, "sunface": _c("a8431c", Color(0.8, 0.6, 0.6), {"rim": 0.0}, 0.0), "ray": blaze, "mane": _c("c04a34", Color(0.62, 0.38, 0.58), {"rim": 0.4}, 1.3), "mane_b": amber, "blaze_mane": blaze, "lock": amber, "ear": hide, "earin": amber, "nose": brown, "tuft": amber, "brow": brown, "leg": hide, "sock": cream, "toe": brown, "tail": hide, "blaze_tail": blaze}, true)
 				"fissenguia":      # hit it hard enough and there are two of it
 					var skin := _c("22305e", Color(0.44, 0.44, 0.80), {"gloss": 0.9, "rim": 0.6}, 1.6)
 					var blue := Looks.shader("glow.gdshader", {"tint": Color("3fa8ff"), "power": 1.3})
@@ -1419,8 +1421,8 @@ func animate(dt: float) -> void:
 			for i in 4:
 				var gait := sin(steps + (0.0 if i < 2 else 2.4) + (0.35 if i % 2 == 0 else 0.0)) * pace
 				_bone("limb_%d" % i, Vector3(0.85 * gait + (-0.9 * strike if i < 2 else 0.7 * strike) + (0.25 * wind if i > 1 else -0.15 * wind), 0, 0))
-			_pair("ear", Vector3(-0.10 * pace + 0.05 * sin(t * 2.0) + 0.55 * (1.0 - heat) * (0.6 + 0.4 * sin(t * 0.8)) - 0.20 * heat, 0, 0.06 * sin(t * 1.3)))
-			for n in ["blaze_l", "blaze_r", "blaze_t"]: _bone(n, Vector3(0.10 * sin(t * 9.0), 0.12 * sin(t * 7.0), 0), Vector3(1, 1, 0) * (0.62 + 0.45 * heat) + Vector3(0, 0, 0.45 + 0.90 * heat + 0.10 * sin(t * 13.0) + 0.25 * wind))
+			_pair("ear", Vector3(-0.10 * pace + 0.05 * sin(t * 2.0) + 0.08 * sin(t * 0.8) * (1.0 - heat) - 0.35 * heat, 0, 0.06 * sin(t * 1.3)))
+			for n in ["blaze_l", "blaze_r", "blaze_t"]: _bone(n, Vector3(0.10 * sin(t * 9.0), 0.12 * sin(t * 7.0), 0), Vector3.ONE * (0.62 + 0.55 * heat + 0.05 * sin(t * 13.0) + 0.15 * wind))
 			sway *= 0.3
 			arms = 0.0
 		"represano":
@@ -1501,7 +1503,7 @@ func animate(dt: float) -> void:
 				_bone("limb_%d" % i, Vector3(0.55 * gait + (-0.45 * strike if i < 2 else 0.0), 0, 0))
 			_bone("sun", Vector3(0, t * 0.5, 0.10 * sin(t * 0.9)), Vector3.ONE * (1.0 + 0.03 * sin(t * 2.4) - 0.12 * wind + 0.38 * strike))
 			_bone("mane", Vector3(0, 0, 0.05 * sin(t * 0.8)), Vector3.ONE * (1.0 + 0.02 * sin(t * 2.4 - 0.4) - 0.05 * wind + 0.36 * strike))      # the fingers open
-			_bone("orbit", Vector3(0.25, t * 2.2, 0), Vector3.ONE * (1.0 - 0.35 * wind + 0.5 * strike))
+			_pair("ear", Vector3(0, 0, 0.10 * sin(t * 1.3) + 0.14 * maxf(0.0, sin(t * 0.9)) * sin(t * 12.0)))
 			_bone("tail_1", Vector3(0, 0.25 * sin(t * 1.4), 0))
 			_bone("tail_2", Vector3(0.15 * sin(t * 1.7), 0.30 * sin(t * 1.4 - 0.8), 0))
 			sway *= 0.3
