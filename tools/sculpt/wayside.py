@@ -1,4 +1,4 @@
-"""Sculpts what stands along the ways between the new cities into godot/showcase/wayside.glb: a giant's sword, a chain whose links are as long as a street, a golden needle, and a koi 100 m long.
+"""Sculpts what stands along the ways between the new cities into godot/showcase/wayside.glb: a giant's sword, a chain whose links are as long as a street, a golden needle, a koi 100 m long, and the leaves of the tree of seasons.
 
 Usage: python tools/sculpt/wayside.py [name ...]
 """
@@ -54,7 +54,14 @@ def bigkoi():                                         # 104 m from mouth to tail
     for i in range(7): z = 2 + i * 4.2; m.face("fin", (12.5, -2, z), (12.5 + 1.0, -2, z + 4.6), (14.5, 6.5 - i * .7 + (i % 2), z + 6.5), (13.4, 7.5 - i * .7, z + 2.6), out=(1, .2, 0)); m.face("fin", (-12.5, -2, z), (-13.5, -2, z + 4.6), (-14.5, 6.5 - i * .7 + (i % 2), z + 6.5), (-13.4, 7.5 - i * .7, z + 2.6), out=(-1, .2, 0))
     return m
 
-BUILT = {"bigkoi": bigkoi, "needle": needle, "sword": blade, "link": link}
+def leaves():                                         # a heap of leaves in a tree's crown, 1 m in radius; each leaf is folded along its middle
+    m = Facets(); g = np.random.default_rng(12); m.turned("", [(.02, -.62), (.62, -.52), (.86, -.12), (.84, .30), (.52, .68), (.02, .84)], 12, False, lambda t, i: 1 + .10 * np.sin(3 * t + i)); n = 150
+    for k in range(n):
+        y = 1 - 2 * (k + .5) / n; a = k * 2.39996; d = A(np.sqrt(1 - y * y) * np.sin(a), y, np.sqrt(1 - y * y) * np.cos(a)); c = d * A(.88, .72, .88) * g.uniform(.94, 1.12); u = unit(np.cross(d, A(0, 1, .01))); v = np.cross(u, d); q = g.uniform(-.7, .7) + np.pi; tip = unit(np.cos(q) * v + np.sin(q) * u + d * .55); w = unit(np.cross(tip, d)); up = np.cross(w, tip); up = up if up @ d > 0 else -up; L = g.uniform(.26, .40)
+        r = c - tip * L * .4; e = c + tip * L * .75; b = c + tip * L * .05; pts = A(r, b + w * L * .36 + up * .05, e, b - w * L * .36 + up * .05); f = [(0, 1, 2), (0, 2, 3)] if np.cross(pts[1] - pts[0], pts[2] - pts[0]) @ up > 0 else [(0, 2, 1), (0, 3, 2)]; m.add("", pts, np.tile(unit(d + up * .3), (4, 1)), f)
+    return m
+
+BUILT = {"leaves": leaves, "bigkoi": bigkoi, "needle": needle, "sword": blade, "link": link}
 if __name__ == "__main__":
     path = OUT / "wayside.glb"; jobs = [n for n in BUILT if not sys.argv[1:] or n in sys.argv[1:]]; made = {}
     for j in jobs: d = BUILT[j]().done(j); made.update(d); print(j, sum(len(v[2]) for v in d.values()))

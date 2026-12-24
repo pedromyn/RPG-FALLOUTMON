@@ -1,6 +1,6 @@
-extends "res://showcase/waykit.gd"
+extends "res://showcase/season_tree.gd"
 ## The way from the village under the castle to Svalbard, a design: four snow globes as big as a quarter of a town stand in a row over the clouds, and the way goes through them. Each keeps one moment for ever:
-## petals that do not land, leaves that do not fall, the first snow; the last one has been broken open by the violet ice, and winter runs out of it.
+## petals that do not land, leaves that do not fall, the first snow; the last one has been broken open by the violet ice, and winter runs out of it. The tree of seasons (season_tree.gd) stands beside them.
 ## You walk along -Z, from START to END. `GLOBES` are z of the middle, x and what is kept in it; the floor of each is at `line(z).y`.
 
 const START := 230.0
@@ -13,21 +13,27 @@ const LEVELS := [[215, 0], [198, 3], [106, 3], [95, 6], [5, 6], [-6, 9], [-96, 9
 const SOIL := [{"b1": "7cb84c", "b2": "90c454", "b3": "acd060", "broad": "e0c8a8", "brock": "9a7060", "bkind": 1}, {"b1": "d89840", "b2": "e4ac48", "b3": "c8803c", "broad": "c8a488", "brock": "8c6458", "bkind": 1}, {"b1": "e4ecfa", "b2": "d4def4", "b3": "f4f8ff", "broad": "a8b0d0", "brock": "7c80a8", "bkind": 1, "gloom": Vector3(0.56, 0.60, 0.84)}, {"b1": "dce4fc", "b2": "c8d0f4", "b3": "f0f4ff", "broad": "9498c8", "brock": "6c5c9c", "bkind": 2, "gloom": Vector3(0.52, 0.54, 0.84)}]
 const WOODS := ["b8704c", "8c4c40", "5c6494", "4c4478"]
 
-func line(z: float) -> Vector3: return Vector3(_levels(z, [[222, 0], [200, 5], [106, 5], [94, -7], [6, -7], [-6, 6], [-96, 6], [-108, -4], [-198, -4], [-220, 0]]) + 7.0 * _bend(z), _levels(z, LEVELS), z)
+func line(z: float) -> Vector3:
+	if z > 900.0: return climb(CLIMB - z)
+	return Vector3(_levels(z, [[222, 0], [200, 5], [106, 5], [94, -7], [6, -7], [-6, 6], [-96, 6], [-108, -4], [-198, -4], [-220, 0]]) + 7.0 * _bend(z), _levels(z, LEVELS), z)
 func _bend(z: float) -> float:
 	for g in GLOBES: if absf(z - g[0]) < 44.0: return sin((z - g[0]) / 44.0 * PI) * (1.0 if g[1] > 0 else -1.0)
 	return 0.0
-func hour_at(z: float) -> float: return 0.03 + 0.97 * clampf((190.0 - z) / 350.0, 0.0, 1.0)
+func hour_at(z: float) -> float:
+	if z > 900.0: return 0.06 + 0.88 * smoothstep(0.0, 1.0, (CLIMB - z) / trail.size())
+	return 0.03 + 0.97 * clampf((190.0 - z) / 350.0, 0.0, 1.0)
 func set_hour(h: float) -> void: super.set_hour(h); _tint_clouds(h)
 func _mid(i: int) -> Vector3: return Vector3(GLOBES[i][1], _levels(GLOBES[i][0], LEVELS) + DEEP, GLOBES[i][0])
+const LANE := 156.0                                                   # z of the lane from the first globe to the tree
+func _off(x: float, z: float, i: int) -> float: var off := absf(x - line(z).x); return minf(off, absf(z - LANE)) if i == 0 and x < line(z).x else off      # metres from the middle of a road
 func high(x: float, z: float, i: int) -> float:
-	var d := Vector2(x - GLOBES[i][1], z - GLOBES[i][0]).length() / FLOOR; var off := absf(x - line(z).x); var rim := smoothstep(1.0, 0.82, d)
+	var d := Vector2(x - GLOBES[i][1], z - GLOBES[i][0]).length() / FLOOR; var off := _off(x, z, i); var rim := smoothstep(1.0, 0.82, d)
 	return _levels(GLOBES[i][0], LEVELS) - 0.05 + (6.5 * smoothstep(9.0, 30.0, off) * (0.7 + 0.3 * sin(x * 0.12 + z * 0.10 + i)) + 0.5 * sin(x * 0.2) * sin(z * 0.23) * smoothstep(5.0, 9.0, off)) * rim
 
 func _ready() -> void:
 	_heaven("march_sky.gdshader", [[0.0, Vector3(-46, 40, 0), "fff4dc", 1.0, "cfe0ea", 200, 800], [0.38, Vector3(-32, 50, 0), "ffdcb0", 1.0, "e0c4c0", 170, 740], [0.7, Vector3(-34, 40, 0), "ccc8f8", 0.95, "7c80b8", 140, 680], [1.0, Vector3(-42, 28, 0), "c4d8ff", 0.95, "4a5a98", 110, 620]])
 	_cloud_sea(-58.0, ["a8bce0", "d0def4", "ffffff", "dceaf4"], ["2c3470", "44509c", "7c84cc", "4a5a98"])
-	_load(["railtown"]); look["beam"] = _c("8a5a40", WOOD); parts["cube"] = BoxMesh.new()
+	_trace(); _load(["railtown", "wayside"]); look["beam"] = _c("8a5a40", WOOD); parts["cube"] = BoxMesh.new(); parts["disc"] = CylinderMesh.new(); parts["disc"].top_radius = 1.0; parts["disc"].bottom_radius = 1.0; parts["disc"].height = 1.0; parts["disc"].radial_segments = 28
 	_borrow("cas", "castle_town", ["castle", "salvador", "railtown", "props", "things"]); _borrow("fro", "frost_town", ["frost", "salvador", "railtown", "props", "things"]); _borrow("kyo", "kyoto_town", ["kyoto", "castle", "salvador", "railtown", "props", "things"])
 	for i in 4: _globe(_mid(i), REACH, WOODS[i], i)
 	_doors()
@@ -36,6 +42,7 @@ func _ready() -> void:
 	_first_snow()
 	_broken()
 	_others()
+	_tree()
 	_ends()
 	_done()
 	set_hour(0.03)
@@ -49,12 +56,12 @@ func _globe(mid: Vector3, r: float, wood: String, i: int) -> void:
 	for q in [[-1.8, -0.75, 1.0, 1.0, gold], [-4.6, -1.8, 1.05, 1.02, w], [-5.6, -4.6, 1.08, 1.08, gold], [-13.0, -5.6, 0.84, 1.03, w2], [-14.2, -13.0, 0.88, 0.88, gold], [-23.0, -14.2, 0.62, 0.84, w], [-24.0, -23.0, 0.66, 0.66, gold], [-52.0, -24.0, 0.80, 0.50, w2], [-90.0, -52.0, 1.0, 0.80, w]]: _drum(Vector3(mid.x, 0, mid.z), y + q[0] * s, y + q[1] * s, q[2] * f, q[3] * f, q[4])
 	for k in 28: var a := k * TAU / 28.0; _hold("cube", gold, Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.BACK, PI / 4) * Basis.from_scale(Vector3(1.5, 1.5, 0.5) * s), Vector3(mid.x + f * 1.045 * sin(a), y - 2.7 * s, mid.z + f * 1.045 * cos(a))))
 	var ball := MeshInstance3D.new(); var m := SphereMesh.new(); m.radius = r; m.height = r * 2.0; m.radial_segments = 96; m.rings = 48; ball.mesh = m; ball.position = mid
-	var p := {"mid": mid, "reach": r, "foot": y - 1.0 * s, "door1": Vector3(0, -900, 0), "door2": Vector3(0, -900, 0)}
-	if i >= 0: p.door1 = line(mid.z + 45.4) + Vector3(0, 1.6, 0); p.door2 = line(mid.z - 45.4) + Vector3(0, 1.6, 0); p["broken"] = 0.62 if i == 3 else 0.0
+	var p := {"mid": mid, "reach": r, "foot": y - 1.0 * s, "door1": Vector3(0, -900, 0), "door2": Vector3(0, -900, 0), "door3": Vector3(0, -900, 0)}
+	if i >= 0: p.door1 = line(mid.z + 45.4) + Vector3(0, 1.6, 0); p.door2 = line(mid.z - 45.4) + Vector3(0, 1.6, 0); p.door3 = Vector3(-40.1, 4.6, LANE) if i == 0 else p.door3; p["broken"] = 0.62 if i == 3 else 0.0
 	ball.material_override = Looks.shader("globe_glass.gdshader", p); add_child(ball)
 	if i < 0: return
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var rings := 30; var arcs := 72      # its floor
-	for j in rings + 1: for k in arcs + 1: var a := k * TAU / arcs; var x := mid.x + f * j / rings * sin(a); var z := mid.z + f * j / rings * cos(a); st.set_color(Color(clampf(0.5 + 0.1 * (3.4 - absf(x - line(z).x)), 0.0, 1.0), 0, 0)); st.add_vertex(Vector3(x, high(x, z, i), z))
+	for j in rings + 1: for k in arcs + 1: var a := k * TAU / arcs; var x := mid.x + f * j / rings * sin(a); var z := mid.z + f * j / rings * cos(a); st.set_color(Color(clampf(0.5 + 0.1 * (3.4 - _off(x, z, i)), 0.0, 1.0), 0, 0)); st.add_vertex(Vector3(x, high(x, z, i), z))
 	for j in rings: for k in arcs: var a := j * (arcs + 1) + k; for v in [a, a + 1, a + arcs + 1, a + 1, a + arcs + 2, a + arcs + 1]: st.add_index(v)
 	st.generate_normals(); var soil: Dictionary = SOIL[i].duplicate(); soil.merge({"z0": 900.0, "z1": 800.0}); _mesh(st, _soil(soil))
 func _doors() -> void:                                          # golden arches in the glass, and bridges between
@@ -63,6 +70,8 @@ func _doors() -> void:                                          # golden arches 
 		for e: float in [-1.0, 1.0]:
 			var z: float = GLOBES[i][0] + e * 45.4; var p := line(z) + Vector3(0, 1.6, 0); var pts := []; for k in 17: var a := lerpf(-0.42, PI + 0.42, k / 16.0); pts.append(p + Vector3(cos(a) * 6.1, sin(a) * 6.1, 0))
 			_tube(pts, func(_t: float) -> float: return 0.55, gold, 8, 2); for k in 3: _hold("cube", gold, Transform3D(Basis(Vector3.BACK, PI / 4) * Basis.from_scale(Vector3(1.4, 1.4, 1.4) * (1.0 if k == 1 else 0.7)), p + Vector3((k - 1) * 3.0, 6.3 - 0.9 * absf(k - 1.0), 0)))
+	var lane := []; for k in 17: var a := lerpf(-0.42, PI + 0.42, k / 16.0); lane.append(Vector3(-40.1, 4.6 + sin(a) * 6.1, LANE + cos(a) * 6.1))
+	_tube(lane, func(_t: float) -> float: return 0.55, gold, 8, 2)
 	for q in [[222.0, 194.0], [108.0, 93.0], [7.0, -8.0], [-94.0, -109.0], [-195.0, -224.0]]:
 		var z: float = q[0]; var i := 0
 		while z > q[1]:
@@ -78,7 +87,9 @@ func _caught(i: int, count: int, tints: Array, size: float) -> void:
 		var s := size * rng.randf_range(0.6, 1.5); _hold("cube", tints[k % tints.size()], Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * 6.0) * Basis.from_scale(Vector3(s, s * 0.12, s * 0.7)), p))
 func _place(i: int, what: String, right: float, z: float, around := 0.0, s := 1.0, more := {}) -> void: var x := by(z, right).x; put(what, Vector3(x, high(x, z, i) - 0.25, z), turn(z) + around, s, more)
 func _grove(i: int, count: int, what: Callable) -> void:
-	for k in count: var a := k * 2.399 + i; var r := 11.0 + 31.0 * sqrt(fmod(k * 0.618, 1.0)); var x: float = GLOBES[i][1] + r * sin(a); var z: float = GLOBES[i][0] + r * cos(a); if absf(x - line(z).x) > 18.5 or absf(x - line(z).x) > 7.5 and k % 5 == 0 and absf(z - GLOBES[i][0]) > 24.0: what.call(Vector3(x, high(x, z, i) - 0.2, z), k)
+	for k in count:
+		var a := k * 2.399 + i; var r := 11.0 + 31.0 * sqrt(fmod(k * 0.618, 1.0)); var x: float = GLOBES[i][1] + r * sin(a); var z: float = GLOBES[i][0] + r * cos(a); if i == 0 and x < 0.0 and absf(z - LANE) < 8.0: continue
+		if absf(x - line(z).x) > 18.5 or absf(x - line(z).x) > 7.5 and k % 5 == 0 and absf(z - GLOBES[i][0]) > 24.0: what.call(Vector3(x, high(x, z, i) - 0.2, z), k)
 func _house(i: int, kind: String, right: float, z: float, tone: int) -> void:
 	_place(i, "cas:home_" + kind, right, z, -signf(right) * PI / 2, 0.92, {"": _c(["fff0d8", "f4dcb4", "f8d8c4"][tone % 3], WALL), "_roof": _c(["c4583c", "d0703c", "5a7a9c"][tone % 3], WALL), "_roof2": _c(["a44434", "b0582c", "48648a"][tone % 3], WALL)})
 
@@ -120,7 +131,7 @@ func _broken() -> void:
 
 ## More globes all round, small and large, each with something in it.
 func _others() -> void:
-	for q in [[-88, 30, 170, 24, 0], [92, -6, 128, 27, 1], [-96, -8, 78, 29, 2], [84, 34, 44, 20, 3], [-82, 40, -6, 21, 4], [98, 4, -44, 30, 5], [-98, 2, -96, 28, 6], [88, 36, -128, 22, 5], [-90, 34, -186, 23, 6], [150, 20, 90, 34, 0], [-160, 26, 20, 36, 1], [158, 34, -100, 36, 6], [-165, 10, -150, 34, 5]]:
+	for q in [[-120, -14, 250, 24, 0], [92, -6, 128, 27, 1], [-300, -10, -60, 29, 2], [84, 34, 44, 20, 3], [-320, 20, 60, 21, 4], [98, 4, -44, 30, 5], [-250, 0, -130, 28, 6], [88, 36, -128, 22, 5], [-150, 24, -250, 23, 6], [150, 20, 90, 34, 0], [-270, 0, 200, 36, 1], [158, 34, -100, 36, 6], [-165, 10, -150, 34, 5]]:
 		var r: float = q[3]; var mid := Vector3(q[0], q[1], q[2]); var s := r / REACH; var y := mid.y - DEEP * s; _globe(mid, r, WOODS[clampi(int(2.0 - q[2] / 70.0), 0, 3)], -1); var cold: bool = q[2] < 0; _drum(mid, y - 1.8 * s, y + 0.25, FLOOR * s * 0.99, FLOOR * s * 0.99, _c("e8f0ff" if cold else "8cbc50", Color(0.58, 0.60, 0.80)))
 		var o := Vector3(mid.x, y + 0.2, mid.z)
 		match int(q[4]):

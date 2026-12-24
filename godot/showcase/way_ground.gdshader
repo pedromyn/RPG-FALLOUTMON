@@ -5,6 +5,7 @@ render_mode ambient_light_disabled, specular_disabled, cull_disabled;
 #include "res://showcase/shade.gdshaderinc"
 uniform float z0 = 40.0;
 uniform float z1 = -40.0;
+uniform bool climbs = false;     // the change goes by height instead: z0 and z1 are heights
 uniform vec3 a1 : source_color = vec3(0.4); uniform vec3 a2 : source_color = vec3(0.5); uniform vec3 a3 : source_color = vec3(0.6);         // three tones of the ground
 uniform vec3 b1 : source_color = vec3(0.4); uniform vec3 b2 : source_color = vec3(0.5); uniform vec3 b3 : source_color = vec3(0.6);
 uniform vec3 aroad : source_color = vec3(0.7, 0.5, 0.4); uniform vec3 broad : source_color = vec3(0.7); uniform vec3 arock : source_color = vec3(0.5); uniform vec3 brock : source_color = vec3(0.5);
@@ -32,7 +33,7 @@ vec3 paved(int kind, vec3 c, vec2 p) {
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(MODEL_NORMAL_MATRIX * NORMAL); }
 void fragment() {
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
-	float n = n2(w.xz * 0.35) * 0.65 + n2(w.xz * 1.7) * 0.35, m = n2(w.xz * 0.6 + 8.0), k = step(0.5, clamp((z0 - w.z) / (z0 - z1), -0.3, 1.3) + (n2(w.xz * 0.10) - 0.5) * 0.7 + (n2(w.xz * 0.7) - 0.5) * 0.25);
+	float n = n2(w.xz * 0.35) * 0.65 + n2(w.xz * 1.7) * 0.35, m = n2(w.xz * 0.6 + 8.0), k = step(0.5, clamp((z0 - (climbs ? w.y : w.z)) / (z0 - z1), -0.3, 1.3) + (n2(w.xz * 0.10) - 0.5) * 0.7 + (n2(w.xz * 0.7) - 0.5) * 0.25);
 	vec3 a = mix(mix(a1, a2, step(0.48, n)), a3, step(0.68, m)), b = mix(mix(b1, b2, step(0.48, n)), b3, step(0.68, m)); vec3 c = mix(a, b, k);
 	float inn = (COLOR.r - 0.5) * 10.0 + (n2(w.xz * 0.9) - 0.5) * 1.2; vec3 road = k > 0.5 ? paved(bkind, broad, w.xz) : paved(akind, aroad, w.xz);
 	c = mix(c, road * 0.62, step(-0.25, inn)); c = mix(c, road, step(0.0, inn));

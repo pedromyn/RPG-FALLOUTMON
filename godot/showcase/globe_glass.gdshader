@@ -6,6 +6,7 @@ uniform float reach = 48.0;
 uniform float foot = -1000.0;         // nothing of it below this height
 uniform vec3 door1;                  // where the way enters and leaves
 uniform vec3 door2;
+uniform vec3 door3;
 uniform float hole = 6.2;
 uniform float broken = 0.0;          // 0: whole, 1: much of it is gone
 uniform vec3 tint : source_color = vec3(0.80, 0.92, 1.0);
@@ -18,7 +19,7 @@ vec3 cell(vec2 p) {
 }
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	if (w.y < foot || length(w - door1) < hole || length(w - door2) < hole) { discard; }
+	if (w.y < foot || length(w - door1) < hole || length(w - door2) < hole || length(w - door3) < hole) { discard; }
 	vec3 d = normalize(w - mid); vec3 v = normalize(w - CAMERA_POSITION_WORLD); float rim = 1.0 - abs(dot(d, v)); float a = 0.05 + 0.34 * smoothstep(0.55, 0.95, rim) + 0.40 * smoothstep(0.90, 0.97, rim);
 	vec2 q = vec2(atan(d.x, d.z), d.y); float shine = step(abs(q.y - 0.55 - 0.10 * sin(q.x * 2.0)), 0.13) * step(abs(fract(q.x / 6.2832 + 0.62) - 0.5), 0.07) + step(abs(q.y - 0.55 - 0.10 * sin(q.x * 2.0)), 0.13) * step(abs(fract(q.x / 6.2832 + 0.545) - 0.5), 0.012); a = max(a, 0.34 * shine);
 	if (broken > 0.0) { vec3 c = cell(vec2(q.x * 3.2, q.y * 3.6)); float gone = broken * (0.35 + 0.75 * smoothstep(-0.2, 0.8, d.y)); if (c.y < gone) { discard; } a = max(a, 0.75 * step(c.x, 0.05)); }
