@@ -3,7 +3,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
-const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio"]      # their arms swing less: they hold things, or something else does the work
+const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "gorilaje", "esquinaconda", "hienareia", "cavaluto", "salguelote"]      # their arms swing less: they hold things, or something else does the work
 
 @export var species := "kilnip"
 var kind := species         # the monster it moves like: a ruined one moves like the healthy one
@@ -35,7 +35,7 @@ func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 func _materials() -> Dictionary:
 	var steel := Color(0.50, 0.50, 0.68)
 	match species:
-		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio":      # one household: the same night-coloured uniform, brass, stone and dark
+		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "gorilaje", "esquinaconda", "hienareia", "cavaluto", "salguelote":      # one household: the same night-coloured uniform, brass, stone and dark
 			var lamp := Looks.shader("glow.gdshader", {"tint": Color("ffd45e")})
 			var stare := Looks.shader("glow.gdshader", {"tint": Color("fff2b0"), "power": 1.0})
 			glowing = [lamp]
@@ -298,6 +298,44 @@ func _materials() -> Dictionary:
 					var hemp := _c("b89a6a", Color(0.60, 0.50, 0.58), {}, 0.4)
 					glowing = [lamp]
 					own_.merge({"plank": wood, "seam": old, "keel": beam, "frame": beam, "wale": _c("3f5a78", Color(0.44, 0.48, 0.72), {}, 1.0), "hollow": night, "pelt": pelt, "skull": bone, "hood": pelt, "jaw": bone, "socket": night, "eyeball": Looks.shader("glow.gdshader", {"tint": Color("d9b8ff"), "power": 1.6}), "cleft": old, "tooth": bone, "tooth_b": bone, "tongue": _c("7a3f8a", Color(0.54, 0.38, 0.66), {"gloss": 0.9}, 0.9), "maw": bone, "lip": _c("a83a5c", Color(0.58, 0.36, 0.60), {"gloss": 0.8, "rim": 0.0}, 0.8), "claw": ice, "antler": bone, "yard": beam, "band": hemp, "sail": canvas, "rope": hemp, "nest": beam, "beacon": lamp, "pad": pelt, "leg_a": pelt, "leg_b": pelt, "hoof_a": iron, "hoof_b": iron, "wrap_a": hemp, "wrap_b": hemp, "weed": _c("5f8068", Color(0.44, 0.50, 0.66), {"rim": 0.35}, 0.9), "barnacle": _c("e6ddd8", Color(0.62, 0.56, 0.74), {}, 0.6), "ice_a": core, "ice_b": ice, "icicle": ice, "icicle_b": _c("d8c8ff", Color(0.66, 0.58, 0.86), {"gloss": 1.0}, 0.7), "rudder": beam, "strap": iron}, true)
+				"gorilaje":      # they poured the concrete round somebody who was already in there
+					var wall := _c("8f8c9c", Color(0.50, 0.46, 0.66), {"rim": 0.35}, 1.9)
+					var tar := _c("26222e", Color(0.52, 0.46, 0.66), {"gloss": 0.7, "rim": 0.5}, 1.2)
+					var ember := Looks.shader("glow.gdshader", {"tint": Color("ff8a2e")})
+					glowing = [ember]
+					own_.merge({"wall": wall, "wall_1": _c("a9a3ae", Color(0.52, 0.47, 0.66), {}, 1.3), "wall_2": _c("cdc2c0", Color(0.60, 0.50, 0.64), {}, 0.7), "seam": _c("6d6a7e", Color(0.48, 0.44, 0.64), {"rim": 0.0}, 0.0), "back": night, "back_1": night, "sill": tar, "sill_1": tar, "dark": night, "dark_1": night, "gaze": ember, "gaze_1": ember, "gaze_2": ember, "door_2": ember, "horn": tar, "collar": brass, "scar": ember, "spike": tar, "pane": lamp, "blind": _c("4b475c", Color(0.50, 0.46, 0.66), {"rim": 0.0}, 0.0)}, true)
+				"esquinaconda":      # every corner it turns, down is somewhere else
+					var teal := _c("2f8f86", Color(0.42, 0.46, 0.68), {"gloss": 0.5, "rim": 0.35}, 1.1)
+					var gold_ := _c("f2b23e", Color(0.72, 0.52, 0.48), {"gloss": 0.7}, 0.9)
+					var vermil := _c("e2483c", Color(0.60, 0.38, 0.56), {"gloss": 0.4}, 1.1)
+					var cream := _c("f6e6c4", Color(0.66, 0.56, 0.70), {}, 1.0)
+					glowing = [lamp]
+					for i in 10:
+						own_["wall_%d" % i] = _c(["d9705c", "efdcb8", "4f8f8a", "d9705c", "efdcb8", "c9566a", "4f8f8a", "efdcb8", "d9705c"][i % 9], Color(0.52, 0.44, 0.66), {"rim": 0.3}, 1.6)
+						own_["joint_%d" % i] = teal if i % 2 else gold_
+						own_.merge({"pane_%d" % i: lamp, "blind_%d" % i: _c("3b4a68", Color(0.50, 0.48, 0.70), {"gloss": 0.8, "rim": 0.0}, 0.0), "ledge_%d" % i: cream, "plant_%d" % i: _c("5fae4e", Color(0.44, 0.54, 0.62), {}, 0.6), "hwall_%d" % i: cream, "hroof_%d" % i: teal, "hdoor_%d" % i: vermil, "lamp_%d" % i: lamp, "lampgold_%d" % i: iron}, true)
+					own_.merge({"tailtip": gold_, "face": _c("d9705c", Color(0.54, 0.42, 0.62), {"rim": 0.35}, 1.8), "chin": cream, "palate": _c("8f2440", Color(0.54, 0.34, 0.58), {"rim": 0.0}, 0.0), "bed": _c("8f2440", Color(0.54, 0.34, 0.58), {"rim": 0.0}, 0.0), "hall": night, "gate": lamp, "jamb": gold_, "fang": white, "fang_b": white, "carpet": _c("d8402f", Color(0.60, 0.38, 0.56), {"rim": 0.0}, 0.0), "carpetgold": gold_, "eye": lamp, "slit": night, "lash": _c("2c2a3c", Color(0.52, 0.48, 0.70), {}, 1.0), "roof": cream, "hut": teal, "hutdoor": lamp, "tank": gold_, "tanklegs": iron, "aerial": iron, "nostril": iron}, true)
+				"hienareia":      # alive in front, run out behind
+					var pelt := _c("c98f5c", Color(0.58, 0.44, 0.60), {"rim": 0.4}, 1.7)
+					var umber := _c("4f3444", Color(0.52, 0.42, 0.62), {"rim": 0.0}, 0.0)
+					var bone := _c("f0e4cc", Color(0.62, 0.54, 0.70), {"rim": 0.3}, 1.3)
+					var gum := _c("c8405c", Color(0.62, 0.38, 0.58), {"gloss": 0.8, "rim": 0.0}, 0.0)
+					var fang := _c("fff3da", Color(0.72, 0.60, 0.68), {"gloss": 0.5}, 0.7)
+					own_.merge({"glass": Looks.shader("glass.gdshader", {"tint": Color(0.70, 0.92, 0.95, 0.26), "ink": Color("3f7f9a")}), "sand": _c("ffb65c", Color(0.78, 0.52, 0.52), {"rim": 0.0}, 0.0), "cap": _c("2f6f86", Color(0.44, 0.46, 0.70), {"gloss": 0.8}, 1.2), "trim": brass, "post": brass, "knob": brass, "town": white, "dome": _c("2f9a9a", Color(0.44, 0.52, 0.72), {}, 0.5), "hole": lamp, "rib": bone, "fur": pelt, "dots": umber, "sock": umber, "shred": pelt, "mane": _c("4f3444", Color(0.52, 0.42, 0.62), {"rim": 0.5}, 1.0), "toe": _c("4f3444", Color(0.52, 0.42, 0.62), {}, 0.8), "claw_a": iron, "head": pelt, "mask": umber, "jaw": pelt, "gum": gum, "gum_b": gum, "tooth": fang, "tooth_b": fang, "tongue": _c("e8657f", Color(0.66, 0.40, 0.60), {"gloss": 0.8}, 0.9), "ear": pelt, "inner": umber, "nose": iron,
+						"ball": Looks.shader("glow.gdshader", {"tint": Color("ffd23e"), "power": 1.1}), "lid": umber, "pupil": night, "bone": bone, "bone_b": bone, "claw_b": iron}, true)
+				"cavaluto":      # the sheet they drew over the old world, and it still remembers a horse
+					var pall := _c("b9b8c4", Color(0.52, 0.50, 0.68), {"rim": 0.3}, 1.9)
+					var post_ := _c("3b3a48", steel, {"gloss": 0.8, "rim": 0.4}, 0.9)
+					var halo := Looks.shader("glow.gdshader", {"tint": Color("f4f6ff"), "power": 1.1})
+					glowing = [lamp]
+					own_.merge({"sheet": pall, "lining": _c("4a4858", Color(0.46, 0.44, 0.62), {"rim": 0.0}, 0.0), "inside": night, "hem": _c("8d8b9c", Color(0.50, 0.48, 0.66), {"rim": 0.0}, 0.0), "seam": _c("6a6878", Color(0.46, 0.44, 0.62), {"rim": 0.0}, 0.0), "ribbon": _c("2b2836", Color(0.52, 0.48, 0.68), {}, 0.9), "tail": pall, "post": post_, "bulb": lamp, "drip": _c("efe6d2", Color(0.66, 0.60, 0.72), {}, 0.6), "wound": _c("6f6d80", Color(0.50, 0.48, 0.66), {}, 0.8), "tower": _c("77758a", Color(0.50, 0.48, 0.68), {}, 0.8), "pane": lamp, "spark": lamp, "crown": _c("d8d6de", Color(0.58, 0.56, 0.72), {}, 1.2), "halo": halo, "rubble": _c("d8d6de", Color(0.58, 0.56, 0.72), {}, 0.9)}, true)
+				"salguelote":      # it has never been sad, and it does not let go of anybody who has
+					var skin := _c("2f7fa8", Color(0.44, 0.48, 0.76), {"rim": 0.6}, 1.6)
+					var gold_ := Looks.shader("glow.gdshader", {"tint": Color("ffe08a"), "power": 1.0})
+					var mint := Looks.shader("glow.gdshader", {"tint": Color("9ff5e0"), "power": 1.0})
+					glowing = [gold_]
+					own_.merge({"skin": skin, "bough": _c("2a5a6a", Color(0.44, 0.48, 0.70), {"rim": 0.4}, 1.0), "leaf": gold_, "leaf_b": mint, "speck": mint, "belly": Looks.shader("glass.gdshader", {"tint": Color(0.62, 0.95, 0.98, 0.14), "ink": Color("2f7fa8")}), "water": _c("1f6fb0", Color(0.62, 0.66, 0.92), {"rim": 0.0}, 0.0), "fish": _c("ffb0a0", Color(0.90, 0.72, 0.80), {}, 0.5), "fish_b": _c("fff4e4", Color(0.86, 0.82, 0.92), {}, 0.5), "house": _c("3f5a9a", Color(0.56, 0.56, 0.82), {}, 0.5), "hroof": _c("24356e", Color(0.52, 0.52, 0.80), {}, 0.5), "pane": lamp, "smile": night, "gum": _c("f08fb0", Color(0.74, 0.50, 0.70), {"gloss": 0.7, "rim": 0.0}, 0.0), "tooth": white, "eye": night, "glint": stare, "blush": _c("ff9fb8", Color(0.86, 0.66, 0.80), {"rim": 0.0}, 0.0), "fin": Looks.shader("glass.gdshader", {"tint": Color(0.60, 0.92, 1.0, 0.50), "ink": Color("2f7fa8")}), "finray": mint, "finger": skin, "limb": skin}, true)
+					for i in 6: own_.merge({"bough_%d" % i: own_["bough"], "leaf_%d" % i: gold_, "leafb_%d" % i: mint}, true)
 				"raposiris":
 					var pelt := _c("ecc6a8", Color(0.68, 0.54, 0.70), {"rim": 0.4}, 1.7)
 					var cream := _c("fff6ec", Color(0.72, 0.66, 0.84), {"rim": 0.0}, 0.0)
@@ -1140,6 +1178,76 @@ func animate(dt: float) -> void:
 				_bone("limb_%d" % i, Vector3(0.45 * gait + (0.10 * wind - 0.50 * strike if i < 2 else 0.10 * wind + 0.30 * strike), 0, 0))
 			sway = 0.06 * sin(t * 0.9)
 			arms = 0.0
+		"gorilaje":
+			q *= 0.2          # concrete does not squash
+			h *= 0.4
+			nod = Vector3(0.04 * sin(t * 0.7), 0.14 * sin(t * 0.5), 0.0)
+			for i in range(1, 3):      # the ones inside do the same a moment later
+				var late := t - i * 0.6
+				_bone("kid_%d" % i, Vector3(0.05 * sin(late * 0.7) - 0.10 * wind + 0.20 * strike, 0.22 * sin(late * 0.5), 0.04 * sin(late * 1.1)), Vector3.ONE, Vector3(0, 0, 0.10 * strike))
+			for i in 4:
+				var side := 1.0 if i % 2 == 0 else -1.0
+				var gait := sin(steps + (PI if i == 0 or i == 3 else 0.0)) * minf(walk, 1.0)
+				_bone("limb_%d" % i, Vector3(0.34 * gait + (-1.55 * wind - 0.55 * strike if i < 2 else 0.0), 0, side * (0.35 * wind if i < 2 else 0.0)))
+			sway *= 0.3
+			arms = 0.0
+		"esquinaconda":
+			q *= 0.15
+			h *= 0.3
+			var turns := 0.10 * snappedf(sin(t * 0.9), 0.5)      # it moves like something that clicks into place
+			_bone("neck_s4", Vector3(0, turns * 0.6, 0))
+			_bone("neck_s5", Vector3(0, turns, 0) + Vector3(0, 0, 0.10 * sin(t * 0.6)) * 0.3)
+			_bone("neck_s6", Vector3(0.03 * sin(t * 0.8), 0, 0))
+			_bone("neck_s7", Vector3(-0.28 * wind + 0.45 * strike, 0.10 * sin(t * 0.7), 0.03 * sin(t * 0.8)))
+			_bone("neck_s8", Vector3(0.10 * wind - 0.30 * strike, 0.16 * snappedf(sin(t * 0.7), 0.5), 0))
+			for i in 3: _bone("tail_s%d" % i, Vector3(0, (0.05 + 0.05 * walk) * sin(steps * 0.5 + i * 1.2 + t), 0))
+			nod = Vector3(0.05 * sin(t * 0.9), 0.08 * sin(t * 0.6), 0.04 * sin(t * 0.7))
+			_bone("jaw", Vector3(0.05 * sin(t * 1.1) + 0.25 * wind - 0.42 * strike, 0, 0))
+			_bone("tongue", Vector3(0.12 * sin(t * 1.7), 0.14 * sin(t * 1.3), 0))
+			sway *= 0.2
+			arms = 0.0
+		"hienareia":
+			q *= 0.4
+			h = h * 0.6 + 0.12 * strike
+			var laugh := maxf(0.0, sin(t * 0.9)) * absf(sin(t * 9.0))
+			_bone("neck", Vector3(0.05 * sin(t * 0.8) - 0.12 * laugh - 0.25 * wind + 0.45 * strike, 0.08 * sin(t * 0.5), 0))
+			nod = Vector3(0.05 * sin(t * 0.7) - 0.08 * laugh, 0.12 * sin(t * 0.55), 0.10 * sin(t * 0.8))
+			_bone("jaw", Vector3(-0.10 + 0.14 * laugh + 0.20 * wind - 0.45 * strike, 0, 0))
+			_pair("ear", Vector3(0, 0, 0.12 * maxf(0.0, sin(t * 1.7)) * maxf(0.0, sin(t * 9.0))))
+			_bone("tail_1", Vector3(0.10 * sin(t * 1.3), 0, 0.30 * sin(t * 2.0)))
+			for i in 4:
+				var gait := sin(steps + (PI if i == 0 or i == 3 else 0.0)) * minf(walk, 1.0)
+				_bone("limb_%d" % i, Vector3((0.48 if i < 2 else 0.36) * gait + (0.10 * wind - 0.55 * strike if i < 2 else 0.10 * wind + 0.35 * strike), 0, 0))
+			sway *= 0.3
+			arms = 0.0
+		"cavaluto":
+			q *= 0.3
+			h = 0.05 + 0.04 * sin(t * 1.1) + h * 0.6 + 0.14 * strike      # there are no feet under it
+			_bone("neck", Vector3(0.05 * sin(t * 0.6) - 0.30 * wind + 0.40 * strike, 0.05 * sin(t * 0.4), 0))
+			nod = Vector3(0.05 * sin(t * 0.6 - 0.6) + 0.15 * wind, 0.10 * sin(t * 0.45), 0.03 * sin(t * 0.8))
+			for i in 4:
+				var gait := sin(steps + (PI if i == 0 or i == 3 else 0.0)) * minf(walk, 1.0)
+				_bone("limb_%d" % i, Vector3(0.40 * gait + 0.05 * sin(t * 1.3 + i * 1.7) + (0.10 * wind - 0.60 * strike if i < 2 else 0.25 * strike), 0, 0.03 * sin(t * 1.1 + i)))
+			_bone("tail_1", Vector3(0.08 * sin(t * 1.0) + 0.20 * minf(walk, 1.0), 0, 0.14 * sin(t * 1.2)))
+			_bone("lamps", Vector3(0.02 * sin(t * 1.2), 0, 0.03 * sin(t * 0.9)))
+			_bone("crown", Vector3(0, 0, t * 0.20 + 1.2 * strike), Vector3.ONE * (1.0 + 0.10 * wind), Vector3(0, 0.03 * sin(t * 0.9), 0))
+			sway *= 0.3
+			arms = 0.0
+		"salguelote":
+			q *= 0.3
+			h = 0.10 * sin(t * 1.2) + h * 0.8
+			nod = Vector3(0.05 * sin(t * 0.8), 0.10 * sin(t * 0.5), 0.09 * sin(t * 0.7))
+			for i in 6:
+				var side := 1.0 if i < 3 else -1.0
+				_bone("gill_%d" % i, Vector3(0.10 * sin(t * 1.5 + i), side * 0.08 * sin(t * 1.2 + i * 0.8), side * (0.08 * sin(t * 1.4 + i * 0.7) + 0.35 * wind - 0.45 * strike)))
+				_bone("hang_%d" % i, Vector3(0.14 * sin(t * 1.6 + i * 1.1) + 0.25 * minf(walk, 1.0), 0, 0.10 * sin(t * 1.3 + i * 0.9)))
+			for i in 3: _bone("tail_%d" % (i + 1), Vector3(0.06 * sin(t * 1.5 - i * 0.8), 0.22 * sin(t * 1.9 - i * 0.9) * (1.0 + walk), 0))
+			for i in 4: _bone("limb_%d" % i, Vector3(0.22 * sin(t * 1.6 + i * 1.6) - (0.8 * strike if i < 2 else 0.0), 0, (0.30 if i % 2 == 0 else -0.30) * wind))
+			_bone("jaw", Vector3(0.10 + 0.05 * sin(t * 0.9) + 0.45 * wind - 0.20 * strike, 0, 0))
+			_bone("shoal", Vector3(0, -t * 0.7, 0))
+			_bone("isle", Vector3(0, 0.05 * sin(t * 0.6), 0.04 * sin(t * 0.9)))
+			sway = 0.05 * sin(t * 0.8)
+			arms = 0.0
 		"raposiris":
 			nod = Vector3(0.03 * b - 0.15 * strike, 0.14 * sin(t * 0.6), 0.05 * sin(t * 0.9))
 			_pair("ear", Vector3(0, 0, 0.14 * maxf(0.0, sin(t * 2.1)) * maxf(0.0, sin(t * 9.0))))
@@ -1190,7 +1298,7 @@ func animate(dt: float) -> void:
 	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
 	_bone("root", Vector3(0, spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
-	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3}.get(kind, 1.0)
+	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3, "gorilaje": 0.25, "esquinaconda": 0.0, "hienareia": -0.3, "cavaluto": -0.3, "salguelote": 0.4}.get(kind, 1.0)
 	_bone("body", Vector3((-0.22 * wind + 0.40 * strike) * lean, 0, sway))
 	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))

@@ -98,3 +98,15 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Hipojardim | Bloom | City of flowers: a hippo that opened its mouth in spring and has not closed it since. A garden grows in it, the tongue is the path, and deep in the throat a little window is lit | Approved |
 | Elefenda | Scrap | Torn city: an elephant that put its trunk into a tear in the sky. It comes out of another one, and the eye looks out of a third | Approved |
 | Renaufragio | Tide | Village in the violet ice: a ship and a reindeer went down, and one thing got up, three and a half metres tall. A skull with fangs, masts for antlers, and a hull whose holes have grown teeth | Approved |
+
+### From the Act 3 and 4 cities
+
+Looks only: no attacks, not in the game. `tools/sculpt/halls.py`. Names, types and stories are Claude's picks.
+
+| Monster | Type | Idea | Verdict |
+| --- | --- | --- | --- |
+| Gorilaje | Stone | Severity: a concrete gorilla with lit windows. A smaller one stands in its chest, and a smaller one in that; each moves a moment after the one around it | Waiting |
+| Esquinaconda | Scrap | Folded town: a snake of stacked flats that only bends at right angles. At every corner down is somewhere else; its tongue is the hall carpet | Waiting |
+| Hienareia | Ember | City of the book: a hyena with an hourglass for a waist and a buried village in it. Alive in front, bones behind | Waiting |
+| Cavaluto | Volt | Grey temple: the sheet over the old world got up in the shape of a horse. There is a city under it, no horse. Street lamps for candles, the broken crown behind its head | Waiting |
+| Salguelote | Bloom | Lake town of Mercy: an axolotl with willow boughs of light for gills, too many teeth in its smile, and a little town in its belly | Waiting |
