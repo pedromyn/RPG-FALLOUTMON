@@ -103,17 +103,12 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 
 The owner's rule (24 December 2026): "quero que eles façam parte do habitat, não que sejam iguais aos lugares de onde eles vieram". A creature is an animal that lives in the city and has been shaped by it. It does not look like the city: no houses, windows or roofs on its body. The first versions, which did, were not liked (last in 6647d19; Gorilaje and Esquinaconda in da066e1); Tubalanca and Cavaluto were kept.
 
-Looks only: no attacks, not in the game. `tools/sculpt/dwellers.py`, Tubalanca in `scales.py`, Cavaluto in `shroud.py`. Names, types and stories are Claude's picks.
+Looks only: no attacks, not in the game. `tools/sculpt/dwellers.py`, Tubalanca in `scales.py`, Cavaluto in `shroud.py`. Names, types and stories are Claude's picks. The owner had Ursotao, Tatoca, Escorpredio, Polvielas and Hienareia removed (last in commit 55d47af).
 
 | Monster | Type | Where it lives and how | Verdict |
 | --- | --- | --- | --- |
 | Tubalanca | Scrap | Town of the judge: a hammerhead whose head is a pair of scales. A town lies in one pan and nothing in the other, and the empty one is heavier | Approved |
-| Ursotao | Stone | Severity: climbs the dark walls with hooked claws. A hood of hide keeps the light of its eyes from its prey, and its young grows up in the sack of its jaw | Waiting |
-| Tatoca | Ember | Severity: an armadillo that eats the embers the fire baskets drop. They go on glowing between its plates | Waiting |
-| Escorpredio | Volt | Folded town: a scorpion with legs and a tail above as well as below, so that it always lands right. A lamp on each tail draws its prey | Waiting |
-| Polvielas | Tide | Folded town: an octopus that lets go of a wall, falls towards another and opens the skin between its arms to brake. Its rings light up among the signs | Waiting |
-| Cacotouro | Bloom | Town mended with gold: lies down among the maples and is one. Its hide has the lines of the raked gravel, its wounds close with golden sap | Waiting |
-| Hienareia | Ember | City of the book: waits under the sand with its ears out. It drinks ink, and its grin goes on down the neck | Waiting |
+| Cacotouro | Bloom | Town mended with gold: lies down among the maples and is one. Its hide has the lines of the raked gravel, its wounds close with golden sap | Approved |
 | Cavaluto | Volt | Grey temple: the sheet over the old world got up in the shape of a horse. There is a city under it, no horse. The first version, kept beside Cavabreu | Approved |
 | Cavabreu | Volt | Grey temple: a horse from vaults without light. It has no eyes and feels its way with hair and whiskers; the moths follow the glow in its mouth | Approved |
 | Salguelote | Tide | Lake of Mercy: gathers the drops of light that fall into the lake and broods them on its back until they look back | Approved |
