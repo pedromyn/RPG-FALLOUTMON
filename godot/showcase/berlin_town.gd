@@ -1,18 +1,17 @@
 extends "res://showcase/townkit.gd"
-## The town of the judge (it was Berlin), a small one of its own, a design: a few blocks of old houses on a piece of ground cut out of the earth, hanging over a sea of storm clouds, and over them a judge of concrete 230 m high, blindfolded, who holds the scales in both hands and weighs the town block by block.
+## Berlin, the sixth city, the one of Severity, a design: old blocks of town houses under a storm, and over them a judge of concrete 230 m high, blindfolded, who holds the scales in both hands and weighs the city block by block.
 ## Blocks are cut clean out of the ground, with their trees and lamps still on, and pulled up on chains; where they stood there are square pits. The judge is also the courthouse: a door between the folds of the robe, and lit windows all the way up.
-## You come from +Z over the long bridge, through the gate with columns, to the wide court at the judge's feet. The town is flat at y = 0, but for the pits, which are DEEP. It ends at EDGE.
+## You come down the avenue from +Z, through the gate with columns, to the wide court at the judge's feet. The town is flat at y = 0, but for the pits, which are DEEP.
 
 const JUDGE := Vector3(0, 0, -172)
 const HANDS := [Vector3(-92, 178, -157), Vector3(92, 154, -157)]      # the rings the chains hang from
 const PANS := [Vector3(-92, 92, -157), Vector3(92, 44, -157)]         # the right one is heavier
-const EDGE := [-94.0, 94.0, -246.0, 112.0]                            # where the ground ends: x, then z
-const COLS := [-69.0, -25.0, 25.0, 69.0]               # the blocks are 32 m wide, the streets 12, the avenue 18
-const ROWS := [90.0, 46.0, 2.0, -42.0]
-const PITS := [Vector2(25, 2), Vector2(-69, -42), Vector2(-25, -42), Vector2(69, 46)]
+const COLS := [-113.0, -69.0, -25.0, 25.0, 69.0, 113.0]               # the blocks are 32 m wide, the streets 12, the avenue 18
+const ROWS := [134.0, 90.0, 46.0, 2.0, -42.0, -86.0, -130.0]
+const PITS := [Vector2(25, 2), Vector2(-69, -42), Vector2(69, -42), Vector2(-25, -42), Vector2(-69, 46), Vector2(113, 2)]
 const DEEP := 46.0
 ## Blocks on their way up: which pit, where they hang, how they lean, from which hand.
-const RISING := [[0, Vector3(29, 30, -4), Vector3(0.10, 0.12, -0.13), 1], [1, Vector3(-72, 52, -58), Vector3(-0.08, -0.2, 0.16), 0], [2, Vector3(-25, 8, -43), Vector3(0.05, 0.03, 0.06), 0]]
+const RISING := [[0, Vector3(29, 30, -4), Vector3(0.10, 0.12, -0.13), 1], [1, Vector3(-72, 52, -58), Vector3(-0.08, -0.2, 0.16), 0], [3, Vector3(-25, 8, -43), Vector3(0.05, 0.03, 0.06), 0]]
 const WALLS := ["e0c090", "d8d0c0", "c0b890", "d09c84", "b8c0b8", "e4d4a8"]
 var shade := Color(0.50, 0.49, 0.72)
 
@@ -84,16 +83,10 @@ func _looks() -> void:
 
 func _land() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 8:
-		for j in 12:
-			for k in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]: st.set_normal(Vector3.UP); st.add_vertex(Vector3(lerpf(EDGE[0], EDGE[1], (i + k[0]) / 8.0), 0, lerpf(EDGE[2], EDGE[3], (j + k[1]) / 12.0)))
+	for i in 30:
+		for j in 30:
+			for k in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]: st.set_normal(Vector3.UP); st.add_vertex(Vector3(-450.0 + 30.0 * (i + k[0]), 0, -600.0 + 30.0 * (j + k[1])))
 	_mesh(st, Looks.shader("ber_ground.gdshader", {"pits": PackedVector2Array(PITS)}))
-	var sea := MeshInstance3D.new(); sea.mesh = PlaneMesh.new(); sea.mesh.size = Vector2(3000, 3000); sea.position.y = -105.0; sea.material_override = Looks.shader("ber_mist.gdshader"); sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(sea)
-	for i in 6:                                             # the piece of ground, torn off in square lumps, deepest in the middle and under the pits
-		for j in 11:
-			var w := Vector2((EDGE[1] - EDGE[0]) / 6.0, (EDGE[3] - EDGE[2]) / 11.0); var at := Vector2(EDGE[0] + w.x * (i + 0.5), EDGE[2] + w.y * (j + 0.5)); var deep := 15.0 + 17.0 * mini(mini(i, 5 - i), mini(j, 10 - j)) + 5.0 * ((i * 5 + j * 3) % 4)
-			for p: Vector2 in PITS: if absf(at.x - p.x) < 17.0 + w.x / 2.0 and absf(at.y - p.y) < 17.0 + w.y / 2.0: deep = maxf(deep, DEEP + 3.0 + 4.0 * ((i + j) % 3))
-			var lump := MeshInstance3D.new(); lump.mesh = BoxMesh.new(); lump.mesh.size = Vector3(w.x, deep, w.y); lump.position = Vector3(at.x, -deep / 2.0 - 0.03, at.y); lump.material_override = Looks.shader("ber_cut.gdshader", {"half_deep": deep / 2.0, "open_top": 1.0}); lump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(lump)
 	if not parts.has("cube"): parts["cube"] = BoxMesh.new()
 	for p: Vector2 in PITS:
 		var hole := MeshInstance3D.new(); hole.mesh = BoxMesh.new(); hole.mesh.size = Vector3(34, DEEP, 34); hole.position = Vector3(p.x, -DEEP / 2.0 - 0.02, p.y); hole.material_override = Looks.shader("ber_cut.gdshader", {"inside": 1.0}); hole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(hole)
@@ -118,9 +111,13 @@ func _town() -> void:
 	for z: float in ROWS:
 		for x: float in COLS:
 			n += 1
-			if Vector2(x, z) in PITS: continue
+			if Vector2(x, z) in PITS or z < -50.0 and absf(x) < 140.0 and (z < -100.0 or absf(x) < 100.0): continue
 			_block(Transform3D(Basis.IDENTITY, Vector3(x, 0, z)), n); placed.append([x, z, 0.0, 16.0, 16.0, 0.0])
-	_bridge()
+	for x in [-157.0, 157.0]: for z: float in ROWS: n += 1; _block(Transform3D(Basis.IDENTITY, Vector3(x, 0, z)), n, false, 8)
+	for i in 14:                                           # the rest of the city, as far as you see
+		for j in 13:
+			var x := -289.0 + 44.0 * i + (3.0 if i > 6 else -3.0); var z := 134.0 - 44.0 * j
+			if absf(x) > 175.0 or z < -255.0 or z < -150.0 and absf(x) > 130.0: put("farblock", Vector3(x, 0, z), 0.0, 1.0, {"": _c(WALLS[(i * 5 + j * 3) % 6], shade)}, null, [], Vector3(1, 0.85 + 0.12 * ((i * 7 + j * 3) % 4), 1))
 	for r in RISING:
 		var at := Transform3D(Basis.from_euler(r[2]), r[1]); _block(at, 31 + r[0] * 7, true)
 		for k in [[-15, 15], [15, 15], [15, -15], [-15, -15]]: _chain(at * Vector3(k[0], 0.5, k[1]), at * Vector3(0, 46, 0), 0.62)
@@ -128,7 +125,7 @@ func _town() -> void:
 	put("colgate", Vector3(0, 0, 68))
 	put("tram", Vector3(4.6, 0.05, 52)); put("tram", Vector3(-4.6, 0.05, -30), 0.0)
 	for s in [-1.0, 1.0]:
-		for i in 12: var z := 107.0 - i * 15.0; if absf(z - 68.0) > 9.0: _on("gaslamp", s * 8.2, z, PI / 2); _on("gaslamp", s * 47.0, z, 0.0) if absf(absf(z - 24.0) - 22.0) > 18.0 and absf(z + 42.0) > 18.0 else null
+		for i in 13: var z := 122.0 - i * 15.0; if absf(z - 68.0) > 9.0: _on("gaslamp", s * 8.2, z, PI / 2); _on("gaslamp", s * 47.0, z, 0.0) if absf(z + 42.0) > 18.0 and absf(z - 2.0) > 18.0 and absf(z - 46) > 18.0 else null
 		for z in [106.0, 82.0, 53.0]: _oak(s * 10.2, z, 0.62)
 		for i in 6: _oak(s * (22.0 + i * 9.0), -66.0, 0.95)
 		for i in 5: _on("gaslamp", s * (12.0 + i * 13.0), -71.0, 0.0, 1.2)
@@ -136,16 +133,6 @@ func _town() -> void:
 	for c in [["crate", -13.0, 27.0, 0.3], ["barrel", -14.6, 27.4, 0.0], ["hoops", -14.6, 27.4, 0.0], ["baskets", -15.8, 26.8, 1.0], ["crate", -17.4, 27.2, 0.8]]: _on(c[0], c[1], c[2], c[3], 1.2)
 	put("sign", Vector3(-12.2, 3.2, 21.6), 0.5, 1.5, {"_moon": null}); put("post", Vector3(-12.2, 0.0, 21.0))      # here monsters are exchanged
 	for l in [[0, 5, 96, 24], [0, 5, 46, 24], [0, 5, 14, 24], [0, 5, -24, 24], [-20, 6, -70, 30], [20, 6, -70, 30], [47, 5, -20, 22], [-47, 5, -20, 22]]: _light(Vector3(l[0], l[1], l[2]), l[3], 0.6, "ffb060")
-## The only way in: a bridge of stone out of the clouds, with lamps and the tram's rails.
-func _bridge() -> void:
-	var stone := _c("8c8894", shade); var dark := _c("6c6880", shade)
-	for i in 12:
-		var z: float = EDGE[3] + 12.0 + i * 24.0
-		_box(Vector3(-9, -2.2, z - 12.0), Vector3(9, 0, z + 12.0), stone)
-		for s in [-1.0, 1.0]: _box(Vector3(s * 8.7 - 0.4, 0, z - 12.0), Vector3(s * 8.7 + 0.4, 1.2, z + 12.0), dark); _on("gaslamp", s * 7.4, z, s * PI / 2)
-		_box(Vector3(-7, -112, z + 9.0), Vector3(7, -2, z + 15.0), dark)
-	for s in [-1.0, 1.0]:                                   # a rail along the town's edge
-		_box(Vector3(s * 93.4 - 0.4, 0, EDGE[2]), Vector3(s * 93.4 + 0.4, 1.3, EDGE[3]), dark); _box(Vector3(minf(s * 9.0, s * 93.8), 0, EDGE[3] - 0.9), Vector3(maxf(s * 9.0, s * 93.8), 1.3, EDGE[3] - 0.1), dark)
 func _oak(x: float, z: float, size: float) -> void: _on("oak", x, z, x + z, size)
 
 func _chain(a: Vector3, b: Vector3, size: float) -> void:
