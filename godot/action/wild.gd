@@ -8,7 +8,8 @@ const Soldier := preload("res://action/soldier.gd")
 const Tricks := preload("res://action/tricks.gd")
 ## grip: how easily it is caught, 1 is usual. odds: the chance itself, for the hardest. run: its speed when you are far away; you sprint at 6.6.
 const KINDS := {
-	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "hp": 95.0, "speed": 2.9, "run": 5.8, "radius": 0.38, "near": 4.5, "far": 7.5, "rest": 1.7},
+	"lunaleia": {"name": "Lunaleia", "type": "Tide", "hp": 95.0, "speed": 2.9, "run": 5.8, "radius": 0.45, "near": 4.5, "far": 7.5, "rest": 1.7, "size": 0.60, "tall": 1.4, "middle": 0.8},
+	"atrilebre": {"name": "Atrilebre", "type": "Ember", "hp": 110.0, "speed": 3.8, "run": 7.2, "radius": 0.38, "near": 2.2, "far": 7.0, "rest": 1.6, "tall": 1.7},
 	"sodger": {"name": "Sodger", "type": "Bloom", "hp": 175.0, "speed": 2.5, "run": 5.4, "radius": 0.45, "near": 1.4, "far": 2.0, "rest": 1.4},
 	"reeleon": {"name": "Reeleon", "type": "Scrap", "hp": 135.0, "speed": 3.0, "run": 6.4, "radius": 0.40, "near": 2.2, "far": 6.4, "rest": 1.5},
 	"filamoth": {"name": "Filamoth", "type": "Volt", "hp": 85.0, "speed": 3.8, "run": 6.8, "radius": 0.40, "near": 3.6, "far": 5.8, "rest": 1.6},
@@ -78,7 +79,7 @@ const KINDS := {
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"mapinguard": {"name": "Mapinguard", "type": "Ember", "hp": 1900.0, "speed": 2.4, "run": 5.2, "radius": 1.25, "near": 2.6, "far": 6.4, "rest": 1.5},
 	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "grip": 0.45}}
-const FLYERS := ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim"]
+const FLYERS := ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim", "lunaleia"]
 ## Trainers fight with the moves of others.
 const STYLE := {"nilo": "peacock", "lian": "peacock", "teru": "moth", "goro": "stag", "cael": "moth", "luma": "yara", "fen": "stag", "sela": "moth", "jaz": "peacock", "rixa": "peacock", "bram": "stag", "lis": "yara"}
 const DOWN := 8.0              # a beaten monster lies there this long, for you to throw your line once
@@ -157,6 +158,7 @@ func _ready() -> void:
 	body.asleep = naps
 	first_naps = naps
 	body.clock = randf() * 3.0
+	if kind.has("size"): body.scale = Vector3.ONE * kind.size
 	add_child(body)
 	if ghost_of:
 		might *= 0.45
@@ -306,7 +308,7 @@ func reset() -> void:
 	trial = 0.0
 	steady = 0.0
 	visible = true
-	body.scale = Vector3.ONE
+	body.scale = Vector3.ONE * kind.get("size", 1.0)
 	body.rotation = Vector3.ZERO
 	body.dizzy = false
 	angry = false
@@ -433,7 +435,7 @@ func tick(dt: float) -> void:
 		"faint":
 			body.dizzy = timer < 1.0
 			if not soldier: body.rotation.z = lerpf(body.rotation.z, 1.35, 1.0 - exp(-6.0 * dt))
-			if timer > 1.3 and trainer == null: body.scale = Vector3.ONE * maxf(1.0 - (timer - 1.3) * 4.0, 0.01)
+			if timer > 1.3 and trainer == null: body.scale = Vector3.ONE * kind.get("size", 1.0) * maxf(1.0 - (timer - 1.3) * 4.0, 0.01)
 			if timer > 1.55 and visible and trainer == null:
 				visible = false
 				game.fx.puff(position + Vector3(0, 0.2, 0), Color("fff3dc"), 0.34, 9)
@@ -532,9 +534,6 @@ func _wind_up(far: float) -> void:
 		"boitawake":                               # every eye on its body lights up
 			move = "eyes"
 			for k in EYES: marks.append(game.fx.warn(position, 0.3, 1.05, (aim - position).normalized().rotated(Vector3.UP, k * TAU / EYES) * 6.0, Color("ff7a24")))
-		"bottlenewt":
-			move = "jet"
-			marks = [game.fx.warn(position, 0.34, 0.75, (aim - position).normalized() * 9.0, Color("36b8e6"))]
 		"sodger":
 			move = "slam" if far < 2.9 else "thorns"
 			if move == "slam": marks = [game.fx.warn(position + forward() * 1.3, 1.75, 0.72)]
@@ -581,7 +580,7 @@ func _horn(k: int) -> Vector3: return (aim - position).normalized().rotated(Vect
 
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer > game.tricks.lead(move) if Tricks.fights(base) else timer > {"maul": 0.95, "quake": 1.05, "cuts": 0.55, "dash": 0.65, "whirl": 0.8, "swoop": 0.6, "butt": 0.7, "song": 0.9, "eyes": 1.05, "brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 1.1 if base == "boilpup" else 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}[move]:
+	if timer > game.tricks.lead(move) if Tricks.fights(base) else timer > {"maul": 0.95, "quake": 1.05, "cuts": 0.55, "dash": 0.65, "whirl": 0.8, "swoop": 0.6, "butt": 0.7, "song": 0.9, "eyes": 1.05, "brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 1.1 if base == "boilpup" else 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}[move]:
 		_enter("act")
 		from = position
 		body.strike = 1.0
@@ -600,21 +599,6 @@ func _acting(dt: float) -> bool:
 	if Tricks.fights(base): return game.tricks.acting(self, dt)
 	var hero = prey()
 	match move:
-		"jet":
-			if count < 4 and timer > count * 0.11:
-				count += 1
-				var s := Shot.new()
-				s.game = game
-				s.from_wild = true
-				s.by = self
-				s.position = position + Vector3(0, 0.62, 0) + forward() * 0.45
-				s.velocity = (aim - position).normalized() * 13.0 + Vector3(0, 0.35, 0)
-				s.damage = 11.0 * might
-				s.life = 0.75
-				game.shots.append(s)
-				game.add_child(s)
-				if count == 1: _sound("attack_tide", -7.0)
-			if timer > 0.6: _done(true)
 		"butt":
 			if count == 0:
 				count = 1

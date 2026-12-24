@@ -14,7 +14,7 @@ const SIDES := ["soldiers", "raiders"]
 const CREW := {"soldiers": [["conductor", 67.4, -38.4, 71.0, -39.6], ["postman", 69.4, -40.2, 70.6, -36.4], ["guard", 67.0, -41.2]],
 	"raiders": [["stag", 63.6, -39.6], ["peacock", 65.6, -36.4], ["moth", 65.0, -43.0]]}
 ## The monsters the soldiers keep here: kind, place and how they are turned.
-const HELD := [["cobblekit", 72.2, -33.8, 0.2], ["filamoth", 73.8, -33.2, -0.3], ["parcoil", 75.6, -33.6, -0.5], ["bottlenewt", 77.0, -34.4, -0.9]]
+const HELD := [["cobblekit", 72.2, -33.8, 0.2], ["filamoth", 73.8, -33.2, -0.3], ["parcoil", 75.6, -33.6, -0.5], ["lunaleia", 77.0, -34.4, -0.9]]
 const PRIZES := {"raiders": ["moss", "moss", "candy", "candy"], "soldiers": ["broth", "broth", "tea", "tea"]}
 
 var game
@@ -43,6 +43,7 @@ func build() -> void:
 		m.species = h[0]
 		m.position = game.world.settle(Seaside.AT + Vector3(h[1], 0, h[2]), 0.4)[0]
 		m.rotation.y = h[3]
+		if h[0] == "lunaleia": m.scale = Vector3.ONE * 0.6
 		m.clock = randf() * 3.0
 		add_child(m)
 		held.append(m)

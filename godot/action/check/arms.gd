@@ -19,7 +19,7 @@ func _init() -> void:
 	g.started = true
 	g.bot = func(_g): return g._idle().merged(hold, true)
 	g.partner.position = Vector3(0, 0, 60)
-	foes = g.wilds.filter(func(w): return w.species in ["bottlenewt", "parcoil", "kilnip", "sodger"] and w.trainer == null).slice(0, 3)
+	foes = g.wilds.filter(func(w): return w.species in ["lunaleia", "parcoil", "atrilebre", "sodger"] and w.trainer == null).slice(0, 3)
 	for w in g.wilds: if not w in foes and w != g.rival: w.out = true
 	for w in g.Dex.WEAPONS: g.give(w)
 	var only := ""

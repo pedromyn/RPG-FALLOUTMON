@@ -14,7 +14,7 @@ const ALL := {
 	"lian_plaza": {"name": "Lian", "look": "lian", "at": Vector3(8.4, 0, -40.2), "turn": -0.9, "lv": 4, "team": ["candelhart", "lamperon"], "prize": ["bell", "skewer"],
 		"call": "You're in my lane, slowpoke!", "hello": ["Lian. Fastest on this plaza, and on any other.", "I won a bell in my last race, and it's far too heavy to race with. Beat my two, and you can drag it around."],
 		"go": "Three, two, one!", "lost": "A photo finish! No? All right, not even close. The bell's yours.", "won": "Too slow! Here, take my hand. Try again when you've got your breath back.", "after": "Engines have to cool down. So do monsters. Rest first."},
-	"teru_mill": {"name": "Teru", "look": "teru", "at": Vector3(-29.4, 0, -82.6), "turn": 0.5, "lv": 4, "team": ["bottlenewt", "filamoth"], "prize": ["laces", "tea", "tea"],
+	"teru_mill": {"name": "Teru", "look": "teru", "at": Vector3(-29.4, 0, -82.6), "turn": 0.5, "lv": 4, "team": ["lunaleia", "filamoth"], "prize": ["laces", "tea", "tea"],
 		"call": "It's going to rain. Probably. Do you have a minute?", "hello": ["I'm Teru. I forecast the weather, and I'm right almost half the time.", "My monsters make the weather, you see. Would you stand in it for a moment? For science?"],
 		"go": "Showers, with a chance of lightning!", "lost": "Sunny! I didn't see that coming. I never do. Take these laces, they're good for running from rain.", "won": "Oh dear, I forgot to say: heavy showers. Are you all right?", "after": "Clear skies until you've rested. That one I'm sure of."},
 	"goro_green": {"name": "Goro", "look": "goro", "at": Vector3(31.0, 0, -92.8), "turn": -1.5, "lv": 5, "team": ["cobblekit", "barbotter"], "prize": ["whistle", "bun", "bun"],
@@ -23,7 +23,7 @@ const ALL := {
 	"nilo_road": {"name": "Nilo", "look": "nilo", "at": Road.AT + Vector3(5.6, 0, -13.0), "turn": -1.4, "lv": 5, "team": ["parcoil", "reeleon", "filamoth"], "prize": ["candy", "candy", "broth", "sugar"],
 		"call": "Psst! In the flowers! No, the other flowers!", "hello": ["Nilo, courier! I've a parcel here with nobody's name on it. I didn't open it. It opened itself.", "Win against my three, and it has your name on it."],
 		"go": "Special delivery!", "lost": "Signed, sealed, delivered. It rattles nicely, doesn't it?", "won": "Return to sender! Up you get.", "after": "No more post today. Get some rest first."},
-	"teru_sandbar": {"name": "Teru", "look": "teru", "at": Road.AT + Vector3(7.6, 0, -111.4), "turn": -0.6, "lv": 6, "team": ["bottlenewt", "filamoth", "umisento"], "prize": ["oilskin", "tea"],
+	"teru_sandbar": {"name": "Teru", "look": "teru", "at": Road.AT + Vector3(7.6, 0, -111.4), "turn": -0.6, "lv": 6, "team": ["lunaleia", "filamoth", "umisento"], "prize": ["oilskin", "tea"],
 		"call": "Careful! I forecast a very large wave!", "hello": ["Teru, weather and warnings. Out here by the sea there's so much more of it.", "I've been keeping an oilskin for somebody who can stand in a real storm. Shall we find out?"],
 		"go": "Storm warning!", "lost": "The storm has passed, and you're still standing! Then the oilskin is yours.", "won": "That was the wave I meant. Let me help you up.", "after": "Calm seas until you've rested."},
 	"lian_beach": {"name": "Lian", "look": "lian", "at": Seaside.AT + Vector3(-3.4, 0, 3.6), "turn": 0.8, "lv": 6, "team": ["candelhart", "boilpup", "lamperon"], "prize": ["harpoon", "skewer"],
@@ -47,7 +47,7 @@ const ALL := {
 	"yara_gate": {"name": "Yara", "look": "yara", "at": Capital.AT + Vector3(-10.6, 0, 66.4), "turn": 0.7, "lv": 7, "team": ["bellopus", "beakerbill", "ramophone"], "prize": ["candy", "candy", "broth"],
 		"call": "Listen. Not one bird sings behind that wall.", "hello": ["Yara, the singer. I came for the city's song, but it only knows one note, over and over.", "Let's play it something longer, you and I. Loud enough for the people in there to hear."],
 		"go": "From the first verse!", "lost": "Did you hear? Something in there sang along, for a moment. Take these for the road.", "won": "You lost the tune. It happens. Take a breath, and up you get.", "after": "Rest your voice. We'll sing again."},
-	"teru_street": {"name": "Teru", "look": "teru", "at": Capital.AT + Vector3(29.4, 0, 9.4), "turn": -1.9, "lv": 8, "team": ["bottlenewt", "filamoth", "parcoil"], "prize": ["broth", "broth", "tea", "sugar"],
+	"teru_street": {"name": "Teru", "look": "teru", "at": Capital.AT + Vector3(29.4, 0, 9.4), "turn": -1.9, "lv": 8, "team": ["lunaleia", "filamoth", "parcoil"], "prize": ["broth", "broth", "tea", "sugar"],
 		"call": "Same clouds as yesterday. The very same ones!", "hello": ["Teru, the weather forecaster. This is a dream for me: the weather here never changes, so I'm always right.", "It's also terribly dull. Would you help me make a little rain?"],
 		"go": "Sunset, followed by a storm!", "lost": "Rain, in this city! Did you see the gutters? They'd never been used. Here, you've earned it.", "won": "Dry again. Always dry. Are you all right?", "after": "The forecast says: rest first."}}
 

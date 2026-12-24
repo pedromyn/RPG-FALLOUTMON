@@ -18,6 +18,7 @@ var skins: Array[ShaderMaterial] = []
 # set by whoever drives the monster; all zero in the look test
 var walk := 0.0      # 0 standing, 1 walking, more for running
 var wind := 0.0      # 0 relaxed, 1 fully wound up for an attack
+var heat := 0.0      # Atrilebre: 1 after a good run
 var strike := 0.0    # 1 at the moment of the attack, falling to 0
 var asleep := false
 var dizzy := false
@@ -693,6 +694,9 @@ func _puffs(t: float) -> void:
 func flash(amount: float) -> void:
 	for s in skins: s.set_shader_parameter("flash", amount)
 
+## How high the water in Lunaleia stands, 0 to 1. Her small moon pulls it.
+func tide() -> float: return 0.5 + 0.5 * sin(clock * 0.6)
+
 func animate(dt: float) -> void:
 	clock += dt * (0.5 if asleep else 1.0)
 	steps += dt * (6.0 + 4.0 * walk)
@@ -1299,13 +1303,14 @@ func animate(dt: float) -> void:
 		"atrilebre":
 			q *= 0.2
 			var pace := minf(walk, 1.0)
-			var heat: float = maxf(pace, strike)      # the faster it goes, the more of it burns
+			heat = move_toward(heat, 1.0 if pace > 0.6 else 0.0, dt * (0.45 if pace > 0.6 else 0.2))      # what a run leaves behind
+			var fire: float = maxf(maxf(pace, strike), heat)      # the faster it goes, the more of it burns
 			nod = Vector3(0.05 * sin(t * 1.1) + 0.16 * pace, 0.12 * sin(t * 0.7) * (1.0 - pace), 0)
 			for i in 4:
 				var gait := sin(steps + (0.0 if i < 2 else 2.4) + (0.35 if i % 2 == 0 else 0.0)) * pace
 				_bone("limb_%d" % i, Vector3(0.85 * gait + (-0.9 * strike if i < 2 else 0.7 * strike) + (0.25 * wind if i > 1 else -0.15 * wind), 0, 0))
-			_pair("ear", Vector3(-0.10 * pace + 0.05 * sin(t * 2.0) + 0.08 * sin(t * 0.8) * (1.0 - heat) - 0.35 * heat, 0, 0.06 * sin(t * 1.3)))
-			for n in ["blaze_l", "blaze_r", "blaze_t"]: _bone(n, Vector3(0.10 * sin(t * 9.0), 0.12 * sin(t * 7.0), 0), Vector3.ONE * (0.62 + 0.55 * heat + 0.05 * sin(t * 13.0) + 0.15 * wind))
+			_pair("ear", Vector3(-0.10 * pace + 0.05 * sin(t * 2.0) + 0.08 * sin(t * 0.8) * (1.0 - fire) - 0.35 * fire, 0, 0.06 * sin(t * 1.3)))
+			for n in ["blaze_l", "blaze_r", "blaze_t"]: _bone(n, Vector3(0.10 * sin(t * 9.0), 0.12 * sin(t * 7.0), 0), Vector3.ONE * (0.62 + 0.55 * fire + 0.05 * sin(t * 13.0) + 0.15 * wind))
 			sway *= 0.3
 			arms = 0.0
 		"estalamar":
@@ -1333,7 +1338,7 @@ func animate(dt: float) -> void:
 				_bone("limb_%d" % i, Vector3(0.12 * sin(t * 1.0) - 0.25 * strike, side * 0.20 * minf(walk, 1.0) * sin(steps), side * (0.16 * sin(t * 1.0) + 0.45 * wind - 0.20 * strike)))
 			_bone("tail_1", Vector3(0.10 * sin(t * 1.0) * (1.0 + walk) - 0.15 * wind + 0.22 * strike, 0, 0))
 			_bone("tail_2", Vector3(0.20 * sin(t * 1.0 - 0.9) * (1.0 + walk) - 0.35 * wind + 0.45 * strike, 0, 0))
-			_bone("tide", Vector3(0.05 * sin(t * 1.1), 0, 0.04 * sin(t * 0.9)), Vector3(0.97, 0.94 + 0.05 * sin(t * 0.6), 0.97))      # the water leans before the whale does
+			_bone("tide", Vector3(0.05 * sin(t * 1.1), 0, 0.04 * sin(t * 0.9)), Vector3(0.97, 0.80 + 0.19 * tide(), 0.97))      # the water leans before the whale does
 			_bone("moon", Vector3(0, t * 0.2, 0), Vector3.ONE, Vector3(0, 0.03 * sin(t * 0.6), 0.22 * sin(t * 0.3)))
 			sway = 0.05 * sin(t * 0.7)
 			arms = 0.0

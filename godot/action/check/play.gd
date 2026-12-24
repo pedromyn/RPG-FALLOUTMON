@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path godot --script action/check/play.gd -- [ending=calmed|caught|beaten] [skill=0..1] [seed=1] [runs=1] [from=start|gate|tram|sea|hill|town|city] [rail=kindled|beaten] [sea=freed|beaten] [style=fight|run]
 ## skill is how often it dodges. style=run sprints past everything to the gate, which should not work. It prints one line for each run. STUCK means it got no further for 4 minutes of game time.
 
-const LEGS := [["hunt", "bottlenewt", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 0, 8)], ["hunt", "sodger", Vector3(2, 0, 3.2)], ["go", Vector3(0.4, 0, -2.5)],
+const LEGS := [["hunt", "lunaleia", Vector3(4.5, 0, 10)], ["go", Vector3(0.5, 0, 8)], ["hunt", "sodger", Vector3(2, 0, 3.2)], ["go", Vector3(0.4, 0, -2.5)],
 	["go", Vector3(-12, 0, -2.7)], ["go", Vector3(-20, 0, -4.2)], ["go", Vector3(-26, 0, -7)], ["use", "Open the chest", Vector3(-32, 0, -13.6)], ["go", Vector3(-26, 0, -7)], ["go", Vector3(-19, 0, -4)], ["go", Vector3(-13, 0, -2.7)],
 	["go", Vector3(-0.6, 0, -4.5)], ["go", Vector3(12, 0, -5.6)], ["go", Vector3(19, 0, -7)], ["go", Vector3(26, 0, -11)], ["use", "Open the chest", Vector3(32.2, 0, -19.6)], ["go", Vector3(26, 0, -12)], ["go", Vector3(18, 0, -6.6)], ["go", Vector3(12, 0, -5.6)],
 	["go", Vector3(0, 0, -5.6)], ["go", Vector3(-0.5, 0, -12)], ["go", Vector3(0.5, 0, -26)], ["use", "Rest at the camp", Vector3(3, 0, -31)], ["hunt", "cobblekit", Vector3(3.6, 0, -40.6)],
@@ -76,8 +76,8 @@ func _run(number: int) -> void:
 	g.bot = _intent
 	g.begin()
 	if options.from in ["gate", "sea", "hill", "tram"]:
-		for s in ["bottlenewt", "cobblekit"]: g.partner.join(s, 80.0)
-		g.partner.xp["kilnip"] = 250.0
+		for s in ["lunaleia", "cobblekit"]: g.partner.join(s, 80.0)
+		g.partner.xp["atrilebre"] = 250.0
 		g.give("plates")
 		g.give("axe")
 		g.duel = "won"
@@ -86,7 +86,7 @@ func _run(number: int) -> void:
 		while options.from != "tram" and legs[leg][0] != "passed": leg += 1
 	if options.from in ["town", "city"]:
 		for s in ["parcoil", "candelhart"]: g.partner.join(s, 600.0)
-		for s in ["kilnip", "bottlenewt", "cobblekit"]: g.partner.xp[s] = 700.0
+		for s in ["atrilebre", "lunaleia", "cobblekit"]: g.partner.xp[s] = 700.0
 		g.quest.passed = true
 		g.quest.step = "thanked"
 		g.quest.ending = "calmed"
@@ -108,7 +108,7 @@ func _run(number: int) -> void:
 			g.hero.position = g.world.railway.TRAM + Vector3(-3, 0, 0)
 	if options.from in ["sea", "hill", "tram"]:
 		for s in ["parcoil", "candelhart"]: g.partner.join(s, 250.0)
-		g.partner.xp["kilnip"] = 420.0
+		g.partner.xp["atrilebre"] = 420.0
 		g.quest.step = "thanked"
 		g.quest.ending = "calmed"
 		g.guardian.calm_down()
@@ -158,7 +158,7 @@ func _intent(g) -> Dictionary:
 		"stoke":
 			next = g.quest.rail_ending != ""
 			if g.quest.stoking > 0.0 or next: pass
-			elif g.partner.kind.type != "Ember": i.swap = g.partner.team.find("kilnip")
+			elif g.partner.kind.type != "Ember": i.swap = g.partner.team.find("atrilebre")
 			elif g.usable().begins_with("Light the engine"): i.use = _tap(g)
 			else:
 				i.crouch = not hero.crouched and hero.state == "move" and int(g.clock * 60) % 20 == 0

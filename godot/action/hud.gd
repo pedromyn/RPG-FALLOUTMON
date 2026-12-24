@@ -218,7 +218,7 @@ func _glory() -> void:
 func _dark() -> void: if game.dark > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.04, 0.07, minf(game.dark * 1.1, 1.0)))
 
 func _sure() -> void:
-	_card("Start a new game?", ["You begin again at the first camp, with only Kilnip.", "Your monsters, gear and progress will be gone.", "", ""], "")
+	_card("Start a new game?", ["You begin again at the first camp, with only Atrilebre.", "Your monsters, gear and progress will be gone.", "", ""], "")
 	yes = _button(size * 0.5 + Vector2(-140, 90), "Y: start over", 240)
 	no = _button(size * 0.5 + Vector2(140, 90), "N: keep playing", 240)
 

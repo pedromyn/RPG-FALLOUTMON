@@ -19,7 +19,7 @@ const DENS := [[29.4, -75.8, 0.12, 1.1, "79ad3f"], [34.4, -76.6, -0.10, 1.35, "9
 const TREE := Vector3(29.6, 0, -84.6)
 const MILL := Vector3(-31.0, 0, -90.4)
 ## Monsters the keeper looks after: species, x, z, turn, size
-const GUESTS := [["parcoil", 27.4, -73.2, 0.2, 0.95], ["sodger", 31.8, -73.2, -0.2, 1.0], ["cobblekit", 22.0, -77.4, 0.4, 0.95], ["bottlenewt", 36.8, -73.4, -0.3, 1.0]]
+const GUESTS := [["parcoil", 27.4, -73.2, 0.2, 0.95], ["sodger", 31.8, -73.2, -0.2, 1.0], ["cobblekit", 22.0, -77.4, 0.4, 0.95], ["lunaleia", 36.8, -73.4, -0.3, 0.6]]
 
 var parts := {}
 var look := {}

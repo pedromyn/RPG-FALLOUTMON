@@ -7,13 +7,14 @@ Models: `godot/showcase/<name>.glb`, shown by `godot/showcase/monster.gd` with `
 
 | Monster | Type | Where | Attack in the wild | Its special beside you |
 | --- | --- | --- | --- | --- |
-| Kilnip (new model) | Ember | your first partner | as before | Big cinder, as before |
+| Atrilebre, takes Kilnip's place since 24 December 2026 | Ember | your first partner; wild only on the test field so far | Up close a kick with both hind legs. From afar it runs past you three times, hotter each time, and is then out of breath | Hot heels: runs through enemies and stuns them, harder the more it ran before |
+| Lunaleia, takes Bottlenewt's places since 24 December 2026 | Tide | meadow, crossing, plaza, the road to the sea; Rook's Fizz; Teru's team | Up close she flops down. From afar three drops fall where you are, or, mostly when the water in her is high, a ring of water runs out: roll through it | Small sea: heals 25, and up to 40 when the water in her is high |
 | Reeleon, takes Tinhorn's places | Scrap | path, scrapyard (levels 2 and 3) | Spins its film reel out in a line and pulls it back: two chances to be hit. When you stand close it flashes its torch, a circle in front of it that drains your stamina | Spotlight: marks one enemy, which takes more damage for a few seconds |
 | Parcoil, takes Brollibat's places outside the plaza | Bloom | meadow, the way into the grove (levels 1 and 2) | Slow. Lobs a parcel that lands on a marked circle and bursts; hides in its shell when hit from the front | Special delivery: heals you a little and refills the roll |
 | Candelhart, takes Brollibat's places on the plaza (one is enough) | Volt | plaza (level 4) | Lowers its antlers and charges in a line, leaving a trail of candle flames that burn for 2 seconds | Candlelight: a ring of flames around you that hurts what comes near |
 | Delfang | Ember | one only, rare, asleep by the grove's chest (level 4) | Leaps, lands with a ring of blue fire, then leaps once more when angry | Blue blaze: a wave of fire that goes through armour |
 
-Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and places and only look different. Filamoth is now a neon-sign moth.
+Sodger, Filamoth, Cobblekit and Lamperon keep their attacks and places and only look different. Filamoth is now a neon-sign moth.
 
 ## Drowned seaside town
 
@@ -140,7 +141,7 @@ Looks only: no attacks, not in the game. `tools/sculpt/dwellers.py`, Tubalanca i
 
 ## From forms of energy
 
-Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and Bottlenewt. Eight were made; the owner kept these five and had Represano (pelican), Explosouro (beetle) and Toupeiser (mole) removed (last in commit d845e53). Looks only, no attacks yet. `tools/sculpt/energies.py`.
+Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and Bottlenewt. Eight were made; the owner kept these five and had Represano (pelican), Explosouro (beetle) and Toupeiser (mole) removed (last in commit d845e53). Atrilebre and Lunaleia are in the game (see the first area above); the other three have no attacks yet. An old save turns Kilnip into Atrilebre and Bottlenewt into Lunaleia. `tools/sculpt/energies.py`.
 
 | Name | Type | What it is | Verdict |
 |---|---|---|---|

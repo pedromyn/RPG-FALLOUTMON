@@ -3,14 +3,14 @@ extends RefCounted
 
 const STRONG := {"Ember": ["Bloom", "Scrap"], "Tide": ["Ember", "Stone"], "Bloom": ["Tide", "Volt"], "Volt": ["Tide", "Scrap"], "Stone": ["Ember", "Volt"], "Scrap": ["Bloom", "Stone"]}   # same chart as the grid game
 const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color("86c24a"), "Volt": Color("ffd23a"), "Scrap": Color("a77ac0"), "Stone": Color("c2b08c"), "": Color("d8cdb8")}
-const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo", "sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"]
-const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil"}   # monsters that left the game, and what they are in an old save
+const ORDER := ["atrilebre", "lunaleia", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo", "sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"]
+const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil", "kilnip": "atrilebre", "bottlenewt": "lunaleia"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
 const TOP := 10              # the highest level
 ## rest: seconds between its own attacks. wait: seconds before the special is ready again.
 const MONSTERS := {
-	"kilnip": {"name": "Kilnip", "type": "Ember", "size": 0.78, "rest": 2.8, "wait": 7.0, "special": "Big cinder", "does": "Throws a fireball that stuns"},
-	"bottlenewt": {"name": "Bottlenewt", "type": "Tide", "size": 0.78, "rest": 2.8, "wait": 14.0, "special": "Spring rain", "does": "Heals you by 35"},
+	"atrilebre": {"name": "Atrilebre", "type": "Ember", "size": 0.78, "rest": 2.8, "wait": 7.0, "special": "Hot heels", "does": "Runs through enemies and stuns them. The more it ran before, the harder"},
+	"lunaleia": {"name": "Lunaleia", "type": "Tide", "size": 0.42, "rest": 2.8, "wait": 14.0, "special": "Small sea", "does": "Heals you by 25, and up to 40 when the water in her is high"},
 	"sodger": {"name": "Sodger", "type": "Bloom", "size": 0.80, "rest": 3.4, "wait": 12.0, "special": "Turf wall", "does": "Blocks the next hit on you"},
 	"reeleon": {"name": "Reeleon", "type": "Scrap", "size": 0.80, "rest": 2.8, "wait": 12.0, "special": "Spotlight", "does": "Lit enemies take 50% more damage"},
 	"filamoth": {"name": "Filamoth", "type": "Volt", "size": 0.78, "rest": 2.6, "wait": 9.0, "special": "Chain spark", "does": "Strikes up to 4 enemies"},
