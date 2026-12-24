@@ -126,11 +126,11 @@ Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and
 
 | Name | Type | What it is | Verdict |
 |---|---|---|---|
-| Atrilebre | Ember | Motion: a hare that burns by friction. The faster it runs the more it burns, and standing still it nearly goes out | Idea approved; second version, cute like the first monsters, waiting |
+| Atrilebre | Ember | Motion: a hare that burns by friction. The faster it runs the more it burns, and standing still it nearly goes out | Approved (second version, cute like the first monsters) |
 | Represano | Tide | Rest: a pelican that holds back a whole drowned valley in its pouch | Waiting |
 | Explosouro | Ember | Blast: a bombardier beetle with two liquids that must never meet, and a nozzle | Waiting |
 | Estalamar | Tide | Pressure: a pistol shrimp whose claw snaps so fast that the bubble lights up like a star | Approved |
 | Toupeiser | Ember | Heat of the earth: a star-nosed mole under a crust of rock with geysers | Waiting |
 | Lunaleia | Tide | Tides: a whale calf with a sea inside, and a small moon that pulls it | Approved |
-| Heleao | Ember | Fusion: a lion cub with a small sun in its chest, which its mane tries to hide | Idea approved; second version, cute like the first monsters, waiting |
+| Heleao | Ember | Fusion: a lion cub with a small sun in its chest, which its mane tries to hide | Approved (second version, cute like the first monsters) |
 | Fissenguia | Tide | Fission: an eel that comes apart into two halves when hit, and joins again | Approved |
