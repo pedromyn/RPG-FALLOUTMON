@@ -1,6 +1,5 @@
-"""Sculpts five creatures of the Act 3 and 4 cities into godot/showcase/<name>.glb, in the manner of night.py: an animal and a place grown
-into one body. Gorilaje (a concrete gorilla with a smaller one in its chest, and a smaller one in that) from the city of Severity,
-Esquinaconda (a snake of stacked flats that only bends at right angles) from the folded town, Hienareia (a hyena with an hourglass for a
+"""Sculpts three creatures of the Act 3 and 4 cities into godot/showcase/<name>.glb, in the manner of night.py: an animal and a place grown
+into one body. Hienareia (a hyena with an hourglass for a
 waist: alive in front, bones behind) from the city of the book, Cavaluto (a shroud that still has the shape of a horse) from the grey
 temple, Salguelote (an axolotl of light with willow boughs for gills) from the lake town of Mercy.
 Usage: python tools/sculpt/halls.py [name ...]      (needs numpy, scipy, pillow and fast-simplification)
@@ -24,96 +23,6 @@ def knuckle(a, b, r, k=1.5):
     """A long bone with two knobs at each end."""
     a, b = V(*a), V(*b); d = norm(*(b - a)); s = norm(*np.cross(d, V(1, 0, 0) if abs(d[0]) < .8 else V(0, 1, 0)))
     return lambda p: smin(cap(p, tuple(a), tuple(b), r * .80), np.minimum.reduce([L(p - e - s * q * r * .75) - r * k * .72 for e in (a, b) for q in (-1, 1)]), r * .8)
-
-# ---- Gorilaje: they poured the concrete round somebody who was already in there
-def gorilaje():
-    R = np.random.RandomState(5); ARM = [(.560, 1.450, .100), (.790, .920, .200), (.680, .200, .400)]; LEG = [(.230, .700, -.350), (.380, .430, -.190), (.350, .110, -.310)]
-    chest = lambda p: smin(ell(p, (0, 1.240, .040), (.520, .540, .420)), ell(p, (0, .760, -.300), (.360, .340, .330)), .16)
-    hood = lambda p: smin(ell(p, (0, 1.830, .360), (.300, .350, .320)), cap(p, (0, 1.600, .160), (0, 1.700, .300), .330, .300), .10)
-    arm = lambda p: smin(smin(chain(sx(p), ARM, [.215, .165, .150], .05), ell(sx(p), (.530, 1.460, .090), (.255, .250, .260)), .06), block(sx(p), (.680, .130, .440), (.165, .125, .160), .070), .06)
-    leg = lambda p: smin(chain(sx(p), LEG, [.200, .160, .120], .04), block(sx(p), (.360, .075, -.210), (.130, .070, .190), .055), .05)
-    room = lambda p: np.maximum(arch(p[..., 0], p[..., 1] - .800, .290, .690), .000 - p[..., 2]); mouth = lambda p: ell(p, (0, 1.790, .640), (.205, .255, .170))
-    whole = lambda p: smin(smin(chest(p), hood(p), .09), np.minimum(arm(p), leg(p)), .07); hide = lambda p: smax(smax(smax(whole(p), -room(p), .012), -mouth(p), .015), .002 - p[..., 1], .01)
-    flat_ = lambda p: smax(smax(whole(p), -mouth(p), .015), .002 - p[..., 1], .01)
-    back = lambda p: np.maximum(np.maximum(arch(p[..., 0], p[..., 1] - .800, .295, .695), .800 - p[..., 1]), np.abs(p[..., 2] - .004) - .016)
-    sill = lambda p: np.maximum(np.maximum(np.abs(whole(p) - .004) - .022, np.abs(np.maximum(arch(p[..., 0], p[..., 1] - .800, .290, .690), .800 - p[..., 1]) - .018) - .020), .10 - p[..., 2])
-    dark = lambda p: np.maximum(np.abs(mouth(p) + .001) - .013, .420 - p[..., 2]) + 9 * (whole(p) > -.002); gaze = lambda p: np.maximum(np.abs(mouth(p) + .020) - .016, np.maximum(np.abs(p[..., 1] - 1.800 + .30 * p[..., 0] ** 2) - .0170, np.abs(p[..., 0]) - .150)) + 9 * (p[..., 2] > .62)
-    seam = paint(hide, lambda p: np.maximum(np.minimum(np.abs(((p[..., 1] / .180) % 1) - .5) * .180, np.abs(((np.arctan2(p[..., 0], p[..., 2] - .05) * 2.2 + .5 * np.floor(p[..., 1] / .180 + .5)) % 1) - .5) * .20) - .0038, .06 - p[..., 1]), .0045)
-    horn = lambda p: rope(sx(p), [(.190, 2.030, .330), (.360, 2.200, .300), (.430, 2.440, .330), (.350, 2.650, .470)], [.092, .078, .050, .004], .01, 7); foot = lambda p: bands(sx(p), [(.190, 2.040, .330), (.250, 2.095, .318)], [.096, .090], .016)
-    # somebody cut it once. It is lit inside there too
-    cut_ = paint(hide, lambda p: np.minimum.reduce([(lambda u, w: np.maximum(np.abs(w - .02 * np.sin(u * 9)) - .0145 * np.clip(1 - (u / .24) ** 2, 0, 1) ** .6, np.abs(u) - .24))((p[..., 1] - 1.36) * .90 + (p[..., 2] - .16) * .44, (p[..., 1] - 1.36) * -.44 + (p[..., 2] - .16) * .90 - k) for k in (-.090, 0, .090)]) + 9 * (p[..., 0] > -.45), .010)
-    spike = [(v, aim(tuple(n + V(0, .5, -.3)), l, .48 * l)) for (v, n), l in zip(zip(*spots(whole, (0, 1.30, -.05), [(-.75, .75, -.55), (-.30, .85, -.80), (.35, .80, -.80), (.80, .70, -.55), (-.10, .45, -1.), (.45, .40, -1.), (-.50, .35, -1.)])), (.26, .34, .30, .24, .24, .18, .20))]
-    W = []
-    for y in np.arange(.40, 1.36, .125):
-        c = V(float(np.interp(y, [.2, .92, 1.45], [.680, .790, .560])), y, float(np.interp(y, [.2, .92, 1.45], [.400, .200, .100])))
-        for s in (-1, 1): W += around(hide, tuple(c * V(s, 1, 1)), [(np.sin(a), 0, np.cos(a)) for a in np.arange(9) * 2 * np.pi / 9 + .2], .235)
-    for e in (.02, .25, .48, .72): W += around(hide, (0, 1.830, .300), [(np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)) for a in np.linspace(1.25, 2 * np.pi - 1.25, int(15 * np.cos(e)))], .5)
-    for e in (-.62, -.38, -.14, .10, .34): W += around(hide, (0, 1.200, -.05), [(np.sin(a), e, np.cos(a)) for a in np.linspace(2.15, 2 * np.pi - 2.15, 9)], .58)
-    lit = [w for w in W if R.rand() < .66]; out = [w for w in W if not any(w is x for x in lit)]
-    S = .300; O1 = V(0, .800, .175); O2 = O1 + V(0, .800, .175) * S; S2 = S * S; bx = lambda s, o: (tuple(V(-1.0, -.01, -.70) * s + V(*o)), tuple(V(1.0, 2.24, .76) * s + V(*o)))
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, .80, -.20)), ("head", 1, (0, 1.620, .200)), *limbs(ARM[0], LEG[0]), ("kid_1", 1, tuple(map(float, O1))), ("kid_2", 7, tuple(map(float, O2)))]
-    def wt(v):
-        x, y, z = np.abs(v[..., 0]), v[..., 1], v[..., 2]; h = ss(1.56, 1.78, y + .25 * (z - .2)) * (1 - ss(.32, .44, x)); f = z > .02 * (y < .6); a = ss(.46, .62, x) * f * (1 - h) * (1 - ss(1.50, 1.75, y)); a = np.where((y < 1.0) & f & (x > .42), 1., a); l = np.where(f, 0., 1 - ss(.52, .74, y)); b = np.clip(1 - h - a - l, 0, 1)
-        return {"body": b, "head": h, **{f"limb_{i}": (a if i < 2 else l) * ((v[..., 0] > 0) == (i % 2 == 0)) for i in range(4)}}
-    A = ((-1.02, -.01, -.70), (1.02, 2.24, .76)); H = ((-.34, 1.40, .30), (.34, 2.20, .76)); P = {"wall": (hide, *A, .0150, wt), "seam": (seam, *A, .0105, wt), "back": (back, (-.32, .76, -.03), (.32, 1.58, .04), .009, "body"), "sill": (sill, (-.36, .74, .08), (.36, 1.60, .56), .0085, "body"), "dark": (dark, *H, .0085, "head"), "gaze": (gaze, *H, .0060, "head"), "horn": (horn, (-.56, 1.90, .18), (.56, 2.70, .54), .0095, "head"), "collar": (foot, (-.40, 1.88, .18), (.40, 2.24, .48), .0075, "head"),
-         "scar": (cut_, (-1.0, 1.05, -.20), (-.42, 1.72, .50), .0070, wt), "spike": (inst(spine(), spike), 0, 0, 0, "body"), "pane": (inst(slab(.0230, .0360, .0085), lit), 0, 0, 0, wt), "blind": (inst(slab(.0230, .0360, .0085), out), 0, 0, 0, wt),
-         "wall_1": (nest(hide, S, O1), *bx(S, O1), .0062, "kid_1"), "back_1": (nest(back, S, O1), *bx(S, O1), .0048, "kid_1"), "sill_1": (nest(sill, S, O1), *bx(S, O1), .0044, "kid_1"), "dark_1": (nest(dark, S, O1), *bx(S, O1), .0044, "kid_1"), "gaze_1": (nest(lambda p: gaze(p) - .006, S, O1), *bx(S, O1), .0036, "kid_1"),
-         "wall_2": (nest(flat_, S2, O2), *bx(S2, O2), .0026, "kid_2"), "door_2": (nest(lambda p: np.maximum(np.maximum(arch(p[..., 0], p[..., 1] - .80, .27, .70), .80 - p[..., 1]), np.abs(whole(p) - .01) - .03) + 9 * (p[..., 2] < .1), S2, O2), *bx(S2, O2), .0019, "kid_2"), "gaze_2": (nest(lambda p: gaze(p) - .014, S2, O2), *bx(S2, O2), .0019, "kid_2")}
-    make("gorilaje", B, P, None, .24, lambda v, k: v * 1.10)
-
-# ---- Esquinaconda: every corner it turns, down is somewhere else ----------
-def esquinaconda():
-    R = np.random.RandomState(8); PT = [V(*c) for c in ((-1.02, .125, .480), (-1.02, .150, -.640), (.620, .190, -.640), (.620, .190, .260), (-.340, .190, .260), (-.340, .880, .260), (-.340, .880, -.380), (.160, .880, -.380), (.160, 1.700, -.380), (.160, 1.700, .080))]; HW = [.095, .135, .165, .175, .175, .170, .165, .160, .150]; N = len(HW)
-    def seg(i): a, b, w = PT[i], PT[i + 1], HW[i]; h = np.abs(b - a) / 2; h = np.where(np.abs(b - a) > .1, h, w); return lambda p: block(p, tuple((a + b) / 2), tuple(h), .010)
-    def box(i, g=.05): a, b = np.minimum(PT[i], PT[i + 1]), np.maximum(PT[i], PT[i + 1]); return tuple(a - .2 - g), tuple(b + .2 + g)
-    joint = lambda i: lambda p: (lambda c, w: np.maximum(block(p, tuple(c), (w + .022,) * 3, .012), -np.minimum.reduce([np.maximum(np.maximum(np.abs(np.abs(p[..., a] - c[a]) - w - .022) - .012, np.abs(p[..., b] - c[b]) - w * .62), np.abs(p[..., d] - c[d]) - w * .62) for a, b, d in ((0, 1, 2), (1, 0, 2), (2, 0, 1))])))(PT[i], (HW[i - 1] + HW[i]) / 2 if i < N else HW[-1])
-    G = {k: [] for k in ("pane", "blind", "ledge", "plant", "house", "lamp", "bone")}; seen = {k: [] for k in G}                # what stands on it, and the segment that carries each thing
-    def put(k, i, c, M): G[k].append((c, M.astype(np.float32))); seen[k].append(i)
-    for i in range(N):
-        a, b, w = PT[i], PT[i + 1], HW[i]; t = (b - a) / np.linalg.norm(b - a); t = np.where(np.abs(t) > .5, np.sign(t), 0); ln = float(np.abs((b - a) @ t)); u = V(0, 1, 0) if abs(t[1]) < .5 else V(1, 0, 0); q = np.cross(t, u); m = int((ln - 2 * w - .03) / .150)
-        for n in (u, -u, q, -q):
-            if n[1] < -.5 and a[1] < .4: continue
-            x = np.cross(t, n); M = np.stack([x, t, n], 1)
-            for j in range(m):
-                s = w + .05 + (ln - 2 * w - .10) * (j + .5) / m
-                for e in (-.5, .5):
-                    c = a + t * s + n * w + x * e * w * .95; put("pane" if R.rand() < .62 else "blind", i, c, M * np.float32(w / .170)); r = R.rand()
-                    if r < .34: put("ledge", i, c - t * .046 * w / .17 + n * .024, M * np.float32(w / .170))
-                    if r < .17: put("plant", i, c - t * .030 * w / .17 + n * .030, M * np.float32(w / .170))
-    for i, n, t, s in ((2, (0, 1, 0), (0, 0, 1), 1.), (3, (1, 0, 0), (0, 1, 0), 1.), (5, (-1, 0, 0), (0, 0, 1), 1.05), (6, (0, 0, -1), (0, 1, 0), 1.), (7, (1, 0, 0), (0, 0, 1), .9), (1, (0, 1, 0), (1, 0, 0), .8), (8, (0, 0, -1), (1, 0, 0), .8)):
-        M = np.stack([np.cross(V(*n), V(*t)), V(*n), V(*t)], 1); put("house", i, PT[i] + V(*n) * ((HW[i - 1] + HW[min(i, N - 1)]) / 2 + .020), M * np.float32(s))
-    for i, k, n, e in ((2, .34, (0, 0, -1), .9), (2, .60, (0, 0, -1), 1.), (4, .55, (-1, 0, 0), 1.), (5, .50, (-1, 0, 0), .9), (6, .5, (0, -1, 0), 1.), (7, .45, (1, 0, 0), 1.), (7, .70, (1, 0, 0), .85), (3, .40, (0, 0, 1), 1.), (3, .66, (0, 0, 1), .9)): put("lamp", i, PT[i] + (PT[i + 1] - PT[i]) * k + V(*n) * HW[i], upright(n) * np.float32(e))
-    eave = lambda q, w, l, y, h: (lambda k: np.maximum(np.abs(q[..., 1] - y - h * np.maximum(1 - k, 0)) * .72 - .010, np.maximum(np.abs(q[..., 0]) - w, np.abs(q[..., 2]) - l)))(np.maximum(np.abs(q[..., 0]) / w, np.abs(q[..., 2]) / l))
-    hw = small(lambda q: block(q, (0, .050, 0), (.080, .070, .080), .004), .10, .009, -.03, .14, .4); hr = small(lambda q: eave(q, .135, .135, .110, .085), .15, .0062, .08, .23, .4); hd = small(lambda q: np.minimum(np.maximum(np.maximum(arch(q[..., 0], q[..., 1], .024, .075), -q[..., 1]), np.abs(np.abs(q[..., 2]) - .081) - .004), np.maximum(np.maximum(np.abs(q[..., 2]) - .030, np.abs(q[..., 1] - .062) - .020), np.abs(np.abs(q[..., 0]) - .081) - .004)), .10, .0055, -.01, .10, .4)
-    lb = small(lambda q: ell(q, (0, .115, 0), (.050, .058, .050)) - 0 * q[..., 0], .07, .0070, .04, .19, .4); lt = small(lambda q: np.minimum(cap(q, (0, -.02, 0), (0, .23, 0), .0055), np.minimum(cyl(q, .055, .070, .026, .003), cyl(q, .162, .176, .026, .003))), .05, .0055, -.03, .24, .4); pl = small(lambda q: np.minimum.reduce([L(q - V(*c)) - r for c, r in (((-.022, .020, 0), .020), ((.006, .030, .004), .024), ((.030, .016, -.002), .018))]), .06, .0075, -.02, .07, .4)
-    turnm = np.stack([V(1, 0, 0), V(0, 0, 1), V(0, -1, 0)], 1); wide = {k: v for k, v in zip(("pane", "blind", "ledge"), (slab(.040, .046, .006), slab(.040, .046, .006), slab(.056, .010, .028)))}
-    # the head: a house that opens
-    HO = PT[-1] + V(0, 0, .060); on = lambda f: lambda p: f(p - HO); up = lambda p: tilt(p, (0, -.02, .0), -.26, 0); dn = lambda p: tilt(p, (0, -.05, .02), .36, 0); taper = lambda q: np.abs(q[..., 0]) - .290 + .150 * ss(.32, .86, q[..., 2])
-    top_ = lambda p: (lambda q: smax(smax(block(q, (0, .115, .400), (.300, .125, .440), .035), taper(q), .02), .8 * (q[..., 1] - .245 + .22 * ss(.36, .84, q[..., 2]) * .75), .03))(up(p)); low_ = lambda p: (lambda q: smax(block(q, (0, -.075, .370), (.270, .060, .420), .025), taper(q) + .030, .02))(dn(p)); nape = lambda p: block(p, (0, .020, .010), (.185, .190, .120), .02)
-    pal = lambda p: (lambda q: np.maximum(np.maximum(block(q, (0, -.008, .400), (.262, .012, .405), .004), taper(q) + .034), .04 - q[..., 2]))(up(p)); bed = lambda p: (lambda q: np.maximum(np.maximum(block(q, (0, -.014, .370), (.240, .012, .390), .004), taper(q) + .058), .0 - q[..., 2]))(dn(p)); hall = lambda p: block(p, (0, .0, .115), (.200, .190, .030), .01); gate = lambda p: np.maximum(np.maximum(arch(p[..., 0], p[..., 1] + .110, .070, .200), -.110 - p[..., 1]), np.abs(p[..., 2] - .148) - .010); jamb = lambda p: np.maximum(np.maximum(np.abs(arch(p[..., 0], p[..., 1] + .110, .070, .200) - .012) - .014, -.110 - p[..., 1]), np.abs(p[..., 2] - .150) - .020)
-    edge = lambda z: .290 - .150 * float(ss(.32, .86, z)) - .030; UT = [(edge(z), z, l, r) for z, l, r in ((.700, .270, .036), (.800, .070, .020), (.600, .080, .022), (.500, .070, .022), (.400, .080, .022), (.300, .060, .020))] + [(.050, .800, .055, .017)]; LT = [(edge(z) - .024, z, l, r) for z, l, r in ((.640, .170, .030), (.730, .060, .018), (.540, .065, .020), (.440, .055, .020), (.340, .060, .020))] + [(.045, .745, .050, .016)]
-    fang = lambda p: (lambda q: np.minimum.reduce([rope(q, [(x, .010, z), (x + .006, -l * .55, z + .012), (x, -l, z - .012)], [r, r * .75, .002], .002, 4) for x, z, l, r in UT]))(sx(up(p))); fangb = lambda p: (lambda q: np.minimum.reduce([rope(q, [(x, -.030, z), (x + .006, l * .55, z + .010), (x, l, z - .008)], [r, r * .75, .002], .002, 4) for x, z, l, r in LT]))(sx(dn(p)))
-    TG = smooth([(0, -.050, .140), (0, -.100, .400), (0, -.200, .640), (0, -.330, .880), (0, -.520, 1.000), (.0, -.660, 1.120)], 5); FK = [smooth([(s * .030, -.640, 1.105), (s * .070, -.690, 1.220), (s * .130, -.650, 1.330)], 4) for s in (-1, 1)]; carp = lambda g, t: lambda p: np.minimum.reduce([tape(p, TG, [.075 + g] * len(TG)) - t] + [tape(p, f, np.linspace(.040, .014, len(f)) + g) - t for f in FK])
-    EC = V(.245, .150, .500); eyeq = lambda p: (lambda q: turn(q[..., 0], q[..., 2], .55) + (q[..., 1],))(sx(up(p)) - EC); ebox = lambda w, h, x0, t: lambda p: (lambda u, v, y: np.maximum(np.maximum(np.abs(v) - w, np.abs(y) - h), np.abs(u - x0) - t))(*eyeq(p)); eye = ebox(.082, .066, .000, .030); slit = ebox(.011, .060, .031, .006); lash = lambda p: np.maximum(ebox(.104, .088, .010, .030)(p), -ebox(.076, .060, .010, .1)(p))
-    # what every roof up there has: a wall to lean on, a tank, a hut with the stairs, and aerials for horns
-    roof = lambda p: (lambda q: np.maximum(np.abs(np.maximum(np.abs(q[..., 0]) - .270, np.abs(q[..., 2] - .165) - .185)) - .014, np.abs(q[..., 1] - .265) - .036))(up(p)); hut = lambda p: (lambda q: np.minimum(block(q, (-.115, .325, .060), (.090, .100, .080), .005), block(q, (-.115, .432, .060), (.108, .014, .098), .004)))(up(p)); hutdoor = lambda p: (lambda q: np.maximum(np.maximum(arch(q[..., 0] + .115, q[..., 1] - .245, .034, .120), .245 - q[..., 1]), np.abs(q[..., 2] - .140) - .006))(up(p))
-    tank = lambda p: (lambda q: np.minimum(cyl(q, .330, .480, .092, .008), np.maximum(rr(q) - .55 * (.560 - q[..., 1]), np.maximum(.478 - q[..., 1], q[..., 1] - .556)) * .8))(up(p) - V(.120, 0, .080)); legs_ = lambda p: (lambda q: np.minimum(np.minimum.reduce([cap(q, (a * .055, .230, b * .055), (a * .055, .340, b * .055), .010) for a in (-1, 1) for b in (-1, 1)]), np.minimum.reduce([np.hypot(rr(q) - .094, q[..., 1] - y) - .0065 for y in (.365, .445)])))(up(p) - V(.120, 0, .080))
-    aerial = lambda p: (lambda q: np.minimum.reduce([rope(q, [(.265, .240, -.010), (.300, .480, -.030), (.390, .800, -.080)], [.017, .014, .009], .002, 5)] + [cap(q, (x - w, y + .3 * w, z), (x + w, y - .3 * w, z), .0085) for x, y, z, w in ((.312, .530, -.036, .150), (.332, .610, -.047, .120), (.355, .690, -.060, .090), (.378, .765, -.073, .060))]))(sx(up(p))); nost = lambda p: (lambda q: block(sx(q), (.060, .105, .838), (.024, .013, .014), .003))(up(p))
-    # bones: the lying corner is the body, the tail leads away from it and the neck rises from it
-    B = [("root", None, (0, 0, 0)), ("body", 0, tuple(map(float, PT[4])))] + [(f"tail_s{i}", 1 if i == 3 else 1 + 3 - i, tuple(map(float, PT[i + 1]))) for i in (3, 2, 1, 0)] + [(f"neck_s{i}", 1 if i == 4 else i + 1, tuple(map(float, PT[i]))) for i in range(4, 9)] + [("head", 10, tuple(map(float, PT[-1]))), ("jaw", 11, tuple(map(float, HO + V(0, -.05, .02)))), ("tongue", 12, tuple(map(float, HO + V(0, -.20, .64))))]
-    who = lambda i: f"tail_s{i}" if i < 4 else f"neck_s{i}"; P = {}
-    for i in range(N): P[f"wall_{i}"] = (seg(i), *box(i), .0125, who(i))
-    for i in range(1, N): P[f"joint_{i}"] = (joint(i), tuple(PT[i] - .24), tuple(PT[i] + .24), .0085, who(i))
-    P["tailtip"] = (lambda p: np.minimum.reduce([(lambda q, w: np.maximum(np.maximum(np.abs(q[..., 0]), np.abs(q[..., 1])) - w, np.abs(q[..., 2]) - .030))(p - PT[0] - V(0, 0, z), w) for z, w in ((.030, .110), (.095, .080), (.155, .052))] + [cap(p, tuple(PT[0] + V(0, 0, .16)), tuple(PT[0] + V(0, .06, .42)), .016, .003)]), tuple(PT[0] - V(.16, .14, .05)), tuple(PT[0] + V(.16, .22, .46)), .0070, who(0))
-    for k, ms in (("pane", (("pane", wide["pane"]),)), ("blind", (("blind", wide["blind"]),)), ("ledge", (("ledge", (wide["ledge"][0], wide["ledge"][1], wide["ledge"][2])),)), ("plant", (("plant", (pl[0], pl[1], pl[2])),)), ("house", (("hwall", hw), ("hroof", hr), ("hdoor", hd))), ("lamp", (("lamp", lb), ("lampgold", lt)))):
-        for i in range(N):
-            pick = [g for g, s in zip(G[k], seen[k]) if s == i]
-            if pick:
-                for n, m in ms: P[f"{n}_{i}"] = (inst(m, pick), 0, 0, 0, who(i))
-    lo = lambda a, b: (tuple(HO + V(*a)), tuple(HO + V(*b))); H = lo((-.44, -.26, -.14), (.44, .74, .98)); J = lo((-.32, -.60, -.06), (.32, .20, .88)); T = lo((-.22, -.78, .06), (.22, .06, 1.38)); tw = lambda v: (lambda k: {"jaw": 1 - k, "tongue": k})(ss(.55, .75, v[..., 2] - HO[2]))
-    P.update({"face": (on(lambda p: np.minimum(top_(p), nape(p))), *H, .0105, "head"), "chin": (on(low_), *J, .0095, "jaw"), "palate": (on(pal), *H, .0085, "head"), "bed": (on(bed), *J, .0085, "jaw"), "hall": (on(hall), *H, .0100, "head"), "gate": (on(gate), *H, .0062, "head"), "jamb": (on(jamb), *H, .0066, "head"), "fang": (on(fang), *lo((-.30, -.40, .20), (.30, .30, .98)), .0066, "head"), "fang_b": (on(fangb), *J, .0062, "jaw"), "carpet": (on(carp(0, .0085)), *T, .0068, tw), "carpetgold": (on(lambda p: np.maximum(carp(.004, .0105)(p), -carp(-.036, .020)(p))), *T, .0062, tw),
-              "eye": (on(eye), *H, .0066, "head"), "slit": (on(slit), *H, .0045, "head"), "lash": (on(lash), *H, .0062, "head"), "roof": (on(roof), *H, .0080, "head"), "hut": (on(hut), *H, .0080, "head"), "hutdoor": (on(hutdoor), *H, .0056, "head"), "tank": (on(tank), *H, .0080, "head"), "tanklegs": (on(legs_), *H, .0060, "head"), "aerial": (on(aerial), *lo((-.62, .10, -.40), (.62, 1.14, .30)), .0066, "head"), "nostril": (on(nost), *H, .0056, "head")})
-    make("esquinaconda", B, P, None, .11, lambda v, k: v * 1.12)
 
 # ---- Hienareia: it laughs because it has seen its own other end -----------
 def hienareia():
@@ -213,5 +122,5 @@ def salguelote():
     make("salguelote", B, P, None, .24, lambda v, k: v * 1.10)
 
 if __name__ == "__main__":
-    ALL = {f.__name__: f for f in (gorilaje, esquinaconda, hienareia, cavaluto, salguelote)}
+    ALL = {f.__name__: f for f in (hienareia, cavaluto, salguelote)}
     for n in sys.argv[1:] or ALL: ALL[n]()

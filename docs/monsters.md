@@ -105,8 +105,19 @@ Looks only: no attacks, not in the game. `tools/sculpt/halls.py`. Names, types a
 
 | Monster | Type | Idea | Verdict |
 | --- | --- | --- | --- |
-| Gorilaje | Stone | Severity: a concrete gorilla with lit windows. A smaller one stands in its chest, and a smaller one in that; each moves a moment after the one around it | Waiting |
-| Esquinaconda | Scrap | Folded town: a snake of stacked flats that only bends at right angles. At every corner down is somewhere else; its tongue is the hall carpet | Waiting |
+| Gorilaje | Stone | Severity: a concrete gorilla with lit windows. A smaller one stands in its chest, and a smaller one in that; each moves a moment after the one around it | Not liked, removed (last in da066e1) |
+| Esquinaconda | Scrap | Folded town: a snake of stacked flats that only bends at right angles. At every corner down is somewhere else; its tongue is the hall carpet | Not liked, removed (last in da066e1) |
 | Hienareia | Ember | City of the book: a hyena with an hourglass for a waist and a buried village in it. Alive in front, bones behind | Waiting |
 | Cavaluto | Volt | Grey temple: the sheet over the old world got up in the shape of a horse. There is a city under it, no horse. Street lamps for candles, the broken crown behind its head | Waiting |
 | Salguelote | Bloom | Lake town of Mercy: an axolotl with willow boughs of light for gills, too many teeth in its smile, and a little town in its belly | Waiting |
+
+Second batch, `tools/sculpt/folds.py`. The owner on the first (24 December 2026): not much liking for Gorilaje and Esquinaconda; make other creatures from the same ideas, and some for the new regions. The first four do that, the last two are for cities that had none.
+
+| Monster | Type | Idea | Verdict |
+| --- | --- | --- | --- |
+| Ursotao | Ember | From Gorilaje: a bear with a slate roof for a back. In its mouth is a bear, in that one's mouth another, and in the last a lit door. When it bites, they come out one after the other | Waiting |
+| Tatoca | Stone | From Gorilaje: an armadillo of concrete hoods that slide into each other. Something small looks out of every gap, and one large eye out of the last hood | Waiting |
+| Escorpredio | Volt | From Esquinaconda: a scorpion whose tail is a string of small worlds with houses all round. The sting is the spire of the last tower | Waiting |
+| Polvielas | Tide | From Esquinaconda: an octopus with stairs on its arms, which nobody could climb all the way, and lit portholes for suckers | Waiting |
+| Cacotouro | Stone | Town mended with gold: a porcelain bull put together wrongly. One horn is upside down, the mouth is on the shoulder, eyes are on the flank, some pieces still float beside it | Waiting |
+| Tubalanca | Scrap | Town of the judge: a hammerhead whose head is a pair of scales. A town lies in one pan and nothing in the other, and the empty one is heavier | Waiting |
