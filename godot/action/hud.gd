@@ -12,6 +12,7 @@ var yes := Rect2()
 var no := Rect2()
 var nine := Rect2()        # and the one for the monsters of Act 2
 var town := Rect2()        # the visit to the city of Mercy
+var journey := Rect2()     # the cities of Acts 2 to 4
 var eight := Rect2()       # the trainers of Act 2
 var trial := Rect2()       # the button for the fight with the giant
 var trial_two := Rect2()   # and with the second
@@ -169,6 +170,7 @@ func _draw() -> void:
 		trial_two = _button(size * 0.5 + Vector2(-165, 374), "G: fight Vão (test)", 310)
 		nine = _button(size * 0.5 + Vector2(165, 374), "V: monsters of Act 2 (test)", 310)
 		town = _button(size * 0.5 + Vector2(495, 374), "M: the city of Mercy (test)", 310)
+		journey = _button(size * 0.5 + Vector2(-495, 312), "C: the journey, Acts 2 to 4", 310)
 		eight = _button(size * 0.5 + Vector2(495, 312), "T: trainers of Act 2 (test)", 310)
 	elif game.giant: game.giant.card(self)
 	elif not game.falling:

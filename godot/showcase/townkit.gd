@@ -7,10 +7,14 @@ const Person := preload("res://showcase/person.gd")
 const Monster := preload("res://showcase/monster.gd")
 const DIR := "res://showcase/"
 const CELL := 28.0
+const BLOCK := 48.0          # the same in the game, where all of a cell becomes one mesh from afar
+const GREEN := ["leaf", "jungle", "palm", "bush", "tree", "pine", "maple", "fern", "banana", "bamboo", "shrub"]
+const TINY := ["door", "wares", "fish", "sign", "glass2", "bands"]      # parts too small to be missed from afar
 const WALL := Color(0.62, 0.56, 0.80)      # the shades of walls, leaves and wood
 const LEAF := Color(0.40, 0.54, 0.64)
 const WOOD := Color(0.56, 0.46, 0.64)
 
+var visited := false          # the game shows this scene as a place you can walk in: see action/place.gd
 var parts := {}
 var look := {}
 var mixed := {}               # materials made for one paint
@@ -38,7 +42,8 @@ func _c(tint: String, shade: Color, more := {}) -> ShaderMaterial:
 	return mixed[key]
 
 func _hold(key: String, mat: Material, at: Transform3D) -> void:
-	var k := [key, mat, floori(at.origin.x / CELL), floori(at.origin.z / CELL)]
+	var size := BLOCK if visited else CELL
+	var k := [key, mat, floori(at.origin.x / size), floori(at.origin.z / size)]
 	if not herd.has(k): herd[k] = []
 	herd[k].append(at)
 ## Puts every part of a thing in its place. more: other materials for some of its parts; without: parts to leave out. Things under a node of their own can move.
@@ -68,6 +73,9 @@ func _hold_all(what: String, at: Transform3D) -> void:
 		if (n == what or n.begins_with(what + "_")) and look.has(n): _hold(n, look[n], at)
 func _on(what: String, x: float, z: float, turn := 0.0, size := 1.0, more := {}) -> void: put(what, Vector3(x, ground(x, z), z), turn, size, more)
 func _draw_herd() -> void:
+	if visited:
+		_draw_light()
+		return
 	for k in herd:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -79,6 +87,29 @@ func _draw_herd() -> void:
 		all.material_override = k[1]
 		all.set_meta("what", k[0])
 		add_child(all)
+## As above, but each cell stands round its own middle, and is one plain mesh from afar.
+func _draw_light() -> void:
+	var count := {}
+	for k in herd: count[k[0]] = count.get(k[0], 0) + herd[k].size()
+	for n in count: if count[n] >= 6: parts[n] = load("res://action/afar.gd").lean(parts[n])
+	var fine := {}; var plants := {}
+	for n: String in parts: if n.get_slice("_", n.get_slice_count("_") - 1) in TINY: fine[parts[n]] = true
+	for n: String in parts: if GREEN.any(func(g): return g in n): plants[parts[n]] = true
+	for k in herd:
+		var middle := Vector3((k[2] + 0.5) * BLOCK, 0, (k[3] + 0.5) * BLOCK)
+		var g := MultiMeshInstance3D.new()
+		g.multimesh = MultiMesh.new()
+		g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		g.multimesh.mesh = parts[k[0]]
+		g.multimesh.instance_count = herd[k].size()
+		for i in herd[k].size(): g.multimesh.set_instance_transform(i, Transform3D(herd[k][i].basis, herd[k][i].origin - middle))
+		g.position = middle
+		g.material_override = k[1]
+		g.set_meta("what", k[0])
+		if fine.has(parts[k[0]]): g.visibility_range_end = 46.0
+		add_child(g)
+	herd.clear()
+	load("res://action/afar.gd").bake(self, 46.0 + BLOCK * 0.5, BLOCK, fine, plants)
 func _mesh(st: SurfaceTool, mat: Material) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = st.commit()
@@ -93,6 +124,7 @@ func _box(low: Vector3, high: Vector3, mat: Material) -> void:
 	if not parts.has("cube"): parts["cube"] = BoxMesh.new()
 	_hold("cube", mat, Transform3D(Basis.from_scale(high - low), (low + high) / 2.0))
 func _light(at: Vector3, reach: float, power := 0.6, tint := "ffc870") -> void:
+	if visited: return           # lamps that light a whole street are too much for a laptop
 	var o := OmniLight3D.new()
 	o.position = at
 	o.omni_range = reach

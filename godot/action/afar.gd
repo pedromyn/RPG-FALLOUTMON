@@ -5,8 +5,8 @@ const Looks := preload("res://showcase/looks.gd")
 const EDGE := 0.30           # how much coarser a part may get from afar, in metres
 const PLAIN := 1300          # corners. A part with fewer stays as it is: window panes would swell
 
-## parts: the MultiMeshInstance3Ds of the town, laid out in square cells of this size around each one's position. near: how far the single parts are drawn. skip: meshes too small to be seen from there.
-static func bake(town: Node3D, near: float, cell: float, skip := {}) -> void:
+## parts: the MultiMeshInstance3Ds of the town, laid out in square cells of this size around each one's position. near: how far the single parts are drawn. skip: meshes too small to be seen from there. plants: meshes that may become far coarser, as nobody sees the edges of a leaf.
+static func bake(town: Node3D, near: float, cell: float, skip := {}, plants := {}) -> void:
 	if DisplayServer.get_name() == "headless": return      # there is nothing to draw, and the meshes are empty
 	var paint := Looks.shader("far.gdshader")
 	var cells := {}
@@ -28,7 +28,7 @@ static func bake(town: Node3D, near: float, cell: float, skip := {}) -> void:
 			g.visibility_range_end = near
 			if skip.has(g.multimesh.mesh): continue
 			var key := [g.multimesh.mesh, g.material_override]
-			if not small.has(key): small[key] = _small(key[0], key[1])
+			if not small.has(key): small[key] = _small(key[0], key[1], plants.has(key[0]))
 			for i in g.multimesh.instance_count: st.append_from(small[key], 0, g.multimesh.get_instance_transform(i))
 		var far := MeshInstance3D.new()
 		far.mesh = st.commit()
@@ -39,7 +39,24 @@ static func bake(town: Node3D, near: float, cell: float, skip := {}) -> void:
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		town.add_child(far)
 
-static func _small(mesh: Mesh, paint: ShaderMaterial) -> ArrayMesh:
+## The same mesh with fewer triangles, for what stands about by the hundred. It may differ by `edge` metres; small meshes stay as they are.
+static func lean(mesh: Mesh, edge := 0.09) -> Mesh:
+	if DisplayServer.get_name() == "headless" or not mesh is ArrayMesh or mesh.get_surface_count() != 1 or mesh.surface_get_array_index_len(0) < 3 * PLAIN: return mesh
+	var from := mesh.surface_get_arrays(0)
+	var maker := ImporterMesh.new()
+	maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, from)
+	maker.generate_lods(60.0, 60.0, [])
+	var out := maker.get_surface_arrays(0)
+	var coarser := {}                                                 # Godot picks these by itself further away
+	for k in maker.get_surface_lod_count(0):
+		if maker.get_surface_lod_size(0, k) <= edge: out[Mesh.ARRAY_INDEX] = maker.get_surface_lod_indices(0, k)
+		else: coarser[maker.get_surface_lod_size(0, k)] = maker.get_surface_lod_indices(0, k)
+	var made := ArrayMesh.new()
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], coarser)
+	made.resource_name = mesh.resource_name
+	return made
+
+static func _small(mesh: Mesh, paint: ShaderMaterial, plant := false) -> ArrayMesh:
 	var from := mesh.surface_get_arrays(0)
 	var index: PackedInt32Array = from[Mesh.ARRAY_INDEX]
 	var bare := []
@@ -47,10 +64,10 @@ static func _small(mesh: Mesh, paint: ShaderMaterial) -> ArrayMesh:
 	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_INDEX]: bare[k] = from[k]
 	var maker := ImporterMesh.new()
 	maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, bare)
-	maker.generate_lods(60.0, 60.0, [])
+	maker.generate_lods(180.0 if plant else 60.0, 60.0, [])
 	from = maker.get_surface_arrays(0)                                # it may have added corners
-	for k in maker.get_surface_lod_count(0) if index.size() > PLAIN else 0:                          # from fine to coarse. The coarsest that will do
-		if maker.get_surface_lod_size(0, k) <= EDGE: index = maker.get_surface_lod_indices(0, k)
+	for k in maker.get_surface_lod_count(0) if index.size() > (600 if plant else PLAIN) else 0:                          # from fine to coarse. The coarsest that will do
+		if maker.get_surface_lod_size(0, k) <= (0.45 if plant else EDGE) and maker.get_surface_lod_indices(0, k).size() > 180: index = maker.get_surface_lod_indices(0, k)
 	var glow := 0.0
 	var tint: Color
 	var shade := Color(0.62, 0.55, 0.72)
