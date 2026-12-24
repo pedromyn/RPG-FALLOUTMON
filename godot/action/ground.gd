@@ -10,6 +10,7 @@ const STEP := 0.62           # what you can step up or down
 @export var floors := PackedFloat32Array()
 @export var walls := PackedByteArray()       # how high what stands in a cell is, in half metres above `low`. 0: nothing, or you can stand there
 @export var low := 0.0
+@export var bridges := PackedVector3Array()   # two by two: from here to there a bridge was laid, where the way had a hole
 static var rings := []                       # the cells around one, the nearest first
 
 func _at(p: Vector3) -> int:

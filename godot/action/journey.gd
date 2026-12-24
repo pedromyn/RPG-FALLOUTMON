@@ -44,6 +44,7 @@ func _ready() -> void:
 	for p in homes: _chest(p)
 	_lamp(place.goal(), Color("ffe2a0"))
 	if _next(-1) != "": _lamp(place.start(), Color("5a9ab8"))
+	for l in Places.ALL[key].get("links", []): for i in 2: _lamp(place.floor_.stand(l[i]) + place.AT, Color("e08cc0"))
 	game.hero.facing = _ahead()
 	game.yaw = game.hero.facing + PI
 	game.hero.safe = 2.0
@@ -54,10 +55,23 @@ func start() -> Vector3:
 	if from_end: return place.goal() + (place.start() - place.goal()).normalized() * 0.01
 	return place.start()
 
-## Looking into the place from where you came in. A place can say how to look itself.
+## Looking into the place from where you came in: towards its other end, or as near to that as nothing stands in the way.
 func _ahead() -> float:
-	var to: Vector3 = place.start() - place.goal() if from_end else place.goal() - place.start()
-	return atan2(to.x, to.z)
+	var from: Vector3 = place.goal() if from_end else place.start()
+	var to: Vector3 = (place.start() if from_end else place.goal()) - from
+	var best := 0.0
+	var free := 0.0
+	for i in 13:
+		var a := atan2(to.x, to.z) + ceili(i / 2.0) * (0.4 if i % 2 else -0.4)
+		var p := from
+		for k in 24:
+			var next: Vector3 = place.settle(p + Vector3(sin(a), 0, cos(a)) * 0.5, 0.3)[0]
+			if Vector2(next.x - p.x, next.z - p.z).length() < 0.45: break
+			p = next
+		if p.distance_to(from) > free + 1.0:
+			free = p.distance_to(from)
+			best = a
+	return best
 
 # ---- who lives here ----
 ## Every monster of this place, as many times as it lives here: "sapatuba", "sapatuba.2".
@@ -172,6 +186,12 @@ func _open(i: int) -> void:
 	game.tell("Food for the way. %d of %d chests found." % [chests.filter(func(c): return c[3]).size(), chests.size()], 4.0)
 	_keep()
 
+## Where you can be carried from here: the place and what it says, or nothing.
+func _link() -> Array:
+	for l in Places.ALL[key].get("links", []):
+		for i in 2: if game.hero.position.distance_to(place.floor_.stand(l[i]) + place.AT) < REACH: return [place.floor_.stand(l[1 - i]) + place.AT, l[2 + i]]
+	return []
+
 # ---- the use key ----
 func lends() -> String:
 	if game.bout or game.in_fight(): return ""
@@ -179,6 +199,7 @@ func lends() -> String:
 	if _by() >= 0: return "Open the chest"
 	var t = game._trainer()
 	if t in here: return t.label()
+	if _link(): return _link()[1]
 	if p.distance_to(place.goal()) < REACH: return "Go on to " + Places.ALL[_next(1)].name if _next(1) != "" else "The way ends here for now"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + Places.ALL[_next(-1)].name
 	return "Swap your monsters"
@@ -187,6 +208,7 @@ func lends() -> String:
 func use() -> bool:
 	var what := lends()
 	if what == "Open the chest": _open(_by())
+	elif _link(): game.travel(_link()[0], game.hero.facing)
 	elif what.begins_with("Go on to"): go(1)
 	elif what.begins_with("Go back to"): go(-1)
 	elif what in ["", "Swap your monsters"]: return false

@@ -77,12 +77,22 @@ func _walk(k: String) -> void:
 	var at: Vector3 = p.start() - p.AT
 	_is("you begin where the place begins", at.distance_to(p.about.start) < 4.0, at)
 	_is("and it ends near its goal", (p.goal() - p.AT).distance_to(p.about.goal) < 6.0, p.goal() - p.AT)
-	var w := way(at, p.about.goal)
+	var w := []
+	for l in p.about.get("links", []):                         # as far as where you are carried on, and from there
+		w = way(at, l[0])
+		_is("you get to what carries you", not w.is_empty())
+		g.hero.position = p.floor_.stand(l[0]) + p.AT
+		_is("it says where to", g.giant.lends() == l[2], g.giant.lends())
+		g.giant.use()
+		for i in 200: g.step(DT)
+		_is("and it carries you", g.hero.position.distance_to(p.floor_.stand(l[1]) + p.AT) < 4.0, g.hero.position - p.AT)
+		at = p.floor_.stand(l[1])
+	w = way(at, p.about.goal)
 	_is("a way leads through it (%d m)" % (w.size() * p.floor_.cell), not w.is_empty())
 	_is("all monsters have a home", g.giant.places.size() == g.giant._wild().size() and g.giant.places.values().all(func(o): return o[0].position.distance_to(p.start()) > 9.0))
 	_is("%d chests and %d trainers" % [g.giant.chests.size(), g.giant.here.size()], g.giant.chests.size() == 4 and g.giant.here.size() == Places.ALL[k].get("people", []).size())
 	# the hero walks it, straight from one piece of the way to the next
-	var h: Vector3 = p.start()
+	var h: Vector3 = at + p.AT
 	var lost := 0
 	var jump := 0.0
 	for i in range(0, w.size(), 2):
@@ -136,7 +146,7 @@ func _play(k: String) -> void:
 
 func _pictures(k: String, out: String) -> void:
 	var p = g.world.place
-	var w := way(p.start() - p.AT, p.about.goal)
+	var w := way(p.start() - p.AT, p.about.links[0][0]) + way(p.about.links[0][1], p.about.goal) if p.about.has("links") else way(p.start() - p.AT, p.about.goal)
 	g.hud.visible = false
 	root.msaa_3d = Viewport.MSAA_DISABLED
 	for i in 4:

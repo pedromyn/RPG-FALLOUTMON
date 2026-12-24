@@ -29,6 +29,7 @@ func ground(x: float, z: float) -> float:
 	return -5.0
 
 func _hold(key: String, mat: Material, at: Transform3D) -> void:      # the cube is far away, so its cells are larger
+	if visited: return super(key, mat, at)
 	var wide := 84.0 if at.origin.y > 22.0 else CELL; var k := [key, mat, floori(at.origin.x / wide), floori(at.origin.z / wide) + (1000 if wide > CELL else 0)]
 	if not herd.has(k): herd[k] = []
 	herd[k].append(at)

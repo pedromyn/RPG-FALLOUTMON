@@ -50,9 +50,30 @@ func build(in_world) -> void:
 	ends = Vector2(env.fog_depth_begin, env.fog_depth_end)
 	folk = town.people.duplicate()
 	floor_ = load("res://action/ground/%s.res" % key)
+	if not about.has("paths"): _planks()
 	veil.over(town)
 	_move_shaders()
 	world.trim.set_light(world.trim.light)      # takes the ink lines off the new things too
+
+## Boards over the holes in a way, where check/ground.gd laid a bridge.
+func _planks() -> void:
+	var boards := []
+	for i in range(0, floor_.bridges.size(), 2):
+		var a: Vector3 = floor_.bridges[i]
+		var b: Vector3 = floor_.bridges[i + 1]
+		var along := (b - a).normalized()
+		var side := along.cross(Vector3.UP).normalized()
+		var n := maxi(1, roundi(a.distance_to(b) / 0.56))
+		for k in n: boards.append(Transform3D(Basis(side * (2.5 + 0.3 * sin(k * 2.3 + i)), side.cross(along) * 0.12, along * 0.48).rotated(along, 0.03 * sin(k * 1.7)), a.lerp(b, (k + 0.5) / n) - Vector3(0, 0.05, 0)))
+	if boards.is_empty(): return
+	var g := MultiMeshInstance3D.new()
+	g.multimesh = MultiMesh.new()
+	g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	g.multimesh.mesh = BoxMesh.new()
+	g.multimesh.instance_count = boards.size()
+	for i in boards.size(): g.multimesh.set_instance_transform(i, boards[i])
+	g.material_override = load("res://showcase/looks.gd").toon({"tint": Color(about.get("planks", "a87850")), "shade": Color(0.62, 0.52, 0.70)})
+	town.add_child(g)
 
 ## Many shaders paint by where a point lies in the scene. They are told how far the scene has been moved.
 func _move_shaders() -> void:

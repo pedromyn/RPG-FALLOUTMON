@@ -43,7 +43,12 @@ func _init() -> void:
 	for x in [cell, room.position.x, room.position.y]: f.store_float(x)
 	f.store_32(w)
 	f.store_32(d)
-	for x in [about.start.x, about.start.y, about.start.z]: f.store_float(x)
+	var starts: Array = [about.start] + about.get("links", []).map(func(l): return l[1])
+	f.store_32(starts.size())
+	for v: Vector3 in starts: for x in [v.x, v.y, v.z]: f.store_float(x)
+	var way := _way(town, about)
+	f.store_32(way.size())
+	for v: Vector3 in way: for x in [v.x, v.y, v.z]: f.store_float(x)
 	f.store_32(order.size())
 	for m: Mesh in order:
 		var all := m.get_faces()
@@ -72,13 +77,25 @@ func _init() -> void:
 	made.first = data.slice(0, n).to_int32_array()
 	made.floors = data.slice(n, n + made.first[-1] * 4).to_float32_array()
 	made.walls = data.slice(n + made.first[-1] * 4, n + made.first[-1] * 4 + w * d)
-	made.low = data.slice(-4).to_float32_array()[0]
+	var many := data.slice(-4).to_int32_array()[0]
+	made.low = data.slice(-8 - many * 24, -4 - many * 24).to_float32_array()[0]
+	var ends := data.slice(-4 - many * 24, -4).to_float32_array() if many else PackedFloat32Array()
+	for i in many * 2: made.bridges.append(Vector3(ends[i * 3], ends[i * 3 + 1], ends[i * 3 + 2]))
 	DirAccess.make_dir_recursive_absolute("res://action/ground")
 	ResourceSaver.save(made, "res://action/ground/%s.res" % o.place, ResourceSaver.FLAG_COMPRESS)
 	var end: Vector3 = made.search(about.goal)
 	print("    the way goes on at ", about.goal, ", you can come as near as ", end)
 	if o.has("map"): _map(made, about, o.map + "/%s.png" % o.place)
 	quit()
+
+## The way through it in small steps. A way between cities knows its own (`line`), a city can name one in places.gd (`path`).
+func _way(town: Node3D, about: Dictionary) -> Array:
+	var way := []
+	if town.has_method("line"):
+		for i in int((about.start.z - about.goal.z) / 0.4): way.append(town.line(about.start.z - i * 0.4))
+	for p: Array in about.get("paths", []):
+		for i in p.size() - 1: for k in ceili(p[i].distance_to(p[i + 1]) / 0.4): way.append(p[i].move_toward(p[i + 1], k * 0.4))
+	return way
 
 func _kind(g: GeometryInstance3D) -> int:
 	var m := g.material_override as ShaderMaterial
