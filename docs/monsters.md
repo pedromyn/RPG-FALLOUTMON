@@ -68,7 +68,7 @@ Tinhorn and Brollibat left the game. A save that has them gets Reeleon and Parco
 
 ## Act 2
 
-The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these has a home in the game yet: you can fight and lead the first nine on a test field (V on the title). What they do in a fight is in `godot/action/tricks.gd`. Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/citizens.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
+The owner's rule (23 December 2026): monsters and trainers are not based on countries or regions, and all of them share one look. Names and types are Claude's picks. None of these has a home in the game yet: you can fight and lead them on a test field (V on the title; V again there goes on to the next city). What they do in a fight is in `godot/action/tricks.gd` (the first nine) and `godot/action/city_tricks.gd` (the seventeen of the four cities). Models: `tools/sculpt/workers.py`, `tools/sculpt/household.py`, `tools/sculpt/citizens.py`, `tools/sculpt/trades.py` and `tools/sculpt/marvels.py`.
 
 | Monster | Type | What it is | Status |
 | --- | --- | --- | --- |
@@ -98,3 +98,27 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Hipojardim | Bloom | City of flowers: a hippo that opened its mouth in spring and has not closed it since. A garden grows in it, the tongue is the path, and deep in the throat a little window is lit | Approved |
 | Elefenda | Scrap | Torn city: an elephant that put its trunk into a tear in the sky. It comes out of another one, and the eye looks out of a third | Approved |
 | Renaufragio | Tide | Village in the violet ice: a ship and a reindeer went down, and one thing got up, three and a half metres tall. A skull with fangs, masts for antlers, and a hull whose holes have grown teeth | Approved |
+
+### Attacks of the city monsters
+
+Names, numbers and catch chances are Claude's picks (24 December 2026); the owner has not judged the fights yet. The special is what the monster does as your partner. An Aberration has a third attack that rolling does not answer, and is caught at a 20% chance.
+
+| Monster | Attacks | Special |
+| --- | --- | --- |
+| Sapatuba | Stamps out a blast of sound; sends three rings along the ground | Encore |
+| Louvanoiva (Aberration) | Two swipes of thorns; a bouquet that grows into brambles; a ribbon that ties you to her until you hit her | Until death |
+| Abeluz | A twirl of her skirt; a comb of light with one safe cell | Honey |
+| Leossada | A pounce that brings out a second heart; three lines of roots | Second heart |
+| Hipojardim | Closes his gate on you; breathes you in, so run | Garden gate |
+| Coruronda | A sweep of the halberd; a watch light that turns round | Wool and iron |
+| Morcelata | A clap of wings; a swoop there and back | Full throttle |
+| Jacorte | A long bite; five pieces of him that bite one after another | Five bites |
+| Elefenda | A stamp; a trunk that comes out of three tears in the air | Long arm |
+| Camaleobo | A tongue that pulls you in; juggled crowns that come back | Stolen crown |
+| Abutrono (Aberration) | A peck; a burning carpet; an order to kneel (crouch with C) | Kneel! |
+| Medulustre | A ring of burning tentacles; rises to the ceiling and falls where her shadow follows you | Candelabra |
+| Morsorvete | A belly flop; scoops that leave slippery ice | Ice lolly |
+| Naufraguim | Two cuts of his sabre; a hook that comes from behind | All hands |
+| Cabadalo (Aberration) | A butt; a bell that rings near and then far; a silence in which you must not move | Funeral bell |
+| Trilobo | Three bites; a leap that two frozen echoes repeat | Three howls |
+| Renaufragio | Hooves; a charge that leaves him stuck if you dodge it | Shipwreck |

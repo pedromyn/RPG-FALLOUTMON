@@ -111,7 +111,7 @@ func wind_up(w, far: float, way: Vector3) -> void:
 			w.move = "butt" if far < 2.8 and randf() < 0.65 else ("hush" if far < 9.0 and randf() < 0.45 else "toll")
 			if w.move == "butt": _mark(w, at + way * 1.4, 1.65, Color("ffe27a"))
 			elif w.move == "toll": _mark(w, at, 3.3, Color("ffe27a"))
-			else: game.fx.number(at + Vector3(0, 2.6, 0), "Hush...", Color("cbb8ff"), 1.4)
+			else: game.fx.number(at + Vector3(0, 2.6, 0), "Hush... be still", Color("cbb8ff"), 1.4)
 		"trilobo":
 			w.move = "bites" if far < 3.4 else "echo"
 			if w.move == "bites": for k in 3: w.marks.append(game.fx.warn(at + way.rotated(Vector3.UP, [0.62, -0.62, 0.0][k] * w.side) * 1.9, 1.15, LEAD.bites + 0.30 * k, Vector3.ZERO, ICE))
@@ -351,7 +351,7 @@ func acting(w, dt: float) -> bool:
 			if once:
 				var way := _way(w)
 				var b: Vector3 = w.position + way * tricks._reach(w, way, 5.6)
-				fx.beam(w.position + way * 0.4 + Vector3(0, 0.9, 0), b + Vector3(0, 0.7, 0), Color("ff7a9a"), 0.5)
+				_reach_out(w.position + way * 0.4 + Vector3(0, 0.95, 0), b + Vector3(0, 0.7, 0), 0.09, 0.17, "ff7a9a")
 				fx.burst(b + Vector3(0, 0.7, 0), Color("ff9ab4"), 8)
 				w._sound("step_water", -1.0, 1.6)
 				_strip(w, w.position, b, 0.5, 15.0, -way * 5.0)      # you come along
@@ -383,7 +383,7 @@ func acting(w, dt: float) -> bool:
 				w.count += 1
 				w.body.strike = 1.0
 				var p: Vector3 = w.aim if once else spots[w][0]
-				fx.beam(w.position + Vector3(0, 1.7, 0), p + Vector3(0, 0.3, 0), Color("e8a0a0"), 0.45)
+				_reach_out(w.position + Vector3(0, 1.7, 0), p + Vector3(0, 0.25, 0), 0.17, 0.12, "e8a0a0")
 				fx.ring(p + Vector3(0, 0.15, 0), Color("ffb08a"), 1.35)
 				fx.puff(p, Color("d9c79a"), 0.2, 5)
 				w._sound("attack_stone", -4.0, 1.2)
@@ -1041,12 +1041,16 @@ func _jaws(p: Vector3, size := 1.0) -> void:
 			rows[i].rotation.x = [1.0, -1.0][i] * (0.9 - 0.5 * open))
 
 ## Elefenda's trunk shoots out of a tear.
-func _arm(p: Vector3, way: Vector3, far: float) -> void:
+func _arm(p: Vector3, way: Vector3, far: float) -> void: _reach_out(p, p + way * far, 0.34, 0.19, "7f7fa0")
+
+## Something long and soft shoots from a to b and back: a trunk, a tongue, a neck. How thick it is there, and at its tip.
+func _reach_out(a: Vector3, b: Vector3, thick: float, tip: float, tint: String) -> void:
 	var n := Node3D.new()
-	for k in 9:
-		var b: MeshInstance3D = tricks._part(n, tricks._ball(0.34 - 0.018 * k), Vector3(0, 0, far * k / 9.0), "7f7fa0", Color(0.50, 0.48, 0.70))
-		b.scale.z = 1.4
-	n.rotation.y = atan2(way.x, way.z)
-	game.fx._keep(n, 0.45, func(q, u):
-		q.position = p
-		q.scale = Vector3(1, 1, maxf(sin(minf(u * 1.6, 1.0) * PI * 0.5) if u < 0.62 else (1.0 - u) / 0.38, 0.02)))
+	var far := a.distance_to(b)
+	var many := clampi(int(far / (minf(thick, tip) * 2.2)), 8, 26)
+	for k in many + 1:
+		var ball: MeshInstance3D = tricks._part(n, tricks._ball(lerpf(thick, tip, k / float(many))), Vector3(0, 0, far * k / many), tint, Color(0.62, 0.52, 0.72))
+		ball.scale.z = 1.5
+	n.position = a
+	n.quaternion = Quaternion(Vector3.BACK, (b - a).normalized())
+	game.fx._keep(n, 0.45, func(q, u): q.scale = Vector3(1, 1, maxf(sin(minf(u * 1.8, 1.0) * PI * 0.5) if u < 0.62 else (1.0 - u) / 0.38, 0.02)))
