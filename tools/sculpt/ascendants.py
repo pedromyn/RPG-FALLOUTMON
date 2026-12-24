@@ -4,9 +4,12 @@ The owner chose on 24 December 2026: the armour breathes, opens its eyes and bit
 their faces and hair, only the elite covers the face; out of his giant armour the leader is a huge champion full of scars,
 bare-chested, in a cloak of monster hide. Names, colours and weapons are Claude's picks, open to change.
 
-asc_common    the common one: a monster clings to his chest, its mouth across his belly; a blade of bone grows from his arm
+After the first pictures the owner asked for the common one and the elite again: something between a tribe and a machine, less
+like a cartoon, no usual armour, but beasts that grow together with these people, in the grey of their city.
+
+asc_common    the common one: bare-chested; a grey beast has grown into one side of him, its head on his shoulder, his arm its foreleg
 asc_seer      the specialist: a monster with one great eye rides on her back and looks over her shoulders on four necks
-asc_brute     the elite: swallowed whole; the monster's jaw is the helmet, one arm is a crushing claw
+asc_brute     the elite: the beast has closed over him; a carved mask, antlers that are half aerial, only his chest is still his own
 asc_champion  the leader on foot
 
 Usage: python tools/sculpt/ascendants.py <folder with the samples> [names]. Needs what trainers.py needs.
@@ -63,55 +66,103 @@ def greaves(P, s, top=.44, grow=1., both_=True):
     f = lambda p: smax(np.abs(s.leg(p) - .027 - .010 * grow - bands(Y(p), .075, .014 * grow)) - .0085, e(p), .005); thorn = [((fx + .004, y, fz - .060 - .010 * grow), (fx + .010, y + .050 * grow, fz - .115 - .030 * grow), .017 * grow) for y in (.415, .30)]
     toes = [((fx + x, .030, fz - .130 - .010 * (x == 0)), (fx + x * 1.35, .006, fz - .205 - .020 * (x == 0)), .017) for x in (-.032, 0, .032)]
     pair(P, "greave", lambda p: smin(f(p), spikes(p, thorn), .012), *LEG(.08, top + .06), .0054, .28); pair(P, "talon", lambda p: spikes(p, toes), (fx - .10, -.01, fz - .28), (fx + .10, .09, fz - .06), .0040, .35)
-def spine(P, s, y0, y1, on="body", r=.030, tall=.05):
-    """The back of the monster: a row of knuckles, each with a thorn."""
-    n = int((y1 - y0) / (r * 1.55)); cs = [surf(s, 0, y0 + (y1 - y0) * (i + .5) / n, .030, True) for i in range(n)]
-    P["spine"] = Part(lambda p: low(*[smin(ell(p, c, (r * 1.45, r * .85, r)), cap(p, c, c + V(0, tall * .55, tall), r * .55, .002), .012) for c in cs]), (-.10, y0 - .04, .02), (.10, y1 + .06, .30), .0050, on, .3)
+# ---- people who grow together with a beast -------------------------------------------------------------
+def torso(s):
+    """Bare flesh with the muscles of a fighter, as a distance; less a few millimetres it is someone lean."""
+    hip, neck, h, arm = sizes(s); top = float(h[1]) - .012
+    pec = [V(.080 * x, neck - .130, surf(s, .074 * x, neck - .130, 0)[2] + .004) for x in (-1, 1)]; ab = [surf(s, .036 * x, neck - .238 - .062 * k, 0) for x in (-1, 1) for k in range(3)]
+    def flesh(p):
+        q = sx(p); d = s.skin(p) - .016
+        lump = lambda d, c, r, k: smin(d, ell(q, c, r), k)
+        d = lump(d, (.200, arm + .014, 0), (.105, .098, .098), .025); d = smin(d, cap(q, (.030, neck + .020, .012), (.180, arm + .055, .010), .040, .056), .03); d = lump(d, (.140, neck - .21, .025), (.072, .165, .088), .03)
+        d = lump(d, (.300, arm + .018, -.008), (.105, .074, .074), .02); d = lump(d, (.295, arm - .026, .008), (.105, .064, .066), .02); d = lump(d, (.430, arm + .002, -.004), (.110, .070, .066), .02); d = lump(d, (.545, arm, -.020), (.085, .047, .046), .02)
+        d = smin(d, cap(p, (0, neck - .02, .010), (0, top, -.002), .078, .070), .025)
+        for c in pec: d = smin(d, smax(ell(p, c, (.100, .092, .036)), c[1] - .056 - Y(p), .020), .012)
+        for c in ab: d = smin(d, ell(p, c + V(0, 0, -.004), (.034, .028, .024)), .007)
+        return d
+    return flesh
+def onto(f, x, y, out=0., back=False):
+    """The point `out` above a shape in front of (x, y), or behind it."""
+    z = np.linspace(-.34, .06, 401, dtype=np.float32) * (-1 if back else 1); d = f(np.stack([0 * z + x, 0 * z + y, z], -1)[:, None])[:, 0]; hit = np.argmax(d < out); return V(x, y, z[hit] if d[hit] < out else 0)
+def vines(p, all_, r0=.017, r1=.0025, n=4): return low(*[rope(p, w, (r0 * k, r0 * k * .8, r0 * k * .5, r1), n=n) for w, k in all_])
+def sinew(a, x): return .0085 * np.abs(sin(a * 4 + x * 7 + .8 * sin(x * 19))) ** .6      # strands that run along a limb
+def locks(P, roots, on="C_Head"):
+    """Hair and cables plaited together, held by steel rings: each a way and a width."""
+    P["locks"] = Part(lambda p: low(*[rope(p, w, (r * .8, r, r * .95, r * .75, r * .35), n=5) for w, r in roots]) - .0016 * sin((X(p) + Z(p)) * 160 + Y(p) * 260), *box_of([a for w, _ in roots for a in w], .05), .0044, on, .32); C = [(curve(w, 5), r) for w, r in roots]
+    P["lock_ring"] = Part(lambda p: low(*[(lambda q: both(np.hypot(X(q), Y(q)) - r - .0055, np.abs(Z(q)) - .0085))(frame(p, c[i], c[i + 1] - c[i - 1], (.1, .2, 1))) for c, r in C for i in (7, 8, 14)]), *box_of([a for w, _ in roots for a in w], .05), .0038, on, .35)
+    P["lock_tip"] = Part(lambda p: low(*[cap(p, c[-3], c[-1], r * .75, r * .45) for c, r in C]), *box_of([a for w, _ in roots for a in w], .05), .0040, on, .35)
+def box_of(pts, g): c = np.array(pts); return c.min(0) - g, c.max(0) + g
+def cloth_(P, s, w, fall, wide=.105, both_=True):
+    """A cloth between the legs with a woven pattern and a fringe of cords, a wrap round the hips, and a rope with beads."""
+    prof = [(w, .170, .152), (w - .10, .184, .168), (w - .26, .206, .196), (w - .60, .235, .240)]; L_ = lambda p: tails(p, w, prof, lambda th: w - fall + 0 * th, -9., 5, .02)
+    side = lambda p: both(np.abs(X(p)) - wide - .02 * (w - Y(p)), .06 - np.abs(Z(p))); B = ((-.20, w - fall - .13, -.31), (.20, w + .02, .31)); y = lambda p: (w - Y(p)); zig = lambda p: np.abs((X(p) / .058) % 1 - .5) * .058
+    P["loin"] = Part(lambda p: both(L_(p)[0], side(p)), *B, .0056, "skirt", .28, hang=w - .10)
+    P["weave"] = Part(lambda p: (lambda g: both(np.abs(g[1]) * .9 - .0088, side(p) + .012, .06 - y(p), y(p) - fall + .012, low(np.abs((y(p) + zig(p)) % .125 - .040) - .0052, np.abs((y(p) - zig(p)) % .125 - .075) - .0052, np.abs(y(p) % .125 - .112) - .0036)))(L_(p)), *B, .0040, "skirt", .4, hang=w - .10)
+    P["cord"] = Part(lambda p: (lambda g: both(np.abs(g[1]) - .0085, side(p), np.abs((X(p) / .021) % 1 - .5) * .021 - .0062, fall - .012 - y(p), y(p) - fall - .085 - .02 * sin(X(p) * 90)))(tails(p, w, prof, lambda th: w - fall - .2 + 0 * th, -9., 5, .02)), *B, .0044, "skirt", .4, hang=w - .10)
+    hipw = lambda p: tails(p, w + .004, [(w, .182, .164), (w - .12, .212, .192), (w - .40, .240, .222)], lambda th: w - .20 - .13 * sin(th * .5 + .6) - .022 * np.abs(sin(th * 4.5)) - .010 * np.abs(sin(th * 13)), -9., 13, .085, .0085); P["wrap"] = Part(lambda p: hipw(p)[0], (-.30, w - .36, -.28), (.30, w + .03, .28), .0060, "skirt", .26, hang=w - .06)
+    P["wrap_line"] = Part(lambda p: (lambda g: both(np.abs(g[1]) - .0115, low(np.abs(g[3] + .022) - .0060, np.abs(g[3] + .042) - .0035)))(hipw(p)), (-.30, w - .36, -.28), (.30, w + .03, .28), .0046, "skirt", .32, hang=w - .06)
+    rope_y = lambda p: Y(p) - w - .004 - .010 * sin(around(p) * 1. + .5); r_ = lambda p: s.skin(p) - .030
+    P["belt"] = Part(lambda p: low(*[np.hypot(r_(p) - .003 * k, rope_y(p) - .012 * k) - .0085 - .0022 * sin(around(p) * 58 + 2 * k) for k in (-1, 1)]), (-.24, w - .06, -.25), (.24, w + .06, .24), .0042, "C_Hips", .32); beads = []
+    for a in (-1.05, -.80, -.55, .55, .80, 1.05): c = V(.206 * sin(a), w - .015, -.010 - .190 * cos(a)); beads += [(c + V(.004 * k * np.sign(a), -.030 * k, -.004 * k), .0150 - .0030 * (k % 2)) for k in range(1, 5 if abs(a) > .6 else 4)]
+    P["bead"] = Part(lambda p: low(*[ell(p, c, (r, r * 1.15, r)) for c, r in beads]), *box_of([c for c, _ in beads], .03), .0036, "C_Hips", .35)
+def feet(P, s, beast="lr", top=.46):
+    """Wrapped feet; a beast's shin with a spur behind and long toes on the sides named in `beast`."""
+    fx, _, fz = s.at["R_Foot"]; boots(P, s, lambda p: .36 + 0 * Y(p)); an = lambda p: np.arctan2(X(p) - fx, fz - Z(p))
+    P_ = {}; pair(P_, "binding", lambda p: both(np.abs(s.leg(p) - .021) - .0065, np.abs((Y(p) + .40 * (X(p) - fx) * np.sign(Z(p) - fz)) / .046 % 1 - .5) * .046 - .0160, np.abs(Y(p) - .24) - .135), *LEG(.09, .40), .0044, .32)
+    shin = lambda p: smin(smax(s.leg(p) - .026 - .016 * np.exp(-((Y(p) - .34) / .09) ** 2) - sinew(an(p), Y(p) * .8), both(.045 - Y(p), Y(p) - top - .05 * np.abs(sin(an(p) * 2.5))), .010), rope(p, [(fx, .37, fz + .045), (fx, .33, fz + .110), (fx, .39, fz + .175), (fx, .48, fz + .205)], (.036, .030, .018, .002), n=5), .03)
+    toe = lambda p: smin(smax(ell(p, (fx, .040, fz - .075), (.056, .040, .110)), .004 - Y(p), .01), low(*[rope(p, [(fx + x * .7, .036, fz - .120), (fx + x * 1.35, .050, fz - .185), (fx + x * 1.8, .022, fz - .225)], (.022, .020, .014), n=4) for x in (-.034, 0, .034)]), .015); nails = [((fx + x * 1.75, .026, fz - .215), (fx + x * 2.1, .002, fz - .285), .0125) for x in (-.034, 0, .034)]; WB = ((fx - .13, -.01, fz - .32), (fx + .13, top + .10, fz + .25))
+    pair(P_, "shin", lambda p: smin(shin(p), toe(p), .03), *WB, .0054, .28); pair(P_, "talon", lambda p: spikes(p, nails), *WB, .0040, .35)
+    for k, v in P_.items():
+        if (k[-1] in beast) == (not k.startswith("binding")): P[k] = v
+def cuffs(P, s, d, xs, out=.012, wide=.017):
+    """Steel clamps round the arms, each with a line of light."""
+    B = ((min(xs) - .05, s.at["R_LowerArm"][1] - .20, -.20), (max(xs) + .05, s.at["R_LowerArm"][1] + .22, .20)); P["clamp"] = Part(lambda p: both(d(p) - out, -d(p) - .004, low(*[np.abs(X(p) - x) - wide for x in xs])), *B, .0044, "body", .32); P["clamp_light"] = Part(lambda p: both(d(p) - out - .003, -d(p) - .002, low(*[np.abs(X(p) - x) - .0042 for x in xs])), *B, .0036, "body", .4)
+def port(P, c, n, r, on):
+    """Where the machine goes in: a steel ring with a light in it."""
+    q_ = lambda p: frame(p, c, n); P["port"] = Part(lambda p: (lambda q: low(np.hypot(np.hypot(X(q), Y(q)) - r, Z(q)) - r * .24, *[both(np.hypot(X(q) - r * 1.28 * float(cos(a)), Y(q) - r * 1.28 * float(sin(a))) - r * .24, np.abs(Z(q)) - r * .26) for a in np.arange(6) * TAU / 6]))(q_(p)), V(*c) - r * 1.8, V(*c) + r * 1.8, .0036, on, .35); P["port_light"] = Part(lambda p: ell(q_(p), (0, 0, 0), (r * .82, r * .82, r * .30)), V(*c) - r * 1.4, V(*c) + r * 1.4, .0038, on, .4)
+def trail(p, f, lines, r=.0032, out=.0022):
+    """Thin lines on the skin, drawn from the front."""
+    q = np.stack([X(p), Y(p), 0 * X(p)], -1); return both(np.abs(f(p)) - out, low(*[cap(q, (*a, 0), (*b, 0), r, r) for l in lines for a, b in zip(l, l[1:])]), Z(p) - .01)
 
 # ---- the common one ------------------------------------------------------------------------------------
 def common(s):
-    P = {}; hip, neck, h, arm = sizes(s); w = hip + .035; suit(P, s, w); belt_(P, s, w - .012, .020, .024)
-    tails_(P, w - .01, lambda th: points(6, hip - .34, .13)(th), .95, .50, .90)
-    # the monster on his chest: two eyes, and a mouth from side to side across the ribs
-    my = neck - .245; gape = lambda x: .058 * np.sqrt(clip(1 - (x / .135) ** 2, 0, 1)); line = lambda x: my + .012 - 2.6 * x * x
-    mouth = lambda p: (np.abs(Y(p) - line(X(p))) - gape(X(p))) * .85 + np.where(np.abs(X(p)) > .135, (np.abs(X(p)) - .135), 0)
-    edge = lambda p: both(w + .012 + .35 * np.abs(X(p)) * (Z(p) < 0) - Y(p), Y(p) - neck + .035 + .30 * clip(.10 - np.abs(X(p)), 0, .1), np.abs(X(p)) - .150 - 1.6 * clip(neck - .14 - Y(p), 0, .4))
-    out = lambda p: .032 + .016 * np.exp(-(mouth(p) / .022) ** 2) * (Z(p) < .02) + bands(-Y(p), .058, .010) * (np.abs(mouth(p)) > .03) + .014 * np.exp(-((np.abs(X(p)) - .075) ** 2 + (Y(p) - neck + .125) ** 2) / .0022) * (Z(p) < 0)
-    B = ((-.21, w - .02, -.27), (.21, neck + .02, .24)); P["shell"] = Part(lambda p: smax(np.abs(s.skin(p) - out(p)) - .0110, both(edge(p), np.where(Z(p) < 0, -mouth(p), -9.)), .008), *B, .0052, "body", .3)
-    P["flesh"] = Part(lambda p: both(np.abs(s.skin(p) - .021 - .004 * sin(X(p) * 160)) - .0065, mouth(p) - .012, Z(p) + .01), (-.17, my - .09, -.25), (.17, my + .09, 0), .0048, "body", .3)
-    P["rim"] = Part(lambda p: both(np.abs(s.skin(p) - out(p)) - .0150, np.abs(edge(p) + .006) - .0085), *B, .0046, "body", .3)
-    fangs = []
-    for x in np.linspace(-.112, .112, 9):
-        for k in (1, -1): a = surf(s, x, float(line(V(x))[0]) + k * float(gape(V(x))[0]) * 1.05, .044); long = (.074 if abs(abs(x) - .056) < .01 else .050) * (1 - 3.4 * abs(x)) + .012; xx = a + V(.0, -k * long, -.012); fangs.append((a, xx, .0125))
-    teeth(P, fangs, "body")
-    e = Eyes()
-    for x in (-1, 1): c = surf(s, .075 * x, neck - .125, .052); e.add(c, (x * .30, .12, -1), .034, .42 * x, .62); e.add(surf(s, .128 * x, neck - .180, .046), (x * .75, 0, -1), .013, .3 * x); e.add(surf(s, .030 * x, neck - .090, .046), (x * .1, .3, -1), .010, 0)
-    e.put(P, "body")
-    brow = []
-    for x in (-1, 1): brow.append([surf(s, a * x, neck - b, o) for a, b, o in ((.020, .152, .050), (.055, .116, .066), (.098, .088, .060), (.140, .066, .050))])
-    P["brow"] = Part(lambda p: claws(p, brow, .0150, .004), (-.18, neck - .20, -.27), (.18, neck - .02, -.02), .0044, "body", .3)
-    # its legs hold him round the ribs
-    legs = []
-    for x in (-1, 1):
-        for y, d in ((neck - .30, .05), (neck - .365, .03)): a = surf(s, .10 * x, y, .040, True); m = V(.215 * x, y + .02, -.01); b = surf(s, .125 * x, y - .015, .052); t = surf(s, .070 * x, y - .045 - d * .3, .040); legs.append([a, m + V(0, .02, .05), m, b, t])
-    P["leg"] = Part(lambda p: claws(p, legs, .0165, .003), (-.27, w - .05, -.27), (.27, neck - .20, .24), .0050, "body", .3)
-    spine(P, s, w + .06, neck - .05)
-    # a shoulder plate that grew an eye, and the arm with the blade
-    a0 = .118; over = lambda p: np.arctan2(Z(p), Y(p) - arm + .02); x_ = lambda p: -X(p) - a0
-    pl = lambda p: smax(np.abs(s.skin(p) - .034 - bands(x_(p), .052, .020)) - .0095, both(-x_(p), x_(p) - .150 + .02 * over(p) ** 2, (np.abs(over(p)) - 1.75) * .06), .006); horn = [((-.165, arm + .085, .0), (-.235, arm + .205, .015), .026), ((-.225, arm + .075, .0), (-.300, arm + .150, .015), .019)]
-    P["pauldron"] = Part(lambda p: smin(pl(p), spikes(p, horn), .015), (-.36, arm - .13, -.17), (-.09, arm + .23, .17), .0050, "body", .3)
-    blade(P, s, arm)
-    gloves(P, s, .575, .640); greaves(P, s)
+    """A lean fighter, bare to the hips. A grey beast has grown into his right side: his arm is its foreleg, its head lies on his shoulder, and its roots go on under his skin."""
+    P = {}; hip, neck, h, arm = sizes(s); w = hip + .030; top = float(h[1]) - .012; big = torso(s); flesh = lambda p: big(p) + .010 - .004 * (Y(p) > neck)
+    P["skin"] = Part(lambda p: smax(flesh(p), both(w - .03 - Y(p), Y(p) - top - .02, np.abs(X(p)) - .600), .004), (-.62, w - .06, -.24), (.62, top + .04, .22), .0056, "body", .35)
+    ang = lambda p: np.arctan2(Z(p) + .005, Y(p) - arm)
+    # the beast: a back that swells behind his shoulder, and a foreleg round his arm
+    bulk = lambda p: smin(smin(ell(p, (.205, arm + .035, .030), (.125, .110, .120)), ell(p, (.115, neck - .085, .105), (.105, .150, .070)), .06), smin(cap(p, (.24, arm + .010, .0), (.42, arm + .004, -.005), .092, .070), cap(p, (.44, arm + .004, -.006), (.615, arm - .002, -.012), .088, .062), .03), .05)
+    roots = [([(.13, neck - .045), (.075, neck - .060), (.030, neck - .095), (-.020, neck - .100)], 1.), ([(.13, neck - .11), (.085, neck - .135), (.040, neck - .190), (-.030, neck - .205)], 1.15), ([(.145, neck - .17), (.115, neck - .215), (.065, neck - .275), (.020, neck - .285)], 1.05), ([(.150, neck - .22), (.135, neck - .290), (.095, neck - .350), (.050, neck - .400)], .95), ([(.075, neck - .060), (.050, neck - .020), (.040, neck + .030), (.035, neck + .070)], .85), ([(.06, neck - .160), (.035, neck - .150), (.010, neck - .150), (-.012, neck - .165)], .6), ([(.09, neck - .245), (.075, neck - .235), (.040, neck - .240), (.012, neck - .238)], .55), ([(.115, neck - .32), (.095, neck - .30), (.070, neck - .315), (.045, neck - .330)], .5)]
+    ways = [([onto(flesh, x, y, .002) for x, y in r], k) for r, k in roots]; bw = [([onto(flesh, x, y, .004, True) for x, y in r], k) for r, k in [([(.10, neck - .10), (.04, neck - .13), (-.03, neck - .15), (-.09, neck - .13)], 1.3), ([(.11, neck - .18), (.05, neck - .23), (-.02, neck - .26), (-.07, neck - .30)], 1.2), ([(.12, neck - .22), (.08, neck - .30), (.05, neck - .37), (.02, neck - .42)], 1.1)]]
+    beast = lambda p: smax(smin(bulk(p) - sinew(ang(p), X(p)) * (X(p) > .15), vines(p, ways + bw), .028), np.abs(X(p)) - .640, .01)
+    P["beast"] = Part(beast, (-.14, neck - .46, -.24), (.66, arm + .19, .24), .0050, "body", .30)
+    # overlapping plates down its back and foreleg, thin as slate
+    pl = lambda p: both(np.abs(bulk(p) - .006 - bands(X(p) - .10, .066, .015)) - .0052, np.abs(ang(p) - .55) * .07 - .070 - .012 * np.abs(sin(X(p) * 47)), .13 - X(p), X(p) - .600); P["slate"] = Part(pl, (.10, arm - .06, -.16), (.64, arm + .19, .20), .0046, "body", .32)
+    # its head, asleep on his shoulder with one row of eyes open
+    c = V(.232, arm + .128, -.060); d = V(.34, -.20, -1.); q_ = lambda p: frame(p, c, d); HB = (c - V(.20, .17, .26), c + V(.22, .20, .22)); n, u, v = dirs(d); world = lambda a: c + u * a[0] + v * a[1] + n * a[2]
+    up = lambda q: smin(smin(ell(q, (0, .0, -.02), (.070, .052, .105)), ell(q, (0, -.006, .110), (.040, .030, .105)), .05), low(*[rope(q, [(x * .030, .038, -.07), (x * .046, .044, .02), (x * .030, .024, .10)], (.004, .015, .004), n=4) for x in (-1, 1)]), .012); jaw = lambda q: smin(ell(turn(q, 0, .20), (0, -.050, .060), (.034, .015, .128)), ell(q, (0, -.040, -.03), (.056, .036, .070)), .03)
+    P["head"] = Part(lambda p: (lambda q: smin(smin(up(q), jaw(q), .006), rope(p, [world((0, -.01, -.06)), c + V(-.01, -.050, .095), V(.18, arm + .02, .07)], (.055, .070, .080), n=4), .03) - .0016 * sin(Z(q) * 150 + 30 * np.abs(X(q))))(q_(p)), *HB, .0042, "C_UpperChest", .34)
+    P["gum"] = Part(lambda p: (lambda q: both(ell(q, (0, -.026, .085), (.034, .026, .105))))(q_(p)), *HB, .0044, "C_UpperChest", .3)
+    def lip(z, y, f): x = np.linspace(.075, 0, 151, dtype=np.float32); v_ = f(np.stack([x, 0 * x + y, 0 * x + z], -1)[:, None])[:, 0]; return float(x[np.argmax(v_ < -.0035)]) if (v_ < -.0035).any() else .008
+    needles = [(world((x * lip(z, -.016, up), -.016, z)), world((x * lip(z, -.016, up) * 1.02, -.018 - l, z + .008)), .0056) for x in (-1, 1) for z, l in ((.196, .030), (.180, .020), (.156, .022), (.130, .015), (.104, .017), (.078, .015))] + [(world((x * lip(z, y, jaw), y, z)), world((x * lip(z, y, jaw), y + .024, z + .004)), .0045) for x in (-1, 1) for z, y in ((.172, -.082), (.148, -.077), (.122, -.072), (.096, -.067))]; teeth(P, needles, "C_UpperChest", "tooth", .0030)
+    slits = lambda q: low(*[ell(turn(at(q, x * a, b, z), 1, 0), (0, 0, 0), (.0085, .0050 * k, .019 * k)) for x in (-1, 1) for a, b, z, k in ((.052, .014, .050, 1.), (.061, .010, .012, .8), (.063, .006, -.022, .65))]); P["eye"] = Part(lambda p: slits(q_(p)), *HB, .0030, "C_UpperChest", .4)
+    crest = [(world((x * a, .040, -.06)), world((x * (a + .035), .085, -.15)), world((x * (a + .060) , .110 + .02 * k, -.235 - .03 * k)), k) for x in (-1, 1) for k, a in enumerate((.052, .030, .008))]; P["feather"] = Part(lambda p: low(*[ribbon(p, [a, b, e], (.012, .017, .0015), [u * np.sign(float((a - c) @ u) + 1e-6) * .9 + v * .4] * 3, .0034, 5) for a, b, e, k in crest]), c - V(.22, .10, .10), c + V(.25, .24, .33), .0034, "C_UpperChest", .4)
+    # claws longer than his fingers
+    tip = [[(.585, arm + .030, z), (.680, arm + .046, z * 1.25 - .004), (.775, arm + .026, z * 1.55 - .006), (.850, arm - .030, z * 1.7 - .008)] for z in (-.052, -.018, .016, .046)]; P["claw"] = Part(lambda p: low(*[rope(p, a, (.0155, .0135, .0095, .001), n=6) for a in tip]), (.56, arm - .07, -.12), (.88, arm + .09, .11), .0038, "R_Hand", .35); P["knuckle"] = Part(lambda p: smin(ell(p, (.615, arm + .018, -.004), (.050, .026, .060)), low(*[ell(p, a[0], (.028, .021, .019)) for a in tip]), .012), (.54, arm - .04, -.09), (.70, arm + .08, .09), .0042, "R_Hand", .32)
+    # what the smiths of the city added: clamps, a port over the heart, cables; and lines of light under his own skin
+    cuffs(P, s, lambda p: bulk(p) - .016, (.335, .505)); pc = onto(flesh, .052, neck - .155, .006); port(P, pc, (.15, .1, -1), .024, "body")
+    cab = [([pc + V(.020, .012, -.006), pc + V(.07, .05, -.030), V(.185, arm + .02, -.125), V(.330, arm - .020, -.092)], 1.), ([pc + V(.022, -.006, -.006), pc + V(.08, .01, -.030), V(.200, arm - .045, -.110), V(.335, arm - .055, -.070)], 1.)]; P["cable"] = Part(lambda p: low(*[rope(p, a, (.0065, .0065), n=7) for a, _ in cab]) - .0010 * sin((X(p) + Y(p)) * 700), *box_of([x for a, _ in cab for x in a], .03), .0034, "body", .35)
+    a_ = lambda x, y: (x, arm + y); L_ = [[(.030, neck - .155), (-.010, neck - .155), (-.040, neck - .125), (-.110, neck - .125), (-.150, neck - .090)], [(-.040, neck - .125), (-.060, neck - .160), (-.115, neck - .160)], [(-.010, neck - .155), (-.030, neck - .215), (-.030, neck - .300), (-.060, neck - .335), (-.060, neck - .420)], [(-.030, neck - .260), (-.080, neck - .280), (-.110, neck - .260)]]; P["ink_light"] = Part(lambda p: trail(p, flesh, L_), (-.20, w - .02, -.24), (.06, neck + .02, .0), .0028, "body", .45)
+    rings_ = low; P["ink"] = Part(lambda p: both(np.abs(flesh(p)) - .0022, low(*[np.abs(-X(p) - x - .030 * np.abs(((ang(p) / .785) % 1) - .5) * 2) - t for x, t in ((.262, .0055), (.284, .0030), (.300, .0055), (.450, .0055), (.472, .0030))])), (-.52, arm - .11, -.13), (-.24, arm + .12, .12), .0032, "body", .42)
+    P["bands"] = Part(lambda p: both(np.abs(flesh(p) - .005 - .0025 * sin((-X(p) + .35 * (Y(p) - arm)) * 260)) - .0065, .500 + X(p), -X(p) - .600), (-.62, arm - .09, -.12), (-.48, arm + .10, .10), .0040, "body", .32); P["armlet"] = Part(lambda p: both(np.abs(flesh(p) - .006) - .0065, np.abs(X(p) + .375) - .012), (-.41, arm - .10, -.12), (-.34, arm + .10, .10), .0040, "body", .32)
+    face_paint(P, h, [[(-.052, .034), (-.050, -.010)], [(-.038, .024), (-.036, -.026)], [(.052, .034), (.050, -.010)], [(.038, .024), (.036, -.026)], [(0, -.052), (0, -.070)]])
+    string = [(x, y) for x, y in ((-.082, neck + .012), (-.070, neck - .040), (-.035, neck - .085), (.010, neck - .100), (.045, neck - .080))]; sp = [onto(flesh, x, y, .008) for x, y in string]; P["string"] = Part(lambda p: rope(p, sp, (.0040, .0040), n=6), *box_of(sp, .03), .0032, "body", .4); cv = curve(sp, 5); P["tusk"] = Part(lambda p: spikes(p, [(cv[i], cv[i] + V(.004 * (i - 10) * .3, -.040 - .012 * (i % 3), -.006), .0072) for i in range(4, 20, 2)]), *box_of(sp, .08), .0032, "body", .4)
+    locks(P, [([h + V(x * .6, .155, .030), h + V(x * 1.1, .125, .110), h + V(x * 1.6, .02, .150), h + V(x * 2.1, -.10 - z, .165), h + V(x * 2.6, -.20 - z, .195 + z)], .0135) for x, z in ((-.075, .02), (-.045, .06), (-.015, .03), (.015, .08), (.045, .04), (.075, .02))])
+    slacks(P, s, .30, .016, .024); cloth_(P, s, w, .50); feet(P, s, "r")
     return P
-def blade(P, s, arm, x0=.400, long=.62):
-    """A living bracer, and the blade of bone that grows out of it beyond the hand."""
-    x = lambda p: X(p) - x0; br = lambda p: smax(np.abs(s.skin(p) - .024 - bands(-x(p), .062, .016)) - .0095, both(-x(p), x(p) - .188), .005); knob = [((x0 + .02, arm + .055, 0), (x0 - .055, arm + .110, .01), .020), ((x0 + .085, arm + .055, 0), (x0 + .02, arm + .105, .01), .016)]
-    P["bracer"] = Part(lambda p: smin(br(p), spikes(p, knob), .012), (x0 - .10, arm - .12, -.12), (x0 + .23, arm + .14, .12), .0048, "R_LowerArm", .3)
-    def bone(p):
-        t = (X(p) - x0 - .10) / long; c = arm + .058 + .030 * t - .085 * t * t; wide = .036 * np.sqrt(clip(1 - clip(t, 0, 1) ** 2.4, 0, 1)) + .0; v = Y(p) - c; notch = .010 * np.abs(sin(t * 19)) * (v < 0) * (t > .2); return both(np.abs(v + notch * .5) - wide + notch, np.abs(Z(p) + .004) - .0115 * clip(1.15 - np.abs(v) / np.maximum(wide, .004), .1, 1), -t * long) * .8
-    P["bone"] = Part(bone, (x0 + .08, arm - .06, -.04), (x0 + long + .14, arm + .13, .04), .0042, "R_LowerArm", .4)
-    P["vein"] = Part(lambda p: (lambda t: both(np.abs(Y(p) - arm - .058 - .030 * t + .085 * t * t) - .0065 * (1 - t), np.abs(Z(p) + .004) - .0145, -t, t - .80))((X(p) - x0 - .10) / long), (x0 + .08, arm - .03, -.04), (x0 + long + .14, arm + .13, .04), .0036, "R_LowerArm", .4)
-    Eyes().add((x0 + .115, arm + .010, -.082), (0, .15, -1), .021, 1.57).put(P, "R_LowerArm", "arm_eye")
+def face_paint(P, h, lines, on="C_Head"):
+    F = Body(FOLDER / "Sakurada_Fumiriya.vrm", ("HAIR", "Eye", "FaceMouth", "FaceBrow", "CLOTH", "AccessoryNeck")); F = F.only((np.abs(F.p[:, 0] - h[0]) < .087) & (F.p[:, 2] < h[2] + .03) & (F.p[:, 1] > h[1] - .06)); face = F.skin(h + V(-.12, -.10, -.17), h + V(.12, .20, .06), fill=.02, h=.0035, soft=1.2)
+    P["paint"] = Part(lambda p: both(trail(p, lambda q: face(q) - .0010, [[(a, float(h[1]) + b) for a, b in l] for l in lines], .0042, .0018), Z(p) - h[2] + .03), h + V(-.10, -.10, -.17), h + V(.10, .16, 0), .0020, on, .6)
 
 # ---- the specialist ------------------------------------------------------------------------------------
 def seer(s):
@@ -145,66 +196,56 @@ def seer(s):
 
 # ---- the elite -----------------------------------------------------------------------------------------
 def brute(s):
-    P = {}; hip, neck, h, arm = sizes(s); w = hip + .035; suit(P, s, w); belt_(P, s, w - .012, .026, .034)
-    # the head is inside its mouth: a skull with horns above, a jaw below, and two rows of teeth between
-    c = h + V(0, .085, -.005); part = lambda p: Y(p) - c[1] + .010 + .30 * clip(-(Z(p) - c[2]) - .02, 0, .3) - .10 * np.abs(X(p))
-    skull = lambda p: smin(ell(p, c + V(0, .040, .012), (.128, .142, .150)), ell(p, c + V(0, -.004, -.098), (.088, .082, .100)), .05); jaw = lambda p: smin(ell(p, c + V(0, -.070, .0), (.118, .085, .130)), ell(p, c + V(0, -.095, -.095), (.080, .050, .090)), .05)
-    lips = lambda p: clip((c[2] + .10 - Z(p)) / .08, .06, 1)
-    ridge = lambda p: .010 * np.exp(-(X(p) / .016) ** 2) + bands(Z(p) - Y(p) * .5, .052, .010) * (Z(p) > c[2] - .03)
-    HB = (c - V(.20, .19, .27), c + V(.20, .23, .21)); P["helm"] = Part(lambda p: smax(skull(p) - ridge(p), .020 * lips(p) - part(p), .008), *HB, .0050, "C_Head", .3); P["jaw"] = Part(lambda p: smax(jaw(p) - bands(Z(p), .05, .006), part(p) + .022 * lips(p), .008), *HB, .0050, "C_Head", .3)
-    P["flesh"] = Part(lambda p: both(smin(skull(p), jaw(p), .03) + .016, np.abs(part(p)) - .03, Z(p) - c[2] - .06), *HB, .0052, "C_Head", .3); fangs = []
-    for a in np.linspace(-1.75, 1.75, 15):       # teeth all along the lips
-        d = V(sin(a), 0, -cos(a)).astype(np.float32); ray = np.linspace(.02, .24, 221, dtype=np.float32)
-        for k, f in ((1, skull), (-1, jaw)):
-            q = c + V(0, -.004, -.03) + ray[:, None] * d; q[:, 1] = c[1] - .010 - .30 * clip(-(q[:, 2] - c[2]) - .02, 0, .3) + .10 * np.abs(q[:, 0]) + k * .024; m = q[np.argmax(f(q[:, None])[:, 0] > -.010)]; big = .058 if abs(abs(a) - .50) < .13 else .040; fangs.append((m, m + V(0, -k * big, 0) + d * .006, .0115 if big < .05 else .0145))
-    teeth(P, fangs, "C_Head", "tooth"); e = Eyes()
-    for x in (-1, 1): e.add(c + V(.074 * x, .058, -.118), (x * .70, .15, -1), .030, -.42 * x, .60); e.add(c + V(.108 * x, .072, -.052), (x * 1., .15, -.35), .017, -.3 * x, .6); e.add(c + V(.040 * x, .098, -.138), (x * .3, .5, -1), .011, -.3 * x, .6)
-    e.put(P, "C_Head")
-    horns = [[c + V(.070 * x, .120, .01), c + V(.150 * x, .185, .05), c + V(.215 * x, .260, .040), c + V(.215 * x, .360, -.030)] for x in (-1, 1)]; small = [[c + V(.10 * x, .055, .07), c + V(.170 * x, .075, .13), c + V(.205 * x, .120, .185), c + V(.20 * x, .170, .20)] for x in (-1, 1)]
-    P["horn"] = Part(lambda p: low(claws(p, horns, .036, .002), claws(p, small, .024, .002)) - .0022 * sin(Y(p) * 210), c - V(.28, .02, .10), c + V(.28, .42, .25), .0050, "C_Head", .3)
-    # the ribs of a chest, open over a heart that glows
-    ribs = lambda p: bands(-(Y(p) - .55 * np.abs(X(p))), .064, .020); cy = neck - .205; open_ = lambda p: np.hypot(X(p) / .078, (Y(p) - cy) / .118) * .078 - .078
-    edge = lambda p: both(w + .02 - Y(p), Y(p) - neck - .01 - .1 * np.abs(X(p)), np.abs(X(p)) - .160 - .10 * clip(neck - .12 - Y(p), 0, .4)); B = ((-.25, w - .02, -.32), (.25, neck + .07, .29))
-    P["shell"] = Part(lambda p: smax(np.abs(s.skin(p) - .052 - ribs(p)) - .0170, both(edge(p), np.where(Z(p) < 0, -open_(p), -9.)), .010), *B, .0060, "body", .28); P["rim"] = Part(lambda p: both(np.abs(s.skin(p) - .052 - ribs(p)) - .0220, np.where(Z(p) < 0, np.abs(open_(p) - .004) - .0085, 9.)), (-.12, cy - .16, -.32), (.12, cy + .16, 0), .0046, "body", .3)
-    hc = surf(s, 0, cy, .046); P["heart"] = Part(lambda p: ell(p, hc, (.066, .092, .040)) - .004 * sin(X(p) * 150 + Y(p) * 90), hc - .12, hc + .12, .0048, "body", .3); bars = [((x * .082, cy + y, hc[2] - .040), (x * .004, cy + y - .030, hc[2] - .052), .0155) for x in (-1, 1) for y in (.070, .020, -.030)]; P["bar"] = Part(lambda p: spikes(p, bars), *around_all(bars), .0040, "body", .3)
-    belly = lambda p: both(np.abs(s.skin(p) - .040 - bands(Y(p), .050, .012)) - .0110, np.abs(Y(p) - w - .035) - .055, np.abs(X(p)) - .22); P["belly"] = Part(belly, (-.25, w - .04, -.27), (.25, w + .11, .24), .0054, "C_Hips", .3)
-    # shoulders as big as heads, each with a mouth of its own
-    maws = []; k_ = []
-    def shoulder(p, x, g): q = at(p, .215 * x, arm + .045, 0); k = ell(q, (0, 0, 0), (.125 * g, .112 * g, .135 * g)); return smax(k - bands(np.abs(X(q) + .0) + Y(q) * .4, .060, .014) - .006, -k - .020, .004), Y(q) + .045 + .2 * X(q) * x, k
-    P["pauldron"] = Part(lambda p: low(*[smax(shoulder(p, x, g)[0], -shoulder(p, x, g)[1], .008) for x, g in ((-1, 1.12), (1, .98))]), (-.41, arm - .10, -.20), (.38, arm + .24, .20), .0056, lambda v: {"L_UpperArm": (v[:, 0] < 0) * .55, "R_UpperArm": (v[:, 0] > 0) * .55, "C_UpperChest": 0 * v[:, 0] + .45}, .28)
-    for x, g in ((-1, 1.12), (1, .98)):
-        for a in np.linspace(.5, np.pi - .5, 6): d = V(x * sin(a), 0, -cos(a)); b = V(.215 * x, arm - .003 - .0 * g, 0) + d * V(.112, 0, .122) * g; b[1] -= .2 * (b[0] * x - .215); maws.append((b, b + V(0, -.062, 0) + d * .010, .0155))
-        for a, l in ((-.55, .12), (.0, .16), (.55, .12)): b = V(.215 * x + .03 * x, arm + .135 * g, a * .11); k_.append((b, b + V(.07 * x, l, a * .10), .026))
-    both_ = lambda v: {"L_UpperArm": (v[:, 0] < 0) * .55, "R_UpperArm": (v[:, 0] > 0) * .55, "C_UpperChest": 0 * v[:, 0] + .45}; P["maw"] = Part(lambda p: spikes(p, maws), *around_all(maws), .0042, both_, .3); P["thorn"] = Part(lambda p: spikes(p, k_), *around_all(k_), .0050, both_, .3)
-    e = Eyes().add((-.235, arm + .055, -.158), (-.35, .15, -1), .034, .25).add((-.170, arm + .110, -.128), (-.1, .5, -1), .013, .2); e.put(P, "C_UpperChest", "shoulder_eye")
-    # one arm is a crab's claw, longer than the arm itself; the other a heavy bracer
-    a0 = V(.400, arm, -.01); L_ = "R_LowerArm"; AB = ((.32, arm - .24, -.17), (1.12, arm + .24, .16)); q_ = lambda p: at(p, *a0)
-    P["claw"] = Part(lambda p: (lambda q: smin(low(ell(q, (.07, 0, 0), (.120, .085, .085)) - bands(-X(q), .055, .010), smin(ell(q, (.255, .015, 0), (.150, .125, .085)) - bands(-X(q), .070, .010), rope(q, [(.30, .075, 0), (.44, .130, 0), (.58, .100, 0), (.68, .010, 0)], (.062, .056, .038, .003), n=6), .03)), spikes(q, [((.18, .10, 0), (.13, .205, 0), .030), ((.29, .125, 0), (.26, .225, 0), .028), ((.41, .155, 0), (.42, .235, 0), .022)]), .016))(q_(p)), *AB, .0062, L_, .26)
-    P["thumb"] = Part(lambda p: (lambda q: rope(q, [(.27, -.070, 0), (.38, -.135, 0), (.52, -.120, 0), (.64, -.030, 0)], (.050, .046, .032, .003), n=6))(q_(p)), *AB, .0054, L_, .28)
-    cut = [(a0 + V(x, y, 0), a0 + V(x + .012, y - .040, 0), .013) for x, y in ((.38, .068), (.43, .078), (.48, .074), (.53, .062), (.58, .040))] + [(a0 + V(x, y, 0), a0 + V(x + .012, y + .036, 0), .012) for x, y in ((.39, -.092), (.44, -.090), (.49, -.084), (.54, -.070))]; teeth(P, cut, L_, "cut"); P["joint"] = Part(lambda p: (lambda q: low(ell(q, (.150, 0, 0), (.050, .078, .076)), ell(q, (.285, -.055, 0), (.055, .050, .070))))(q_(p)), *AB, .0056, L_, .28)
-    P["bracer"] = Part(lambda p: (lambda x: smin(smax(np.abs(s.skin(p) - .034 - bands(x, .060, .018)) - .0120, both(-x, x - .205), .006), spikes(p, [((-.42 - i * .07, arm + .070, 0), (-.40 - i * .07, arm + .150, .02), .022) for i in range(3)]), .012))(-X(p) - .390), (-.63, arm - .14, -.14), (-.36, arm + .19, .14), .0050, "L_LowerArm", .3); gloves(P, s, .575, .640)
-    spine(P, s, w + .06, neck - .02, r=.040, tall=.085)
-    tails_(P, w, lambda th: points(5, hip - .62, .24)(th) + .12 * clip(1.8 - np.abs(th), 0, 1), .50, .92, 1.22); greaves(P, s, .50, 1.6)
-    fx, _, fz = s.at["R_Foot"]; pair(P, "thigh", lambda p: smax(np.abs(s.leg(p) - .034 - bands(-Y(p), .085, .018)) - .0100, both(.62 - Y(p), Y(p) - hip + .16, .0 - X(p) + .03, Z(p) - .03), .006), *LEG(.60, hip - .10), .0056, .28)
-    # the tail of the monster, dragging behind him
-    way = [surf(s, 0, w + .03, .02, True), V(.0, hip - .10, .24), V(.05, hip - .42, .40), V(.13, .34, .56), V(.24, .13, .74), V(.40, .09, .88), V(.52, .16, .98)]; P["whip"] = Part(lambda p: rope(p, way, (.062, .058, .050, .040, .030, .020, .010), n=6) - .006 * np.abs(sin((Y(p) - Z(p) * .8) * 42)), (-.10, .0, .04), (.62, w + .10, 1.06), .0066, "C_Hips", .26)
-    P["sting"] = Part(lambda p: spikes(p, [(V(.50, .15, .97), V(.60, .36, 1.06), .034), (V(.46, .13, .93), V(.42, .27, 1.03), .018)]), (.36, .08, .86), (.66, .40, 1.12), .0050, "C_Hips", .3)
+    """Hardly anyone is left in here: the beast has closed over him, and only his chest is still his own. Its face is a mask like a totem's."""
+    P = {}; hip, neck, h, arm = sizes(s); w = hip + .030; flesh = torso(s); top = float(h[1]) - .012; ang = lambda p: np.arctan2(Z(p) + .005, Y(p) - arm); ax = lambda p: np.abs(X(p))
+    P["skin"] = Part(lambda p: smax(flesh(p), both(w - .03 - Y(p), Y(p) - neck - .02, ax(p) - .22), .004), (-.25, w - .06, -.24), (.25, neck + .05, .22), .0056, "body", .32)
+    # its body: a hump higher than his shoulders, forelegs round his arms, and an edge that frays into roots where he begins
+    arm_ = lambda p, g: smin(cap(p, (.20, arm + .015, .0), (.40, arm + .004, -.005), .120 * g, .076 * g), smin(cap(p, (.42, arm + .004, -.006), (.56, arm - .002, -.012), .096 * g, .100 * g), cap(p, (.56, arm, -.012), (.66, arm - .004, -.012), .100 * g, .066 * g), .02), .03)
+    bulk = lambda p: smin(smin(low(smin(ell(p, (0, neck + .015, .120), (.215, .165, .125)), ell(p, (0, neck - .20, .110), (.150, .200, .085)), .06)), np.where(X(p) > 0, arm_(p, 1.10), arm_(p * V(-1, 1, 1), .96)), .06), 9. + 0 * X(p), .01)
+    hole = lambda p: np.where(Z(p) < .0, np.hypot(X(p) / .110, (Y(p) - neck + .215) / .215) * .110 - .110 + .016 * sin(np.arctan2(X(p), Y(p) - neck + .215) * 9 + 1.) + .008 * sin(np.arctan2(X(p), Y(p) - neck + .215) * 17), -9.); coat = lambda p: smax(flesh(p) - .016 - .004 * np.abs(sin(Y(p) * 46 + 5 * ax(p))), both(np.where(Z(p) < 0, -hole(p), -9.), w - .02 - Y(p), Y(p) - neck - .05), .012)
+    P["hide"] = Part(lambda p: smin(coat(p), bulk(p) - sinew(ang(p), ax(p)) * (ax(p) > .17), .035), (-.74, w - .06, -.24), (.74, neck + .24, .30), .0062, "body", .28)
+    roots = [([(x * .120, neck - y), (x * .085, neck - y - .012), (x * .055, neck - y - .040 * k), (x * .020, neck - y - .045 * k)], .9) for x in (-1, 1) for y, k in ((.075, .4), (.150, .8), (.235, .5), (.310, 1.), (.370, .3))]; ways = [([onto(flesh, a + .008 * (i % 2), b, .003) for a, b in r], k) for i, (r, k) in enumerate(roots)]; P["root"] = Part(lambda p: vines(p, ways, .0135, .002), *box_of([a for r, _ in ways for a in r], .03), .0040, "body", .34)
+    # ribs that hold on to him, from its spine round to his breast
+    rib = [([onto(flesh, x * .06, neck - y, .045, True), V(x * .205, neck - y + .005, .06), V(x * .222, neck - y - .015, -.045), onto(flesh, x * .125, neck - y - .040, .030), onto(flesh, x * .062, neck - y - .030, .022)], 1. - .08 * i) for x in (-1, 1) for i, y in enumerate((.150, .225, .300, .370))]; P["rib"] = Part(lambda p: low(*[rope(p, r, (.0155 * k, .0165 * k, .0145 * k, .0110 * k, .0015), n=7) for r, k in rib]), (-.27, neck - .46, -.27), (.27, neck - .08, .25), .0044, "body", .33)
+    # small plates of slate down its back and forelegs, and quills on the shoulders
+    pl = lambda p: both(np.abs(bulk(p) - .006 - bands(ax(p) - .06, .056, .015)) - .0052, np.abs(ang(p) - .62) * .10 - .088 - .014 * np.abs(sin(ax(p) * 56)), .12 - ax(p), ax(p) - .640); P["slate"] = Part(pl, (-.70, arm - .10, -.20), (.70, arm + .24, .26), .0050, "body", .30); quills = []
+    for x in (-1, 1):
+        for i, (a, z) in enumerate([(a, z) for z in (-.075, -.020, .040, .095) for a in (.135, .185, .235, .285)]): y = np.linspace(arm + .30, arm, 151, dtype=np.float32); v_ = bulk(np.stack([0 * y + x * a, y, 0 * y + z], -1)[:, None])[:, 0]; q = V(x * a, y[np.argmax(v_ < -.004)], z); l = .150 + .035 * sin(i * 2.3); quills += [(q, q + V(x * .35, .75, .30) * l * .5, q + V(x * .75, .70, .85) * l, V(x * .5, .4, -1.))] if (v_ < -.004).any() else []
+    P["quill"] = Part(lambda p: low(*[ribbon(p, [a, b, e], (.0075, .0100, .001), [n_] * 3, .0036, 4) for a, b, e, n_ in quills]), *box_of([a for q in quills for a in q[:3]], .03), .0046, lambda v: (lambda k: {"L_UpperArm": k * (v[:, 0] < 0), "R_UpperArm": k * (v[:, 0] > 0), "C_UpperChest": 1 - k})(clip((np.abs(v[:, 0]) - .5 * (v[:, 1] - arm - .10) - .13) / .10, 0, .8)), .36)
+    # spines like the poles of a camp, with rings and cords
+    row = [(onto(bulk, 0, neck + .120 - .105 * i, -.010, True), V(.0, .30 - .045 * i, .235 + .02 * i)) for i in range(5)]; row += [(V(x * .120, neck + .110, .150), V(x * .10, .235, .165)) for x in (-1, 1)]; P["pole"] = Part(lambda p: low(*[rope(p, [a, a + b * .5 + V(0, -.02, .02), a + b], (.0200, .0140, .001), n=5) for a, b in row]), *box_of([a for a, b in row] + [a + b for a, b in row], .04), .0050, "C_UpperChest", .32)
+    P["pole_ring"] = Part(lambda p: low(*[(lambda q: both(np.hypot(X(q), Y(q)) - .0235 + .10 * (Z(q)), np.abs(np.abs(Z(q)) - .016) - .0065))(frame(p, a + b * .40 + V(0, -.016, .016), b, (0, .1, 1))) for a, b in row]), *box_of([a for a, b in row] + [a + b for a, b in row], .04), .0042, "C_UpperChest", .34)
+    # the mask: long and narrow, carved, with three pairs of slits for eyes; four long feelers hang before the mouth
+    c = h + V(0, .070, -.020); HB = (c - V(.24, .30, .30), c + V(.24, .26, .24)); m = lambda p: smin(smin(ell(p, c + V(0, .030, .015), (.118, .150, .142)), ell(p, c + V(0, -.020, -.085), (.066, .165, .075)), .05), cap(p, c + V(0, -.03, .06), c + V(0, -.10, .12), .100, .110), .05)
+    brow = lambda p: low(*[rope(p, [c + V(x * .008, .026, -.166), c + V(x * .034, .058, -.146), c + V(x * .068, .092, -.108), c + V(x * .078, .136, -.040)], (.008, .017, .019, .006), n=5) for x in (-1, 1)]); keel = lambda p: rope(p, [c + V(0, .165, -.075), c + V(0, .050, -.166), c + V(0, -.060, -.166), c + V(0, -.165, -.125)], (.006, .013, .012, .004), n=5)
+    P["mask"] = Part(lambda p: smin(m(p), low(brow(p), keel(p)), .010), *HB, .0044, "C_Head", .34)
+    cut = [(x * a, b, z, t, l) for x in (-1, 1) for a, b, z, t, l in ((.040, .026, -.140, -.35 * x, .027), (.050, -.014, -.120, -.45 * x, .021), (.044, -.050, -.122, -.55 * x, .015))]
+    def slit(p):
+        d = np.full(p.shape[:-1], 9., np.float32)
+        for a, b, z, t, l in cut: q = turn(at(p, *(c + V(a, b, 0))), 2, t); d = np.minimum(d, both(np.hypot(X(q) / l, Y(q) / .0085) * .0085 - .0085, np.abs(m(p)) - .0060, Z(p) - c[2]))
+        return d
+    P["eye"] = Part(slit, *HB, .0028, "C_Head", .5)
+    k_ = float(c[1]); M_ = [[(x * a, k_ + b) for a, b in l] for x in (-1, 1) for l in (((.088, .058), (.094, .010), (.074, -.045), (.050, -.090)), ((.026, -.075), (.050, -.070)), ((.022, -.095), (.046, -.090)), ((.018, -.115), (.040, -.110)), ((.020, .130), (.050, .105)), ((.018, .110), (.040, .090)), ((.016, .090), (.030, .075)))]; P["paint"] = Part(lambda p: both(trail(p, m, M_, .0042, .0030), Z(p) - c[2] + .02), *HB, .0030, "C_Head", .45)
+    feel = [([c + V(x * a, -.120, z), c + V(x * a * 1.5, -.185, z - .030), c + V(x * a * 1.4, -.255, z - .020), c + V(x * a * .8, -.315 + .3 * a, z - .045)], k) for x in (-1, 1) for a, z, k in ((.022, -.120, 1.), (.056, -.085, 1.15))]; P["feeler"] = Part(lambda p: low(*[rope(p, a, (.0110 * k, .0100 * k, .0075 * k, .001), n=6) for a, k in feel]), c - V(.16, .36, .24), c + V(.16, -.08, .02), .0038, "C_Head", .35)
+    # antlers that are half aerial
+    A_ = []
+    for x in (-1, 1):
+        b = [c + V(x * .070, .130, .010), c + V(x * .165, .185, .060), c + V(x * .235, .290, .070), c + V(x * .225, .430, .030)]; A_ += [(b, 1.), ([b[1], c + V(x * .200, .220, -.020), c + V(x * .205, .290, -.075)], .62), ([b[2], c + V(x * .310, .330, .080), c + V(x * .345, .415, .070)], .58), ([c + V(x * .236, .350, .060), c + V(x * .180, .400, .080), c + V(x * .165, .470, .090)], .48)]
+    P["antler"] = Part(lambda p: low(*[rope(p, a, (.0230 * k, .0190 * k, .0140 * k, .001), n=5) for a, k in A_]) - .0012 * sin(Y(p) * 240 + X(p) * 90), c + V(-.40, .06, -.13), c + V(.40, .52, .16), .0046, "C_Head", .32); aer = [(c + V(x * a, b, z), r) for x in (-1, 1) for a, b, z, r in ((.200, .238, .065, .026), (.236, .330, .062, .022))]; P["antler_ring"] = Part(lambda p: low(*[(lambda q: both(np.hypot(X(q), Z(q)) - r, np.abs(Y(q)) - .008))(turn(at(p, *a), 2, .35 * np.sign(a[0]))) for a, r in aer]), *box_of([a for a, _ in aer], .05), .0038, "C_Head", .35); P["antler_light"] = Part(lambda p: low(*[ell(p, a, (.0075, .0110, .0075)) for a in (c + V(x * u, v, z) for x in (-1, 1) for u, v, z in ((.205, .292, -.077), (.345, .418, .070), (.165, .473, .090)))]), c + V(-.40, .20, -.13), c + V(.40, .52, .16), .0034, "C_Head", .4)
+    locks(P, [([c + V(.095 * float(sin(a)), .060 + .05 * float(cos(a * .5)), .070 + .035 * float(np.cos(a))), c + V(.165 * float(sin(a)), .020, .130 + .045 * float(cos(a))), c + V(.200 * float(sin(a)), -.12, .150 + .050 * float(cos(a))), c + V(.225 * float(sin(a)), -.26 - .05 * (i % 3), .165 + .060 * float(cos(a))), c + V(.240 * float(sin(a)), -.38 - .06 * (i % 3), .170 + .080 * float(cos(a)))], .0165) for i, a in enumerate(np.linspace(-1.75, 1.75, 11))])
+    # forelegs that end in three hooks each
+    for x, g, n in ((1, 1.10, "R"), (-1, .96, "L")):
+        k = [[(x * .640, arm + .035 * g, z), (x * .760, arm + .062 * g, z * 1.35), (x * (.80 + .06 * g), arm + .030, z * 1.6), (x * (.86 + .08 * g), arm - .055, z * 1.7)] for z in (-.058, -.004, .050)]; P["claw_" + n.lower()] = Part(lambda p, k=k, g=g: low(*[rope(p, a, (.0260 * g, .0220 * g, .0150 * g, .001), n=6) for a in k]), *box_of([a for r in k for a in r], .05), .0044, n + "_Hand", .33)
+        P["paw_" + n.lower()] = Part(lambda p, k=k, g=g, x=x: smin(ell(p, (x * .655, arm + .004, -.006), (.075, .056, .074)), low(*[ell(p, a[0], (.050, .032, .027)) for a in k]), .02), (min(x * .55, x * .76), arm - .09, -.12), (max(x * .55, x * .76), arm + .12, .12), .0050, n + "_Hand", .30)
+    cuffs(P, s, lambda p: bulk(p) - .024, (-.415, .415), .012, .020); pc = onto(flesh, 0, neck - .155, .008); port(P, pc, (0, .1, -1), .036, "body")
+    a = lambda *q: [(x_, neck - y_) for x_, y_ in q]; L_ = [r for k in (-1, 1) for r in (a((k * .040, .155), (k * .070, .185), (k * .070, .250), (k * .040, .280), (k * .040, .345)), a((k * .070, .215), (k * .095, .235)), a((k * .025, .125), (k * .060, .095), (k * .095, .095)))] + [a((0, .195), (0, .400))]; P["ink_light"] = Part(lambda p: trail(p, flesh, L_, .0036, .0024), (-.13, w - .02, -.26), (.13, neck + .01, .0), .0030, "body", .45)
+    slacks(P, s, .46, .020, .040); cloth_(P, s, w, .62, .125); feet(P, s, "lr", .50)
     return P
 
 # ---- the champion --------------------------------------------------------------------------------------
 def champion(s):
     P = {}; hip, neck, h, arm = sizes(s); w = hip + .030; top = float(h[1]) - .012
-    front = lambda x, y, o: surf(s, x, y, o)
-    pec = [V(.080 * x, neck - .130, front(.074 * x, neck - .130, 0)[2] + .004) for x in (-1, 1)]; ab = [front(.036 * x, neck - .238 - .062 * k, 0) for x in (-1, 1) for k in range(3)]
-    def flesh(p):
-        q = sx(p); d = s.skin(p) - .016
-        lump = lambda d, c, r, k: smin(d, ell(q, c, r), k)
-        d = lump(d, (.200, arm + .014, 0), (.105, .098, .098), .025); d = smin(d, cap(q, (.030, neck + .020, .012), (.180, arm + .055, .010), .040, .056), .03); d = lump(d, (.140, neck - .21, .025), (.072, .165, .088), .03)
-        d = lump(d, (.300, arm + .018, -.008), (.105, .074, .074), .02); d = lump(d, (.295, arm - .026, .008), (.105, .064, .066), .02); d = lump(d, (.430, arm + .002, -.004), (.110, .070, .066), .02); d = lump(d, (.545, arm, -.020), (.085, .047, .046), .02)
-        d = smin(d, cap(p, (0, neck - .02, .010), (0, top, -.002), .078, .070), .025)
-        for c in pec: d = smin(d, smax(ell(p, c, (.100, .092, .036)), c[1] - .056 - Y(p), .020), .012)
-        for c in ab: d = smin(d, ell(p, c + V(0, 0, -.004), (.034, .028, .024)), .007)
-        return d
+    flesh = torso(s)
     P["skin"] = Part(lambda p: smax(flesh(p), both(w - .03 - Y(p), Y(p) - top - .02, np.abs(X(p)) - .600), .004), (-.62, w - .06, -.24), (.62, top + .04, .22), .0056, "body", .35)
     # scars: one for every beast he beat with his bare hands
     marks = [[(-.150, neck - .06), (-.05, neck - .16), (.055, neck - .27)], [(-.115, neck - .045), (-.015, neck - .145), (.090, neck - .255)], [(-.080, neck - .030), (.02, neck - .130), (.120, neck - .235)], [(.120, neck - .070), (.085, neck - .125), (.060, neck - .170)], [(-.11, neck - .30), (-.07, neck - .335), (-.02, neck - .345)], [(-.10, neck - .36), (-.06, neck - .385), (.00, neck - .40)]]
@@ -243,9 +284,9 @@ def champion(s):
 
 bald = lambda name, c: none(c)
 CAST = {      # name: sample, skin picture from, shapes, what to keep of the body, iris colours
-    "asc_common": ("Sakurada_Fumiriya", "HairSample_Male", common, bare(.32, .20, .56), ((90, 24, 6), (255, 160, 60))),
+    "asc_common": ("Sakurada_Fumiriya", "HairSample_Male", common, rule(off, None, lambda c: ((c[:, 1] > .32) & (c[:, 1] < 1.10)) | (np.abs(c[:, 0]) > .585) | (c[:, 1] > 1.68)), ((90, 24, 6), (255, 160, 60))),
     "asc_seer": ("Sendagaya_Shino", "Sendagaya_Shino", seer, bare(.32, .16, .44), ((90, 20, 60), (255, 130, 170))),
-    "asc_brute": ("Sakurada_Fumiriya", "HairSample_Male", brute, rule(off + ("Face", "Eye"), bald, lambda c: (c[:, 1] > .32) & (c[:, 1] < 1.60) & ~((np.abs(c[:, 0]) > .20) & (np.abs(c[:, 0]) < .56)) & ~(c[:, 0] > .3)), ((90, 24, 6), (255, 160, 60))),
+    "asc_brute": ("Sakurada_Fumiriya", "HairSample_Male", brute, rule(off + ("Face", "Eye"), bald, lambda c: (c[:, 1] > .32) & (c[:, 1] < 1.10)), ((90, 24, 6), (255, 160, 60))),
     "asc_champion": ("Sakurada_Fumiriya", "HairSample_Male", champion, rule(off, None, lambda c: ((c[:, 1] > .32) & (c[:, 1] < 1.10)) | (np.abs(c[:, 0]) > .585) | (c[:, 1] > 1.68)), ((90, 50, 6), (255, 200, 90)))}
 if __name__ == "__main__":
     T.CAST.update({n: (*c, off) for n, c in CAST.items()}); T.main(FOLDER, sys.argv[2:] or list(CAST))
