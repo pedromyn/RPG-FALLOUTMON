@@ -1,13 +1,13 @@
 // Wet cobbles, pavements along the blocks, the tram's rails, and the wide slabs of the court. Puddles hold the red of the evening.
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
-uniform vec2 pits[6];
+uniform vec2 pits[4];
 varying vec3 w;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void vertex() { w = VERTEX; }
 void fragment() {
-	for (int i = 0; i < 6; i++) { vec2 q = abs(w.xz - pits[i]); if (max(q.x, q.y) < 17.0) discard; }
+	for (int i = 0; i < 4; i++) { vec2 q = abs(w.xz - pits[i]); if (max(q.x, q.y) < 17.0) discard; }
 	float far = length(VERTEX), near = smoothstep(70.0, 30.0, far), n = n2(w.xz * 0.22) * 0.7 + n2(w.xz * 1.3) * 0.3; bool court = w.z < -61.0 && abs(w.x) < 95.0;
 	vec2 b = vec2(abs(abs(w.x) - 3.0 - 22.0 - 44.0 * floor((abs(w.x) - 3.0) / 44.0)), abs(fract((w.z - 2.0) / 44.0 + 0.5) - 0.5) * 44.0); float edge = max(b.x, b.y); float walk = court ? 0.0 : step(edge, 18.6);      // how far from the middle of a block
 	vec2 p = w.xz * 1.5; p.x += 0.5 * mod(floor(p.y), 2.0) + 0.1 * sin(w.z); vec2 f = fract(p); float gap = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)); vec3 c = mix(vec3(0.33, 0.33, 0.44), vec3(0.42, 0.40, 0.50), h(floor(p))); c = mix(c, vec3(0.22, 0.21, 0.32), smoothstep(0.12, 0.07, gap) * near);
