@@ -227,11 +227,11 @@ func _yard() -> void:
 	g.wake_up()
 	_is("and try again", g.giant.places.size() == 9 and g.hero.hp == 100.0 and not g.over)
 	for k in 4:
-		g.giant.next()
+		g.giant.onward()
 		var town: Array = Tricks.City.TOWNS.values()[k]
 		_run(0.5)
 		_is("%s: all of them stand there, and you lead them" % g.giant.town(), g.giant.places.keys() == town and town.all(func(m): return m in g.partner.team) and g.partner.species in town and g.wilds.filter(func(o): return o.species in town).size() == town.size(), g.partner.team)
-	g.giant.next()
+	g.giant.onward()
 	_is("and then the workers again", g.giant.stage == 0 and g.giant.places.size() == 9)
 
 func _cities() -> void:

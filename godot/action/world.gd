@@ -10,6 +10,7 @@ const Hill := preload("res://action/hill.gd")
 const Towers := preload("res://action/towers.gd")
 const Capital := preload("res://action/capital.gd")
 const Railway := preload("res://action/railway.gd")
+const Willow := preload("res://action/willow.gd")
 const Field := preload("res://action/field.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
@@ -58,6 +59,7 @@ var hill := Hill.new()
 var towers := Towers.new()
 var railway := Railway.new()   # the mountain town behind the tunnel. Built when you first go there
 var capital := Capital.new()   # the soldiers' city. It is heavy and far from everything, so it is only built when you go there
+var willow := Willow.new()     # the city of Mercy. Built when you first go there
 var field := Field.new()       # where you try the fight with the giant. Built when you first go there
 var trim                      # says how far you see on this computer
 var sight := 48.0             # nothing is drawn beyond this
@@ -113,13 +115,14 @@ func on_land(p: Vector2) -> Vector2:
 	return best
 
 ## How high the ground is: flat, except on the road, in the seaside town and on the hill.
-func height(p: Vector2) -> float: return 0.0 if field.here(p) else railway.height(p) if railway.here(p) else capital.height(p) if capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
+func height(p: Vector2) -> float: return willow.height(p) if willow.here(p) else 0.0 if field.here(p) else railway.height(p) if railway.here(p) else capital.height(p) if capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
 
 ## Moves a round body out of everything solid. The second result says whether it touched something.
 func settle(p: Vector3, r: float) -> Array:
+	if willow.here(Vector2(p.x, p.z)): return willow.settle(p, r)
 	if outskirts.on_deck(p): return outskirts.deck(p, r)
 	if road.on_bridge(p):
 		var foot := road.SLOPE.has_point(Vector2(p.x - Road.AT.x, p.z - Road.AT.z))      # where the embankment ends you can still step to either
@@ -189,6 +192,20 @@ func in_tall_grass(p: Vector3) -> bool:
 func _mist(env: Environment) -> void: if Looks.ink: Looks.ink.set_shader_parameter("mist", Vector2(env.fog_depth_begin, env.fog_depth_end))
 
 func walker(p: Vector3) -> void:
+	willow.visible = willow.here(Vector2(p.x, p.z))
+	if willow.visible:
+		willow.build(self)
+		for n in [seaside, road, hill, village, towers, outskirts, water, capital, railway, field]: n.visible = false
+		home.environment = willow.night
+		willow.night.glow_enabled = not trim.light
+		sun.rotation_degrees = Vector3(-46, 36, 0)
+		sun.light_color = Color("a0b8d9")
+		sun.directional_shadow_max_distance = 24.0 if trim.light else 50.0
+		sight = trim.sight(440.0)
+		willow.night.fog_depth_begin = sight * 0.12
+		willow.night.fog_depth_end = sight
+		_mist(willow.night)
+		return
 	var afield: bool = field.here(Vector2(p.x, p.z))
 	if afield:
 		field.build(self)
