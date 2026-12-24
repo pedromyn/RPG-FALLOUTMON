@@ -1,6 +1,6 @@
-"""Sculpts what stands along the ways between the new cities into godot/showcase/wayside.glb: suits of armour 60 m high in mid stride, their swords, and a chain whose links are as long as a street.
+"""Sculpts what stands along the ways between the new cities into godot/showcase/wayside.glb: a giant's sword, a chain whose links are as long as a street, a golden needle, and a koi 100 m long.
 
-The armours face +Z and stand on y = 0. Usage: python tools/sculpt/wayside.py [name ...]
+Usage: python tools/sculpt/wayside.py [name ...]
 """
 import sys
 import numpy as np
@@ -9,11 +9,6 @@ from railtown import OUT, read
 from facets import Facets, A, unit
 TAU = 2 * np.pi
 
-def limb(m, p, q, r0, r1, part="", rings=3):          # a plated limb: cones that overlap like tiles
-    p, q = A(*p), A(*q); d = q - p; L = np.linalg.norm(d); d = d / L; u = unit(np.cross(d, A(0, 0, 1) if abs(d[2]) < .9 else A(1, 0, 0))); w = np.cross(d, u); t = np.arange(10) * TAU / 10
-    for k in range(rings):
-        a, b = k / rings, (k + 1.12) / rings; ra, rb = r0 + (r1 - r0) * a, r0 + (r1 - r0) * b
-        ring = lambda s, r: np.stack([p + d * L * s + r * (np.cos(x) * u + np.sin(x) * w) for x in t]); m.grid(part, [ring(a, ra * .90), ring(a + .02, ra * 1.0), ring(b, rb * 1.12), ring(b, rb * .8)], True, True)
 def ball(m, c, r, part="gold", n=10):
     with m.at(*c): m.turned(part, [(r * np.sin(a), -r * np.cos(a)) for a in np.linspace(.02, np.pi - .02, 7)], n)
 def sword(m, long, wide, thick):                      # lies along +Z, flat, its point at z = long; the grip lies behind z = 0
@@ -25,41 +20,6 @@ def sword(m, long, wide, thick):                      # lies along +Z, flat, its
     for s in (-1, 1): ball(m, (s * wide * 2.3, 0, -wide * .2), wide * .42)
     with m.at(0, 0, -wide * .5, lean=-np.pi / 2): m.turned("grip", [(wide * .22 * (1 + .12 * (i % 2)), i * wide * .24) for i in range(12)], 8)
     ball(m, (0, 0, -wide * 3.6), wide * .5)
-def knight(stride, arm, seed):
-    m = Facets(); g = np.random.default_rng(seed); hip = 29.0
-    for s in (-1, 1):                                 # one leg before, one behind
-        f = s * stride; h = (s * 4.4, hip, 0); k = (s * 5.0, 16.0 + 1.2 * abs(f), 7.0 * f + 2.4); a = (s * 5.0, 3.4 + (3.6 if f < -.3 else 0), 9.5 * f - (3.0 if f < 0 else 0)); limb(m, h, k, 4.0, 3.0); limb(m, k, a, 3.1, 2.3); ball(m, k, 3.1)
-        with m.at(*a, lean=.5 if f < -.3 else 0): m.box("dark", -2.5, 2.5, -3.4, -2.6, -3.2, 6.6); [m.box("", -2.4 + .16 * i, 2.4 - .16 * i, -2.6, .6 - .55 * i, -2.8 + 2.1 * i, -.5 + 2.1 * i) for i in range(4)]
-    w = lambda a, i: 1 - .22 * np.abs(np.cos(a))      # flatter from front to back
-    m.turned("dark", [(5.0, hip - 3), (7.4, hip + 2), (6.6, hip + 5)], 14, True, w)
-    for i in range(3): m.turned("", [(9.4 - i * .9, hip - 5.5 + i * 2.6), (9.6 - i * .9, hip - 5.2 + i * 2.6), (7.4 - i * .5, hip - 1.4 + i * 2.6), (5, hip - 1.4 + i * 2.6)], 14, True, w)
-    m.turned("gold", [(7.0, hip + 3.4), (7.6, hip + 3.8), (7.6, hip + 5.0), (7.0, hip + 5.4)], 14, True, w); m.turned("", [(6.6, hip + 5), (9.2, hip + 11), (10.2, hip + 16), (8.8, hip + 20), (4.6, hip + 21.6), (0.1, hip + 21.8)], 14, True, w)
-    m.slab("gold", [(-2.6, hip + 12), (0, hip + 8), (2.6, hip + 12)], [(-2.6, hip + 12), (0, hip + 16), (2.6, hip + 12)], 6.4, 8.6, False); [m.box("gold", *sorted((k * 3.6, k * 6.0)), hip + 11.6, hip + 12.4, 4.6, 7.4) for k in (-1, 1)]
-    for s in (-1, 1):
-        c = A(s * 11.0, hip + 17.6, 0)
-        for i in range(3):
-            with m.at(*(c + A(s * i * .9, -i * 1.9, 0)), roll=-s * .35): m.turned("" if i else "gold", [(6.0 - i * .4, -1.4), (6.2 - i * .4, -1.0), (4.8 - i * .3, 2.2), (2.2, 3.9), (.05, 4.3)], 12, True)
-    y = hip + 21; m.turned("dark", [(3.0, y - 1), (3.4, y + 2)], 10); m.turned("", [(3.6, y + .6), (4.5, y + 2.4), (4.4, y + 6.0), (3.8, y + 8.6), (2.2, y + 10.4), (.05, y + 11.0)], 12, True, lambda a, i: 1 + .16 * np.maximum(np.cos(a), 0) ** 3)
-    m.box("eye", -3.0, 3.0, y + 5.0, y + 5.9, 3.6, 4.95); m.box("gold", -.35, .35, y + 1, y + 10.6, 3.4, 5.4); [m.box("dark", s * 1.5 - .22, s * 1.5 + .22, y + 1.6, y + 4.0, 3.8, 5.0) for s in (-1, -.4, .4, 1)]
-    for i in range(7):                                # the plume
-        t = i / 6; m.tube("cloth", [(0, y + 10.4 - t * 1.4, 1.6 - t * 3.2), (np.sin(i) * .7, y + 15.5 - t * 1.5, -1.5 - t * 4.5), (np.sin(i * 2) * 1.6, y + 14.5 - t * 4.5, -6.5 - t * 6.0), (np.sin(i * 2) * 2.4, y + 10 - t * 6.0, -9.5 - t * 6.5)], [.9, 1.5, 1.2, .1], 6)
-    rows = []
-    for i in range(9):                                # the cape, blown back
-        t = i / 8; W = 8.5 + 7.5 * t; rows.append([(u * W + 1.5 * t * np.sin(seed + t * 4), hip + 19 - t * 41, -6.5 - 13 * t ** 1.4 - 2.2 * t * np.sin(u * 7 + seed + t * 3) + 3 * abs(u) ** 2 * (1 - t)) for u in np.linspace(-1, 1, 17)])
-    m.grid("cloth", rows[::-1], flat=True)
-    for s in (-1, 1):
-        sh = A(s * 12.2, hip + 15.6, 0)
-        if s > 0 and arm == "raise": el = sh + A(5.0, 5.0, 6.0); ha = el + A(-1.0, 12.0, 3.0)
-        elif s > 0: el = sh + A(2.5, -9.5, -1.0); ha = el + A(-1.0, -5.0, 9.0)
-        else: el = sh + A(-2.0, -10.5, -4.0 * stride - 1); ha = el + A(1.0, -7.0, 7.5)
-        limb(m, sh, el, 3.2, 2.5); ball(m, el, 2.6); limb(m, el, ha, 2.7, 2.1); ball(m, ha, 2.2, "dark")
-        if s > 0 and arm == "raise":
-            with m.at(*ha, lean=-1.25): sword(m, 42, 2.3, .7)
-        elif s > 0 and arm == "banner":
-            m.tube("wood", [ha + A(0, -26, -1), ha + A(0, 44, 2)], .75, 7); rows = [[(u * 15 + 1, ha[1] + 41 - v * 20 - 1.5 * u, ha[2] + 2 - u * 6 + 1.6 * np.sin(u * 6 + v)) for u in np.linspace(0, 1, 9)] for v in np.linspace(1, 0, 4)]; m.grid("cloth2", rows, flat=True); ball(m, ha + A(0, 45, 2), 1.5)
-        elif s < 0:                                   # a shield
-            with m.at(ha[0] - 2.6, ha[1] + 1, ha[2], turn=-np.pi / 2 + .5): P = [[(np.sin(a) * r * 7.2, np.cos(a) * r * (9.0 if np.cos(a) > 0 else 13.0) + 0, 1.6 * (1 - r * r)) for a in np.arange(12) * TAU / 12] for r in (1, .82, .8, .02)]; m.grid("gold", P[:2], True, True); m.grid("cloth2", P[2:], True, True)
-    return m
 def link():                                           # one link of a chain, 26 m long, lying flat along Z
     m = Facets(); n = 28; c = []
     for i in range(n): a = i * TAU / n; c.append(A(6.4 * np.sign(np.sin(a)) * abs(np.sin(a)) ** .75, 0, 13 * np.sign(np.cos(a)) * abs(np.cos(a)) ** .8))
@@ -94,7 +54,7 @@ def bigkoi():                                         # 104 m from mouth to tail
     for i in range(7): z = 2 + i * 4.2; m.face("fin", (12.5, -2, z), (12.5 + 1.0, -2, z + 4.6), (14.5, 6.5 - i * .7 + (i % 2), z + 6.5), (13.4, 7.5 - i * .7, z + 2.6), out=(1, .2, 0)); m.face("fin", (-12.5, -2, z), (-13.5, -2, z + 4.6), (-14.5, 6.5 - i * .7 + (i % 2), z + 6.5), (-13.4, 7.5 - i * .7, z + 2.6), out=(-1, .2, 0))
     return m
 
-BUILT = {"bigkoi": bigkoi, "needle": needle, "march_a": lambda: knight(1.0, "raise", 1), "march_b": lambda: knight(-1.0, "banner", 2), "march_c": lambda: knight(.75, "down", 3), "sword": blade, "link": link}
+BUILT = {"bigkoi": bigkoi, "needle": needle, "sword": blade, "link": link}
 if __name__ == "__main__":
     path = OUT / "wayside.glb"; jobs = [n for n in BUILT if not sys.argv[1:] or n in sys.argv[1:]]; made = {}
     for j in jobs: d = BUILT[j]().done(j); made.update(d); print(j, sum(len(v[2]) for v in d.values()))
