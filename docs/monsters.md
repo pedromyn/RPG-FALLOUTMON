@@ -119,3 +119,18 @@ Looks only: no attacks, not in the game. `tools/sculpt/dwellers.py`, Tubalanca i
 | Salguelote | Tide | Lake of Mercy: gathers the drops of light that fall into the lake and broods them on its back until they look back | Approved |
 | Salguelote of the willow (variation) | Bloom | Lake of Mercy: the first Salguelote, with boughs of the willow for gills and an island in its belly. Its toothy grin is now a small closed mouth, as the owner asked (`tools/sculpt/boughs.py`) | Approved, new mouth waiting |
 | Lumeboi | Tide | Lake of Mercy: a manatee that grazes on the drops of light caught in its weed and broods the rest on its back. | Approved |
+
+## From forms of energy
+
+Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and Bottlenewt. Four pairs of an Ember and a Tide one; the owner liked all four ideas and wanted each made. Looks only, no attacks yet. `tools/sculpt/energies.py`.
+
+| Name | Type | What it is | Verdict |
+|---|---|---|---|
+| Atrilebre | Ember | Motion: a hare that burns by friction. The faster it runs the more it burns, and standing still it nearly goes out | Waiting |
+| Represano | Tide | Rest: a pelican that holds back a whole drowned valley in its pouch | Waiting |
+| Explosouro | Ember | Blast: a bombardier beetle with two liquids that must never meet, and a nozzle | Waiting |
+| Estalamar | Tide | Pressure: a pistol shrimp whose claw snaps so fast that the bubble lights up like a star | Waiting |
+| Toupeiser | Ember | Heat of the earth: a star-nosed mole under a crust of rock with geysers | Waiting |
+| Lunaleia | Tide | Tides: a whale calf with a sea inside, and a small moon that pulls it | Waiting |
+| Heleao | Ember | Fusion: a lion cub with a small sun in its chest, which its mane tries to hide | Waiting |
+| Fissenguia | Tide | Fission: an eel that comes apart into two halves when hit, and joins again | Waiting |
