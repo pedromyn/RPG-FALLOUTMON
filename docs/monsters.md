@@ -90,7 +90,8 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Morcelata | Volt | Torn city: a wind-up robot bat. Radar ears, headlights with shutters, a fan in the chest, wings of sheet metal on pistons | Approved |
 | Abutrono (Aberration) | Ember | Village under the castle: a vulture king who would not get up, until his throne grew legs. Embers burn behind his bare ribs, and his neck is much too long | Approved |
 | Naufraguim | Tide | Harbour of the village in the violet ice: the ghost of a penguin captain, stuck in the mud of the sea floor with his ship. An anchor holds him down | Approved |
-| Ouriffe | Scrap | Torn city: a hedgehog who plays an axe with two blades and six strings. His crest is dyed spines | Waiting for the owner |
-| Bruxopeira | Bloom | City of flowers: a star-nosed mole who dug down to the roots of the great flower and became a witch. Her hat is a toadstool with young | Waiting for the owner |
-| Pugargula | Stone | Village under the castle: a stone pug who was put on the roof to be frightening. Birds nest on his head | Waiting for the owner |
-| Cabadalo (Aberration) | Volt | Village in the violet ice: the church tower fell on the choir, and a goat kept the time. Its head is in the bell, its tongue is the clapper, and it pulls its own rope | Waiting for the owner |
+| Cabadalo (Aberration) | Volt | Village in the violet ice: the church tower fell on the choir, and a goat kept the time. Its head is in the bell, its tongue is the clapper, and it pulls its own rope | Approved |
+| Jacorte | Scrap | Torn city: a crocodile that lay across the street when the sky tore. Its body is five slices, two of them from the age of steel, and each cut shows the sky of the other side. It comes apart to bite | Waiting for the owner |
+| Leossada | Bloom | City of flowers: the bones of a lion, walked by vines. The mane is one flower, and the heart that still beats has taken root | Waiting for the owner |
+| Medulustre | Ember | Village under the castle: a jellyfish that was a chandelier and let go of the ceiling. Eight eyes, tentacles of wax, and it still wears a piece of the plaster | Waiting for the owner |
+| Trilobo | Tide | Village in the violet ice: a wolf with every moment of one howl still frozen on it, as heads, legs and tails. Before it bites they run back into one | Waiting for the owner |
