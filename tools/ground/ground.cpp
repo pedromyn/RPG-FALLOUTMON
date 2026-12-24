@@ -71,25 +71,41 @@ int main(int argc, char **argv) {
 	struct Bridge { V a, b; }; std::vector<Bridge> bridges; const float HALF = 1.1f;
 	auto cell_of = [&](float x, float z) -> long { int a = floorf((x - x0) / cell), b = floorf((z - z0) / cell); return a < 0 || b < 0 || a >= w || b >= d ? -1 : (long)b * w + a; };
 	auto foot = [&](const V &p, bool firm) -> float { long i = cell_of(p.x, p.z); float best = NAN; if (i >= 0) for (int k = first[i]; k < first[i + 1]; k++) if ((ok[k] || !firm) && fabsf(high[k] - p.y) < 1.8f && (std::isnan(best) || fabsf(high[k] - p.y) < fabsf(best - p.y))) best = high[k]; return best; };
-	std::vector<std::pair<long, float>> laid;
+	std::vector<std::pair<long, float>> laid; float last = NAN;      // the floor you came along on, before any other that is nearer to the line
+	auto along = [&](size_t i) -> float { if (!std::isnan(last)) { V p = way[i]; p.y = last; float y = foot(p, true); if (!std::isnan(y) && fabsf(y - last) <= STEP) return y; } return foot(way[i], true); };
+	std::vector<float> tall(way.size(), NAN); std::vector<uint8_t> lay(way.size(), 0);      // how high the way is at each point, and where it is laid anew
 	for (size_t i = 1; i < way.size(); i++) {
-		float from = foot(way[i - 1], true); if (std::isnan(from)) continue;
-		float next = foot(way[i], true); if (!std::isnan(next) && fabsf(next - from) <= STEP) continue;
-		size_t j = i; float rise = 1e9; for (; j < way.size(); j++) { float y = foot(way[j], true); float run = hypotf(way[j].x - way[i - 1].x, way[j].z - way[i - 1].z); if (!std::isnan(y) && fabsf(y - from) < 0.7f * run + 0.1f && (j + 2 >= way.size() || !std::isnan(foot(way[j + 2], true)))) { rise = y - from; break; } }
+		float from = along(i - 1); last = from; if (std::isnan(from)) continue; tall[i - 1] = from;
+		float next = along(i); if (!std::isnan(next) && fabsf(next - from) <= STEP) continue;
+		size_t j = way.size(); float rise = 0;      // the nearest floor that a gentle slope leads to, or else a steeper one
+		for (float steep : {0.6f, 0.8f, 1.0f, 1.2f}) {
+			for (size_t k = i; k < way.size() && k < i + (steep < 1.1f ? 20 : 200) && j == way.size(); k++) { float y = foot(way[k], true), run = hypotf(way[k].x - way[i - 1].x, way[k].z - way[i - 1].z); if (!std::isnan(y) && fabsf(y - from) < steep * run + 0.1f && (k + 2 >= way.size() || !std::isnan(foot(way[k + 2], true)))) { rise = y - from; j = k; } }
+			if (j < way.size()) break;
+		}
 		if (j == way.size()) { printf("the way breaks off at (%.1f, %.1f, %.1f)\n", way[i].x, way[i].y, way[i].z); break; }
-		size_t e = std::min(j + 1, way.size() - 1), s0 = i >= 2 ? i - 2 : 0; bool hole = false; float dx = way[e].x - way[s0].x, dz = way[e].z - way[s0].z, run = std::max(0.01f, hypotf(dx, dz)); dx /= run; dz /= run;
-		for (size_t k = i; k < j; k++) { float y = foot(way[k], false); if (std::isnan(y)) hole = true; }
-		for (float a = 0; a <= run; a += cell * 0.4f) for (float b = -HALF; b <= HALF; b += cell * 0.4f) { long c = cell_of(way[s0].x + dx * a - dz * b, way[s0].z + dz * a + dx * b); if (c >= 0) laid.push_back({c, from + rise * a / run}); }
+		size_t e = std::min(j + 1, way.size() - 1), s0 = i >= 2 ? i - 2 : 0; bool hole = false; float run = 0, gone = 0;
+		for (size_t k = i; k <= j; k++) run += hypotf(way[k].x - way[k - 1].x, way[k].z - way[k - 1].z);
+		for (size_t k = i; k <= j; k++) { gone += hypotf(way[k].x - way[k - 1].x, way[k].z - way[k - 1].z); tall[k] = from + rise * gone / std::max(run, 0.01f); if (k < j) { V p = way[k]; p.y = tall[k]; float y = foot(p, false); if (std::isnan(y) || fabsf(y - tall[k]) > 0.5f) hole = true; } }
+		if (std::isnan(tall[s0])) tall[s0] = from; if (std::isnan(tall[e])) { V p = way[e]; p.y = tall[j]; float y = foot(p, true); tall[e] = std::isnan(y) || fabsf(y - tall[j]) > STEP ? tall[j] : y; }
+		for (size_t k = s0; k < e; k++) lay[k] = 1;
 		if (hole) bridges.push_back({{way[s0].x, from, way[s0].z}, {way[e].x, from + rise, way[e].z}});
-		i = j;
+		i = j; last = from + rise;
+	}
+	for (size_t i = 0; i + 1 < way.size(); i++) if (lay[i] && !std::isnan(tall[i]) && !std::isnan(tall[i + 1])) {
+		float dx = way[i + 1].x - way[i].x, dz = way[i + 1].z - way[i].z, run = hypotf(dx, dz); if (run < 0.01f || run > 2.0f) continue;
+		for (float a = 0; a <= run; a += cell * 0.4f) for (float b = -HALF; b <= HALF; b += cell * 0.4f) { long c = cell_of(way[i].x + (dx * a - dz * b) / run, way[i].z + (dz * a + dx * b) / run); if (c >= 0) laid.push_back({c, tall[i] + (tall[i + 1] - tall[i]) * a / run}); }
 	}
 	if (laid.size()) {      // the bridges become floors of their cells; what was there at about that height is gone
 		std::sort(laid.begin(), laid.end()); std::vector<int32_t> f2(first.size()); std::vector<float> h2; std::vector<uint8_t> o2; size_t n = 0;
 		for (size_t i = 0; i + 1 < first.size(); i++) {
-			f2[i] = h2.size(); float y = NAN; while (n < laid.size() && laid[n].first == (long)i) y = laid[n++].second;
-			bool put = std::isnan(y);
-			for (int k = first[i]; k < first[i + 1]; k++) { if (!put && high[k] > y) { h2.push_back(y); o2.push_back(1); put = true; } if (!std::isnan(y) && fabsf(high[k] - y) < ROOM) continue; h2.push_back(high[k]); o2.push_back(ok[k]); }
-			if (!put) { h2.push_back(y); o2.push_back(1); }
+			f2[i] = h2.size(); std::vector<std::pair<float, uint8_t>> all; size_t k = first[i], end = first[i + 1];
+			std::vector<float> mine; while (n < laid.size() && laid[n].first == (long)i) {      // where two bridges meet, the middle; one may also pass over another
+				float sum = 0, top = laid[n].second; int many = 0; for (; n < laid.size() && laid[n].first == (long)i && laid[n].second - top < ROOM; n++, many++) sum += laid[n].second;
+				mine.push_back(sum / many);
+			}
+			for (; k < end; k++) { bool gone = false; for (float y : mine) if (fabsf(high[k] - y) < ROOM) gone = true; if (!gone) all.push_back({high[k], ok[k]}); }
+			for (float y : mine) all.push_back({y, 1});
+			std::sort(all.begin(), all.end()); for (auto &a : all) { h2.push_back(a.first); o2.push_back(a.second); }
 		}
 		f2.back() = h2.size(); first = f2; high = h2; ok = o2;
 	}
@@ -105,8 +121,8 @@ int main(int argc, char **argv) {
 		for (int s = 0; s < 9; s++) {
 			int a = s % 3 - 1, b = s / 3 - 1, k = beside(p.x + a, p.z + b, high[p.k]); if (k < 0 || !ok[k] || seen[k]) continue;
 			if (a && b) {      // over a corner only with something beside it, or nobody gets through
-				int m = beside(p.x + a, p.z, high[p.k]), n = beside(p.x, p.z + b, high[p.k]); if (m < 0 && n < 0) continue;
-				if (!(m >= 0 && ok[m]) && !(n >= 0 && ok[n])) { if (m >= 0) ok[m] = 1; if (n >= 0) ok[n] = 1; if (m >= 0 && !seen[m]) { seen[m] = 1; todo.push_back({p.x + a, p.z, m}); } if (n >= 0 && !seen[n]) { seen[n] = 1; todo.push_back({p.x, p.z + b, n}); } }
+				int m = beside(p.x + a, p.z, high[p.k]), n = beside(p.x, p.z + b, high[p.k]); auto level = [&](int f) { return f >= 0 && fabsf(high[f] - high[p.k]) < 0.3f && fabsf(high[f] - high[k]) < 0.3f; };
+				if (!(m >= 0 && ok[m]) && !(n >= 0 && ok[n])) { if (level(m)) { ok[m] = seen[m] = 1; todo.push_back({p.x + a, p.z, m}); } else if (level(n)) { ok[n] = seen[n] = 1; todo.push_back({p.x, p.z + b, n}); } else continue; }
 			}
 			seen[k] = 1; todo.push_back({p.x + a, p.z + b, k});
 		}

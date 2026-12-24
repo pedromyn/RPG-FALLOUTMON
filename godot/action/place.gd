@@ -50,7 +50,7 @@ func build(in_world) -> void:
 	ends = Vector2(env.fog_depth_begin, env.fog_depth_end)
 	folk = town.people.duplicate()
 	floor_ = load("res://action/ground/%s.res" % key)
-	if not about.has("paths"): _planks()
+	if about.has("planks") or not about.has("paths"): _planks()
 	veil.over(town)
 	_move_shaders()
 	world.trim.set_light(world.trim.light)      # takes the ink lines off the new things too
@@ -165,7 +165,7 @@ func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
 	return 1.0
 
 ## Open places to put something: each at least `apart` from the others and from where you come in and leave, and not far from the way between those. The same ones each time.
-func spots(count: int, apart: float, aside: float, seed_ := 1) -> Array:
+func spots(count: int, apart: float, aside: float, seed_ := 1, room := 2.4) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	var from := Vector2(about.start.x, about.start.z)
@@ -183,6 +183,7 @@ func spots(count: int, apart: float, aside: float, seed_ := 1) -> Array:
 		if q.distance_to(Geometry2D.get_closest_point_to_segment(q, from, to)) > aside or q.distance_to(from) < 20.0 or q.distance_to(to) < 12.0: continue
 		if all.any(func(o): return o.distance_to(p) < apart): continue
 		var open := true
-		for a in 8: if is_nan(g.level(g._at(p + Vector3(sin(a * TAU / 8.0), 0, cos(a * TAU / 8.0)) * 2.4), p.y, 1.6)): open = false
+		for a in 8: if is_nan(g.level(g._at(p + Vector3(sin(a * TAU / 8.0), 0, cos(a * TAU / 8.0)) * room), p.y, 1.6)): open = false
 		if open: all.append(p)
+	if all.size() < count and room > 1.0: return spots(count, apart * 0.7, aside, seed_, room * 0.6)      # a narrow way
 	return all.map(func(p): return p + AT)

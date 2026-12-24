@@ -13,6 +13,7 @@ static var key := ""         # the place you are in
 static var from_end := false # you came back into it
 static var opened := {}      # place: which of its chests are open
 static var far := []         # places you have reached
+static var mine := []        # the monsters you had with you last time: first those you carry, then the others
 var place
 var chests: Array = []       # place, solid, lid, open
 var here: Array = []         # the trainers of this place
@@ -99,6 +100,15 @@ func _place(m: String) -> void:
 	game.wilds.append(w)
 	places[m] = [w, AGAIN * 3.0]
 
+## In the first place five of its monsters come along with you. After that you keep what you catch.
+func _lead() -> void:
+	if far.size() < 2 and mine.is_empty() and key == Places.ALL.keys()[0]: return super()
+	var q = game.partner
+	for m: String in mine:
+		if not Dex.MONSTERS.has(m): continue
+		if not q.has(m): q.join(m)
+		q.xp[m] = maxf(q.xp.get(m, 0.0), Dex.xp_for(LEVEL))
+
 # ---- from place to place ----
 static func _next(by: int) -> String:
 	var all: Array = Places.ALL.keys()
@@ -108,6 +118,7 @@ static func _next(by: int) -> String:
 func go(by: int) -> void:
 	var to := _next(by)
 	if to == "": return
+	_keep()
 	key = to
 	from_end = by < 0
 	game.try_giant("journey")
@@ -229,6 +240,7 @@ func tick(dt: float) -> void:
 	game.partner.grit.clear()
 
 func leave() -> void:
+	_keep()
 	for t in here:
 		t.stop()
 		for w in t.team: _remove(w)
@@ -249,9 +261,10 @@ func card(hud) -> void:
 
 # ---- which place you are in is remembered ----
 func _keep() -> void:
+	mine = game.partner.team + game.partner.box
 	if game.bot: return
 	var f := FileAccess.open(KEPT, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"at": key, "far": far, "opened": opened}))
+	if f: f.store_string(JSON.stringify({"at": key, "far": far, "opened": opened, "mine": mine}))
 func _recall() -> void:
 	key = Places.ALL.keys()[0]
 	if game.bot or not FileAccess.file_exists(KEPT): return
@@ -259,4 +272,5 @@ func _recall() -> void:
 	if not d is Dictionary: return
 	if Places.ALL.has(d.get("at")): key = d.at
 	if d.get("far") is Array: far = d.far.filter(func(p): return Places.ALL.has(p))
+	if d.get("mine") is Array: mine = d.mine
 	if d.get("opened") is Dictionary: for p in d.opened: opened[p] = d.opened[p].map(func(i): return int(i))

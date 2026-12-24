@@ -95,16 +95,16 @@ func _walk(k: String) -> void:
 	var h: Vector3 = at + p.AT
 	var lost := 0
 	var jump := 0.0
-	for i in range(0, w.size(), 2):
+	for i in w.size():
 		for n in 40:
 			var to: Vector3 = w[i] + p.AT - h
 			to.y = 0.0
-			if to.length() < 0.5: break
+			if to.length() < 0.25: break
 			var next: Vector3 = p.settle(h + to.limit_length(0.12), 0.32)[0]
 			jump = maxf(jump, absf(next.y - h.y))
 			h = next
 			if n == 39: lost += 1
-	if w: _is("somebody can walk it, highest step %.2f m" % jump, lost < 3 and h.distance_to(p.goal()) < 6.0 and jump < 0.7, [lost, h - p.AT])
+	if w: _is("somebody can walk it, highest step %.2f m" % jump, lost < 3 + w.size() / 60 and h.distance_to(p.goal()) < 6.0 and jump < 0.7, [lost, h - p.AT])
 
 func _run(t: float) -> void: for i in int(t / DT): g.step(DT)
 
@@ -128,6 +128,7 @@ func _play(k: String) -> void:
 	var first = m.places.values()[0][0]
 	h.position = g.world.settle(first.position + Vector3(0, 0, 3.0), 0.32)[0]
 	h.safe = 0.0
+	first.wake()
 	for i in 12: if not (g.in_fight() or h.hp < 100.0): _run(1.0)
 	_is("a monster fights you", g.in_fight() or h.hp < 100.0 or m.beaten > 0, first.state)
 	for o in m.places.values(): o[0].state = "faint"
