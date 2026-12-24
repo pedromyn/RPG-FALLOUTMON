@@ -76,6 +76,7 @@ func _walk() -> void:
 	for i in [20, 30, 40, 50, 55]: _is("step %d round the trunk" % i, near.call(Willow.AT + Willow.step(i), 1.6))
 	for p in w.porches: _is("before the hanging house at %d m" % p.y, near.call(Willow.AT + p, 2.0))
 	_is("the lookout at %d m" % w.lookout.y, near.call(Willow.AT + w.lookout, 2.0))
+	_is("the shore from which the koi leave", near.call(g.giant._shore(), 2.0), g.giant._shore() - Willow.AT)
 	for c in g.giant.chests: _is("the chest at %d m" % c[0].y, near.call(c[0], 1.7))
 	for m in g.giant.places: _is("the home of %s" % m, near.call(g.giant.places[m][0].position, 2.5))
 	# nobody ends up in the air or under the ground

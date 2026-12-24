@@ -23,6 +23,7 @@ var level := 0.0                 # how high you are
 var ends := Vector2.ZERO         # where the scene lets its fog begin and end
 var first := 0                   # how many solid things belong to the rest of the world
 var folk: Array = []
+var hidden: Array = []            # the rest of the world
 var thin = null                   # whether the light mode is on
 
 static func here(p: Vector2) -> bool: return p.x > 2000.0
@@ -35,7 +36,10 @@ func build(in_world) -> void:
 	first = world.solids.size()
 	position = AT
 	world.add_child(self)
-	for n in world.get_children(): if n is Node3D and n != world.sun and n != self: n.visible = false      # you leave by going back to the title, which builds everything anew
+	for n in world.get_children():
+		if n is Node3D and n != world.sun and n != self and n.visible:
+			n.visible = false
+			hidden.append(n)
 	town = load("res://showcase/%s.gd" % about.scene).new()
 	town.visited = true
 	add_child(town)
@@ -98,6 +102,9 @@ func _move_shaders() -> void:
 
 func leave() -> void:
 	world.place = null
+	for n in hidden: if is_instance_valid(n): n.visible = true
+	world.home.environment = world.air
+	world.trim.set_light(world.trim.light)
 	queue_free()
 
 func start() -> Vector3: return floor_.stand(about.start) + AT
@@ -185,5 +192,6 @@ func spots(count: int, apart: float, aside: float, seed_ := 1, room := 2.4) -> A
 		var open := true
 		for a in 8: if is_nan(g.level(g._at(p + Vector3(sin(a * TAU / 8.0), 0, cos(a * TAU / 8.0)) * room), p.y, 1.6)): open = false
 		if open: all.append(p)
-	if all.size() < count and room > 1.0: return spots(count, apart * 0.7, aside, seed_, room * 0.6)      # a narrow way
+	if all.size() < count and apart > 7.0: return spots(count, apart * 0.75, aside, seed_, room)
+	if all.size() < count and room > 1.5: return spots(count, 14.0, aside, seed_, room * 0.8)      # a narrow way; what stands there must still let you pass
 	return all.map(func(p): return p + AT)

@@ -115,10 +115,18 @@ static func _next(by: int) -> String:
 	var i := all.find(key) + by
 	return all[i] if i >= 0 and i < all.size() else ""
 
+## The city of Mercy lies between two of the places, but is one of its own (mercy.gd).
+static func _mercy(by: int) -> bool: return key == "blades_road" and by > 0 or key == "backs_road" and by < 0
+static func _name(by: int) -> String: return "the city of Mercy" if _mercy(by) else Places.ALL[_next(by)].name
+
 func go(by: int) -> void:
 	var to := _next(by)
 	if to == "": return
 	_keep()
+	if _mercy(by):
+		game.Giants["mercy"].from_end = by < 0
+		game.try_giant("mercy")
+		return
 	key = to
 	from_end = by < 0
 	game.try_giant("journey")
@@ -129,7 +137,9 @@ func onward() -> void:
 	key = Places.ALL.keys()[0]
 	game.try_giant("journey")
 
-func _lamp(at: Vector3, tint: Color) -> void:
+func _lamp(at: Vector3, tint: Color) -> void: lamps.append(lamp(self, at, tint))
+## A column of light, to be seen from far away.
+static func lamp(under: Node3D, at: Vector3, tint: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = CylinderMesh.new()
 	m.mesh.top_radius = 0.5
@@ -150,8 +160,8 @@ func _lamp(at: Vector3, tint: Color) -> void:
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position = at + Vector3(0, 30, 0)
-	add_child(m)
-	lamps.append(m)
+	under.add_child(m)
+	return m
 
 # ---- chests ----
 func _chest(p: Vector3) -> void:
@@ -211,8 +221,8 @@ func lends() -> String:
 	var t = game._trainer()
 	if t in here: return t.label()
 	if _link(): return _link()[1]
-	if p.distance_to(place.goal()) < REACH: return "Go on to " + Places.ALL[_next(1)].name if _next(1) != "" else "The way ends here for now"
-	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + Places.ALL[_next(-1)].name
+	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "The way ends here for now"
+	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
 	return "Swap your monsters"
 
 ## Says whether it did something.
@@ -248,6 +258,7 @@ func leave() -> void:
 		game.trainers.erase(t)
 		t.queue_free()
 	for c in chests: game.world.solids.erase(c[1])
+	if game.world.place: game.world.place.leave()
 	super()
 
 func tip() -> String:

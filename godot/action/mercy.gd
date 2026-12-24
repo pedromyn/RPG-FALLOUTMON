@@ -10,6 +10,10 @@ const EVERY := 4.5           # seconds between two drops
 const FALL := 5.0            # how long one falls
 const MOST := 6              # animals that go with you
 const GIFTS := [["broth", "sugar"], ["broth", "tea"], ["skewer", "sugar"], ["broth", "broth"], ["tea", "sugar"]]
+## Mercy lies on the journey (journey.gd): over the south bridge you came from the field of swords, from the west shore the koi leave.
+const Journey := preload("res://action/journey.gd")
+const SHORE := Willow.AT + Willow.TREE + Vector3(-0.932 * 187.0, 3, 0.362 * 187.0)
+static var from_end := false # you came back over the koi
 var drops: Array = []        # node, where it lands, seconds
 var school: Array = []       # the animals that follow you
 var next := 2.0
@@ -22,9 +26,19 @@ func _ready() -> void:
 	super()
 	game.hero.safe = 2.0
 	_chests()
+	Journey.lamp(self, start_south(), Color("5a9ab8"))
+	Journey.lamp(self, _shore(), Color("ffe2a0"))
+	from_end = false
 	game.tell("The city of Mercy. Catch the drops of light that fall from the willow.", 8.0)
 
-func start() -> Vector3: return Willow.START
+func start() -> Vector3: return _shore() if from_end else Willow.START
+func start_south() -> Vector3: return game.world.settle(Willow.START + Vector3(0, 0, 8), 0.4)[0]
+func _shore() -> Vector3: return game.world.settle(SHORE, 0.5)[0]
+func onward() -> void: _go("backs_road", false)
+func _go(to: String, back: bool) -> void:
+	Journey.key = to
+	Journey.from_end = back
+	game.try_giant("journey")
 func folk() -> Array: return Tricks.WORKERS
 
 func _spot(m: String) -> Vector3:
@@ -120,10 +134,18 @@ func _by() -> int:
 func lends() -> String:
 	if game.in_fight(): return ""
 	if _by() >= 0: return "Open the chest"
+	if game.hero.position.distance_to(_shore()) < 3.6: return "Go on to The backs of the koi"
+	if game.hero.position.distance_to(start_south()) < 3.6: return "Go back to The field of swords"
 	return "Swap your monsters" if game.hero.position.distance_to(SIGN) < 4.5 else ""
 
 ## The use key. Says whether it did something.
 func use() -> bool:
+	if lends().begins_with("Go on"):
+		_go("backs_road", false)
+		return true
+	if lends().begins_with("Go back"):
+		_go("blades_road", true)
+		return true
 	var i := _by() if lends() == "Open the chest" else -1
 	if i < 0: return false
 	chests[i][3] = true

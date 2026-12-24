@@ -13,7 +13,7 @@ func _init() -> void:
 	seed(5)
 	var o := {}
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
-	if o.has("out"): root.size = Vector2i(960, 540)
+	if o.has("out"): root.size = Vector2i(int(o.get("wide", "960")), int(o.get("wide", "960")) * 9 / 16)
 	g = load("res://action/action.tscn").instantiate()
 	g.file = ""
 	root.add_child(g)
@@ -93,8 +93,11 @@ func _walk(k: String) -> void:
 	_is("%d chests and %d trainers" % [g.giant.chests.size(), g.giant.here.size()], g.giant.chests.size() == 4 and g.giant.here.size() == Places.ALL[k].get("people", []).size())
 	# the hero walks it, straight from one piece of the way to the next
 	var h: Vector3 = at + p.AT
+	var others: int = p.first
+	p.first = g.world.solids.size()                            # around chests and people you find a way yourself
 	var lost := 0
 	var jump := 0.0
+	var first := []
 	for i in w.size():
 		for n in 40:
 			var to: Vector3 = w[i] + p.AT - h
@@ -103,8 +106,11 @@ func _walk(k: String) -> void:
 			var next: Vector3 = p.settle(h + to.limit_length(0.12), 0.32)[0]
 			jump = maxf(jump, absf(next.y - h.y))
 			h = next
-			if n == 39: lost += 1
-	if w: _is("somebody can walk it, highest step %.2f m" % jump, lost < 3 + w.size() / 60 and h.distance_to(p.goal()) < 6.0 and jump < 0.7, [lost, h - p.AT])
+			if n == 39:
+				lost += 1
+				if first.is_empty(): first = [h - p.AT, w[i], g.giant.chests.map(func(c): return c[0] - p.AT)]
+	p.first = others
+	if w: _is("somebody can walk it, highest step %.2f m" % jump, lost < 3 + w.size() / 60 and h.distance_to(p.goal()) < 6.0 and jump < 0.7, [lost, h - p.AT, first])
 
 func _run(t: float) -> void: for i in int(t / DT): g.step(DT)
 
@@ -142,6 +148,13 @@ func _play(k: String) -> void:
 		hold = {"use": true}
 		g.step(DT)
 		hold = {}
+		if k == "blades_road":
+			_is("to Mercy", g.giant.species == "mercy")
+			_run(0.5)
+			_is("where the koi can be reached", g.giant._shore().y > 2.0, g.giant._shore())
+			g.hero.position = g.giant._shore()
+			_is("which carry you on", g.usable() == "Go on to The backs of the koi", g.usable())
+			g.giant.use()
 		_is("to %s" % next, g.giant.key == next and g.world.place.key == next)
 		_run(0.5)
 
