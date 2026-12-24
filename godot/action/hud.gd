@@ -10,7 +10,7 @@ var shown := 100.0
 var anew := Rect2()        # the buttons on the cards, for the mouse
 var yes := Rect2()
 var no := Rect2()
-var nine := Rect2()        # and the one for the nine monsters of Act 2
+var nine := Rect2()        # and the one for the monsters of Act 2
 var trial := Rect2()       # the button for the fight with the giant
 var trial_two := Rect2()   # and with the second
 
@@ -165,7 +165,7 @@ func _draw() -> void:
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 		trial = _button(size * 0.5 + Vector2(-330, 374), "B: fight Ladeira (test)", 310)
 		trial_two = _button(size * 0.5 + Vector2(0, 374), "G: fight Vão (test)", 310)
-		nine = _button(size * 0.5 + Vector2(330, 374), "V: the nine of Act 2 (test)", 310)
+		nine = _button(size * 0.5 + Vector2(330, 374), "V: monsters of Act 2 (test)", 310)
 	elif game.giant: game.giant.card(self)
 	elif not game.falling:
 		var s: Dictionary = game.stats

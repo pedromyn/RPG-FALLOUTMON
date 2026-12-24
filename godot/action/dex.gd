@@ -3,7 +3,7 @@ extends RefCounted
 
 const STRONG := {"Ember": ["Bloom", "Scrap"], "Tide": ["Ember", "Stone"], "Bloom": ["Tide", "Volt"], "Volt": ["Tide", "Scrap"], "Stone": ["Ember", "Volt"], "Scrap": ["Bloom", "Stone"]}   # same chart as the grid game
 const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color("86c24a"), "Volt": Color("ffd23a"), "Scrap": Color("a77ac0"), "Stone": Color("c2b08c"), "": Color("d8cdb8")}
-const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo"]
+const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo", "sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"]
 const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
 const TOP := 10              # the highest level
@@ -37,6 +37,23 @@ const MONSTERS := {
 	"raposiris": {"name": "Raposiris", "type": "Tide", "size": 0.78, "rest": 2.8, "wait": 15.0, "special": "Coat of colours", "does": "Blocks the next hit and adds to your aura"},
 	"postigo": {"name": "Postigo", "type": "Stone", "size": 0.66, "rest": 3.2, "wait": 14.0, "special": "Open door", "does": "Swallows an enemy and gives it back hurt"},
 	"fotocorvo": {"name": "Fotocorvo", "type": "Volt", "size": 0.68, "rest": 3.0, "wait": 13.0, "special": "Still picture", "does": "An enemy stands still, as in a photograph"},
+	"sapatuba": {"name": "Sapatuba", "type": "Bloom", "size": 0.76, "rest": 2.8, "wait": 16.0, "special": "Encore", "does": "Refills stamina, and your other monsters' specials come back sooner"},
+	"louvanoiva": {"name": "Louvanoiva", "type": "Bloom", "size": 0.70, "rest": 3.0, "wait": 14.0, "special": "Until death", "does": "Thorns hold an enemy and heal you by 15"},
+	"abeluz": {"name": "Abeluz", "type": "Bloom", "size": 0.84, "rest": 2.6, "wait": 15.0, "special": "Honey", "does": "You heal little by little for a while"},
+	"leossada": {"name": "Leossada", "type": "Bloom", "size": 0.76, "rest": 3.0, "wait": 24.0, "special": "Second heart", "does": "If you would fall soon after, you get up once"},
+	"hipojardim": {"name": "Hipojardim", "type": "Bloom", "size": 0.72, "rest": 3.2, "wait": 17.0, "special": "Garden gate", "does": "A garden where you heal while you stand in it"},
+	"coruronda": {"name": "Coruronda", "type": "Volt", "size": 0.76, "rest": 2.8, "wait": 10.0, "special": "Wool and iron", "does": "Strikes twice: once as Volt, once as Scrap"},
+	"morcelata": {"name": "Morcelata", "type": "Volt", "size": 0.76, "rest": 2.8, "wait": 10.0, "special": "Full throttle", "does": "Flies through a whole line of enemies"},
+	"jacorte": {"name": "Jacorte", "type": "Scrap", "size": 0.62, "rest": 3.0, "wait": 11.0, "special": "Five bites", "does": "Bites from five sides, and no type resists it"},
+	"elefenda": {"name": "Elefenda", "type": "Scrap", "size": 0.58, "rest": 3.2, "wait": 12.0, "special": "Long arm", "does": "Fetches an enemy to you, and stuns it"},
+	"camaleobo": {"name": "Camaleobo", "type": "Ember", "size": 0.86, "rest": 2.8, "wait": 16.0, "special": "Stolen crown", "does": "While you wear it your weapon does 35% more"},
+	"abutrono": {"name": "Abutrono", "type": "Ember", "size": 0.64, "rest": 3.2, "wait": 14.0, "special": "Kneel!", "does": "Burns every enemy nearby and forces it down"},
+	"medulustre": {"name": "Medulustre", "type": "Ember", "size": 0.68, "rest": 2.8, "wait": 12.0, "special": "Candelabra", "does": "Candles fall on up to 4 enemies, and they burn"},
+	"morsorvete": {"name": "Morsorvete", "type": "Tide", "size": 0.86, "rest": 3.0, "wait": 14.0, "special": "Ice lolly", "does": "Heals you by 20 and freezes the nearest enemy"},
+	"naufraguim": {"name": "Naufraguim", "type": "Tide", "size": 0.68, "rest": 2.8, "wait": 14.0, "special": "All hands", "does": "Drowned sailors strike your enemies for 6 seconds"},
+	"cabadalo": {"name": "Cabadalo", "type": "Volt", "size": 0.62, "rest": 3.0, "wait": 12.0, "special": "Funeral bell", "does": "Three tolls on one enemy, each harder"},
+	"trilobo": {"name": "Trilobo", "type": "Tide", "size": 0.66, "rest": 3.0, "wait": 13.0, "special": "Three howls", "does": "Freezes up to 3 enemies"},
+	"renaufragio": {"name": "Renaufragio", "type": "Tide", "size": 0.42, "rest": 3.4, "wait": 13.0, "special": "Shipwreck", "does": "An icy wave rolls over a line of enemies"},
 	"sodger_ruined": {"name": "Ruined Sodger", "type": "Tide", "size": 0.80, "rest": 3.2, "wait": 12.0, "special": "Sunken wall", "does": "Blocks the next hit on you"},
 	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "size": 0.86, "rest": 2.8, "wait": 9.0, "special": "Bad luck", "does": "Lands on an enemy, long stun"},
 	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Red light", "does": "A beam through a line of enemies"},

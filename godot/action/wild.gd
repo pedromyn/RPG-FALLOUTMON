@@ -34,6 +34,23 @@ const KINDS := {
 	"raposiris": {"name": "Raposiris", "type": "Tide", "hp": 190.0, "speed": 3.8, "run": 7.2, "radius": 0.45, "near": 2.6, "far": 7.0, "rest": 1.5, "tall": 1.75, "grip": 0.55},
 	"postigo": {"name": "Postigo", "type": "Stone", "hp": 330.0, "speed": 2.2, "run": 5.6, "radius": 0.55, "near": 1.8, "far": 7.6, "rest": 1.4, "tall": 2.4, "middle": 1.1, "odds": 0.20},
 	"fotocorvo": {"name": "Fotocorvo", "type": "Volt", "hp": 290.0, "speed": 2.6, "run": 6.0, "radius": 0.45, "near": 2.2, "far": 6.6, "rest": 1.4, "tall": 2.3, "middle": 1.1, "odds": 0.20},
+	"sapatuba": {"name": "Sapatuba", "type": "Bloom", "hp": 185.0, "speed": 2.6, "run": 6.0, "radius": 0.45, "near": 2.0, "far": 7.0, "rest": 1.6, "tall": 1.85},
+	"louvanoiva": {"name": "Louvanoiva", "type": "Bloom", "hp": 290.0, "speed": 2.8, "run": 6.2, "radius": 0.45, "near": 2.0, "far": 7.0, "rest": 1.4, "tall": 2.1, "middle": 1.1, "odds": 0.20},
+	"abeluz": {"name": "Abeluz", "type": "Bloom", "hp": 165.0, "speed": 3.6, "run": 6.8, "radius": 0.40, "near": 2.4, "far": 7.0, "rest": 1.6, "tall": 1.9, "middle": 1.0},
+	"leossada": {"name": "Leossada", "type": "Bloom", "hp": 240.0, "speed": 3.6, "run": 7.2, "radius": 0.55, "near": 2.4, "far": 7.4, "rest": 1.5, "tall": 1.7, "middle": 0.9, "grip": 0.55},
+	"hipojardim": {"name": "Hipojardim", "type": "Bloom", "hp": 330.0, "speed": 2.2, "run": 5.8, "radius": 0.70, "near": 2.0, "far": 7.0, "rest": 1.7, "tall": 1.7, "middle": 0.9, "grip": 0.55},
+	"coruronda": {"name": "Coruronda", "type": "Volt", "hp": 200.0, "speed": 2.6, "run": 6.0, "radius": 0.45, "near": 2.0, "far": 7.0, "rest": 1.6, "tall": 1.95, "middle": 0.9},
+	"morcelata": {"name": "Morcelata", "type": "Volt", "hp": 180.0, "speed": 3.6, "run": 7.0, "radius": 0.45, "near": 2.4, "far": 7.4, "rest": 1.6, "tall": 2.1, "middle": 1.1},
+	"jacorte": {"name": "Jacorte", "type": "Scrap", "hp": 260.0, "speed": 2.6, "run": 6.4, "radius": 0.65, "near": 2.4, "far": 7.4, "rest": 1.7, "tall": 1.2, "middle": 0.55, "grip": 0.55},
+	"elefenda": {"name": "Elefenda", "type": "Scrap", "hp": 340.0, "speed": 2.0, "run": 5.6, "radius": 0.80, "near": 2.2, "far": 7.4, "rest": 1.7, "tall": 2.3, "middle": 1.2, "grip": 0.55},
+	"camaleobo": {"name": "Camaleobo", "type": "Ember", "hp": 170.0, "speed": 3.2, "run": 6.4, "radius": 0.42, "near": 2.6, "far": 7.0, "rest": 1.5, "tall": 1.75},
+	"abutrono": {"name": "Abutrono", "type": "Ember", "hp": 320.0, "speed": 2.2, "run": 5.8, "radius": 0.55, "near": 2.4, "far": 7.0, "rest": 1.4, "tall": 2.25, "middle": 1.1, "odds": 0.20},
+	"medulustre": {"name": "Medulustre", "type": "Ember", "hp": 230.0, "speed": 2.8, "run": 6.0, "radius": 0.55, "near": 2.2, "far": 7.0, "rest": 1.6, "tall": 2.35, "middle": 1.3, "grip": 0.55},
+	"morsorvete": {"name": "Morsorvete", "type": "Tide", "hp": 230.0, "speed": 2.2, "run": 5.6, "radius": 0.55, "near": 1.9, "far": 6.8, "rest": 1.7, "tall": 1.5},
+	"naufraguim": {"name": "Naufraguim", "type": "Tide", "hp": 200.0, "speed": 3.0, "run": 6.2, "radius": 0.45, "near": 2.2, "far": 7.2, "rest": 1.5, "tall": 2.15, "middle": 1.0},
+	"cabadalo": {"name": "Cabadalo", "type": "Volt", "hp": 300.0, "speed": 2.4, "run": 5.8, "radius": 0.45, "near": 2.0, "far": 6.6, "rest": 1.4, "tall": 2.35, "middle": 1.1, "odds": 0.20},
+	"trilobo": {"name": "Trilobo", "type": "Tide", "hp": 280.0, "speed": 3.6, "run": 7.2, "radius": 0.65, "near": 2.4, "far": 7.6, "rest": 1.6, "tall": 1.9, "middle": 0.9, "grip": 0.55},
+	"renaufragio": {"name": "Renaufragio", "type": "Tide", "hp": 400.0, "speed": 2.6, "run": 6.6, "radius": 0.90, "near": 2.8, "far": 8.2, "rest": 1.8, "tall": 3.7, "middle": 1.5, "grip": 0.55},
 	"boitawake": {"name": "Boitawake", "type": "Ember", "hp": 220.0, "speed": 2.6, "run": 6.2, "radius": 0.55, "near": 2.2, "far": 5.2, "rest": 1.7, "grip": 0.55},
 	"stag": {"name": "The Stag", "type": "", "hp": 230.0, "speed": 2.6, "run": 6.0, "radius": 0.40, "near": 1.7, "far": 6.5, "rest": 1.6},
 	"peacock": {"name": "The Peacock", "type": "", "hp": 170.0, "speed": 3.6, "run": 6.8, "radius": 0.36, "near": 1.6, "far": 5.8, "rest": 1.2},
@@ -53,7 +70,7 @@ const KINDS := {
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"mapinguard": {"name": "Mapinguard", "type": "Ember", "hp": 1900.0, "speed": 2.4, "run": 5.2, "radius": 1.25, "near": 2.6, "far": 6.4, "rest": 1.5},
 	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "grip": 0.45}}
-const FLYERS := ["filamoth", "acendelume", "guaxinistro"]
+const FLYERS := ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim"]
 ## Trainers fight with the moves of others.
 const STYLE := {"nilo": "peacock", "lian": "peacock", "teru": "moth", "goro": "stag"}
 const DOWN := 8.0              # a beaten monster lies there this long, for you to throw your line once
@@ -556,7 +573,7 @@ func _horn(k: int) -> Vector3: return (aim - position).normalized().rotated(Vect
 
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer > game.tricks.LEAD[move] if Tricks.fights(base) else timer > {"maul": 0.95, "quake": 1.05, "cuts": 0.55, "dash": 0.65, "whirl": 0.8, "swoop": 0.6, "butt": 0.7, "song": 0.9, "eyes": 1.05, "brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 1.1 if base == "boilpup" else 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}[move]:
+	if timer > game.tricks.lead(move) if Tricks.fights(base) else timer > {"maul": 0.95, "quake": 1.05, "cuts": 0.55, "dash": 0.65, "whirl": 0.8, "swoop": 0.6, "butt": 0.7, "song": 0.9, "eyes": 1.05, "brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "jet": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 1.1 if base == "boilpup" else 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}[move]:
 		_enter("act")
 		from = position
 		body.strike = 1.0
@@ -1006,7 +1023,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		game.fx.number(position + Vector3(0, 1.8, 0), "A mirage!", Color("ff9ae0"))
 		return
 	damage *= game.lit(self) * game.tricks.soaked(self, how.type)
-	if tricked and base == "ratola": game.tricks.found(self, how)
+	if Tricks.fights(base): game.tricks.struck(self, how)
 	var note := ""
 	var tint := Color.WHITE
 	var sound := "hit_normal"

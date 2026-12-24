@@ -1,6 +1,6 @@
 extends Node3D
-## A field on which you try the nine monsters of Act 2, before they have a home in the game. They stand in a ring around you; go to the one you want.
-## You lead all nine as well, and can swap them there. Nothing of it is saved. It answers the same calls as giant.gd, which uses the same field.
+## A field on which you try the monsters of Act 2, before they have a home in the game. They stand in a ring around you; go to the one you want.
+## First the nine workers, then those of each city: V goes on to the next. You lead those that stand there as well, and can swap them. Nothing of it is saved. It answers the same calls as giant.gd, which uses the same field.
 
 const Wild := preload("res://action/wild.gd")
 const Tricks := preload("res://action/tricks.gd")
@@ -14,6 +14,15 @@ var species := "yard"
 var state := "fight"
 var places := {}             # species: [monster, seconds until the next one]
 var beaten := 0
+static var stage := 0        # 0: the workers, then the cities in the order of Tricks.City.TOWNS
+
+func folk() -> Array: return Tricks.WORKERS if stage == 0 else Tricks.City.TOWNS.values()[stage - 1]
+func town() -> String: return "The nine workers" if stage == 0 else Tricks.City.TOWNS.keys()[stage - 1]
+
+## On to the next ones.
+func next() -> void:
+	stage = (stage + 1) % (Tricks.City.TOWNS.size() + 1)
+	game.try_giant("yard")
 
 func _ready() -> void:
 	game.world.walker(Field.AT)
@@ -27,8 +36,7 @@ func _ready() -> void:
 	game.locked = null
 	for w in Dex.WEAPONS: if not w in h.weapons: h.weapons.append(w)
 	for o in Dex.OUTFITS: if not o in h.outfits: h.outfits.append(o)
-	for m in Tricks.ALL: if not game.partner.has(m): game.partner.join(m)
-	for m in Tricks.ALL: game.partner.xp[m] = maxf(game.partner.xp.get(m, 0.0), Dex.xp_for(LEVEL))
+	_lead()
 	game.partner.reeling.clear()
 	game.partner.grit.clear()
 	game.pack.count.clear()
@@ -50,10 +58,26 @@ func _ready() -> void:
 	game.yaw = 0.0
 	game.pitch = 0.1
 	game.speech = {}
-	for m in Tricks.ALL: _place(m)
-	game.tell("The nine stand around you, and each minds its own ground. Beaten ones come back.", 8.0)
+	for m in folk(): _place(m)
+	game.tell("%s. Each minds its own ground, and beaten ones come back. V: the next ones." % town(), 8.0)
 
-func _spot(m: String) -> Vector3: return Field.AT + Vector3.FORWARD.rotated(Vector3.UP, Tricks.ALL.find(m) * TAU / 9.0) * FAR
+## Those who stand here are also the ones you carry, as far as there is room.
+func _lead() -> void:
+	var q = game.partner
+	for m in folk():
+		if not q.has(m): q.join(m)
+		q.xp[m] = maxf(q.xp.get(m, 0.0), Dex.xp_for(LEVEL))
+	for m in folk():
+		if m in q.team: continue
+		var other: Array = q.team.filter(func(o): return not o in folk())
+		if other.is_empty(): break
+		q.swap = 0.0
+		if q.team.size() >= Dex.TEAM: q.leave(other[-1])
+		q.take(m)
+	q.swap = 0.0
+	if not q.species in folk(): q.call_out(q.team.filter(func(o): return o in folk())[0])
+
+func _spot(m: String) -> Vector3: return Field.AT + Vector3.FORWARD.rotated(Vector3.UP, folk().find(m) * TAU / folk().size()) * FAR
 
 func _place(m: String) -> void:
 	var w := Wild.new()
@@ -101,7 +125,7 @@ func lift() -> float: return 0.0
 
 func tip() -> String:
 	for w in game.wilds: if w.alive() and game.after_you(w) and w.position.distance_to(game.hero.position) < 10.0 and game.TIPS.has(w.species): return game.TIPS[w.species]
-	return "Walk up to one of them to begin. E: your monster's special."
+	return "%s: walk up to one to begin. E: your monster's special. V: the next ones." % town()
 
 func card(hud) -> void:
 	hud._card("You were knocked out", ["You beat or caught %d of them" % beaten, "", "Every attack is drawn on the ground first: roll through it.", "This was a test. Your own game is just as you left it."], "R: try again      B: back to the title")

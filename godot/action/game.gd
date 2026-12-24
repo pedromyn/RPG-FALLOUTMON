@@ -762,7 +762,7 @@ func wake_up() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## A fight with one of the giants (the same one again if none is named), on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
-## "yard" is the nine monsters of Act 2 instead, one at a time or all together.
+## "yard" is the monsters of Act 2 instead: the nine workers, or those of one city at a time.
 func try_giant(which := "") -> void:
 	file = ""
 	over = false
@@ -951,6 +951,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant("ladeira")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial_two.has_point(e.position)): try_giant("vao")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant("yard")
+	elif giant and giant.has_method("next") and not looking and not paused and not over and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: giant.next()
 	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
@@ -1199,7 +1200,9 @@ func _lock() -> void:
 			best = s
 			locked = w
 
-const TIPS := {"tabuleira": "Her oil burns on where it lands. Fight her where the ground is dry.", "varalti": "Step out of the way before the washing line runs out.", "mordogosta": "Each small lobster falls to one swing.", "guaxinistro": "Stay out of the green puddles. The poison lasts.",
+const TIPS := {"sapatuba": "The notes run along the ground. Roll through each one.", "louvanoiva": "She has tied you to her. Strike her before she draws the ribbon in!", "abeluz": "One cell of the comb stays dark. Stand there.", "leossada": "Its roots run in three lines. Stand between them.", "hipojardim": "It is breathing in. Run the other way!", "coruronda": "The light goes round once. Roll through it.", "morcelata": "It flies past you, and then it comes back.", "jacorte": "It bites where you stand. Keep moving.", "elefenda": "Watch for the holes in the air: the trunk comes out of them.",
+	"camaleobo": "The crowns fly back to him the way they came.", "abutrono": "When he tells you to kneel, sneak (C).", "medulustre": "When its shadow stops walking, get out from under it.", "morsorvete": "The ice is slippery. Fight him where it is dry.", "naufraguim": "The hook comes back from behind you.", "cabadalo": "First away from the bell, then close to it. And when it is silent, do not move.", "trilobo": "It leaps once, and its past leaps twice more.", "renaufragio": "Let it run past you. It gets stuck.",
+	"tabuleira": "Her oil burns on where it lands. Fight her where the ground is dry.", "varalti": "Step out of the way before the washing line runs out.", "mordogosta": "Each small lobster falls to one swing.", "guaxinistro": "Stay out of the green puddles. The poison lasts.",
 	"acendelume": "The lamps burst in order. Run to where the first one was.", "ratola": "One of the hats trembles. Hit that one!", "raposiris": "There is room between the colours.", "postigo": "Three knocks. Then look behind you.", "fotocorvo": "Turn your back to the camera, or roll. And mind your own picture.",
 	"stag": "The maul is slow. Step aside, and strike before it comes up again.", "peacock": "Two quick cuts, or one long dash. Roll through it.", "moth": "The glaive reaches all the way round. Stay well away until it has passed.",
 	"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",

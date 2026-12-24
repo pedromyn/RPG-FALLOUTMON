@@ -1,12 +1,15 @@
 extends Node3D
-## How the nine workers of Act 2 fight: each has a blow for close by and one from afar, and a special for when it is yours.
+## How the nine workers of Act 2 fight (those of its cities are in city_tricks.gd): each has a blow for close by and one from afar, and a special for when it is yours.
 ## Postigo and Fotocorvo, the two Aberrations, have one trick more. wild.gd and partner.gd hand over to this for everyone in ALL.
 ## It also keeps what these attacks leave behind: poison, puddles, small lobsters, hats, lamps, and a copy of you.
 
 const Looks := preload("res://showcase/looks.gd")
 const Person := preload("res://showcase/person.gd")
-const ALL := ["tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo"]
-const HELPERS := ["tabuleira", "guaxinistro", "acendelume", "ratola", "raposiris"]      # their special needs no enemy
+const City := preload("res://action/city_tricks.gd")
+const WORKERS := ["tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo"]
+const ALL := WORKERS + City.ALL
+const LENDERS := ["tabuleira", "guaxinistro", "acendelume", "ratola", "raposiris"]      # their special needs no enemy
+const HELPERS := LENDERS + City.HELPERS
 ## Seconds between the mark on the ground and the blow.
 const LEAD := {"tray": 0.75, "oil": 0.55, "whip": 0.80, "line": 0.90, "claw": 1.05, "dish": 0.70, "coat": 0.75, "vials": 0.50, "scarf": 0.80, "street": 0.45, "mitt": 0.65, "hats": 0.45,
 	"bound": 0.65, "colours": 0.80, "hands": 0.90, "stairs": 0.60, "knock": 0.40, "legs": 0.60, "photo": 1.00}
@@ -33,6 +36,15 @@ var pull := {}               # {who, by, left}: on its way along the washing lin
 var line := {}               # {a, b, left}: the line itself
 var copy: Node3D
 var copying := 0.0
+var city := City.new()
+
+func _ready() -> void:
+	city.game = game
+	city.tricks = self
+	add_child(city)
+
+## Seconds between the mark on the ground and the blow.
+func lead(move: String) -> float: return LEAD[move] if LEAD.has(move) else City.LEAD[move]
 
 static func fights(kind: String) -> bool: return kind in ALL
 
@@ -42,6 +54,7 @@ func wind_up(w, far: float) -> void:
 	to.y = 0
 	var way: Vector3 = to.normalized() if to.length() > 0.05 else w.forward()
 	var at: Vector3 = w.position
+	if City.fights(w.base): return city.wind_up(w, far, way)
 	match w.base:
 		"tabuleira":
 			w.move = "tray" if far < 2.9 else "oil"
@@ -101,6 +114,7 @@ func _strip(w, way: Vector3, far: float, wide: float, damage: float, push := 3.0
 
 ## One step of the attack w is making. Returns whether it stands still.
 func acting(w, dt: float) -> bool:
+	if City.fights(w.base): return city.acting(w, dt)
 	var prey = w.prey()
 	var t: float = w.timer
 	var once: bool = w.count == 0
@@ -344,6 +358,11 @@ func _bang(w, p: Vector3, damage: float) -> void:
 	w._sound("attack_volt", -6.0, 1.2)
 	_struck(w, p, 1.6, damage)
 
+## Something hit w. how can still be changed.
+func struck(w, how: Dictionary) -> void:
+	if City.fights(w.base): city.struck(w, how)
+	elif w.tricked and w.base == "ratola": found(w, how)
+
 ## You hit the right one.
 func found(w, how: Dictionary) -> void:
 	how.stagger = 2.4
@@ -501,6 +520,7 @@ func spill(p: Vector3, size: float, time: float, by) -> void:
 # ---- beside you -----------------------------------------------------------
 ## The partner q attacks: by its own idea, or with its special.
 func help(q) -> void:
+	if City.fights(q.species): return city.help(q)
 	var fx = game.fx
 	var hero = game.hero
 	var target = q.target
@@ -638,10 +658,11 @@ func _give_back(w) -> void:
 
 ## What a hit of this type on w is multiplied by.
 func soaked(w, type: String) -> float: return 1.5 if type == "Volt" and wet.has(w) else 1.0
-func drag() -> float: return 0.5 if slow > 0.0 else 1.0
+func drag() -> float: return minf(0.5 if slow > 0.0 else 1.0, city.drag())
 
 # ---- the loop -------------------------------------------------------------
 func tick(dt: float) -> void:
+	city.tick(dt)
 	var h = game.hero
 	slow = maxf(slow - dt, 0.0)
 	if slow > 0.0 and fmod(slow, 0.3) < dt: game.fx.burst(h.position + Vector3(0, 0.3, 0), Color("d8def0"), 2, 1.0, 0.05)
@@ -711,6 +732,7 @@ func tick(dt: float) -> void:
 
 ## Nothing of a fight is left lying about.
 func clear() -> void:
+	city.clear()
 	sick = 0.0
 	slow = 0.0
 	for w in inside.keys(): _give_back(w)
@@ -746,6 +768,11 @@ static func _ball(r: float, tall := 0.0) -> SphereMesh:
 	s.radial_segments = 14
 	s.rings = 8
 	return s
+
+func _ball_of(r: float, tint: String) -> Node3D:
+	var n := Node3D.new()
+	_part(n, _ball(r), Vector3.ZERO, tint, Color.WHITE)
+	return n
 
 static func _block(size: Vector3) -> BoxMesh:
 	var b := BoxMesh.new()

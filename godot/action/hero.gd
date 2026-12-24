@@ -358,6 +358,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 	queued = false
 	velocity = push * 1.6
 	safe = 0.75
+	if hp <= 0.0 and game.tricks.city.again(): return true
 	if hp <= 0.0:
 		_enter("down")
 		velocity = Vector3.ZERO

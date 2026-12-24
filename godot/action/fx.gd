@@ -80,11 +80,12 @@ func swing(base: Vector3, tip: Vector3, tint := Color(1.0, 0.97, 0.85)) -> void:
 	ribbon.append([base, tip, 0.0, tint])
 
 ## Fills up over `time` seconds, on the ground. A lane starts at p and runs along `along`.
-func warn(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := Color("ff4a2a")) -> Dictionary:
+func warn(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := Color("ff4a2a"), hole := 0.0) -> Dictionary:
 	var m := MeshInstance3D.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://action/telegraph.gdshader")
 	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("hole", hole)
 	mat.render_priority = 2
 	m.mesh = PlaneMesh.new()
 	m.material_override = mat

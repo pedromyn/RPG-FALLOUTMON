@@ -84,9 +84,10 @@ func _smoulder(dt: float) -> void:
 
 ## A swing has landed. Returns what its damage is multiplied by.
 func burning(w) -> float:
-	if hot <= 0.0: return 1.0
+	var crown: float = game.tricks.city.might()
+	if hot <= 0.0: return crown
 	alight[w] = 3.0
-	return 1.3
+	return 1.3 * crown
 
 ## Returns whether it began.
 func cast() -> bool:

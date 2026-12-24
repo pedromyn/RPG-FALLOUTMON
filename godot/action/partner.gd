@@ -243,7 +243,7 @@ func tick(dt: float) -> void:
 	body.walk = 1.8 if dash > 0.0 else clampf(speed / 3.0, 0.0, 1.8)
 	position = game.world.settle(position + to.normalized() * minf(speed * dt, to.length()), 0.3)[0]
 	rotation.y = facing
-	body.position.y = lerpf(body.position.y, game.world.sink(position) if not species in ["filamoth", "acendelume", "guaxinistro"] else 0.0, 1.0 - exp(-10.0 * dt))
+	body.position.y = lerpf(body.position.y, game.world.sink(position) if not species in ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim"] else 0.0, 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
 func _hit(w, damage: float, stagger: float, breaks := false) -> void:
@@ -295,7 +295,7 @@ func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	s.size = size
 	s.type = kind.type
 	s.own_idea = not big
-	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "ramophone": Color("ffe27a"), "shenmira": Color("ff9ae0")}.get(species, Tricks.TINT.get(species, Color("5fd0ea")))
+	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "ramophone": Color("ffe27a"), "shenmira": Color("ff9ae0")}.get(species, Tricks.TINT.get(species, Tricks.City.TINT.get(species, Color("5fd0ea"))))
 	game.shots.append(s)
 	game.add_child(s)
 
