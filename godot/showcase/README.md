@@ -61,6 +61,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `nilo_*.png`, `lian_*.png`, `teru_*.png`, `goro_*.png`, `yara_*.png` | The samples' clothes and eyes, repainted by `tools/sculpt/trainers.py` | CC0 source |
 | `nilo_gear.glb`, `lian_gear.glb`, `teru_gear.glb`, `goro_gear.glb`, `yara_gear.glb` | Made for this project by `tools/sculpt/trainers.py` | Project |
 | `cael`, `luma`, `fen`, `sela`, `jaz`, `rixa`, `bram`, `lis` (`_body.glb`, `_gear.glb`, `*.png`: trainers for Act 2, made by `tools/sculpt/act2_trainers.py`, colours in `act2_trainers.gd`) | Bodies: VRoid samples "HairSample_Male", "HairSample_Female", "Darkness_Shibu", "Sakurada Fumiriya", "Sendagaya Shino" and "Sendagaya Shibu" by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples); the rest made for this project | CC0; project |
+| `asc_common`, `asc_seer`, `asc_brute`, `asc_champion` (`_body.glb`, `_gear.glb`, `*.png`: the Ascendants, a faction; designs, not in the game; made by `tools/sculpt/ascendants.py`, colours in `ascendants.gd`) | Bodies: VRoid samples "Sakurada Fumiriya" and "Sendagaya Shino", with skin and clothes from "HairSample_Male", by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples); the rest made for this project | CC0; project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
