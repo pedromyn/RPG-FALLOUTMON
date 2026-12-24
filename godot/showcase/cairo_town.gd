@@ -1,34 +1,43 @@
 extends "res://showcase/townkit.gd"
 ## Cairo, the ninth city, the one of Wisdom, a design: a town in the desert at the foot of an open book 200 m high, which writes down all that happens and forgets nothing.
 ## It knows too much: ink runs out between its pages and has become the town's river, pages tear loose and come down over streets and houses, and the closed books it has filled lie in the sand like hills and pyramids.
+## Round the old town lie four newer quarters, each with a landmark (PLACES): the hourglass that has a village on its sand, the inkwell with its quill, the lantern that keeps a star, and the book out of which a palace of paper unfolds. The west road (z = 66) and the ink that runs east (z = 88) lead to them.
 ## You come along the ink from +Z, through the gate and the market, to the square before the book. Streets are at y = 0; further out the sand rises over the houses. `ground(x, z)` gives its height.
 
 const BOOK := Vector3(0, -6, -156)
 const SQUARE := Rect2(-34, -50, 68, 58)              # open, for a fight
 const INK := -0.7
-const ROWS := [[15.2, 1], [24.6, -1], [40.0, 1], [49.4, -1], [66.0, 1], [84.0, 1]]      # x of the rows of houses, and whether they face the ink
+const ROWS := [[15.2, 1], [24.6, -1], [40.0, 1], [49.4, -1], [66.0, 1], [84.0, 1], [102.0, -1], [120.0, 1]]      # x of the rows of houses, and whether they face the ink
+## Middle, the radius of its open square, and how far its houses reach.
+const PLACES := {"hours": [Vector2(-196, 0), 47.0, 92.0], "well": [Vector2(200, 6), 47.0, 92.0], "starlamp": [Vector2(-168, 158), 44.0, 88.0], "popup": [Vector2(178, 172), 82.0, 108.0]}
+const TOMES := [[-122, -76, -0.9, 0.12, -0.20, 1.25, 0], [118, -86, 1.1, 0.14, 0.12, 1.2, 3], [-300, 80, 0.4, 0.10, 0.16, 1.5, 1], [312, 90, -0.5, -0.08, -0.14, 1.5, 2]]
 var shade := Color(0.52, 0.47, 0.76)
 var paper: Material
 
 func ground(x: float, z: float) -> float:
 	var a := absf(x); if a < 5.0 and (z > 8.0 or z < -50.0) and z > -150.0: return -3.0
+	var level := 0.0
+	for k: String in PLACES: level = maxf(level, 1.0 - smoothstep(PLACES[k][2] - 8.0, PLACES[k][2] + 34.0, Vector2(x, z).distance_to(PLACES[k][0])))
+	if x < 0.0 and x > -200.0: level = maxf(level, 1.0 - smoothstep(12.0, 40.0, absf(z - 66.0)))
+	if x > 0.0 and x < 200.0: level = maxf(level, 1.0 - smoothstep(14.0, 40.0, absf(z - 88.0)))
 	if a < 35.0 and z > -50.0 and z < 150.0: return 0.0
 	var wave := 0.5 + 0.5 * sin(x * 0.045 + 1.4 * sin(z * 0.021)) * cos(z * 0.034 + 0.6 * sin(x * 0.03)); var h := smoothstep(32.0, 110.0, a) * (3.0 + 13.0 * wave)
 	h += smoothstep(-52.0, -120.0, z) * smoothstep(9.0, 46.0, a) * (6.0 + 8.0 * wave) * smoothstep(-260.0, -160.0, z) + smoothstep(150.0, 210.0, z) * 10.0 * wave
-	return h - 0.35 * (1.0 - smoothstep(32.0, 45.0, a)) * float(z > -52.0)
+	return h * (1.0 - level) - 0.35 * (1.0 - smoothstep(32.0, 45.0, a)) * float(z > -52.0)
 
 func _ready() -> void:
 	_air()
-	_load(["cairo", "props", "things", "railtown"])
+	_load(["cairo", "cairo_more", "props", "things", "railtown"])
 	_looks()
 	_land()
 	_library()
 	_town()
+	_places()
 	_draw_herd()
 	for m in get_children():
 		if not m is MultiMeshInstance3D: continue
 		var n := String(m.get_meta("what"))
-		if n.get_slice("_", n.get_slice_count("_") - 1) in ["glass", "lit", "trim", "dark", "gold", "stripe", "red", "dome", "roof", "inside", "edge", "shelf"] and not n.begins_with("library_edge"): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if n.get_slice("_", n.get_slice_count("_") - 1) in ["glass", "lit", "trim", "dark", "gold", "stripe", "red", "dome", "roof", "inside", "edge", "shelf", "leaf", "pane", "pane2", "fall", "fold"] and not n.begins_with("library_edge"): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _process(dt: float) -> void: animate(dt)
 func animate(dt: float) -> void:
@@ -77,6 +86,8 @@ func _looks() -> void:
 			if (n == k or n.begins_with(k + "_")) and kind.has(part): look[n] = kind[part]
 	var edge := _c("ecd4a4", shade)
 	look.merge({"library_page": Looks.shader("cai_page.gdshader"), "library_edge": edge, "library_shelf": _c("c89c6c", shade), "library_lit": kind["lit"], "library_dark": kind["dark"], "library_cover": _c("24488c", shade, {"gloss": 0.3}), "library_inside": _c("a83440", shade), "library_gold": gold, "tome_edge": edge, "loose_a": paper, "loose_b": paper, "loose_c": paper, "drape": Looks.shader("cai_page.gdshader", {"loose": 2.0}), "spire_a": _c("f0c898", shade), "spire_b": _c("e8b888", shade), "hall": _c("ecc090", shade), "bab": _c("d89c70", shade),
+		"hours": _c("ecc090", shade), "hours_glass": Looks.shader("cai_glass.gdshader"), "hours_sand": _c("f6d490", shade), "hours_fall": _glow("ffe0a0", 1.0), "hours_gold": gold, "hours_dome": kind["dome"], "hours_stripe": kind["stripe"], "well_cover": _c("2c5ca4", shade, {"gloss": 0.7}), "well_gold": gold, "well_lit": kind["lit"], "well_ink": _c("1c1c44", shade), "quill_trim": kind["trim"], "quill_feather": _c("2c9ca0", shade), "quill_feather2": _c("f8ecd0", shade),
+		"starlamp_gold": gold, "starlamp_trim": kind["trim"], "starlamp_dome": kind["dome"], "starlamp_lit": kind["lit"], "starlamp_pane": _glow("ffc060", 1.0), "starlamp_pane2": _glow("f07c5c", 1.0), "popup_cover": _c("a83440", shade), "popup_edge": edge, "popup_page": _c("f6e8c8", Color(0.76, 0.68, 0.84)), "popup_blue": _c("3c78b8", Color(0.76, 0.68, 0.84)), "popup_coral": _c("ec7860", Color(0.76, 0.68, 0.84)), "popup_cream": _c("fdf0d4", Color(0.76, 0.68, 0.84)), "popup_leaf": _c("5ca894", Color(0.76, 0.68, 0.84)), "popup_gold": gold, "popup_trim": kind["trim"], "popup_lit": kind["lit"], "popup_fold": _c("dcc8a0", shade),
 		"sign": kind["wood"], "sign_paw": gold, "post": kind["wood"], "crate": _c("a87850", WOOD), "barrel": _c("98684a", WOOD), "hoops": kind["dark"], "baskets": _c("c89858", WOOD), "beam": kind["wood"]}, true)
 
 func _land() -> void:
@@ -131,11 +142,66 @@ func _library() -> void:
 	for p in [[-265, -150, 3.3, 7, 0.3], [285, -210, 3.8, 7, -0.4], [-420, -330, 4.4, 7, 0.9], [150, -330, 3.2, 6, 0.1], [400, -40, 3.0, 6, 0.7]]:      # pyramids of the books that are full
 		var y := ground(p[0], p[1]) - 9.0
 		for k in int(p[3]): var size: float = p[2] * (1.0 - 0.125 * k); _tome(Transform3D(Basis(Vector3.UP, p[4] + (PI / 2 if k % 2 else 0.0) + 0.10 * sin(k * 2.4)) * Basis.from_scale(Vector3(size, size, size * 1.25)), Vector3(p[0], y, p[1])), k + int(p[2] * 3.0)); y += 12.0 * size
-	for b in [[-112, 46, 0.4, 0.10, 0.16, 1.2, 1], [118, 88, -0.5, -0.08, -0.14, 1.3, 2], [104, -46, 1.1, 0.14, 0.12, 1.1, 3], [-120, -40, -0.9, 0.12, -0.20, 1.25, 0], [-150, 120, 0.2, 0.0, 0.22, 1.5, 3]]: _tome(Transform3D(Basis.from_euler(Vector3(b[3], b[2], b[4])) * Basis.from_scale(Vector3.ONE * b[5]), Vector3(b[0], ground(b[0], b[1]) - 2.0, b[1])), b[6])
+	for b in TOMES: _tome(Transform3D(Basis.from_euler(Vector3(b[3], b[2], b[4])) * Basis.from_scale(Vector3.ONE * b[5]), Vector3(b[0], ground(b[0], b[1]) - 2.0, b[1])), b[6])
 func _tome(at: Transform3D, i: int) -> void:
 	for n: String in parts:
 		if n == "tome": _hold(n, _c(["a83440", "24608c", "2c7c60", "b86c2c"][i % 4], shade, {"gloss": 0.2}), at)
 		elif n.begins_with("tome_") and look.has(n): _hold(n, look[n], at)
+
+## Whether a house w wide on either side can stand there: off the squares, the roads and the great books.
+func _free(x: float, z: float, w: float) -> bool:
+	for k: String in PLACES: if Vector2(x, z).distance_to(PLACES[k][0]) < PLACES[k][1] + 6.0: return false
+	if x < -36.0 and absf(z - 66.0) < w + 6.0 or x > 9.0 and absf(z - 88.0) < w + 8.0: return false
+	for b in TOMES: if Vector2(x - b[0], z - b[1]).length() < 38.0 * b[5]: return false
+	return true
+func _places() -> void:
+	var disc := CylinderMesh.new(); disc.top_radius = 1.0; disc.bottom_radius = 1.0; disc.height = 1.0; disc.radial_segments = 40; parts["disc"] = disc; var slab := Looks.shader("cai_sand.gdshader", {"paved": 1.0}); var rim: Material = look["bab_trim"]; var n := 0
+	for k: String in PLACES:
+		var c: Vector2 = PLACES[k][0]; var r: float = PLACES[k][1]
+		if k != "popup": _hold("disc", slab, Transform3D(Basis.from_scale(Vector3(r, 1, r)), Vector3(c.x, -0.38, c.y)))
+		for ring in 3:
+			var far: float = r + 11.0 + [0.0, 9.6, 27.0][ring]; var count := int(TAU * far / 11.4)
+			for i in count:
+				var a := i * TAU / count; var x: float = c.x + far * sin(a); var z: float = c.y + far * cos(a); n += 1
+				if absf(x) < 128.0 and z < 124.0 and z > -50.0 or absf(x) < 40.0 or not _free(x, z, 6.0) or n % 9 == 0 or ring == 2 and n % 4 == 0: continue
+				var turn := a + (0.0 if ring == 1 else PI); var kind: String = ["bayt_a", "bayt_c", "bayt_e", "bayt_d", "bayt_b"][(n * 3 + ring) % 5]; var at := Transform3D(Basis(Vector3.UP, turn), Vector3(x, ground(x, z) - (0.6 if ring < 2 else 2.4), z)); _home(kind, at, n); placed.append([x, z, turn, 4.6, 4.0, at.origin.y])
+				if n % 8 == 0: _hold_all("drape", at * Transform3D(Basis(), Vector3(0, {"bayt_a": 13.6, "bayt_b": 17.4, "bayt_c": 9.8, "bayt_d": 13.6, "bayt_e": 17.4}[kind] - 0.4, 0)))
+		for i in 12:
+			var a := i * TAU / 12.0 + 0.2; var x := c.x + (r - 5.0) * sin(a); var z := c.y + (r - 5.0) * cos(a); if not (absf(z - 66.0) > 9.0 and absf(z - 88.0) > 10.0): continue
+			if i % 2: _on("datepalm", x, z, a, 1.2)
+			else: _on(["souk_a", "souk_b"][i / 2 % 2], x, z, a + PI, 1.2, {"_cloth": _c(["2c7c98", "c83c38", "e8a03c", "f4e0b8"][i / 2 % 4], shade)})
+	var spot := func(k: String, y := 0.0) -> Vector3: return Vector3(PLACES[k][0].x, y, PLACES[k][0].y)
+	put("hours", spot.call("hours"), 0.4)                    # people live in there, on the sand that has already run through
+	for i in 11: var a := i * 2.4; var d := 3.0 + 5.2 * sqrt(float(i)); if d > 6.0: _home(["bayt_c", "bayt_a", "bayt_d"][i % 3], Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3.ONE * 0.62), spot.call("hours", 24.4 + 4.0 * maxf(0.0, 1.0 - d / 16.0)) + Vector3(d * sin(a), 0, d * cos(a))), i)
+	put("well", spot.call("well"), 0.1); put("quill", spot.call("well", 30.0) + Vector3(-5, 0, 0), 0.35, 1.0)
+	put("starlamp", spot.call("starlamp"))
+	for i in 4: _hold("cube", _glow("fff4c8", 1.35), Transform3D(Basis.from_euler(Vector3(i * 0.7, i * 1.1, i * 0.5)) * Basis.from_scale(Vector3.ONE * 10.0), spot.call("starlamp", 38.0)))
+	_light(spot.call("starlamp", 16.0), 60.0, 1.2, "ffb860")
+	put("popup", spot.call("popup", 1.2), -1.15)
+	var rng := RandomNumberGenerator.new(); rng.seed = 9
+	for i in 150:                                            # palms wherever there is room
+		var x := rng.randf_range(-290, 300); var z := rng.randf_range(-60, 225); if absf(x) < 44.0 or not _free(x, z, 3.0): continue
+		var room := true
+		for b in placed: if Vector2(x - b[0], z - b[1]).length() < 7.5: room = false; break
+		if room: put("datepalm", Vector3(x, ground(x, z) - 0.3, z), i, rng.randf_range(0.8, 1.4))
+	var ink := Looks.shader("cai_ink.gdshader"); var w: Vector2 = PLACES["well"][0]      # the ink that runs east: out of the pot, round it, and to the old river
+	_sheet([[Vector3(5, 0.2, 91.5), Vector3(5, 0.2, 84.5)], [Vector3(w.x + 3.5, 0.2, 91.5), Vector3(w.x - 3.5, 0.2, 84.5)], [Vector3(w.x + 3.5, 0.2, w.y + 30), Vector3(w.x - 3.5, 0.2, w.y + 30)]], ink, 7.0, 0.0)
+	for q in [[5.0, w.x - 3.5, 84.2], [5.0, w.x + 3.5, 91.8]]: _box(Vector3(q[0], -1, q[2] - 0.35), Vector3(q[1], 0.6, q[2] + 0.35), rim)
+	for s in [-1.0, 1.0]: _box(Vector3(w.x + s * 3.8 - 0.35, -1, w.y + 38.0), Vector3(w.x + s * 3.8 + 0.35, 0.6, 88.0 - s * -3.8), rim)
+	var ring := []
+	for i in 2: var row := []; for q in 49: var a := q * TAU / 48.0; row.append(Vector3(w.x + [27.0, 38.0][i] * sin(a), 0.22, w.y + [27.0, 38.0][i] * cos(a))); ring.append(row)
+	_sheet(ring, ink, 200.0, 0.0); var kerb := TorusMesh.new(); kerb.inner_radius = 37.6; kerb.outer_radius = 38.8; kerb.rings = 48; kerb.ring_segments = 6; parts["kerb"] = kerb; _hold("kerb", rim, Transform3D(Basis(), spot.call("well", 0.2)))
+	for k in 5:                                              # and over its edge
+		var a := k * TAU / 5.0 + 0.5; var line := []
+		for j in 14: var t := j / 13.0; var row := []; for q in 5: var b := a + (q / 4.0 - 0.5) * (0.30 + 0.10 * sin(t * 6.0 + k)); var y := lerpf(43.6, 0.2, t); var rr := 18.8 if y > 38.0 else lerpf(30.8, 16.0, clampf((y - 23.0) / 15.0, 0.0, 1.0)); row.append(Vector3(w.x + rr * sin(b), y, w.y + rr * cos(b))); line.append(row)
+		_sheet(line, Looks.shader("cai_ink.gdshader", {"speed": 6.0}), 6.0, k * 7.0)
+	for x in [52.0, 96.0, 140.0]: put("qantara", Vector3(x, 0.1, 88.0), PI / 2, 0.86)
+	for i in 14:                                             # lamps along both roads
+		var x := (-42.0 - i * 9.6) if i < 13 else -42.0; _lamp_post(Vector3(x, 0, 66.0 + (4.4 if i % 2 else -4.4)))
+	for i in 13: _lamp_post(Vector3(44.0 + i * 11.5, 0, 88.0 + (6.4 if i % 2 else -6.4)))
+func _lamp_post(at: Vector3) -> void:
+	_beam(at, at + Vector3(0, 5.6, 0), 0.2, "3c2c38"); _beam(at + Vector3(-0.8, 5.5, 0), at + Vector3(0.8, 5.5, 0), 0.14, "3c2c38")
+	for s in [-1.0, 1.0]: put("fanoos", at + Vector3(s * 0.7, 5.4, 0), 0.0, 1.1)
 
 func _home(kind: String, at: Transform3D, i: int) -> void:
 	for n: String in parts:
@@ -146,11 +212,11 @@ func _town() -> void:
 	var wide := {"bayt_a": 4.75, "bayt_b": 3.75, "bayt_c": 5.35, "bayt_d": 4.15, "bayt_e": 5.15}; var tall := {"bayt_a": 13.6, "bayt_b": 17.4, "bayt_c": 9.8, "bayt_d": 13.6, "bayt_e": 17.4}; var n := 0
 	for s: float in [-1.0, 1.0]:
 		for row in ROWS.size():
-			var x: float = ROWS[row][0]; var z := 118.0 - 4.0 * row + 6.0 * sin(row * 2.0 + s); n += 2
+			var x: float = ROWS[row][0]; var z := (118.0 if row < 2 else 222.0) - 4.0 * row + 6.0 * sin(row * 2.0 + s); n += 2
 			while z > (14.0 if row < 2 else -44.0 + 5.0 * row):
 				n += 1; var kind: String = ["bayt_a", "bayt_c", "bayt_e", "bayt_d", "bayt_b", "bayt_e", "bayt_c"][(n * 3 + row) % 7]; var w: float = wide[kind]; z -= w; var free := row > 1 or absf(z - 66.0) > w + 2.0
 				if row < 5 and Vector2(s * x - 57.0, z - 40.0).length() < 21.0 or Vector2(s * x + 50.0, z - 76.0).length() < 9.0 or Vector2(s * x + 50.0, z + 24.0).length() < 9.0: free = false
-				if row > 3 and n % 4 == 0: free = false
+				if row > 3 and n % 4 == 0 or row > 1 and not _free(s * x, z, w): free = false
 				if free:
 					var y := ground(s * x, z); var turn: float = -s * PI / 2 * ROWS[row][1]; if row > 3: turn += 0.5 * sin(n * 2.1)
 					var at := Transform3D(Basis(Vector3.UP, turn), Vector3(s * x, y - (1.8 if row == 3 else 3.2 if row > 3 else 0.0), z)); _home(kind, at, n); placed.append([s * x, z, turn, w - 0.2, 4.0, at.origin.y])
