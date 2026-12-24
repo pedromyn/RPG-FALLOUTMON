@@ -101,23 +101,18 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 
 ### From the Act 3 and 4 cities
 
-Looks only: no attacks, not in the game. `tools/sculpt/halls.py`. Names, types and stories are Claude's picks.
+The owner's rule (24 December 2026): "quero que eles façam parte do habitat, não que sejam iguais aos lugares de onde eles vieram". A creature is an animal that lives in the city and has been shaped by it. It does not look like the city: no houses, windows or roofs on its body. The first versions, which did, were not liked (last in 6647d19; Gorilaje and Esquinaconda in da066e1); Tubalanca alone was kept.
 
-| Monster | Type | Idea | Verdict |
+Looks only: no attacks, not in the game. `tools/sculpt/dwellers.py`, Tubalanca in `scales.py`. Names, types and stories are Claude's picks.
+
+| Monster | Type | Where it lives and how | Verdict |
 | --- | --- | --- | --- |
-| Gorilaje | Stone | Severity: a concrete gorilla with lit windows. A smaller one stands in its chest, and a smaller one in that; each moves a moment after the one around it | Not liked, removed (last in da066e1) |
-| Esquinaconda | Scrap | Folded town: a snake of stacked flats that only bends at right angles. At every corner down is somewhere else; its tongue is the hall carpet | Not liked, removed (last in da066e1) |
-| Hienareia | Ember | City of the book: a hyena with an hourglass for a waist and a buried village in it. Alive in front, bones behind | Waiting |
-| Cavaluto | Volt | Grey temple: the sheet over the old world got up in the shape of a horse. There is a city under it, no horse. Street lamps for candles, the broken crown behind its head | Waiting |
-| Salguelote | Bloom | Lake town of Mercy: an axolotl with willow boughs of light for gills, too many teeth in its smile, and a little town in its belly | Waiting |
-
-Second batch, `tools/sculpt/folds.py`. The owner on the first (24 December 2026): not much liking for Gorilaje and Esquinaconda; make other creatures from the same ideas, and some for the new regions. The first four do that, the last two are for cities that had none.
-
-| Monster | Type | Idea | Verdict |
-| --- | --- | --- | --- |
-| Ursotao | Ember | From Gorilaje: a bear with a slate roof for a back. In its mouth is a bear, in that one's mouth another, and in the last a lit door. When it bites, they come out one after the other | Waiting |
-| Tatoca | Stone | From Gorilaje: an armadillo of concrete hoods that slide into each other. Something small looks out of every gap, and one large eye out of the last hood | Waiting |
-| Escorpredio | Volt | From Esquinaconda: a scorpion whose tail is a string of small worlds with houses all round. The sting is the spire of the last tower | Waiting |
-| Polvielas | Tide | From Esquinaconda: an octopus with stairs on its arms, which nobody could climb all the way, and lit portholes for suckers | Waiting |
-| Cacotouro | Stone | Town mended with gold: a porcelain bull put together wrongly. One horn is upside down, the mouth is on the shoulder, eyes are on the flank, some pieces still float beside it | Waiting |
-| Tubalanca | Scrap | Town of the judge: a hammerhead whose head is a pair of scales. A town lies in one pan and nothing in the other, and the empty one is heavier | Waiting |
+| Tubalanca | Scrap | Town of the judge: a hammerhead whose head is a pair of scales. A town lies in one pan and nothing in the other, and the empty one is heavier | Approved |
+| Ursotao | Stone | Severity: climbs the dark walls with hooked claws. A hood of hide keeps the light of its eyes from its prey, and its young grows up in the sack of its jaw | Waiting |
+| Tatoca | Ember | Severity: an armadillo that eats the embers the fire baskets drop. They go on glowing between its plates | Waiting |
+| Escorpredio | Volt | Folded town: a scorpion with legs and a tail above as well as below, so that it always lands right. A lamp on each tail draws its prey | Waiting |
+| Polvielas | Tide | Folded town: an octopus that lets go of a wall, falls towards another and opens the skin between its arms to brake. Its rings light up among the signs | Waiting |
+| Cacotouro | Bloom | Town mended with gold: lies down among the maples and is one. Its hide has the lines of the raked gravel, its wounds close with golden sap | Waiting |
+| Hienareia | Ember | City of the book: waits under the sand with its ears out. It drinks ink, and its grin goes on down the neck | Waiting |
+| Cavaluto | Volt | Grey temple: a horse from vaults without light. It has no eyes and feels its way with hair and whiskers; the moths follow the glow in its mouth | Waiting |
+| Salguelote | Tide | Lake of Mercy: gathers the drops of light that fall into the lake and broods them on its back until they look back | Waiting |
