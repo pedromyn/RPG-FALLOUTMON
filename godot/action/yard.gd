@@ -125,7 +125,7 @@ func lift() -> float: return 0.0
 
 func tip() -> String:
 	for w in game.wilds: if w.alive() and game.after_you(w) and w.position.distance_to(game.hero.position) < 10.0 and game.TIPS.has(w.species): return game.TIPS[w.species]
-	return "%s: walk up to one to begin. E: your monster's special. V: the next ones." % town()
+	return "Walk up to one to begin. E: your monster's special."
 
 func card(hud) -> void:
 	hud._card("You were knocked out", ["You beat or caught %d of them" % beaten, "", "Every attack is drawn on the ground first: roll through it.", "This was a test. Your own game is just as you left it."], "R: try again      B: back to the title")
