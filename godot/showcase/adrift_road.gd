@@ -89,7 +89,7 @@ func _towers() -> void:
 func _river() -> void:
 	var pts := []; var ups := []
 	for i in 19:
-		var t := i / 18.0; var z := lerpf(120.0, -420.0, t); var a := -1.9 + t * TAU * 1.55; var r := lerpf(40.0, 30.0, smoothstep(0.0, 0.5, t)) + 34.0 * smoothstep(0.6, 1.0, t); var out := Vector3(sin(a), cos(a) * 0.7, 0)
+		var t := i / 18.0; var z := lerpf(120.0, -420.0, t); var a := -1.9 + t * TAU * 1.05; var r := lerpf(40.0, 30.0, smoothstep(0.0, 0.5, t)) + 34.0 * smoothstep(0.6, 1.0, t); var out := Vector3(sin(a), cos(a) * 0.7, 0)
 		pts.append(line(clampf(z, -230.0, 230.0)) * Vector3(1, 1, 0) + Vector3(0, lerpf(-6.0, 96.0, t * t), z) + out * r); ups.append((Vector3.UP + out * 0.8).normalized())
 	pts[-1] = Vector3(0, 112, -455); ups[-1] = Vector3.UP; _ribbon(pts, ups, 6.0, Looks.shader("way_water.gdshader", {"wide": 12.0, "speed": 0.9}))
 	for i in 60: var k := i % 18; var p: Vector3 = (pts[k] as Vector3).lerp(pts[k + 1], fmod(i * 0.37, 1.0)) + Vector3(5.0 * sin(i * 2.0), 2.0 + fmod(i * 1.7, 5.0), 5.0 * cos(i * 3.0)); _hold("cas:lamp3_glow", _glow("c4f0ff", 1.0), Transform3D(Basis().scaled(Vector3.ONE * (0.4 + 0.25 * (i % 4))), p))
