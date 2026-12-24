@@ -80,11 +80,12 @@ func swing(base: Vector3, tip: Vector3, tint := Color(1.0, 0.97, 0.85)) -> void:
 	ribbon.append([base, tip, 0.0, tint])
 
 ## Fills up over `time` seconds, on the ground. A lane starts at p and runs along `along`.
-func warn(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := Color("ff4a2a")) -> Dictionary:
+func warn(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := Color("ff4a2a"), hole := 0.0) -> Dictionary:
 	var m := MeshInstance3D.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://action/telegraph.gdshader")
 	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("hole", hole)
 	mat.render_priority = 2
 	m.mesh = PlaneMesh.new()
 	m.material_override = mat
@@ -257,13 +258,13 @@ func flame(p: Vector3, life: float, size := 1.0, blue := false) -> void:
 		n.scale = Vector3.ONE * clampf(minf(t * life * 8.0, (1.0 - t) * life * 4.0), 0.01, 1.0) * (1.0 + 0.08 * sin(t * life * 22.0 + turn)))
 
 ## A puddle of Beakerbill's brew.
-func puddle(p: Vector3, life: float, size: float) -> void:
+func puddle(p: Vector3, life: float, size: float, tint := Color("7fe04a"), shade := Color(0.42, 0.66, 0.62)) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = CylinderMesh.new()
 	m.mesh.top_radius = 0.94
 	m.mesh.bottom_radius = 1.0
 	m.mesh.height = 0.05
-	m.material_override = Looks.toon({"tint": Color("7fe04a"), "shade": Color(0.42, 0.66, 0.62), "gloss": 1.0}, false)
+	m.material_override = Looks.toon({"tint": tint, "shade": shade, "gloss": 1.0}, false)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_keep(m, life, func(n, t):
 		n.position = p + Vector3(0, 0.06, 0)

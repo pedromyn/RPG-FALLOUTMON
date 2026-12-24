@@ -1,4 +1,4 @@
-"""Eight more trainers to meet on the roads of Act 2. Pictures first: the owner has not said yes to them.
+"""Eight more trainers to meet on the roads of Act 2. The owner approved them on 24 December 2026.
 
 They belong to no country and no region, as the owner asked (23 December 2026): one band of wanderers in the same clothes.
 All wear the kit: a cream shirt, a coat with gold trim and pointed tails, a cowl, dark trousers, a brown belt with a gold

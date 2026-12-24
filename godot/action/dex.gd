@@ -3,7 +3,7 @@ extends RefCounted
 
 const STRONG := {"Ember": ["Bloom", "Scrap"], "Tide": ["Ember", "Stone"], "Bloom": ["Tide", "Volt"], "Volt": ["Tide", "Scrap"], "Stone": ["Ember", "Volt"], "Scrap": ["Bloom", "Stone"]}   # same chart as the grid game
 const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color("86c24a"), "Volt": Color("ffd23a"), "Scrap": Color("a77ac0"), "Stone": Color("c2b08c"), "": Color("d8cdb8")}
-const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone"]
+const ORDER := ["kilnip", "bottlenewt", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo", "sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"]
 const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
 const TOP := 10              # the highest level
@@ -28,6 +28,32 @@ const MONSTERS := {
 	"shenmira": {"name": "Shenmira", "type": "Tide", "size": 0.62, "rest": 2.8, "wait": 14.0, "special": "Sea mist", "does": "Shields you, enemies lose their way"},
 	"ramophone": {"name": "Ramophone", "type": "Volt", "size": 0.70, "rest": 3.0, "wait": 13.0, "special": "Old waltz", "does": "Every enemy nearby stops to listen"},
 	"boitawake": {"name": "Boitawake", "type": "Ember", "size": 0.62, "rest": 2.8, "wait": 11.0, "special": "Wide awake", "does": "A ring of fire around an enemy, stuns all it touches"},
+	"tabuleira": {"name": "Tabuleira", "type": "Ember", "size": 0.80, "rest": 3.0, "wait": 14.0, "special": "Hot fritter", "does": "Heals 20 and sets your weapon on fire"},
+	"varalti": {"name": "Varalti", "type": "Tide", "size": 0.72, "rest": 2.8, "wait": 11.0, "special": "Wet sheet", "does": "Holds an enemy, and lightning hurts it more"},
+	"mordogosta": {"name": "Mordogosta", "type": "Tide", "size": 0.68, "rest": 3.0, "wait": 13.0, "special": "Table service", "does": "Small lobsters hold up to 3 enemies"},
+	"guaxinistro": {"name": "Guaxinistro", "type": "Bloom", "size": 0.80, "rest": 3.0, "wait": 12.0, "special": "Double dose", "does": "Poisons every enemy nearby"},
+	"acendelume": {"name": "Acendelume", "type": "Volt", "size": 0.72, "rest": 2.8, "wait": 15.0, "special": "Street light", "does": "In its light your stamina comes back fast"},
+	"ratola": {"name": "Ratola", "type": "Volt", "size": 0.80, "rest": 2.8, "wait": 11.0, "special": "Abracadabra", "does": "A surprise: a big shock, healing or a shield"},
+	"raposiris": {"name": "Raposiris", "type": "Tide", "size": 0.78, "rest": 2.8, "wait": 15.0, "special": "Coat of colours", "does": "Blocks the next hit and adds to your aura"},
+	"postigo": {"name": "Postigo", "type": "Stone", "size": 0.66, "rest": 3.2, "wait": 14.0, "special": "Open door", "does": "Swallows an enemy and gives it back hurt"},
+	"fotocorvo": {"name": "Fotocorvo", "type": "Volt", "size": 0.68, "rest": 3.0, "wait": 13.0, "special": "Still picture", "does": "An enemy stands still, as in a photograph"},
+	"sapatuba": {"name": "Sapatuba", "type": "Bloom", "size": 0.76, "rest": 2.8, "wait": 16.0, "special": "Encore", "does": "Refills stamina, and your other monsters' specials come back sooner"},
+	"louvanoiva": {"name": "Louvanoiva", "type": "Bloom", "size": 0.70, "rest": 3.0, "wait": 14.0, "special": "Until death", "does": "Thorns hold an enemy and heal you by 15"},
+	"abeluz": {"name": "Abeluz", "type": "Bloom", "size": 0.84, "rest": 2.6, "wait": 15.0, "special": "Honey", "does": "You heal little by little for a while"},
+	"leossada": {"name": "Leossada", "type": "Bloom", "size": 0.76, "rest": 3.0, "wait": 24.0, "special": "Second heart", "does": "If you would fall soon after, you get up once"},
+	"hipojardim": {"name": "Hipojardim", "type": "Bloom", "size": 0.72, "rest": 3.2, "wait": 17.0, "special": "Garden gate", "does": "A garden where you heal while you stand in it"},
+	"coruronda": {"name": "Coruronda", "type": "Volt", "size": 0.76, "rest": 2.8, "wait": 10.0, "special": "Wool and iron", "does": "Strikes twice: once as Volt, once as Scrap"},
+	"morcelata": {"name": "Morcelata", "type": "Volt", "size": 0.76, "rest": 2.8, "wait": 10.0, "special": "Full throttle", "does": "Flies through a whole line of enemies"},
+	"jacorte": {"name": "Jacorte", "type": "Scrap", "size": 0.62, "rest": 3.0, "wait": 11.0, "special": "Five bites", "does": "Bites from five sides, and no type resists it"},
+	"elefenda": {"name": "Elefenda", "type": "Scrap", "size": 0.58, "rest": 3.2, "wait": 12.0, "special": "Long arm", "does": "Fetches an enemy to you, and stuns it"},
+	"camaleobo": {"name": "Camaleobo", "type": "Ember", "size": 0.86, "rest": 2.8, "wait": 16.0, "special": "Stolen crown", "does": "While you wear it your weapon does 35% more"},
+	"abutrono": {"name": "Abutrono", "type": "Ember", "size": 0.64, "rest": 3.2, "wait": 14.0, "special": "Kneel!", "does": "Burns every enemy nearby and forces it down"},
+	"medulustre": {"name": "Medulustre", "type": "Ember", "size": 0.68, "rest": 2.8, "wait": 12.0, "special": "Candelabra", "does": "Candles fall on up to 4 enemies, and they burn"},
+	"morsorvete": {"name": "Morsorvete", "type": "Tide", "size": 0.86, "rest": 3.0, "wait": 14.0, "special": "Ice lolly", "does": "Heals you by 20 and freezes the nearest enemy"},
+	"naufraguim": {"name": "Naufraguim", "type": "Tide", "size": 0.68, "rest": 2.8, "wait": 14.0, "special": "All hands", "does": "Drowned sailors strike your enemies for 6 seconds"},
+	"cabadalo": {"name": "Cabadalo", "type": "Volt", "size": 0.62, "rest": 3.0, "wait": 12.0, "special": "Funeral bell", "does": "Three tolls on one enemy, each harder"},
+	"trilobo": {"name": "Trilobo", "type": "Tide", "size": 0.66, "rest": 3.0, "wait": 13.0, "special": "Three howls", "does": "Freezes up to 3 enemies"},
+	"renaufragio": {"name": "Renaufragio", "type": "Tide", "size": 0.42, "rest": 3.4, "wait": 13.0, "special": "Shipwreck", "does": "An icy wave rolls over a line of enemies"},
 	"sodger_ruined": {"name": "Ruined Sodger", "type": "Tide", "size": 0.80, "rest": 3.2, "wait": 12.0, "special": "Sunken wall", "does": "Blocks the next hit on you"},
 	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "size": 0.86, "rest": 2.8, "wait": 9.0, "special": "Bad luck", "does": "Lands on an enemy, long stun"},
 	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Red light", "does": "A beam through a line of enemies"},
@@ -44,7 +70,17 @@ const WEAPONS := {
 	"anchor": {"name": "Anchor axe", "note": "Slow and wide. The third swing whirls around you, heavy ones split the ground", "damage": 1.42, "speed": 0.80, "reach": 0.30, "stagger": 0.25, "breaks": false},
 	"lantern": {"name": "Lantern staff", "note": "Fire magic. Throws flames; heavy ones rise under an enemy and burn on", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Ember", "cost": 9.0},
 	"vane": {"name": "Weathervane", "note": "Storm magic. Lightning jumps between enemies; heavy ones call bolts on several", "damage": 1.0, "speed": 1.05, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Volt", "cost": 10.0},
-	"globe": {"name": "Snow globe", "note": "Ice magic. Splinters for close by; heavy ones freeze all around you", "damage": 1.0, "speed": 1.0, "reach": -0.2, "stagger": 0.0, "breaks": false, "type": "Tide", "cost": 9.0}}
+	"globe": {"name": "Snow globe", "note": "Ice magic. Splinters for close by; heavy ones freeze all around you", "damage": 1.0, "speed": 1.0, "reach": -0.2, "stagger": 0.0, "breaks": false, "type": "Tide", "cost": 9.0},
+	"sword": {"name": "Sword and shield", "note": "Hold the heavy button to block. Raise the shield at the last moment and the blow goes back", "damage": 1.0, "speed": 1.0, "reach": 0.05, "stagger": 0.1, "breaks": false},
+	"star": {"name": "Morning star", "note": "A spiked ball on a chain. Hold the heavy button to whirl it, let go to throw it", "damage": 1.0, "speed": 1.0, "reach": 0.8, "stagger": 0.4, "breaks": false},
+	"fire": {"name": "Fire sword", "note": "What it cuts burns on. Heavy swings send out a wave of flames", "damage": 1.0, "speed": 1.0, "reach": 0.1, "stagger": 0.0, "breaks": false, "type": "Ember"},
+	"ice": {"name": "Ice sword", "note": "The third swing throws splinters. Heavy ones freeze everything in a line", "damage": 1.0, "speed": 1.0, "reach": 0.1, "stagger": 0.0, "breaks": false, "type": "Tide"},
+	"volt": {"name": "Lightning sword", "note": "You jump to the enemy you strike. Heavy swings dash through several", "damage": 1.0, "speed": 1.0, "reach": 0.1, "stagger": 0.0, "breaks": false, "type": "Volt"},
+	"leaf": {"name": "Leaf sword", "note": "The blade grows like a vine. Heavy swings hold enemies with roots and heal you a little", "damage": 1.0, "speed": 1.0, "reach": 0.9, "stagger": 0.0, "breaks": false, "type": "Bloom"},
+	"rock": {"name": "Stone sword", "note": "Slow, for two hands. Goes through armour, and heavy swings raise rocks", "damage": 1.0, "speed": 1.0, "reach": 0.25, "stagger": 0.5, "breaks": true, "type": "Stone"},
+	"bow": {"name": "Berimbau bow", "note": "Shoot again on the beat for stronger arrows. A full draw goes through everything in line", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Bloom"},
+	"knife": {"name": "Twin machetes", "note": "Five quick cuts. Heavy ones dash through your enemies", "damage": 1.0, "speed": 1.0, "reach": -0.25, "stagger": 0.0, "breaks": false},
+	"scythe": {"name": "Ice scythe", "note": "Wide, and each cut comes back two seconds later. Heavy swings go all around you", "damage": 1.0, "speed": 1.0, "reach": 0.6, "stagger": 0.1, "breaks": false}}
 const OUTFITS := {
 	"coat": {"name": "Field coat", "note": "Light and quiet", "guard": 1.0, "roll": 24.0, "noise": 1.0},
 	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35},

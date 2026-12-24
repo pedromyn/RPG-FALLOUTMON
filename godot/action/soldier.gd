@@ -2,9 +2,11 @@ extends "res://showcase/monster.gd"
 ## A soldier's or raider's body for wild.gd: it answers like a monster's, and shows a person who moves with the animation library.
 
 const Person := preload("res://showcase/person.gd")
-const RANKS := ["conductor", "postman", "guard", "stag", "peacock", "moth", "stationmaster", "nilo", "lian", "teru", "goro", "yara"]      # three soldiers, three masked raiders, the soldiers' leader, and the trainers
+const RANKS := ["conductor", "postman", "guard", "stag", "peacock", "moth", "stationmaster", "nilo", "lian", "teru", "goro", "yara",
+	"cael", "luma", "fen", "sela", "jaz", "rixa", "bram", "lis"]      # three soldiers, three masked raiders, the soldiers' leader, and the trainers
 ## What the trainers fight with, from the hero's own weapons.
-const ARMS := {"nilo": "blade", "lian": "axe", "teru": "harpoon", "goro": "cleaver", "yara": "bell"}
+const ARMS := {"nilo": "blade", "lian": "axe", "teru": "harpoon", "goro": "cleaver", "yara": "bell",
+	"cael": "leaf", "luma": "bell", "fen": "fire", "sela": "scythe", "jaz": "volt", "rixa": "knife", "bram": "rock", "lis": "ice"}
 ## The men among the raiders come in three looks each. Every game picks one.
 const LOOKS := {"stag": ["stag_a", "stag_b", "stag_c"], "peacock": ["peacock_a", "peacock_b", "peacock_c"]}
 ## The blow of each attack: animation, how fast, and where in it the blow begins.

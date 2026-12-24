@@ -1,6 +1,6 @@
 extends RefCounted
 ## Eight more trainers for the roads of Act 2, tied to no country or region: measures and colours, for person.gd.
-## Waiting for the owner's yes. They share one set of clothes (KIT); each has a colour of their own (COATS).
+## The owner approved them on 24 December 2026. They share one set of clothes (KIT); each has a colour of their own (COATS).
 ## The models come from tools/sculpt/act2_trainers.py. The columns are explained in trainers.gd.
 
 const Trainers := preload("res://showcase/trainers.gd")

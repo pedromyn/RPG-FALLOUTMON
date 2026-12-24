@@ -1,0 +1,11 @@
+// A clear morning over the lake: great clouds, two old volcanoes with snow, and a rainbow from all the water in the air.
+shader_type sky;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void sky() {
+	vec3 d = EYEDIR; float y = d.y, x = atan(d.x, -d.z); vec3 c = mix(vec3(1.0, 0.86, 0.64), vec3(0.62, 0.86, 0.88), smoothstep(0.0, 0.26, y)); c = mix(c, vec3(0.20, 0.62, 0.86), smoothstep(0.18, 0.60, y)); c = mix(c, vec3(0.10, 0.40, 0.74), smoothstep(0.55, 1.0, y));
+	float bow_ = acos(clamp(dot(d, normalize(vec3(0.0, -0.10, -1.0))), -1.0, 1.0)), k = (bow_ - 0.98) / 0.10; if (k > 0.0 && k < 1.0) { vec3 hue = mix(vec3(0.72, 0.52, 0.94), vec3(0.42, 0.72, 0.98), step(0.2, k)); hue = mix(hue, vec3(0.56, 0.92, 0.66), step(0.4, k)); hue = mix(hue, vec3(1.0, 0.92, 0.54), step(0.6, k)); hue = mix(hue, vec3(1.0, 0.60, 0.58), step(0.8, k)); c = mix(c, hue, 0.50 * smoothstep(0.02, 0.2, y)); }
+	vec2 p = vec2(d.x * 2.9 + d.z * 1.1, y * 4.2); float puff = n2(p * 1.3 + vec2(TIME * 0.004, 2.0)) * 0.55 + n2(p * 3.1 + 4.0) * 0.30 + n2(p * 7.0) * 0.15, cover = puff - 0.18 * smoothstep(0.35, 0.0, abs(x)) ; c = mix(c, vec3(1.0, 0.99, 0.96), step(0.56, cover) * smoothstep(0.05, 0.10, y)); c = mix(c, vec3(0.80, 0.84, 0.94), step(0.56, cover) * step(cover - 0.05 * (n2(p * 3.1 + vec2(4.2, 4.5)) - 0.3), 0.585) * smoothstep(0.05, 0.10, y));
+	for (int i = 0; i < 2; i++) { float m = i == 0 ? -0.92 : 0.98, tall = i == 0 ? 0.40 : 0.32, wide = i == 0 ? 0.86 : 1.05; float u = abs(x - m), top = tall * pow(max(1.0 - u / wide, 0.0), 1.7); top = min(top, tall * 0.84 + 0.01 * sin(x * 60.0)); top += 0.014 * (n2(vec2(x * 14.0, float(i))) - 0.5) * step(0.01, top); if (y < top) { c = mix(vec3(0.46, 0.60, 0.80), vec3(0.66, 0.78, 0.86), smoothstep(0.16, 0.0, y)); float snow = tall * 0.50 + 0.07 * (n2(vec2(x * 16.0, 3.0)) - 0.5) + 0.06 * sin(x * 38.0); c = mix(c, x > m ? vec3(0.98, 0.98, 1.0) : vec3(0.80, 0.86, 0.96), step(snow, y)); } }
+	COLOR = mix(c, vec3(0.80, 0.90, 0.88), smoothstep(0.02, -0.03, y));
+}

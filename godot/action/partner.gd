@@ -4,6 +4,7 @@ extends Node3D
 const Monster := preload("res://showcase/monster.gd")
 const Shot := preload("res://action/shot.gd")
 const Dex := preload("res://action/dex.gd")
+const Tricks := preload("res://action/tricks.gd")
 
 var game
 var species := ""
@@ -165,7 +166,7 @@ func ask() -> void:
 			game.sound("attack_ember", -3.0, 0.7)
 			game.save())
 		return
-	if species in ["bottlenewt", "sodger", "sodger_ruined", "parcoil", "candelhart", "basinback", "barbotter", "shenmira", "ramophone"]: target = null     # these help you, no enemy needed
+	if species in ["bottlenewt", "sodger", "sodger_ruined", "parcoil", "candelhart", "basinback", "barbotter", "shenmira", "ramophone"] + Tricks.HELPERS: target = null     # these help you, no enemy needed
 	else:
 		target = game.locked if game.locked else _nearest(11.0, false)
 		if target == null:
@@ -179,7 +180,7 @@ func ask() -> void:
 func _nearest(reach: float, own_idea: bool):
 	var best = null
 	for w in game.wilds:
-		if not w.alive() or w.get("band") and game.raid.spares(w) or (own_idea and (not game.after_you(w))): continue
+		if not w.alive() or w.get("band") and game.raid.spares(w) or (own_idea and (not game.after_you(w) or w.get("tricked"))): continue
 		var d: float = w.position.distance_to(position)
 		if absf(w.position.y - position.y) > 2.8 and d < 9.0: continue
 		if d < reach and game.world.clear(position + Vector3(0, 0.8, 0), w.position + Vector3(0, 0.8, 0)) >= 1.0:
@@ -242,7 +243,7 @@ func tick(dt: float) -> void:
 	body.walk = 1.8 if dash > 0.0 else clampf(speed / 3.0, 0.0, 1.8)
 	position = game.world.settle(position + to.normalized() * minf(speed * dt, to.length()), 0.3)[0]
 	rotation.y = facing
-	body.position.y = lerpf(body.position.y, game.world.sink(position) if species != "filamoth" else 0.0, 1.0 - exp(-10.0 * dt))
+	body.position.y = lerpf(body.position.y, game.world.sink(position) if not species in ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim"] else 0.0, 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
 func _hit(w, damage: float, stagger: float, breaks := false) -> void:
@@ -294,7 +295,7 @@ func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	s.size = size
 	s.type = kind.type
 	s.own_idea = not big
-	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "ramophone": Color("ffe27a"), "shenmira": Color("ff9ae0")}.get(species, Color("5fd0ea"))
+	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "ramophone": Color("ffe27a"), "shenmira": Color("ff9ae0")}.get(species, Tricks.TINT.get(species, Tricks.City.TINT.get(species, Color("5fd0ea"))))
 	game.shots.append(s)
 	game.add_child(s)
 
@@ -302,6 +303,7 @@ func _act() -> void:
 	body.strike = 1.0
 	body.wind = 0.0
 	var power := might()
+	if Tricks.fights(species): return game.tricks.help(self)
 	match species.get_slice("_", 0):
 		"beakerbill":
 			var at: Vector3 = target.position

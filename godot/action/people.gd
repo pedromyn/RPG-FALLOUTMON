@@ -50,3 +50,30 @@ const ALL := {
 	"teru_street": {"name": "Teru", "look": "teru", "at": Capital.AT + Vector3(29.4, 0, 9.4), "turn": -1.9, "lv": 8, "team": ["bottlenewt", "filamoth", "parcoil"], "prize": ["broth", "broth", "tea", "sugar"],
 		"call": "Same clouds as yesterday. The very same ones!", "hello": ["Teru, the weather forecaster. This is a dream for me: the weather here never changes, so I'm always right.", "It's also terribly dull. Would you help me make a little rain?"],
 		"go": "Sunset, followed by a storm!", "lost": "Rain, in this city! Did you see the gutters? They'd never been used. Here, you've earned it.", "won": "Dry again. Always dry. Are you all right?", "after": "The forecast says: rest first."}}
+
+## The eight trainers of Act 2. The owner approved the designs on 24 December 2026. They belong to no region: until the roads of Act 2 are built, they wait on the test field of fellows.gd.
+const ACT2 := {
+	"cael": {"name": "Cael", "look": "cael", "lv": 5, "team": ["abeluz", "morcelata", "abutrono"], "prize": ["tea", "broth"],
+		"call": "Don't step on the string!", "hello": ["I'm Cael. This kite is sewn from every coat I ever wore out.", "The wind brings me strange friends. Want to see how high they'll throw you?"],
+		"go": "Up, up, up!", "lost": "Down I come! That was a good wind. Take these.", "won": "You flew! Badly, but you flew. Here, up.", "after": "No wind just now. Give it a moment."},
+	"luma": {"name": "Luma", "look": "luma", "lv": 5, "team": ["sapatuba", "tabuleira", "cabadalo"], "prize": ["skewer", "bun"],
+		"call": "You walk off the beat, do you know that?", "hello": ["Luma. My drum used to wash people's clothes. Now it wakes the dead. Well, one of them. You'll meet him.", "Dance with us?"],
+		"go": "One, two, and!", "lost": "Now that was rhythm! Eat something, you've earned it.", "won": "You missed the beat. It hits back when you do. Come on, up.", "after": "Even a drum needs a rest between songs."},
+	"fen": {"name": "Fen", "look": "fen", "lv": 5, "team": ["acendelume", "medulustre", "fotocorvo"], "prize": ["sugar", "tea"],
+		"call": "Stop. The light is red.", "hello": ["I'm Fen. I carry the old lamps from place to place, so that no road forgets what light is.", "It's green now. Show me that you can see where you're going."],
+		"go": "Lights on.", "lost": "You shine brighter than all four of mine. Take this.", "won": "It went dark for a moment, didn't it? Follow my voice. Up.", "after": "The lamps have to cool. Wait a little."},
+	"sela": {"name": "Sela", "look": "sela", "lv": 5, "team": ["varalti", "coruronda", "louvanoiva"], "prize": ["shell", "tea"],
+		"call": "How do you stand all that ground under you?", "hello": ["Sela. I cross the land on the old power lines. Down here it's far too wide.", "Let's see who loses their balance first."],
+		"go": "Don't look down!", "lost": "I fell! I never fall. Do that again some day.", "won": "The trick is to look ahead. Hold on to my pole. There.", "after": "Let me find my balance first."},
+	"jaz": {"name": "Jaz", "look": "jaz", "lv": 5, "team": ["ratola", "guaxinistro", "postigo"], "prize": ["candy", "sugar"],
+		"call": "Pick a card. Any card. Not that one.", "hello": ["Jaz, master of the impossible. I once made a door vanish. It came back hungry.", "For my next trick I need somebody brave from the audience."],
+		"go": "Watch closely!", "lost": "And the audience takes the prize! I didn't even see how you did it.", "won": "And you're on the floor! No trick, sorry. Take my hand.", "after": "The show starts again in a moment."},
+	"rixa": {"name": "Rixa", "look": "rixa", "lv": 5, "team": ["camaleobo", "jacorte", "leossada"], "prize": ["skewer", "candy"],
+		"call": "Hey! This way! Follow the arrow!", "hello": ["I'm Rixa! See the arrow? It points at the best thing around. That's me.", "I've jumped over wells, walls and a sleeping giant. You're next!"],
+		"go": "No brakes!", "lost": "What a crash! Best one this month! Take these.", "won": "That's how my first ten jumps went, too. Up! Again!", "after": "Give me a second, I'm still seeing stars."},
+	"bram": {"name": "Bram", "look": "bram", "lv": 5, "team": ["hipojardim", "elefenda", "trilobo"], "prize": ["broth", "shell"],
+		"call": "Mind the hole. And the other hole.", "hello": ["Bram. I drill for water. Most days I find rust, some days I find friends. Big ones.", "They need the exercise. So do you, by the look of it."],
+		"go": "Dig in!", "lost": "Solid as bedrock, you are. Here, for the road.", "won": "Down you went. I know the feeling. Give me your hand.", "after": "We're having a drink of water. You should, too."},
+	"lis": {"name": "Lis", "look": "lis", "lv": 5, "team": ["morsorvete", "naufraguim", "raposiris"], "prize": ["tea", "sugar"],
+		"call": "Hush. The sky is just about to say something.", "hello": ["I'm Lis. I follow the lights up there. I caught a little of one in a jar.", "They say it shows who somebody really is. Shall we hold it up to you?"],
+		"go": "Then let it shine.", "lost": "I saw it. It was very bright. Keep these.", "won": "Lie still a moment. From there you see the most of the sky.", "after": "The light is faint now. It comes back."}}

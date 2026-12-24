@@ -6,7 +6,7 @@ var part := ""
 var on := false              # can be hit now
 
 func _ready() -> void:
-	species = "ladeira"
+	species = giant.species
 	lv = 0
 	state = "chase"
 	timer = 9.0
