@@ -2,7 +2,7 @@
 pieces of it: no houses, windows or roofs on their bodies (the owner, 24 December 2026).
 Severity: Ursotao (climbs the walls, hood of hide, carries its young in its jaw) and Tatoca (armadillo that eats embers). Folded town:
 Escorpredio (has no underside) and Polvielas (parachute of skin, neon rings). Town mended with gold: Cacotouro (sleeps among the maples and
-looks like one). City of the book: Hienareia (hunts in the sand, stained with ink). Grey temple: Cavaluto (never saw daylight, has no eyes).
+looks like one). City of the book: Hienareia (hunts in the sand, stained with ink). Grey temple: Cavabreu (never saw daylight, has no eyes).
 Lake of Mercy: Salguelote (carries its eggs of light on its back).
 Usage: python tools/sculpt/dwellers.py [name ...]      (needs numpy, scipy, pillow and fast-simplification)
 """
@@ -196,8 +196,8 @@ def hienareia():
     P["claw"] = (inst(spine(), [(V(s * (x + d), .050, z), aim((s * d, -.35, 1), .10, .20)) for s in (-1, 1) for x, z in ((.200, .590), (.190, -.530)) for d in (-.05, 0, .05)]), 0, 0, 0, four(-.1)); P["drip"] = (lambda p: np.minimum.reduce([smin(L(p - V(x, y, z)) - r, cap(p, (x, y, z), (x, y + 3.2 * r, z), r * .7, .002), .01) for x, y, z, r in ((.03, 1.180, 1.530, .022), (-.04, 1.080, 1.480, .017), (.05, .960, 1.520, .013))]), (-.10, .92, 1.42), (.10, 1.28, 1.58), .0070, "jaw")
     B = [("root", None, (0, 0, 0)), ("body", 0, (0, 1.08, -.05)), ("neck", 1, (0, 1.300, .540)), ("head", 2, (0, 1.600, 1.020)), *limbs(FL[0], BL[0]), ("jaw", 3, tuple(map(float, HC + V(0, -.08, -.01)))), ("ear_l", 3, tuple(map(float, HC + V(.10, .09, -.07)))), ("ear_r", 3, tuple(map(float, HC + V(-.10, .09, -.07)))), ("tail_1", 1, TA[0])]; make("hienareia", B, P, None, .24, lambda v, k: v * 1.14)
 
-# ---- Cavaluto: born in the dark under the vaults, for longer than there has been a sun
-def cavaluto():
+# ---- Cavabreu: born in the dark under the vaults, for longer than there has been a sun
+def cavabreu():
     R = np.random.RandomState(14); FL = [(.160, 1.360, .360), (.190, .860, .380), (.180, .460, .330), (.185, .150, .400)]; BL = [(.150, 1.340, -.640), (.200, .900, -.520), (.180, .520, -.780), (.185, .150, -.720)]; NK = [(0, 1.560, .440), (0, 1.900, .680), (0, 2.140, .860)]; HD = [(0, 2.140, .900), (0, 1.900, 1.180), (0, 1.660, 1.380)]
     ribs = lambda p: .013 * np.maximum(np.sin(p[..., 2] * 52), 0) * ss(.42, .20, np.abs(p[..., 2] + .06)) * ss(1.60, 1.42, p[..., 1]); body = lambda p: smin(smin(ell(p, (0, 1.480, .260), (.235, .310, .320)), rope(p, [(0, 1.470, .100), (0, 1.480, -.260), (0, 1.480, -.600)], [.235, .170, .200], .04, 5), .08), ell(p, (0, 1.450, -.640), (.215, .260, .250)), .08) + ribs(p); head = lambda p: smin(rope(p, HD, [.150, .112, .078], .03, 5), smin(ell(p, (0, 2.080, 1.000), (.130, .150, .150)), ell(p, (0, 1.660, 1.390), (.088, .075, .080)), .04), .05)
     legs_ = lambda p: np.minimum(chain(sx(p), FL, [.140, .068, .046, .050], .02), chain(sx(p), BL, [.170, .080, .048, .050], .02)); whole = lambda p: smin(smin(smin(body(p), rope(p, NK, [.215, .145, .130], .04, 5), .10), legs_(p), .05), head(p), .06); slit = lambda p: np.maximum(np.abs((p[..., 1] - 1.690) + .85 * (p[..., 2] - 1.300)) - .012, 1.170 - p[..., 2])
@@ -216,7 +216,7 @@ def cavaluto():
     P["mane_l"] = (merge(ML), 0, 0, 0, "lock_l"); P["mane_r"] = (merge(MR), 0, 0, 0, "lock_r"); P["fringe"] = (merge(FR), 0, 0, 0, "fringe"); P["tail"] = (merge(TT), 0, 0, 0, "tail_1"); P["sock"] = (merge([strand([(s * x + .04 * np.sin(a), .420, z + .04 * np.cos(a)), (s * x + .09 * np.sin(a), .260, z + .09 * np.cos(a)), (s * x + .16 * np.sin(a), .040, z + .04 + .16 * np.cos(a))], [.026, .034, .003], .4, side=(np.cos(a), 0, -np.sin(a)), n=3) for s in (-1, 1) for x, z in ((.182, .350), (.182, -.750)) for a in np.arange(8) * .785]), 0, 0, 0, four(-.12))
     # moths, the only ones that ever loved it
     wing = strand([(0, 0, 0), (.05, .03, .0), (.115, .05, -.01)], [.022, .055, .012], .10, side=(0, 0, 1.), n=3, sides=8); wm = (wing[0] * V(-1, 1, 1), wing[1] * V(-1, 1, 1), wing[2][:, ::-1]); w2 = strand([(0, 0, -.02), (.04, .015, -.055), (.075, .02, -.08)], [.015, .034, .006], .12, side=(0, 0, 1.), n=3, sides=8); wn = (w2[0] * V(-1, 1, 1), w2[1] * V(-1, 1, 1), w2[2][:, ::-1]); moth = merge([wing, wm, w2, wn]); bod = strand([(0, 0, .05), (0, 0, 0), (0, 0, -.07)], [.004, .013, .003], 1., n=3); MO = [(V(*c), frame(tuple(R.uniform(-1, 1, 3) * V(1, .3, 1))) * np.float32(k)) for c, k in (((.34, 2.46, .92), 1.3), ((-.42, 2.22, 1.10), 1.1), ((.42, 1.86, 1.22), 1.), ((-.34, 2.60, .60), 1.2), ((.12, 2.72, .74), .9), ((-.44, 1.66, .10), 1.1), ((.40, 1.98, -.30), 1.3), ((-.20, 2.02, -.60), .9))]; P["moth"] = (inst(moth, MO), 0, 0, 0, "moths"); P["mothbody"] = (inst(bod, MO), 0, 0, 0, "moths")
-    B = [("root", None, (0, 0, 0)), ("body", 0, (0, 1.42, -.15)), ("neck", 1, (0, 1.560, .420)), ("head", 2, (0, 2.140, .860)), *limbs(FL[0], BL[0]), ("lock_l", 2, (.04, 2.05, .60)), ("lock_r", 2, (-.04, 2.05, .60)), ("fringe", 3, (0, 2.290, .960)), ("tail_1", 1, (0, 1.640, -.840)), ("ear_l", 3, (.08, 2.20, .92)), ("ear_r", 3, (-.08, 2.20, .92)), ("moths", 1, (0, 1.90, .40))]; make("cavaluto", B, P, None, .24, lambda v, k: v * 1.08)
+    B = [("root", None, (0, 0, 0)), ("body", 0, (0, 1.42, -.15)), ("neck", 1, (0, 1.560, .420)), ("head", 2, (0, 2.140, .860)), *limbs(FL[0], BL[0]), ("lock_l", 2, (.04, 2.05, .60)), ("lock_r", 2, (-.04, 2.05, .60)), ("fringe", 3, (0, 2.290, .960)), ("tail_1", 1, (0, 1.640, -.840)), ("ear_l", 3, (.08, 2.20, .92)), ("ear_r", 3, (-.08, 2.20, .92)), ("moths", 1, (0, 1.90, .40))]; make("cavabreu", B, P, None, .24, lambda v, k: v * 1.08)
 
 # ---- Salguelote: the lights fall into the lake, and it raises them ---------
 def salguelote():
@@ -244,5 +244,5 @@ def salguelote():
 def slab_(): return solid(lambda p: np.maximum(np.hypot(p[..., 0], p[..., 1]) - .020, np.abs(p[..., 2]) - .007), (-.03, -.03, -.012), (.03, .03, .012), .006, .4)
 
 if __name__ == "__main__":
-    ALL = {f.__name__: f for f in (ursotao, tatoca, escorpredio, polvielas, cacotouro, hienareia, cavaluto, salguelote)}
+    ALL = {f.__name__: f for f in (ursotao, tatoca, escorpredio, polvielas, cacotouro, hienareia, cavabreu, salguelote)}
     for n in sys.argv[1:] or ALL: ALL[n]()

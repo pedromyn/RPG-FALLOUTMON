@@ -3,7 +3,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const DIR := "res://showcase/"
-const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "hienareia", "cavaluto", "salguelote", "ursotao", "tatoca", "escorpredio", "polvielas", "cacotouro", "tubalanca"]      # their arms swing less: they hold things, or something else does the work
+const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "hienareia", "cavabreu", "cavaluto", "salguelote", "ursotao", "tatoca", "escorpredio", "polvielas", "cacotouro", "tubalanca"]      # their arms swing less: they hold things, or something else does the work
 
 @export var species := "kilnip"
 var kind := species         # the monster it moves like: a ruined one moves like the healthy one
@@ -35,7 +35,7 @@ func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 func _materials() -> Dictionary:
 	var steel := Color(0.50, 0.50, 0.68)
 	match species:
-		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "hienareia", "cavaluto", "salguelote", "ursotao", "tatoca", "escorpredio", "polvielas", "cacotouro", "tubalanca":      # one household: the same night-coloured uniform, brass, stone and dark
+		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "hienareia", "cavabreu", "cavaluto", "salguelote", "ursotao", "tatoca", "escorpredio", "polvielas", "cacotouro", "tubalanca":      # one household: the same night-coloured uniform, brass, stone and dark
 			var lamp := Looks.shader("glow.gdshader", {"tint": Color("ffd45e")})
 			var stare := Looks.shader("glow.gdshader", {"tint": Color("fff2b0"), "power": 1.0})
 			glowing = [lamp]
@@ -339,7 +339,13 @@ func _materials() -> Dictionary:
 					var gum := _c("7a2a58", Color(0.54, 0.36, 0.62), {"rim": 0.0}, 0.0)
 					glowing = [stare]
 					own_.merge({"hide": pelt, "jaw": ink, "ink": ink, "grin": gum, "grintooth": fang, "gum": gum, "tongue": _c("4a3a8a", Color(0.50, 0.44, 0.76), {"gloss": 1.0}, 0.8), "tooth": fang, "tooth_b": fang, "ear": pelt, "inner": _c("b8646a", Color(0.60, 0.42, 0.60), {"rim": 0.0}, 0.0), "eye": Looks.shader("glow.gdshader", {"tint": Color("ffd23e"), "power": 1.1}), "nose": ink, "quill": _c("f4e2c0", Color(0.66, 0.54, 0.68), {}, 0.8), "nib": _c("241d3a", Color(0.50, 0.46, 0.74), {"gloss": 1.0}, 0.8), "tail": pelt, "tailquill": _c("f4e2c0", Color(0.66, 0.54, 0.68), {}, 0.8), "tailnib": _c("241d3a", Color(0.50, 0.46, 0.74), {"gloss": 1.0}, 0.8), "claw": iron, "drip": _c("241d3a", Color(0.50, 0.46, 0.74), {"gloss": 1.0}, 0.5)}, true)
-				"cavaluto":      # born in the dark, for longer than there has been a sun
+				"cavaluto":      # the sheet they drew over the old world, and it still remembers a horse
+					var pall := _c("b9b8c4", Color(0.52, 0.50, 0.68), {"rim": 0.3}, 1.9)
+					var post_ := _c("3b3a48", steel, {"gloss": 0.8, "rim": 0.4}, 0.9)
+					var halo := Looks.shader("glow.gdshader", {"tint": Color("f4f6ff"), "power": 1.1})
+					glowing = [lamp]
+					own_.merge({"sheet": pall, "lining": _c("4a4858", Color(0.46, 0.44, 0.62), {"rim": 0.0}, 0.0), "inside": night, "hem": _c("8d8b9c", Color(0.50, 0.48, 0.66), {"rim": 0.0}, 0.0), "seam": _c("6a6878", Color(0.46, 0.44, 0.62), {"rim": 0.0}, 0.0), "ribbon": _c("2b2836", Color(0.52, 0.48, 0.68), {}, 0.9), "tail": pall, "post": post_, "bulb": lamp, "drip": _c("efe6d2", Color(0.66, 0.60, 0.72), {}, 0.6), "wound": _c("6f6d80", Color(0.50, 0.48, 0.66), {}, 0.8), "tower": _c("77758a", Color(0.50, 0.48, 0.68), {}, 0.8), "pane": lamp, "spark": lamp, "crown": _c("d8d6de", Color(0.58, 0.56, 0.72), {}, 1.2), "halo": halo, "rubble": _c("d8d6de", Color(0.58, 0.56, 0.72), {}, 0.9)}, true)
+				"cavabreu":      # born in the dark, for longer than there has been a sun
 					var pale := _c("cfc6d2", Color(0.60, 0.53, 0.72), {"rim": 0.4}, 1.5)
 					var hair := _c("8d899c", Color(0.52, 0.49, 0.68), {"rim": 0.45}, 1.1)
 					var glow := Looks.shader("glow.gdshader", {"tint": Color("dfe8ff"), "power": 1.2})
@@ -1286,6 +1292,19 @@ func animate(dt: float) -> void:
 			arms = 0.0
 		"cavaluto":
 			q *= 0.3
+			h = 0.05 + 0.04 * sin(t * 1.1) + h * 0.6 + 0.14 * strike      # there are no feet under it
+			_bone("neck", Vector3(0.05 * sin(t * 0.6) - 0.30 * wind + 0.40 * strike, 0.05 * sin(t * 0.4), 0))
+			nod = Vector3(0.05 * sin(t * 0.6 - 0.6) + 0.15 * wind, 0.10 * sin(t * 0.45), 0.03 * sin(t * 0.8))
+			for i in 4:
+				var gait := sin(steps + (PI if i == 0 or i == 3 else 0.0)) * minf(walk, 1.0)
+				_bone("limb_%d" % i, Vector3(0.40 * gait + 0.05 * sin(t * 1.3 + i * 1.7) + (0.10 * wind - 0.60 * strike if i < 2 else 0.25 * strike), 0, 0.03 * sin(t * 1.1 + i)))
+			_bone("tail_1", Vector3(0.08 * sin(t * 1.0) + 0.20 * minf(walk, 1.0), 0, 0.14 * sin(t * 1.2)))
+			_bone("lamps", Vector3(0.02 * sin(t * 1.2), 0, 0.03 * sin(t * 0.9)))
+			_bone("crown", Vector3(0, 0, t * 0.20 + 1.2 * strike), Vector3.ONE * (1.0 + 0.10 * wind), Vector3(0, 0.03 * sin(t * 0.9), 0))
+			sway *= 0.3
+			arms = 0.0
+		"cavabreu":
+			q *= 0.3
 			h = h * 0.5 + 0.10 * strike
 			_bone("neck", Vector3(0.05 * sin(t * 0.6) - 0.30 * wind + 0.40 * strike, 0.08 * sin(t * 0.4), 0))
 			nod = Vector3(0.05 * sin(t * 0.6 - 0.6) + 0.15 * wind, 0.14 * sin(t * 0.45), 0.10 * sin(t * 0.5))
@@ -1363,7 +1382,7 @@ func animate(dt: float) -> void:
 	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
 	_bone("root", Vector3(0, spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
-	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3, "hienareia": -0.3, "cavaluto": -0.3, "salguelote": 0.4, "ursotao": -0.3, "tatoca": -0.2, "escorpredio": -0.2, "polvielas": 0.2, "cacotouro": -0.3, "tubalanca": 0.3}.get(kind, 1.0)
+	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3, "hienareia": -0.3, "cavabreu": -0.3, "cavaluto": -0.3, "salguelote": 0.4, "ursotao": -0.3, "tatoca": -0.2, "escorpredio": -0.2, "polvielas": 0.2, "cacotouro": -0.3, "tubalanca": 0.3}.get(kind, 1.0)
 	_bone("body", Vector3((-0.22 * wind + 0.40 * strike) * lean, 0, sway))
 	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))
