@@ -83,10 +83,14 @@ The owner's rule (23 December 2026): monsters and trainers are not based on coun
 | Raposiris | Tide | A fox on four legs in a plain short mantle; the pastel rainbow is in the lining and the tip of the tail | Approved for now (third version) |
 | Sapatuba | Bloom | City of flowers: a toad bandsman whose tuba is a giant flower. His throat is the bellows, and the notes are seeds | Approved |
 | Louvanoiva (Aberration) | Bloom | City of flowers: a mantis in a wedding dress of petals. The thorns of her arms hold the rings of everyone who said yes, and it is the dress that eats | Approved |
-| Coruronda | Volt | Torn city: an owl on night watch who stood right in the middle; one half of him is feathers and wool, the other is riveted iron with a small boiler | Liked; the neon half was replaced by metal, waiting for the owner |
+| Coruronda | Volt | Torn city: an owl on night watch who stood right in the middle; one half of him is feathers and wool, the other is riveted iron with a small boiler | Approved |
 | Camaleobo | Ember | Village under the castle: a chameleon jester who juggles stolen crowns that still burn. Each eye looks where it likes | Approved |
 | Morsorvete | Tide | Village in the violet ice: a walrus on whose back the ice goes on growing, so he sells it. The lollies have fish in them | Approved |
-| Abeluz | Bloom | City of flowers: a pink bee who is a magical girl. Striped curls, a sailor bow, wings of honeycomb, a sceptre with a heart, and a heart for a sting | Waiting for the owner |
-| Morcelata | Volt | Torn city: a wind-up robot bat. Radar ears, headlights with shutters, a fan in the chest, wings of sheet metal on pistons | Waiting for the owner |
+| Abeluz | Bloom | City of flowers: a pink bee who is a magical girl. Striped curls, a sailor bow, wings of honeycomb, a sceptre with a heart, and a heart for a sting | Approved |
+| Morcelata | Volt | Torn city: a wind-up robot bat. Radar ears, headlights with shutters, a fan in the chest, wings of sheet metal on pistons | Approved |
 | Abutrono (Aberration) | Ember | Village under the castle: a vulture king who would not get up, until his throne grew legs. Embers burn behind his bare ribs, and his neck is much too long | Approved |
-| Naufraguim | Tide | Harbour of the village in the violet ice: the ghost of a penguin captain, stuck in the mud of the sea floor with his ship. An anchor holds him down | Second version, waiting for the owner |
+| Naufraguim | Tide | Harbour of the village in the violet ice: the ghost of a penguin captain, stuck in the mud of the sea floor with his ship. An anchor holds him down | Approved |
+| Ouriffe | Scrap | Torn city: a hedgehog who plays an axe with two blades and six strings. His crest is dyed spines | Waiting for the owner |
+| Bruxopeira | Bloom | City of flowers: a star-nosed mole who dug down to the roots of the great flower and became a witch. Her hat is a toadstool with young | Waiting for the owner |
+| Pugargula | Stone | Village under the castle: a stone pug who was put on the roof to be frightening. Birds nest on his head | Waiting for the owner |
+| Cabadalo (Aberration) | Volt | Village in the violet ice: the church tower fell on the choir, and a goat kept the time. Its head is in the bell, its tongue is the clapper, and it pulls its own rope | Waiting for the owner |
