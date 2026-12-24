@@ -10,6 +10,7 @@ const FAR := 24.0
 const LEVEL := 5
 const AGAIN := 14.0          # a beaten one is back after this long
 var game
+var species := "yard"
 var state := "fight"
 var places := {}             # species: [monster, seconds until the next one]
 var beaten := 0

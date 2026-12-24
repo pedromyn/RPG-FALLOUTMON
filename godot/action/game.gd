@@ -26,8 +26,7 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
-const Giant := preload("res://action/giant.gd")
-const Yard := preload("res://action/yard.gd")
+const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -749,7 +748,7 @@ func _told() -> void:
 ## After a defeat you wake at the last camp and keep what you found.
 func wake_up() -> void:
 	tricks.clear()
-	if giant: return try_giant(giant.has_method("lends"))
+	if giant: return try_giant()
 	over = false
 	if duel == "on": duel = "asked"
 	rival.reset()
@@ -762,16 +761,18 @@ func wake_up() -> void:
 	partner.position = hero.position + Vector3(1.0, 0, 0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-## The fight with the first giant, on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
-## yard: the nine monsters of Act 2 instead, one at a time or all together.
-func try_giant(yard := false) -> void:
+## A fight with one of the giants (the same one again if none is named), on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
+## "yard" is the nine monsters of Act 2 instead, one at a time or all together.
+func try_giant(which := "") -> void:
 	file = ""
 	over = false
 	finished = false
 	started = true
 	paused = false
+	if which == "": which = giant.species if giant else "ladeira"
 	if giant: giant.leave()
-	giant = Yard.new() if yard else Giant.new()
+	world.field.torn = which == "vao"
+	giant = Giants[which].new()
 	giant.game = self
 	add_child(giant)
 	if bot == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -947,8 +948,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		pitch = clampf(pitch + e.relative.y * 0.0024, -0.15, 1.1)
 		resting = 0.0
 	elif sure: _answer(e)
-	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant()
-	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant(true)
+	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant("ladeira")
+	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial_two.has_point(e.position)): try_giant("vao")
+	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant("yard")
 	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()

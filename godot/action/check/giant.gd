@@ -1,9 +1,9 @@
 extends SceneTree
 ## A scripted player fights the giant, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/giant.gd -- [skill=0..1] [seed=1] [runs=1]
+##   godot --headless --path godot --script action/check/giant.gd -- [who=ladeira|vao] [skill=0..1] [seed=1] [runs=1]
 ## skill is how often it gets out of the way. It prints one line for each run: WON or LOST, the time, what the giant had left and which attacks it made.
 
-var options := {"skill": "0.8", "seed": "1", "runs": "1"}
+var options := {"who": "ladeira", "skill": "0.8", "seed": "1", "runs": "1"}
 var seen := {}
 var roll := false
 var used := {}
@@ -22,7 +22,7 @@ func _init() -> void:
 		used.clear()
 		seen.clear()
 		hits.clear()
-		g.try_giant()
+		g.try_giant(options.who)
 		var t := 0.0
 		var last := ""
 		var hp := 100.0
@@ -34,7 +34,7 @@ func _init() -> void:
 			last = now
 			if g.hero.hp < hp: hits[now] = hits.get(now, 0) + 1
 			hp = g.hero.hp
-		print("%s  seed %d  %d:%02d  giant %d%%  hero %d  flasks %d  falls %d  %s  hit during %s" % ["WON" if g.giant.state == "done" else "LOST", int(options.seed) + i, int(g.giant.stats.time) / 60, int(g.giant.stats.time) % 60, roundi(g.giant.hp / g.giant.LIFE * 100), g.hero.hp, g.hero.flasks, g.giant.stats.falls, used, hits])
+		print("%s  seed %d  %d:%02d  giant %d%%  hero %d  flasks %d  falls %d  %s  hit during %s" % ["WON" if g.giant.state == "done" else "LOST", int(options.seed) + i, int(g.giant.stats.time) / 60, int(g.giant.stats.time) % 60, roundi(g.giant.hp / g.giant.life * 100), g.hero.hp, g.hero.flasks, g.giant.stats.falls, used, hits])
 	quit()
 
 func _intent(g) -> Dictionary:
@@ -50,7 +50,16 @@ func _intent(g) -> Dictionary:
 		if not seen.has(key): seen[key] = randf() < skill
 		if seen[key]:
 			var l: Vector3 = b._in(h.position)
-			match b.move:
+			if options.who == "vao":
+				var c: Vector3 = b.Field.AT + b.goal.get(b.side, Vector3.ZERO)
+				match b.move:
+					"slam": if b.state == "wind" and b.timer > 0.65 and Vector2(h.position.x - c.x, h.position.z - c.z).length() < 9.5:
+						away = h.position - c + Vector3(0.1, 0, 0)
+						i.dodge = b.timer > 2.1 and h.state == "move"
+					"clench": if b.state == "wind" and Vector2(h.position.x - c.x, h.position.z - c.z).length() < 10.5: away = h.position - c + Vector3(0.1, 0, 0)
+					"rake", "clap": if absf(h.position.z - c.z) < 8.6 and (b.state == "wind" or b.timer < 0.7): away = Vector3(0, 0, 1.0 if h.position.z - b.Field.AT.z < 4.0 else -1.0)
+					"slime", "links": away = Vector3(cos(b.clock * 0.9), 0, sin(b.clock * 0.9))
+			else: match b.move:
 				"sweep": if l.z > 9.0: away = b.position - h.position
 				"charge": away = Basis(Vector3.UP, b.facing) * Vector3(signf(l.x + 0.01), 0, 0) if absf(l.x) < 9.0 and l.z > -4.0 else Vector3.ZERO
 				"drop": away = h.position - b.position if Vector2(l.x, l.z).length() < 12.0 and b.state == "wind" else Vector3.ZERO
@@ -58,7 +67,8 @@ func _intent(g) -> Dictionary:
 					var p: Vector3 = b.aim + Basis(Vector3.UP, b.facing) * (b.FEET["fore_l" if b.body.hoof > 0.0 else "fore_r"])
 					if b.state == "wind" and h.position.distance_to(p) < 8.5: away = h.position - p
 				"houses", "lamps": away = (h.position - b.position).normalized().cross(Vector3.UP) + (b.position - h.position).normalized() * 0.4
-	if b.state == "rise" and h.position.distance_to(b.position) < 13.0: away = h.position - b.position
+	var quake: Vector3 = b.Field.AT + Vector3(0, 0, -10) if options.who == "vao" else b.position
+	if b.state == "rise" and h.position.distance_to(quake) < 14.0: away = h.position - quake
 	for w in b.waves:
 		var gap: float = Vector2(h.position.x - w.p.x, h.position.z - w.p.z).length() - w.r
 		if gap > 0.0 and gap < 2.6 and h.state == "move" and randf() < skill * 0.5:

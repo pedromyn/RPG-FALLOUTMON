@@ -20,7 +20,10 @@ const KIT := {"team": ["bottlenewt", "cobblekit", "candelhart", "parcoil"], "xp"
 const PALETTE := ["f6c844", "f0705c", "4fb4c4", "f39ab0", "8ccf8a", "fbf4e6"]
 
 var game
-var body := Model.new()
+var body: Node3D
+var species := "ladeira"
+var life := LIFE
+var half := HALF             # its second form begins below this part of its life
 var limbs := {}              # name: limb
 var rings := {}              # name: [mesh, material]
 var hp := LIFE
@@ -47,6 +50,7 @@ var near := 9.0              # how far back the camera is
 var stats := {"time": 0.0, "falls": 0}
 
 func _ready() -> void:
+	body = Model.new()
 	game.world.walker(Field.AT)
 	position = Field.AT + Vector3(0, 0, -22)
 	facing = 0.0
@@ -233,7 +237,7 @@ func struck(l, damage: float) -> void:
 
 func _lose(damage: float) -> void:
 	body.flash(0.35)
-	hp = maxf(hp - damage, LIFE * HALF - 1.0 if not second else 0.0)
+	hp = maxf(hp - damage, life * half - 1.0 if not second else 0.0)
 	if hp <= 0.0 and not state in ["end", "done"]: _end()
 
 func _break(l) -> void:
@@ -273,7 +277,7 @@ func tick(dt: float) -> void:
 	clock += dt
 	var hero = game.hero
 	if state in ["walk", "wind", "act", "fall", "down", "rise"] and not game.over: stats.time += dt
-	ghost = maxf(ghost - LIFE * 0.12 * dt, hp)
+	ghost = maxf(ghost - life * 0.12 * dt, hp)
 	var l := _in(hero.position)
 	var flat := Vector2(l.x, l.z).length()
 	under = under + dt if absf(l.x) < 6.5 and absf(l.z) < 10.0 else 0.0
@@ -565,7 +569,7 @@ func _lamp(p: Vector3, k: int) -> void:
 	_mark(p, 2.3, 1.05, Vector3.ZERO, Color("ffc24a"))
 	game.later(1.05, func():
 		if state in ["end", "done", "fall", "down"]: return
-		var a := body.place("halo", Vector3(cos(k * TAU / 10.0), sin(k * TAU / 10.0), 0) * 0.9)
+		var a: Vector3 = body.place("halo", Vector3(cos(k * TAU / 10.0), sin(k * TAU / 10.0), 0) * 0.9)
 		game.fx.beam(a, p, Color("ffd870"), 2.6)
 		game.fx.burst(p + Vector3(0, 0.3, 0), Color("ffe27a"), 12, 6.0, 0.12)
 		game.fx.ring(p + Vector3(0, 0.15, 0), Color("ffe27a"), 2.4)
@@ -600,14 +604,14 @@ func _call_guests() -> void:
 		w.wake()
 
 func _foot(f: String) -> Vector3:
-	var p := body.place(f.insert(4, "_low"), Vector3(0.04 * (1.0 if f.ends_with("l") else -1.0), -0.85, 0.10))
+	var p: Vector3 = body.place(f.insert(4, "_low"), Vector3(0.04 * (1.0 if f.ends_with("l") else -1.0), -0.85, 0.10))
 	return Vector3(p.x, 0, p.z)
 
 func _place() -> void:
 	for f in FEET:
 		var l = limbs[f]
 		var m: MeshInstance3D = rings[f]
-		var low := body.place(f.insert(4, "_low"), Vector3(0.04 * (1.0 if f.ends_with("l") else -1.0), -0.85, 0.10))
+		var low: Vector3 = body.place(f.insert(4, "_low"), Vector3(0.04 * (1.0 if f.ends_with("l") else -1.0), -0.85, 0.10))
 		l.position = Vector3(low.x, maxf(low.y, 0.0), low.z)
 		if state in ["walk", "wind", "act"]: l.on = l.hp > 0.0
 		elif state != "come": l.on = false
@@ -615,9 +619,9 @@ func _place() -> void:
 		m.global_position = body.place(f.insert(4, "_low"), Vector3(0.02 * (1.0 if f.ends_with("l") else -1.0), -0.52, 0.06))
 		m.material_override.set_shader_parameter("tint", Color.WHITE if l.white > 0.3 else Color("ff7a3a").lerp(Color("ffc24a"), l.hp / RING))
 		m.material_override.set_shader_parameter("power", 1.25 + 0.25 * sin(clock * 4.0))
-	var nose := body.place("nose_a")
+	var nose: Vector3 = body.place("nose_a")
 	limbs.head.position = Vector3(nose.x, 0, nose.z) - forward() * 2.0
-	var c := body.place("core")
+	var c: Vector3 = body.place("core")
 	limbs.core.position = Vector3(c.x, 0, c.z)
 	for n in ["head", "core"]: limbs[n].hp = hp
 
@@ -646,7 +650,7 @@ func space(at: Vector3, back: Vector3, far: float, dt: float) -> float:
 	var want := far
 	var way := Vector2(back.x, back.z)
 	for f in FEET:
-		var c := body.place(f.insert(4, "_low"))
+		var c: Vector3 = body.place(f.insert(4, "_low"))
 		var to := Vector2(c.x - at.x, c.z - at.z)
 		var along := to.dot(way.normalized())
 		if along <= 0.0: continue
@@ -686,4 +690,4 @@ func title(hud) -> void:
 func card(hud) -> void:
 	var time := "%d:%02d" % [int(stats.time) / 60, int(stats.time) % 60]
 	if state == "done": hud._card("Ladeira kneels", ["Time  " + time, "Times you brought it down  %d" % stats.falls, "", "This was a test. Your own game is just as you left it."], "R: fight again      B: back to the title")
-	else: hud._card("You were knocked out", ["Time  " + time + "      Ladeira had %d%% left" % ceili(hp / LIFE * 100.0), "", "Under its belly its head cannot reach you, but do not stay there long.", "Break the golden ring on a foot to bring it down."], "R: try again      B: back to the title")
+	else: hud._card("You were knocked out", ["Time  " + time + "      Ladeira had %d%% left" % ceili(hp / life * 100.0), "", "Under its belly its head cannot reach you, but do not stay there long.", "Break the golden ring on a foot to bring it down."], "R: try again      B: back to the title")

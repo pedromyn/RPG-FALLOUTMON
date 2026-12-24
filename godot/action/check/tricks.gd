@@ -25,7 +25,7 @@ func _init() -> void:
 	g.bot = func(_g): return g._idle().merged(hold, true)
 	var only := ""
 	for a in OS.get_cmdline_user_args(): if a.begins_with("only="): only = a.substr(5)
-	g.try_giant(true)
+	g.try_giant("yard")
 	for m in g.giant.places: g.giant._remove(g.giant.places[m][0])
 	g.giant.places.clear()
 	if only in ["", "wild"]: _wilds()
@@ -198,7 +198,7 @@ func _helps() -> void:
 	_is("lightning hurts a wet one more", g.tricks.soaked(w, "Volt") == 1.5 and g.tricks.soaked(w, "Ember") == 1.0)
 
 func _yard() -> void:
-	g.try_giant(true)
+	g.try_giant("yard")
 	_is("nine stand in the field", g.giant.places.size() == 9 and g.partner.team.size() + g.partner.box.size() >= 9)
 	_run(1.0)
 	var w = g.giant.places.ratola[0]
