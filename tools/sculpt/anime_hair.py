@@ -10,12 +10,12 @@ class Locks:
     def wob(self, a): return (self.R.random() - .5) * 2 * a
     def add(self, v, n, uv, t): self.out[0].append(v); self.out[1].append(n); self.out[2].append(t + self.count); self.out[3].append(uv); self.count += len(v)
     def mesh(self): return tuple(np.concatenate(o).astype(np.float32 if i != 2 else np.int64) for i, o in enumerate(self.out))
-    def lock(self, root, phi, over, fall, w, lift, n=26, start=0.):
+    def lock(self, root, phi, over, fall, w, lift, n=26, start=0., flat=.34):
         """root: where it leaves the parting (direction); over: how far above the middle of the head it lets go (degrees); fall: points from there on, from the middle of the head."""
         a, b = root / L(root), look(phi, over); pts = [self.c + (a + (b - a) * k) / L(a + (b - a) * k) * (self.scalp + .004 + (lift - .004) * min(1., k * 1.7)) for k in np.linspace(start, 1, 5)]; m = len(pts); pts += [self.c + V(*q) for q in fall]
         q = curve(pts, 9); s = np.r_[0, np.cumsum(L(np.diff(q, axis=0)))]; free = s[min((m - 1) * 9, len(s) - 1)]; k = np.linspace(0, 1, n) ** .92 * s[-1]; q = np.stack([np.interp(k, s, q[:, i]) for i in range(3)], 1); go = np.gradient(q, axis=0); go /= L(go)[:, None]; e = k / s[-1]
         out_ = (q - self.c) * V(1, .25, 1) + V(0, .05, 0) * (q[:, 1:2] > self.c[1]); out_ -= (out_ * go).sum(1)[:, None] * go; out_ /= L(out_)[:, None]; side = np.cross(go, out_)
-        W = w * np.interp(e, (0, .12, .45, .75, .92, 1), (.35, .85, 1, .84, .46, .012)); H = np.maximum(W * .34, .0006); th = np.linspace(0, TAU, 9)[:-1]; C, S = cos(th), sin(th)
+        W = w * np.interp(e, (0, .12, .45, .75, .92, 1), (.35, .85, 1, .84, .46, .012)); H = np.maximum(W * flat, .0006); th = np.linspace(0, TAU, 9)[:-1]; C, S = cos(th), sin(th)
         v = q[:, None] + side[:, None] * (C * W[:, None])[..., None] + out_[:, None] * ((S - .55 * C * C) * H[:, None])[..., None]; nn = side[:, None] * (C * .55)[None, :, None] + out_[:, None] * S[None, :, None]; nn = nn + out_[:, None] * .35; nn /= L(nn)[..., None]
         u0 = self.R.random() * 3; hang = np.where(k < free, .10 * k / max(free, 1e-3), .10 + (k - free)); uv = np.stack([u0 + C[None] * W[:, None] * 3.2, np.repeat(hang[:, None], 8, 1)], -1)
         i = np.arange(n - 1)[:, None] * 8; j = np.arange(8)[None]; A, B, D, E = i + j, i + (j + 1) % 8, i + 8 + j, i + 8 + (j + 1) % 8; t = np.stack([A, D, B, B, D, E], -1).reshape(-1, 3)
