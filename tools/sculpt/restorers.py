@@ -64,14 +64,9 @@ def clasp(P, s, y=None):
     """The mark in metal at the throat."""
     neck = s.at["C_Neck"][1]; y = neck - .030 if y is None else y; c = surf(s, 0, y, .040); r = .021; B = (c - .05, c + .05); P["clasp"] = Part(lambda p: (lambda q: both(np.abs(Z(q)) - .0065, low(mark(X(q), Y(q), r)[0], arch(X(q), Y(q), r) + 9. * (Z(q) < -.002))))(at(p, *c)), *B, .0030, "C_UpperChest", .4); P["clasp_light"] = Part(lambda p: ell(at(p, *c), (0, -.004, -.006), (.0065, .0065, .006)), *B, .0026, "C_UpperChest", .4)
 hair = lambda P, H, h: P.update(hair=T.Ready(H.mesh(), falls(h)))
-def worn(P, src, h, scale=(1, 1, 1), move=(0, 0, 0), skip=("_none",), only=None, bend=None):
+def worn(P, src, h, scale=(1, 1, 1), move=(0, 0, 0), skip=("_none",), only=None):
     """The hair of another VRoid sample, as made by its author; its picture is the one that sample's body has in the game."""
     P["strands"] = T.Ready(raiders_hair(src, h, skip, only)(scale, move), "C_Head")
-    if bend: v, *more = P["strands"].mesh; P["strands"].mesh = (bend(v, pieces(len(v), more[1])).astype(np.float32), *more)
-def pieces(n, t):
-    """For every point the number of the lock it belongs to."""
-    from scipy.sparse import coo_matrix, csgraph
-    return csgraph.connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (n, n)))[1]
 bald = lambda name, c: none(c)
 def keep(x, y=.36, hair=None): return rule(off, hair, lambda c: (np.abs(c[:, 0]) > x) | (c[:, 1] > y))      # hands, neck and head stay
 
@@ -178,18 +173,15 @@ def general(s):
     P["m_shoe"] = Part(lambda p: low(*[(lambda q: smax(smin(ell(q, (0, 0, -.012), (.0135, .0125, .025)), cap(q, (0, .002, .010), (0, .016, .011), .0125, .0125), .008), both(-.009 - Y(q), Y(q) - .018), .002))(turn(at(p, *k), 1, t)) for k, t in zip(shoes, (.5, -.35))]), *SB, .0026, "C_Hips", .5); P["m_sole"] = Part(lambda p: low(*[(lambda q: smax(np.hypot(X(q) / .0145, (Z(q) + .006) / .031) * .0145 - .0145, np.abs(Y(q) + .010) - .0030, .001))(turn(at(p, *k), 1, t)) for k, t in zip(shoes, (.5, -.35))]), *SB, .0024, "C_Hips", .5)
     # a thin sword at her side
     a_, b_ = V(.205, w + .045, -.115), V(.265, .30, .300); u = (b_ - a_) / L(b_ - a_); P["sheath"] = Part(lambda p: low(cap(p, a_ + u * .02, b_, .0145, .0085)), (.12, .24, -.20), (.33, w + .12, .36), .0044, "C_Hips", .3); g_ = a_ - u * .125; P["hilt"] = Part(lambda p: low(cap(p, a_, g_, .0100, .0088), L(p - g_) - .0135, both(np.abs(L(p - a_ + u * .01) - .030) - .0040, np.abs((p - a_ + u * .01) @ u) - .007), *[both(np.abs(L(p - a_ - u * k) - .015) - .0045, np.abs((p - a_ - u * k) @ u) - .006) for k in (.05, .22)]), (.10, w - .28, -.26), (.32, w + .20, .10), .0034, "C_Hips", .35)
-    # grey hair: a soft fringe that opens like a curtain (that of "Vita", bent to the sides), the rest combed back into a knot
-    def curtain(v, lock_):
-        q = v - h; k = clip((.222 - q[:, 1]) / .085, 0, 1); k = k * k * (3 - 2 * k); f = np.arctan2(q[:, 0], -q[:, 2]); r_ = np.hypot(q[:, 0], q[:, 2]); low_ = q[:, 1] < .195; s_ = np.array([1. if q[(lock_ == i) & low_, 0].mean() > .004 else -1. for i in range(lock_.max() + 1)])[lock_]
-        f = f + (s_ * .47 - f * .06) * k; r_ = r_ * (1 - .065 * k); return h + np.stack([sin(f) * r_, q[:, 1] - .034 * k * clip(np.abs(f) - .5, 0, 1), -cos(f) * r_], 1)
-    worn(P, OUT / "teru_body.glb", h, (1.0, 1.02, 1.0), (0, .001, -.002), only=lambda k, v: 22 <= k < 51 and k not in (39, 41, 48), bend=curtain)
-    sc = V(.099, .118, .108); H = Locks(h, 5, sc); H.cap((56, 52, 40, 8, -14, -26, -30))
-    for lift, N, w_ in ((.010, 46, .0150), (.016, 40, .0130)):
-        for sd in np.linspace(-1, 1, N) + H.wob(.02):      # from ear to ear over the top, then along the nape
-            top_ = abs(sd) < .62; ps = sd / .62 * np.radians(98); root = V(sin(ps), cos(ps), -.60 * max(cos(ps), 0) - .34 * sin(ps) ** 2) if top_ else look(np.sign(sd) * (96 + 80 * (abs(sd) - .62) / .38), np.interp(abs(sd), (.62, .8, 1), (-12, -26, -30))); H.lock(root, 180 - sd * 26, 40, [], w_, lift, 30)
-    kc = h + V(0, .090, 0) + look(180, 42) * (sc + .040)
-    for j in range(16): t_ = j * TAU / 16; e1 = dirs(look(180, 42))[1]; e2 = dirs(look(180, 42))[2]; nn = look(180, 42); pts = [(kc - H.c) + (e1 * np.cos(t_ + a) + e2 * np.sin(t_ + a)) * r_ + nn * z for a, r_, z in ((0, .058, -.020), (.5, .062, .004), (1.1, .046, .026), (1.8, .022, .034), (2.4, .006, .032))]; H.lock(pts[0] / H.scalp, 180, 42, pts, .0150, .010, 22, .999)
-    hair(P, H, h); P["pin"] = Part(lambda p: low(cap(p, kc + V(-.105, .040, .010), kc + V(.100, -.020, .022), .0036, .0030), (lambda q: both(low(np.abs(arch(X(q), Y(q), .014)) - .0028), np.abs(Z(q)) - .0035))(at(p, *(kc + V(.112, -.022, .022))))), kc - .15, kc + .15, .0028, "C_Head", .4)
+    # long silver hair: that of "Sendagaya Shino" for the sides and the back, with the pointed fringe of "HairSample Female"
+    back = ("_01", "_02", "_03"); shino = FOLDER / "Sendagaya_Shino.vrm"
+    P["strands"] = T.Ready(raiders_hair(shino, h, ("HairBack_00_HAIR", "_02"), lambda k, v: not ((v - h)[:, 1].min() > .02 and (v - h)[:, 2].min() < -.085))((1, 1, 1), (0, 0, 0)), falls(h))      # without her own fringe
+    P["strands_back"] = T.Ready(raiders_hair(shino, h, back)((1, 1, 1), (0, 0, 0)), falls(h))
+    # what falls down her back lies on the cape, not in it: all points of one height move back alike, so that the locks keep their shape
+    fall = ("strands", "strands_back"); v = np.concatenate([P[n].mesh[0] for n in fall]); v = v[Z(v) > .07]; ys = np.linspace(v[:, 1].min(), arm + .09, 14); lack = [np.percentile(np.maximum(C.z(q) + .010 - Z(q), 0), 60) if len(q) else 0. for q in (v[np.abs(v[:, 1] - y) < .02] for y in ys)]; lack = np.maximum.accumulate(lack[::-1])[::-1]; lack[-1] = 0
+    for n in fall: v, *more = P[n].mesh; v = v.copy(); v[:, 2] += np.interp(v[:, 1], ys, lack) * clip((Z(v) - .02) / .06, 0, 1); P[n].mesh = (v.astype(np.float32), *more)
+    v, n_, t_, uv = P["strands"].mesh; P["strands"].mesh = (v, n_, t_, (uv * np.array((1, .64)) + np.array((0, .15))).astype(np.float32))      # its picture is dark at both ends; silver hair is not
+    P["fringe"] = T.Ready(raiders_hair(FOLDER / "HairSample_Female.vrm", h, ("_02",), lambda k, v: (v - h)[:, 2].max() < 0 and np.abs((v - h)[:, 0]).max() < .12 and (v - h)[:, 1].min() < .12)((1.05, 1.03, 1.05), (0, -.002, -.002)), "C_Head")
     P["earring"] = Part(lambda p: low(*[L(at(p, float(h[0]) + x * .099, h[1] + .010, h[2] + .004)) - .0075 for x in (-1, 1)]), h + V(-.13, -.03, -.03), h + V(.13, .04, .05), .0028, "C_Head", .5)
     return P
 
