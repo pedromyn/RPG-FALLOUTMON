@@ -52,5 +52,8 @@ const SWAY := {"tail": 0.14, "tail_line": 0.14, "hide": 0.12, "stripe": 0.12, "f
 static func one(who: String) -> Dictionary: return {"lift": 0.0}.merged(WHO[who]).merged(WHO[who]["tone"])
 static func materials(who: String) -> Dictionary:
 	var out := Trainers.dress(PARTS[who].merged(KIT), SWAY)
-	if who == "asc_common": out["hair"] = Looks.figure({"tint": Color(WHO[who]["hair"]) * 1.15, "shade": WHO[who]["hair_shade"], "tex": load("res://showcase/asc_hair.png"), "cloth": 0.10, "rim": 0.45, "bias": 0.1})
+	if who == "asc_common":
+		var look := {"tint": Color(WHO[who]["hair"]) * 1.15, "shade": WHO[who]["hair_shade"], "tex": load("res://showcase/asc_hair.png"), "cloth": 0.10, "rim": 0.45, "bias": 0.1}
+		out["hair"] = Looks.figure(look)
+		out["fringe"] = Looks.figure(look.merged({"tex": load("res://showcase/jaz_body_F00_000_Hair_00.png"), "tint": Color("585b70") * 1.3, "cloth": 0.0}, true))
 	return out

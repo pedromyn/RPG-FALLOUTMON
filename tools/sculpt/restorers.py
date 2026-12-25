@@ -83,7 +83,7 @@ def common(s):
     P["lance"] = Part(lambda p: low(both(r(p) - .0125, -t(p), t(p) - l * .78), both(r(p) - .024 + .20 * clip(t(p) - l * .70, 0, .06), l * .60 - t(p), t(p) - l * .76)), *B, .0042, "C_UpperChest", .3); P["lance_ring"] = Part(lambda p: low(*[both(np.abs(r(p) - k) - .0045, np.abs(t(p) - l * f) - .009) for f, k in ((.02, .014), (.30, .014), (.45, .014), (.61, .024))]), *B, .0036, "C_UpperChest", .3)
     P["lance_head"] = Part(lambda p: (lambda q: both(np.maximum(np.abs(X(q)) - .034 * clip((l - Z(q)) / (l * .24), 0, 1) ** .7, l * .72 - Z(q)), -(np.abs(X(q)) - .011 * clip((l * .96 - Z(q)) / (l * .16), 0, 1)), np.abs(Y(q)) - .0075))(q(p)), *B, .0036, "C_UpperChest", .3); P["lance_light"] = Part(lambda p: (lambda q: both(np.abs(X(q)) - .009 * clip((l * .95 - Z(q)) / (l * .16), 0, 1), l * .765 - Z(q), np.abs(Y(q)) - .0060))(q(p)), *B, .0032, "C_UpperChest", .35)
     clasp(P, s)
-    worn(P, OUT / "teru_body.glb", h, (1.0, 1.02, 1.0), (0, .003, -.004)); return P      # short and neat, with a soft fringe ("Vita", which Teru wears too)
+    worn(P, FOLDER / "HairSample_Male.vrm", h, only=lambda k, p: p[:, 1].max() < 1.80); return P      # short, close to the head; without the lock that stands up on the crown
 
 # ---- the specialist ------------------------------------------------------------------------------------
 def egg(p, c, r):

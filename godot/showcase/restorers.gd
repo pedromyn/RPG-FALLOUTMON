@@ -31,7 +31,7 @@ const PARTS := {
 	"res_general": {"paint": ["e6b5a2", Color(0.80, 0.60, 0.60), 0.0, false], "cord": METAL, "m_ribbon": ["e2574c", Trainers.WARM, 0.0, false], "m_star": ["ffd24a", Trainers.WARM, 0.0, true], "m_button": ["e2574c", Trainers.WARM, 0.2, true], "m_frame": ["b9804a", Trainers.WARM, 0.2, true], "m_photo": ["f3e2bd", Trainers.WARM, 0.0, false], "m_faces": ["7a5038", Trainers.WARM, 0.0, false],
 		"m_bird": ["4aa86a", COOL, 0.0, true], "m_beak": ["f2a03c", Trainers.WARM, 0.0, false], "m_lace": ["e2574c", Trainers.WARM, 0.0, false], "m_shoe": ["d8584e", Trainers.WARM, 0.1, true], "m_sole": ["f6efe0", Trainers.PALE, 0.0, false], "sheath": PORCELAIN, "hilt": METAL, "earring": METAL}}
 ## Whose picture of strands they borrow: they wear the hair of the same sample.
-const HAIR_OF := {"res_common": "teru", "res_engineer": "rixa", "res_general": "asc_seer"}
+const HAIR_OF := {"res_common": "jaz_body_F00_000_Hair_00", "res_engineer": "rixa_body_F00_000_Hair_00_01", "res_general": "asc_seer_body_F00_000_Hair_00_01"}
 const SWAY := {"tail": 0.12, "tail_line": 0.12, "lining": 0.12, "cape": 0.13, "cape_in": 0.13, "cape_line": 0.13, "sign": 0.13, "sign_light": 0.13}
 
 static func one(who: String) -> Dictionary: return {"lift": 0.0}.merged(WHO[who]).merged(WHO[who]["tone"])
@@ -43,5 +43,6 @@ static func materials(who: String) -> Dictionary:
 		look["tint"] = Color(WHO[who]["hair"]) * 1.08
 		out["strands_back"] = Looks.figure(look.merged({"tex": load("res://showcase/asc_seer_body_F00_000_HairBack_00.png"), "cut": 0.4}))
 		out["fringe"] = Looks.figure(look.merged({"tex": load("res://showcase/rixa_body_F00_000_Hair_00_01.png"), "tint": Color(WHO[who]["hair"]) * 1.45}, true))
-	if HAIR_OF.has(who): out["strands"] = Looks.figure(look.merged({"tex": load("res://showcase/%s_body_F00_000_Hair_00_01.png" % HAIR_OF[who])}))
+	if HAIR_OF.has(who): out["strands"] = Looks.figure(look.merged({"tex": load("res://showcase/%s.png" % HAIR_OF[who])}))
+	if who == "res_common": out["strands"] = Looks.figure(look.merged({"tex": load("res://showcase/%s.png" % HAIR_OF[who]), "tint": Color(WHO[who]["hair"]) * 1.6}, true))      # a darker picture than the others
 	return out

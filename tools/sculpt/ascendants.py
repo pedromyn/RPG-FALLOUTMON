@@ -18,6 +18,7 @@ Colours are in godot/showcase/ascendants.gd.
 import trainers as T
 from trainers import *
 from act2_trainers import sizes, bare, gloves, off
+from raiders import hair as raiders_hair
 from anime_hair import SCALP, Locks, falls, hair_picture, look
 from wild_raiders import TAU, belt_, boots, slacks, strand, tail_of_hair
 
@@ -158,7 +159,7 @@ def common(s):
     P["bands"] = Part(lambda p: both(np.abs(flesh(p) - .005 - .0025 * sin((-X(p) + .35 * (Y(p) - arm)) * 260)) - .0065, .500 + X(p), -X(p) - .600), (-.62, arm - .09, -.12), (-.48, arm + .10, .10), .0040, "body", .32); P["armlet"] = Part(lambda p: both(np.abs(flesh(p) - .006) - .0065, np.abs(X(p) + .375) - .012), (-.41, arm - .10, -.12), (-.34, arm + .10, .10), .0040, "body", .32)
     face_paint(P, h, [[(-.052, .034), (-.050, -.010)], [(-.038, .024), (-.036, -.026)], [(.052, .034), (.050, -.010)], [(.038, .024), (.036, -.026)], [(0, -.052), (0, -.070)]])
     string = [(x, y) for x, y in ((-.082, neck + .012), (-.070, neck - .040), (-.035, neck - .085), (.010, neck - .100), (.045, neck - .080))]; sp = [onto(flesh, x, y, .008) for x, y in string]; P["string"] = Part(lambda p: rope(p, sp, (.0040, .0040), n=6), *box_of(sp, .03), .0032, "body", .4); cv = curve(sp, 5); P["tusk"] = Part(lambda p: spikes(p, [(cv[i], cv[i] + V(.004 * (i - 10) * .3, -.040 - .012 * (i % 3), -.006), .0072) for i in range(4, 20, 2)]), *box_of(sp, .08), .0032, "body", .4)
-    P["hair"] = T.Ready(long_hair(h), falls(h)); hair_picture(OUT / "asc_hair.png"); locks(P, [([h + V(-x * .098, .115, z), h + V(-x * .124, .040, z - .012), h + V(-x * .134, -.06, z - .040), h + V(-x * .128, -.15 - l * .5, z - .080), h + V(-x * .122, -.18 - l, z - .092)], .0085) for x, z, l in ((1, -.030, .10), (1.02, .000, .17), (-1, -.024, .13))])
+    P["hair"] = T.Ready(long_hair(h), falls(h)); hair_picture(OUT / "asc_hair.png"); P["fringe"] = T.Ready(raiders_hair(FOLDER / "HairSample_Male.vrm", h, ("_none",), lambda k, p: p[:, 2].min() < -.09 and 1.753 < p[:, 1].max() < 1.80 and p[:, 2].max() < .037)((1.03, 1.03, 1.06), (0, .004, -.004)), "C_Head"); locks(P, [([h + V(-x * .098, .115, z), h + V(-x * .124, .040, z - .012), h + V(-x * .134, -.06, z - .040), h + V(-x * .128, -.15 - l * .5, z - .080), h + V(-x * .122, -.18 - l, z - .092)], .0085) for x, z, l in ((1, -.030, .10), (1.02, .000, .17), (-1, -.024, .13))])
     slacks(P, s, .30, .016, .024); cloth_(P, s, w, .50); feet(P, s, "r")
     return P
 def long_hair(h, seed=3):
@@ -175,10 +176,9 @@ def long_hair(h, seed=3):
         for phi, l, w, lift, out_ in ((86, .40, .022, .018, .010), (74, .46, .022, .024, .004), (66, .36, .018, .030, .016), (92, .26, .018, .034, .030)):
             r = np.radians(phi); x, z = s * np.sin(r), -np.cos(r); l += H.wob(.03)
             H.lock(part(-.15 + H.wob(.1), s * .05), s * phi, 4, [(x * (.118 + out_ * .5), -.055, z * .10 - .012), (x * (.118 + out_), -.12, z * .10 - .022), (x * (.112 + out_), -.06 - l * .55, z * .09 - .055), (x * (.118 + out_), -.06 - l * .8, z * .09 - .085), (x * (.105 + out_), -.06 - l, z * .09 - .080)], w, lift, 30)
-        # the fringe: it opens at the parting and curves round the eyes
-        for phi, y, x, z, w, lift in ((20, .030, .050, -.130, .0130, .024), (33, -.012, .082, -.120, .0165, .030), (46, -.050, .108, -.100, .0180, .034), (58, -.090, .124, -.078, .0185, .034)):
-            H.lock(part(-.55, s * .04), s * phi, 40, [(s * x * .80, (.075 + y) * .5 + .012, z - .012), (s * x * 1.04, y + .004, z - .004), (s * (x * 1.12 + .012), y - .024, z + .008)], w, lift, 24)
-        H.lock(part(-.55, s * .05), s * (6 if s > 0 else 13), 42, [(s * (.012 if s > 0 else .030), .036, -.134), (s * (.020 if s > 0 else .040), -.004 if s > 0 else .012, -.130)], .0085 if s > 0 else .0070, .026, 20)
+        # over the ears: they close the crown between the front and the back
+        for phi, z, l, w, lift in ((84, -.02, .40, .030, .031), (97, .14, .46, .032, .036), (110, .30, .50, .032, .038)):
+            r = np.radians(phi); x, z_ = s * np.sin(r), -np.cos(r); H.lock(part(z, s * .03), s * phi, 0, [(x * .134, -.10, .012 + z_ * .10), (x * .140, -.22, .034 + z_ * .10), (x * .146, -.06 - l * .7, .052 + z_ * .10), (x * .148, -.06 - l, .060 + z_ * .11)], w, lift, 30)
         # short loose locks on top, for the ragged outline
         for phi, over, l, w in ((60, 28, .10, .0150), (100, 34, .13, .0170), (135, 30, .15, .0180), (165, 38, .14, .0170)):
             b = look(s * phi, over); H.lock(part(.1 + .4 * (phi > 90), s * .06), s * phi, over, [b * (SCALP + .046) + V(0, -.030, 0), b * (SCALP + .046) * V(1.10, 0, 1.10) + V(0, b[1] * .10 - l * .75, 0), b * (SCALP + .046) * V(1.28, 0, 1.28) + V(0, b[1] * .10 - l, 0)], w, .036, 20)
