@@ -2,6 +2,7 @@ extends Node3D
 ## One monster: loads its sculpt, gives each part a colour and moves it.
 
 const Looks := preload("res://showcase/looks.gd")
+const Machines := preload("res://showcase/machines.gd")
 const DIR := "res://showcase/"
 const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio"]      # their arms swing less: they hold things, or something else does the work
 
@@ -33,6 +34,7 @@ func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 	return Looks.figure(p, width > 0.0, width)
 
 func _materials() -> Dictionary:
+	if species in Machines.ALL: return Machines.materials(self)
 	var steel := Color(0.50, 0.50, 0.68)
 	match species:
 		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio":      # one household: the same night-coloured uniform, brass, stone and dark
@@ -621,6 +623,9 @@ func animate(dt: float) -> void:
 	clock += dt * (0.5 if asleep else 1.0)
 	steps += dt * (6.0 + 4.0 * walk)
 	hop = maxf(hop - dt, 0.0)
+	if species in Machines.ALL:
+		Machines.animate(self)
+		return
 	var t := clock
 	var b := sin(t * 2.6)
 	var h := 0.0        # height of the hop
