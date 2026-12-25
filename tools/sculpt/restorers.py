@@ -18,6 +18,7 @@ from act2_trainers import sizes, off
 from anime_hair import TAU, Locks, falls, hair_picture, look
 from wild_raiders import Coat, belt_, boots, slacks, stand, strand
 from ascendants import surf, face_paint
+from raiders import hair as raiders_hair
 
 FOLDER = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 import ascendants; ascendants.FOLDER = FOLDER
@@ -63,6 +64,14 @@ def clasp(P, s, y=None):
     """The mark in metal at the throat."""
     neck = s.at["C_Neck"][1]; y = neck - .030 if y is None else y; c = surf(s, 0, y, .040); r = .021; B = (c - .05, c + .05); P["clasp"] = Part(lambda p: (lambda q: both(np.abs(Z(q)) - .0065, low(mark(X(q), Y(q), r)[0], arch(X(q), Y(q), r) + 9. * (Z(q) < -.002))))(at(p, *c)), *B, .0030, "C_UpperChest", .4); P["clasp_light"] = Part(lambda p: ell(at(p, *c), (0, -.004, -.006), (.0065, .0065, .006)), *B, .0026, "C_UpperChest", .4)
 hair = lambda P, H, h: P.update(hair=T.Ready(H.mesh(), falls(h)))
+def worn(P, src, h, scale=(1, 1, 1), move=(0, 0, 0), skip=("_none",), only=None, bend=None):
+    """The hair of another VRoid sample, as made by its author; its picture is the one that sample's body has in the game."""
+    P["strands"] = T.Ready(raiders_hair(src, h, skip, only)(scale, move), "C_Head")
+    if bend: v, *more = P["strands"].mesh; P["strands"].mesh = (bend(v, pieces(len(v), more[1])).astype(np.float32), *more)
+def pieces(n, t):
+    """For every point the number of the lock it belongs to."""
+    from scipy.sparse import coo_matrix, csgraph
+    return csgraph.connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (n, n)))[1]
 bald = lambda name, c: none(c)
 def keep(x, y=.36, hair=None): return rule(off, hair, lambda c: (np.abs(c[:, 0]) > x) | (c[:, 1] > y))      # hands, neck and head stay
 
@@ -79,14 +88,7 @@ def common(s):
     P["lance"] = Part(lambda p: low(both(r(p) - .0125, -t(p), t(p) - l * .78), both(r(p) - .024 + .20 * clip(t(p) - l * .70, 0, .06), l * .60 - t(p), t(p) - l * .76)), *B, .0042, "C_UpperChest", .3); P["lance_ring"] = Part(lambda p: low(*[both(np.abs(r(p) - k) - .0045, np.abs(t(p) - l * f) - .009) for f, k in ((.02, .014), (.30, .014), (.45, .014), (.61, .024))]), *B, .0036, "C_UpperChest", .3)
     P["lance_head"] = Part(lambda p: (lambda q: both(np.maximum(np.abs(X(q)) - .034 * clip((l - Z(q)) / (l * .24), 0, 1) ** .7, l * .72 - Z(q)), -(np.abs(X(q)) - .011 * clip((l * .96 - Z(q)) / (l * .16), 0, 1)), np.abs(Y(q)) - .0075))(q(p)), *B, .0036, "C_UpperChest", .3); P["lance_light"] = Part(lambda p: (lambda q: both(np.abs(X(q)) - .009 * clip((l * .95 - Z(q)) / (l * .16), 0, 1), l * .765 - Z(q), np.abs(Y(q)) - .0060))(q(p)), *B, .0032, "C_UpperChest", .35)
     clasp(P, s)
-    # fair hair, parted at the side and tied at the nape
-    H = Locks(h, 11); H.cap((44, 40, 26, 0, -16, -30, -36)); wob = H.wob; knot = V(0, -.075, .098); part = lambda z, x=0.: V(-.30 + x, .93, z)
-    for lift, N in ((.012, 17), (.021, 14)):
-        for phi in np.linspace(84, 276, N) + wob(3): r_ = np.radians(phi); x, z = np.sin(r_), -np.cos(r_); dx = V(x * .016, 0, 0); H.lock(part(.05 + .4 * H.R.random()), phi, -4 - 8 * (z > .3), [(x * (.088 + lift * .6), -.045, .030 + z * (.076 + lift * .5)), knot + dx + V(x * .030, .014, -.012), knot + dx + V(0, -.012, .006)], .0235, lift, 26)
-    for k in range(11): x = (k - 5) / 5; ln = .30 - .07 * abs(x) + wob(.03); H.lock(knot, 180, -40, [knot, knot + V(x * .014, -.004, .034), knot + V(x * .034, -.070, .058 + wob(.008)), knot + V(x * .040 + wob(.01), -.05 - ln * .5, .056), knot + V(x * .034 + wob(.02), -.03 - ln, .064 + wob(.012))], .0165, .006, 26, .97)
-    for s_, rows in ((-1, ((18, .040, .044, -.128, .0125), (34, .010, .078, -.118, .0155), (50, -.030, .102, -.092, .0165), (66, -.065, .112, -.060, .0160))), (1, ((8, .058, .030, -.134, .0140), (22, .034, .068, -.128, .0175), (37, .002, .098, -.110, .0185), (52, -.036, .116, -.080, .0180), (67, -.070, .118, -.050, .0165)))):
-        for phi, y, x, z, w_ in rows: H.lock(part(-.50, .05 * s_), s_ * phi, 38, [(s_ * x * .80, (.080 + y) * .5 + .012, z - .012), (s_ * x * 1.04, y + .004, z - .004), (s_ * (x * 1.08 + .008), y - .024, z + .010)], w_, .026 if s_ < 0 else .034, 24)
-    hair(P, H, h); hair_picture(OUT / "asc_hair.png"); kn = h + V(0, .090, 0) + knot; P["tie"] = Part(lambda p: (lambda q: both(np.abs(np.hypot(X(q), Y(q)) - .021) - .0062, np.abs(Z(q)) - .011))(frame(p, kn + V(0, -.004, .016), (0, -.35, 1))), kn - .06, kn + .07, .0032, "C_Head", .4); return P
+    worn(P, OUT / "teru_body.glb", h, (1.0, 1.02, 1.0), (0, .003, -.004)); return P      # short and neat, with a soft fringe ("Vita", which Teru wears too)
 
 # ---- the specialist ------------------------------------------------------------------------------------
 def egg(p, c, r):
@@ -116,7 +118,7 @@ def engineer(s):
     # an eyepiece on a thin arm, from a pod at the ear
     e = h + V(.040, .060, -.128); ear = h + V(.112, .060, .006); EB = (h + V(-.02, -.03, -.17), h + V(.16, .14, .06)); n = V(.22, 0, -.97); f = lambda p: frame(p, e, n)
     P["lens"] = Part(lambda p: low(both(np.abs(np.hypot(X(f(p)), Y(f(p))) - .027) - .0032, np.abs(Z(f(p))) - .0045), rope(p, [e + V(.026, .004, .004), h + V(.098, .066, -.100), h + V(.118, .064, -.050), ear], (.0032, .0040)), disc(at(p, *ear), .026, .013, 0, .005)), *EB, .0030, "C_Head", .35); P["lens_light"] = Part(lambda p: low(both(np.abs(np.hypot(X(f(p)), Y(f(p))) - .0225) - .0016, np.abs(Z(f(p))) - .0030), both(np.abs(np.hypot(Y(p) - ear[1], Z(p) - ear[2]) - .013) - .0030, np.abs(X(p) - ear[0] - .012) - .0035)), *EB, .0024, "C_Head", .4)
-    clasp(P, s); return P
+    worn(P, FOLDER / "HairSample_Female.vrm", h, skip=("_02",), only=lambda k, v: v[:, 1].max() < 1.6503); clasp(P, s); return P
 
 # ---- the elite ----------------------------------------------------------------------------------------
 def elite(s):
@@ -176,14 +178,15 @@ def general(s):
     P["m_shoe"] = Part(lambda p: low(*[(lambda q: smax(smin(ell(q, (0, 0, -.012), (.0135, .0125, .025)), cap(q, (0, .002, .010), (0, .016, .011), .0125, .0125), .008), both(-.009 - Y(q), Y(q) - .018), .002))(turn(at(p, *k), 1, t)) for k, t in zip(shoes, (.5, -.35))]), *SB, .0026, "C_Hips", .5); P["m_sole"] = Part(lambda p: low(*[(lambda q: smax(np.hypot(X(q) / .0145, (Z(q) + .006) / .031) * .0145 - .0145, np.abs(Y(q) + .010) - .0030, .001))(turn(at(p, *k), 1, t)) for k, t in zip(shoes, (.5, -.35))]), *SB, .0024, "C_Hips", .5)
     # a thin sword at her side
     a_, b_ = V(.205, w + .045, -.115), V(.265, .30, .300); u = (b_ - a_) / L(b_ - a_); P["sheath"] = Part(lambda p: low(cap(p, a_ + u * .02, b_, .0145, .0085)), (.12, .24, -.20), (.33, w + .12, .36), .0044, "C_Hips", .3); g_ = a_ - u * .125; P["hilt"] = Part(lambda p: low(cap(p, a_, g_, .0100, .0088), L(p - g_) - .0135, both(np.abs(L(p - a_ + u * .01) - .030) - .0040, np.abs((p - a_ + u * .01) @ u) - .007), *[both(np.abs(L(p - a_ - u * k) - .015) - .0045, np.abs((p - a_ - u * k) @ u) - .006) for k in (.05, .22)]), (.10, w - .28, -.26), (.32, w + .20, .10), .0034, "C_Hips", .35)
-    # grey hair, combed back into a knot
-    sc = V(.099, .118, .108); H = Locks(h, 5, sc); H.cap((40, 39, 30, 4, -14, -26, -30)); wob = H.wob
-    for lift, N, k0 in ((.016, 27, 0.), (.027, 22, .03)):
-        for phi in np.linspace(-172, 172, N):
-            f_ = abs(phi); e0 = float(np.interp(f_, (0, 40, 62, 78, 95, 130, 180), (41, 40, 32, 6, -12, -24, -28))) + wob(1.5); H.lock(look(phi, e0), 180 - np.sign(phi) * min(24, (180 - f_) * .35), 40 + wob(5), [], .0230, lift + .012 * (f_ < 60) * (lift > .015), 24, k0)
-    for sd, n_ in ((-1, 2), (1, 4)):      # a wave sweeps from the parting over the temple
-        for k in range(n_): y = .052 - .020 * k; H.lock(look(-14 + sd * 5, 50 + 5 * k), sd * (52 + 5 * k), 30 - 7 * k, [(sd * .117, y - .012, -.030 + .012 * k), (sd * .114, y - .012, .030), (sd * .090, y + .004, .076), (sd * .040, y + .030, .108)], .0190, .032 - .003 * k, 30)
-    for x in (-1, 1): H.lock(look(x * 50, 44), x * 66, 26, [(x * .104, .010, -.072), (x * .106, -.045, -.064), (x * .098, -.090, -.070)], .0060, .020, 22)      # one thin lock on either side has its own will
+    # grey hair: a soft fringe that opens like a curtain (that of "Vita", bent to the sides), the rest combed back into a knot
+    def curtain(v, lock_):
+        q = v - h; k = clip((.222 - q[:, 1]) / .085, 0, 1); k = k * k * (3 - 2 * k); f = np.arctan2(q[:, 0], -q[:, 2]); r_ = np.hypot(q[:, 0], q[:, 2]); low_ = q[:, 1] < .195; s_ = np.array([1. if q[(lock_ == i) & low_, 0].mean() > .004 else -1. for i in range(lock_.max() + 1)])[lock_]
+        f = f + (s_ * .47 - f * .06) * k; r_ = r_ * (1 - .065 * k); return h + np.stack([sin(f) * r_, q[:, 1] - .034 * k * clip(np.abs(f) - .5, 0, 1), -cos(f) * r_], 1)
+    worn(P, OUT / "teru_body.glb", h, (1.0, 1.02, 1.0), (0, .001, -.002), only=lambda k, v: 22 <= k < 51 and k not in (39, 41, 48), bend=curtain)
+    sc = V(.099, .118, .108); H = Locks(h, 5, sc); H.cap((56, 52, 40, 8, -14, -26, -30))
+    for lift, N, w_ in ((.010, 46, .0150), (.016, 40, .0130)):
+        for sd in np.linspace(-1, 1, N) + H.wob(.02):      # from ear to ear over the top, then along the nape
+            top_ = abs(sd) < .62; ps = sd / .62 * np.radians(98); root = V(sin(ps), cos(ps), -.60 * max(cos(ps), 0) - .34 * sin(ps) ** 2) if top_ else look(np.sign(sd) * (96 + 80 * (abs(sd) - .62) / .38), np.interp(abs(sd), (.62, .8, 1), (-12, -26, -30))); H.lock(root, 180 - sd * 26, 40, [], w_, lift, 30)
     kc = h + V(0, .090, 0) + look(180, 42) * (sc + .040)
     for j in range(16): t_ = j * TAU / 16; e1 = dirs(look(180, 42))[1]; e2 = dirs(look(180, 42))[2]; nn = look(180, 42); pts = [(kc - H.c) + (e1 * np.cos(t_ + a) + e2 * np.sin(t_ + a)) * r_ + nn * z for a, r_, z in ((0, .058, -.020), (.5, .062, .004), (1.1, .046, .026), (1.8, .022, .034), (2.4, .006, .032))]; H.lock(pts[0] / H.scalp, 180, 42, pts, .0150, .010, 22, .999)
     hair(P, H, h); P["pin"] = Part(lambda p: low(cap(p, kc + V(-.105, .040, .010), kc + V(.100, -.020, .022), .0036, .0030), (lambda q: both(low(np.abs(arch(X(q), Y(q), .014)) - .0028), np.abs(Z(q)) - .0035))(at(p, *(kc + V(.112, -.022, .022))))), kc - .15, kc + .15, .0028, "C_Head", .4)
@@ -192,7 +195,7 @@ def general(s):
 
 CAST = {      # name: sample, skin picture from, shapes, what to keep of the body, iris colours
     "res_common": ("Sakurada_Fumiriya", "HairSample_Male", common, keep(.545, 1.52, bald), ((20, 54, 110), (150, 214, 255))),
-    "res_engineer": ("Sendagaya_Shibu", "Sendagaya_Shibu", engineer, keep(.485, 1.24), ((14, 70, 96), (130, 236, 246))),
+    "res_engineer": ("Sendagaya_Shibu", "Sendagaya_Shibu", engineer, keep(.485, 1.24, bald), ((14, 70, 96), (130, 236, 246))),
     "res_elite": ("Sakurada_Fumiriya", "HairSample_Male", elite, rule(off + ("Face", "Eye"), bald, lambda c: np.abs(c[:, 0]) > .575), ((20, 54, 110), (150, 214, 255))),
     "res_general": ("Sendagaya_Shino", "Sendagaya_Shino", general, keep(.462, 1.27, bald), ((50, 66, 96), (176, 200, 226)))}
 T.GLOVES.update(res_common=.545, res_engineer=.485, res_elite=.575, res_general=.462)
