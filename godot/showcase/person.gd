@@ -7,6 +7,7 @@ const Trainers := preload("res://showcase/trainers.gd")
 const WildRaiders := preload("res://showcase/wild_raiders.gd")
 const Act2 := preload("res://showcase/act2_trainers.gd")
 const Ascendants := preload("res://showcase/ascendants.gd")
+const Restorers := preload("res://showcase/restorers.gd")
 const Hands := preload("res://showcase/hands.gd")
 const Held := preload("res://showcase/held.gd")
 const DIR := "res://showcase/"
@@ -75,8 +76,9 @@ func _ready() -> void:
 	var wild: bool = WildRaiders.WHO.has(who)      # one of the six male raiders
 	var act2: bool = Act2.WHO.has(who)
 	var ascendant: bool = Ascendants.WHO.has(who)
-	var trainer: bool = wild or act2 or ascendant or Trainers.WHO.has(who)
-	var cast: Dictionary = WildRaiders.one(who) if wild else Act2.one(who) if act2 else Ascendants.one(who) if ascendant else Trainers.one(who) if trainer else {}
+	var restorer: bool = Restorers.WHO.has(who)
+	var trainer: bool = wild or act2 or ascendant or restorer or Trainers.WHO.has(who)
+	var cast: Dictionary = WildRaiders.one(who) if wild else Act2.one(who) if act2 else Ascendants.one(who) if ascendant else Restorers.one(who) if restorer else Trainers.one(who) if trainer else {}
 	if trainer:
 		body.scale = Vector3.ONE * cast["size"]
 		body.position.y = cast["lift"]
@@ -134,7 +136,7 @@ func _ready() -> void:
 	if local or who == "moth" or (trainer and not cast["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
-	var looks := WildRaiders.materials(who) if wild else Act2.materials(who) if act2 else Ascendants.materials(who) if ascendant else Trainers.materials(who) if trainer else _materials()
+	var looks := WildRaiders.materials(who) if wild else Act2.materials(who) if act2 else Ascendants.materials(who) if ascendant else Restorers.materials(who) if restorer else Trainers.materials(who) if trainer else _materials()
 	if arms:
 		weapon = arms
 		looks.merge(_materials())
