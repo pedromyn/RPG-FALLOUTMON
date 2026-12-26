@@ -36,7 +36,8 @@ func animate(dt: float) -> void:
 	elif dizzy: person.play("Hit_Chest", 0.1, 0.45)
 	elif strike > 0.9 and not struck and BLOWS.has(move):
 		struck = true
-		person.restart(BLOWS[move][0], 0.08, BLOWS[move][1], BLOWS[move][2])
+		person.restart(BLOWS[move][0], 0.05, BLOWS[move][1], BLOWS[move][2])
+		if BLOWS[move][0] == "Sword_Attack": person.pace = "cut"
 	elif strike > 0.0: pass
 	elif wind > 0.0 and move in ["clip", "stamp", "swipe", "maul", "quake", "cuts", "whirl", "cleave"]:
 		if not struck: person.play("Sword_Attack", 0.18, 0.42)

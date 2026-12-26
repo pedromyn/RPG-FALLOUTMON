@@ -87,6 +87,8 @@ const PULL := 1.3              # and pulls at it this long before you know
 const BRAWL := 11.0            # monsters of other kinds this close join a fight, against everyone
 const EYES := 9                # flames in one ring of Boitawake's
 const HP := 1.25               # every wild monster of level 1 has this much more than KINDS says
+## How long it winds up for each attack.
+const LEADS := {"maul": 0.95, "quake": 1.05, "cuts": 0.55, "dash": 0.65, "whirl": 0.8, "swoop": 0.6, "butt": 0.7, "song": 0.9, "eyes": 1.05, "brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}
 const BITE := 0.95             # and hits this much harder than its attack says
 
 var game
@@ -122,6 +124,7 @@ var aim: Vector3
 var from: Vector3
 var marks: Array = []
 var white := 0.0
+var drawn := 0.0            # how far it has wound up, without the easing
 var lost := 0.0
 var count := 0
 var touched := false
@@ -451,8 +454,9 @@ func tick(dt: float) -> void:
 	var r: Array = game.world.settle(p, radius)
 	position = r[0]
 	touched = r[1]
-	body.wind = move_toward(body.wind, 1.0 if state == "wind" else 0.0, dt * 4.5)
-	body.strike = move_toward(body.strike, 0.0, dt * 3.0)
+	drawn = move_toward(drawn, 1.0 if state == "wind" else 0.0, dt * 4.5)
+	body.wind = 1.0 - pow(1.0 - drawn, 3.0) + 0.06 * sin(drawn * PI)      # quickly back, and then it holds
+	body.strike = move_toward(body.strike, 0.0, dt * (2.0 + 5.0 * absf(body.strike - 0.5)))      # out at once, and a soft end
 	body.walk = clampf(velocity.length() / 2.2, 0.0, 2.0) if alive() else 0.0
 	tucked = maxf(tucked - dt, 0.0)
 	body.tuck = move_toward(body.tuck, 1.0 if tucked > 0.0 else 0.0, dt * 9.0)
@@ -580,7 +584,7 @@ func _horn(k: int) -> Vector3: return (aim - position).normalized().rotated(Vect
 
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer > game.tricks.lead(move) if Tricks.fights(base) else timer > {"maul": 0.95, "quake": 1.05, "cuts": 0.55, "dash": 0.65, "whirl": 0.8, "swoop": 0.6, "butt": 0.7, "song": 0.9, "eyes": 1.05, "brew": 0.45, "sweep": 0.85, "coals": 0.8, "lunge": 0.95, "tub": 0.9, "wave": 1.0, "mist": 0.7, "breath": 0.75, "slam": 0.72, "thorns": 1.0, "charge": 1.1 if base == "boilpup" else 0.85, "bolts": 0.45, "reel": 0.75, "flash": 0.65, "parcel": 0.6, "leap": 0.60, "pounce": 0.60, "peck": 0.6, "beam": 1.0, "clip": 0.7, "tickets": 0.75, "stamp": 0.8, "letters": 0.5, "swipe": 0.85, "halt": 0.95}[move]:
+	if timer > game.tricks.lead(move) if Tricks.fights(base) else timer > (1.1 if move == "charge" and base == "boilpup" else LEADS[move]):
 		_enter("act")
 		from = position
 		body.strike = 1.0
@@ -1051,6 +1055,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_clear_marks()
 		_enter("down")
 		notice = 0.0
+		game.strokes.finish(self, lv >= 4)
 		game.aura.gain(500)
 		game.freeze(0.14)
 		_sound("faint", -6.0, 1.2)
@@ -1058,6 +1063,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		return
 	if hp <= 0.0:
 		_faint()
+		game.strokes.finish(self, soldier or trainer != null or lv >= 4)
 		if trainer == null: game.fell(self)
 		game.aura.gain(500)
 		game.partner.gain(worth())
@@ -1076,6 +1082,14 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_clear_marks()
 		cooldown = how.stagger
 		_enter("stunned")
+
+## Whether a person's weapon is coming down just now, so that a blade can meet it.
+func striking() -> bool: return soldier and state == "wind" and move in ["clip", "stamp", "swipe", "maul", "cuts", "whirl"] and timer > LEADS[move] - 0.17
+func parried(push: Vector3) -> void:
+	_clear_marks()
+	velocity = push
+	cooldown = 0.55
+	_enter("stunned")
 
 func _faint() -> void:
 	_clear_marks()

@@ -1,5 +1,5 @@
 // Shared by everything the sun shines on.
-const vec2 SUN_SLANT = vec2(0.886, 0.797);       // how far the light moves sideways for each metre it falls; follows the sun in world.gd
+const vec2 SUN_SLANT = vec2(0.886, 0.797);       // how far the light moves sideways for each metre it falls; close to the suns of the places, not exactly any one of them
 // Deepens the shadows on the ground. OpenGL has no glow to lift them again, so there they stay lighter.
 vec3 shadow_tone(bool opengl) { return opengl ? vec3(1.15, 1.10, 1.28) : vec3(0.80, 0.80, 0.92); }
 float cloud_h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }

@@ -9,6 +9,7 @@ const FAR := 1.35            # and leaves again beyond this
 var game
 var light := false
 var chosen := false          # you picked it yourself, with F2
+var calm := false            # no black and white pictures on the last blow, with F3
 var away := {}               # figure: what it wore
 var slow := 0.0              # seconds of too few pictures
 
@@ -18,6 +19,7 @@ func ready(g) -> void:
 	light = weak()
 	if game.file == "" or not FileAccess.file_exists(FILE): return
 	var o = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+	if o is Dictionary: calm = o.get("calm", false)
 	if o is Dictionary and o.has("light"):
 		light = o.light
 		chosen = true
@@ -31,9 +33,14 @@ static func compatible() -> bool: return RenderingServer.get_rendering_device() 
 func choose(on: bool) -> void:
 	chosen = true
 	set_light(on)
+	keep()
+
+func keep() -> void:
 	if game.file == "": return
+	var o := {"calm": calm}
+	if chosen: o.light = light
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"light": on}))
+	if f: f.store_string(JSON.stringify(o))
 
 func set_light(on: bool) -> void:
 	light = on
@@ -50,6 +57,7 @@ func set_light(on: bool) -> void:
 	world.sun.light_energy = 0.60 if compatible() else 1.0
 	world.sun.shadow_normal_bias = 5.0 if on else 2.0      # one coarse map leaves stripes on slopes otherwise
 	world.air.glow_enabled = not on
+	for m in world.mirrors: m.set_shader_parameter("steps", 12 if on else 28)
 	for t in world.tufts:
 		t.visibility_range_end = 18.0 if on else 32.0
 		t.multimesh.visible_instance_count = t.multimesh.instance_count * 2 / 5 if on else -1
