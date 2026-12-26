@@ -322,9 +322,9 @@ func _monsters() -> void:
 		if absf(w.position.y - game.hero.position.y) > 4.5 and w.position.y - game.world.height(Vector2(w.position.x, w.position.z)) > 2.8: continue      # on another floor
 		var p := cam.unproject_position(top)
 		if w.fighting():
-			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master] or w.get("part") in ["head", "core"]: pass
+			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master] or w.get("part") in ["head", "core"] or w.get("heart") != null: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
-			if not w in [game.rival, game.master] and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+			if not w in [game.rival, game.master] and w.get("heart") == null and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.state == "chase" and w.timer < 0.9 and w.lost == 0.0 and w.hp == w.kind.hp and game.after_you(w): say(p + Vector2(0, -18), "!", 44, Color("ff5a3a"), HORIZONTAL_ALIGNMENT_CENTER)
 		elif w.notice > 0.05:
 			draw_circle(p, 17, INK)

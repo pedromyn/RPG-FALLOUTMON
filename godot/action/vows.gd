@@ -5,6 +5,7 @@ extends Node3D
 ## The one shuts the other out: a faction does not help you once you have beaten its leader.
 
 const Person := preload("res://showcase/person.gd")
+const Garrison := preload("res://action/garrison.gd")
 const Looks := preload("res://showcase/looks.gd")
 const TINT := {"ascendants": Color("ff5a4a"), "restorers": Color("7fd0ff"), "concord": Color("ffd45a")}
 const FIGHTS := 6            # with the Ascendants' seed, without a rest
@@ -57,11 +58,10 @@ func helped() -> bool: return FOLK.keys().all(func(f): return asked.get(f) == "d
 func making() -> bool: return planted and beaten.is_empty()
 func ruin() -> bool: return beaten.size() >= FOLK.size() and dark.size() >= HOLES.size()
 
-## The leader of a faction is beaten: "ascendants", "restorers" or "concord".
+## The leader of a faction is beaten: "ascendants", "restorers" or "concord". court.gd calls this, and takes the trust away.
 func beat(who: String) -> void:
 	if who in beaten or not FOLK.has(who): return
 	beaten.append(who)
-	game.tree.sway(who, -3)
 	if asked.has(who) or planted: game.tell("%s: no help from them any more. Their seed withers." % game.tree.SIDES[who], 7.0)
 	if folk.has(who): _away(who)
 	game.save()
@@ -99,6 +99,7 @@ func struck() -> void:
 ## You come into a place of the journey.
 func enter(j) -> void:
 	place = j
+	for f in Garrison.FACTION: if f in game.Giants.journey.led and not Garrison.FACTION[f] in beaten: beaten.append(Garrison.FACTION[f])      # from a save older than the vows
 	for f in FOLK: if FOLK[f].at == j.key and not f in beaten and not (helped() and planted): _stand(f, _by_fire(FOLK[f].who.length()), j.fire)
 	if j.key == FOLK.restorers.at and asked.get("restorers") == "asked": _scatter()
 	if j.key in HOLES and not j.key in dark: _tear()
