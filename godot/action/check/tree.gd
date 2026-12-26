@@ -1,6 +1,6 @@
 extends SceneTree
 ## Tries the Tree of skills: points, what can be taken when, what every skill and spell does, the choice after an aspect, trust, the two stories beside the journey, and the five endings. From the repository root:
-##   godot --headless --path godot --script action/check/tree.gd [-- only=skills,spells,screen,vows,fires,ends]
+##   godot --headless --path godot --script action/check/tree.gd [-- only=skills,spells,screen,vows,fires,boss,ends]
 ## With a screen, add out=C:/pictures for pictures. It ends with the number of failed checks.
 
 const Magic := preload("res://action/tree.gd")
@@ -41,12 +41,13 @@ func _init() -> void:
 	g.bot = func(_g): return g._idle().merged(hold, true)
 	g.begin()
 	if o.has("light"): g.trim.set_light(o.light == "1")
-	var only: Array = o.get("only", "skills,spells,screen,vows,fires,ends").split(",")
+	var only: Array = o.get("only", "skills,spells,screen,vows,fires,boss,ends").split(",")
 	if "skills" in only: _skills()
 	if "spells" in only: await _spells()
 	if "screen" in only: await _screen()
 	if "vows" in only: await _vows()
 	if "fires" in only: await _fires()
+	if "boss" in only: _boss()
 	if "ends" in only: await _ends(o.get("end", "restore,rule,live,new,destroy").split(","))
 	print("%d failed" % bad)
 	quit(bad)
@@ -360,6 +361,25 @@ func _fires() -> void:
 	_is("and the fire stays out", not g.giant.embers.flames[0].visible)
 	V.load_from({})
 	g.tree.load_from({})
+
+func _boss() -> void:
+	print("--- the last fight before an ending, tried with a giant that exists")
+	var J = g.Giants["journey"]
+	var was: String = J.Ending.BOSS.live
+	J.Ending.BOSS.live = "vao"
+	_go("istanbul")
+	g.giant.finish("live")
+	_is("it begins", g.giant.species == "vao" and g.giant.city == "istanbul", g.giant.species)
+	_run(1.0)
+	g.giant_down()
+	_is("once won, the ending follows", g.giant.species == "journey" and g.giant.ending != null and g.giant.ending.how == "live" and J.choice == "")
+	_is("and nobody new counts as settled", J.settled.is_empty(), J.settled)
+	_run(1.0)
+	_go("istanbul")
+	g.giant.finish("live")
+	_go("istanbul")
+	_is("leaving the fight forgets the choice", J.choice == "" and g.giant.ending == null)
+	J.Ending.BOSS.live = was
 
 func _ends(which: Array) -> void:
 	print("--- the endings")

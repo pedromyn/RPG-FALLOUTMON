@@ -5,7 +5,7 @@ extends SceneTree
 
 const Words := preload("res://action/words.gd")
 const PT := preload("res://action/words_pt.gd")
-const SKIP := ["MultiMeshInstance3D", "MeshInstance3D", "GeometryInstance3D", "WorldEnvironment", "DirectionalLight3D", "Idle", "Walk", "Interact", "Roll", "Sprint", "Push", "Master", "Trough", "Trough*", "Trough%d", "Stream", "Stream*", " MB", "Falloutmon on ", "%s %d", "Go back", "The way ends", "Foot", "Death01", "Give it water", "Light the engine", "%s: %s", "%s. %s", "%s! %s.", "%s here", "-99999 AURA", "+%d AURA", "-%d AURA", " x%d", "! Press I and look under Items.", "Yes, leave ", "%s: tell %s", "Esc", "trainer ", "quest "]
+const SKIP := ["MultiMeshInstance3D", "MeshInstance3D", "GeometryInstance3D", "WorldEnvironment", "DirectionalLight3D", "Idle", "Walk", "Interact", "Roll", "Sprint", "Push", "Master", "Trough", "Trough*", "Trough%d", "Stream", "Stream*", " MB", "Falloutmon on ", "%s %d", "Go back", "The way ends", "Foot", "Death01", "Give it water", "Light the engine", "%s: %s", "%s. %s", "%s! %s.", "%s here", "-99999 AURA", "+%d AURA", "-%d AURA", " x%d", "! Press I and look under Items.", "Yes, leave ", "%s: tell %s", "Esc", "trainer ", "quest ", "quest seeds", "quest fires", "Vows"]
 const CODE := ["_", "shader", "void ", "vec3", "render_mode", "MODEL_", "^", "://", "\\\\", ".gd", "user:"]
 
 func _init() -> void:

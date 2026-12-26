@@ -179,7 +179,7 @@ The owner chose on 22 December 2026 that you first meet the masked raiders when 
 
 ## The Tree, trust and the endings (Built)
 
-The owner approved the Tree of skills, the choice after each aspect and the four endings, and asked on 26 December 2026 for them to be built. **The skills, the numbers, what opens each ending and what trust does are the agent's proposals**; the owner has not judged them yet.
+The owner approved the Tree of skills, the choice after each aspect and the endings, and asked on 26 December 2026 for them to be built. **The skills, the numbers, what opens each ending and what trust does are the agent's proposals**; the owner has not judged them yet.
 
 **Points.** Beaten and caught monsters, guardians, trainers, side quests and settled aspects give points for the Tree (H). The trunk with six simple skills is open from the start. Each of the ten branches opens when you have settled its aspect and holds a skill for 1 point, a spell for 2 and a strong skill for 3. All points can be taken back outside a fight. Up to four spells and guardians' moves fit on the button.
 
@@ -191,10 +191,15 @@ The owner approved the Tree of skills, the choice after each aspect and the four
 |---|---|
 | Restore | Kingdom, Severity and Understanding are planted |
 | Rule | At least seven aspects are destroyed |
-| Live together | At least seven aspects are planted |
-| Make something new | Always |
+| Live together | At least four aspects are planted |
+| Make something new | You took care of three seeds, one with each faction, planted them before the Source, and beat no faction's leader |
+| Destroy everything | You beat the leaders of all three factions and put out the fires of five ways |
 
-You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. Not built: the leaders' fights before it. An aspect can only be settled once its giant stands in its city: so far Ladeira in Salvador and Vão in Istanbul. A destroyed one sinks into the ground, a planted one sleeps on.
+**What the owner decided about them** (26 December 2026). Rule stays as it is. After Live together the hero becomes a being apart from that world: a protector in full exile who holds up what they made. Make something new uses the seeds to build something that is no Tree, has a questline of its own and needs all three factions. Destroy everything is the contrast to the others and needs the leaders beaten and a questline apart from the main story. Restore stays. Restore, Rule and Live together share one last boss after the temple of mourning; the other two have one each.
+
+**The agent's proposals.** The seeds: the Ascendants' seer in Istanbul wants six fights without a rest, the Restorers' engineer in Kyoto three lost parts, the Concord's mage in Hong Kong a small light carried to the fire of Cairo. The fires: in five ways a hole in the air speaks, and wants the fire there put out; you can never rest there again. Beating a leader ends that faction's help, so the two stories shut each other out. With all ten aspects settled, Rule or Live together is always open.
+
+You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. Not built: the fights with the three leaders and the last bosses, so Destroy everything cannot be reached yet. An aspect can only be settled once its giant stands in its city: so far Ladeira in Salvador and Vão in Istanbul. A destroyed one sinks into the ground, a planted one sleeps on.
 
 ## Look
 
@@ -221,7 +226,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in all three regions |
 | What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
 | Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers and the raiders are built. The soldiers wear their second look: faces, half masks, sand-coloured uniforms with crystals and lit traces |
-| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. Built since 26 December 2026, see "The Tree, trust and the endings" |
+| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 5 endings | Decided. Built since 26 December 2026, see "The Tree, trust and the endings" |
 | Ruined monsters | The soldiers make them. You can catch them | Built |
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
 | Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built |
