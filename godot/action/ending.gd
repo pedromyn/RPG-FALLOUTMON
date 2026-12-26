@@ -1,10 +1,13 @@
 extends Node3D
 ## How the story ends, before the Source in the impossible city: the Tree grows out of the Seed with what you planted, then the world becomes what you chose. After that come the lines about what each city became, and a card.
+## Coexist ends with you outside the world, holding it (_step_out). "Make something new" grows no Tree but what the three seeds weave (_weave, see vows.gd), and "Destroy everything" leaves nothing (_void). BOSS names the last fight before each.
 ## You are then back where you were before the choice, so that you can see the others too. journey.gd starts it with finish() and hands its camera and screen over meanwhile.
 
 const Magic := preload("res://action/tree.gd")
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
+const Hands := preload("res://showcase/hands.gd")
+const GLOBE := 4.2           # how big the world is from outside
 const HERO := Vector3(0, 0.4, -176)       # on the square, before the steps
 const FOOT := Vector3(0, 0, -190)
 const STEP := Vector2(6.0, 3.7)
@@ -12,13 +15,16 @@ const LOW := 4.5             # how high the Kingdom hangs
 const GROWN := 8.5           # seconds until the Tree stands
 const TURN := 17.5           # and until the words begin
 const PAGE := 9.0            # how long a page stays, if you do not go on yourself
-const WARM := {"restore": Color("bfe0f5"), "rule": Color("4a1f2c"), "live": Color("dfeec0"), "new": Color("8f7fd0")}      # the air afterwards
-const SUN := {"restore": Color("fff0d0"), "rule": Color("ff9a7a"), "live": Color("fff2b8"), "new": Color("d8c8ff")}
+static var BOSS := {"restore": "", "rule": "", "live": "", "new": "", "destroy": ""}      # the last fight before each ending: a key of game.Giants, "" while there is none. See journey.finish
+const WARM := {"destroy": Color("050308"), "restore": Color("bfe0f5"), "rule": Color("4a1f2c"), "live": Color("dfeec0"), "new": Color("8f7fd0")}      # the air afterwards
+const SUN := {"destroy": Color("b8b4d0"), "restore": Color("fff0d0"), "rule": Color("ff9a7a"), "live": Color("fff2b8"), "new": Color("d8c8ff")}
 const TALE := {
 	"restore": [["The Tree closes, and with it the door through which the magic came.", "Atoms, tides and seasons do again what they did before.", "The monsters fade like breath on a window. Yours looks at you to the very last.", "The world is safe, and very quiet. You remember all of their names."]],
 	"rule": [["You do not mend the Tree. You take what is left of it.", "Ten lights go out, one after the other, and all of them go on again in you.", "The factions lay down their flags. Nobody dares to raise another one.", "The one who was sent away for a little magic now holds all of it."]],
 	"live": [["The Tree takes root, and nobody owns it.", "In the cities, doors are built in two sizes.", "Children learn to read, to swim, and to ask a monster its name.", "It is not the old world. It is one with room for everybody who is here."]],
-	"new": [["You plant what you have, and leave the gaps open.", "The Tree grows around them. Nobody has ever drawn one like it.", "Some things are missing, and people will have to be them for each other.", "It was broken by people. It is being made by people, too."]]}
+	"new": [["You leave the broken Tree where it is, and thank it.", "Three seeds go into the ground: one that is strong, one that was missing a frame, one that was afraid of the dark.", "They do not grow into a Tree. They hold each other, and that is what holds.", "Nobody knows what it is for yet. Children are already climbing it."]],
+	"destroy": [["The Tree goes first. It does not make a sound.", "Then the cities, the ways between them, and the names of the people who walked there.", "No one is left who could be sad about it. That was the promise, and it is kept.", "Your monster stayed until the end. Then you let go of that, too."]]}
+const EXILE := ["You hold it", ["What was made has to be held, and nobody inside it can do that.", "So you step out, and take the world on your hands. The way back closes. You knew that it would.", "In there it is morning. Your monster sleeps on a doorstep. Somebody asks who you were.", "You are not part of it any more. You are the reason that it stands."]]
 const FRIENDS := {"restorers": "The Restorers fold their white coats, and begin to repair what is really there.", "ascendants": "The Ascendants look for a new way to measure strength. A few of them ask you.", "concord": "The Concord opens its academy to all, with magic or without.", "soldiers": "The soldiers of the dome wind their watches.", "raiders": "The masked raiders hang up their masks. The Moth keeps hers, she likes it."}
 
 var game
@@ -30,14 +36,19 @@ var pages: Array = []        # [title, lines]
 var over := false            # the card shows
 var lights := {}             # aspect: its ball
 var lines: Array = []        # node, from, to, when
-var extra: Array = []        # what belongs to one ending only: node, when, size
 var crowd: Array = []
+var onlookers: Array = []    # people
 var trunk: MeshInstance3D
 var leaves: MultiMeshInstance3D
 var white := 0.0
 var was := {}                # how the air was before
 var gone := false            # your monster has faded
-var held := false
+var strands: Array = []      # the seeds: ball, when
+var void_: Node3D = null     # what swallows everything
+var vast := false            # it has taken everything
+var hidden: Array = []       # what was put out of sight
+var out := -1.0              # seconds since you left the world, below 0 before that
+var globe: Node3D = null     # the world from outside
 
 func _at(a: String) -> Vector3:
 	var p: Vector2 = Magic.ASPECTS[a].at
@@ -64,12 +75,18 @@ func _ready() -> void:
 	game.partner.facing = PI
 	game.partner.reeling.clear()
 	game.yaw = 0.0
-	_grow()
+	game.vows.visible = false
+	for p in game.vows.solids: game.world.solids.erase(p)
+	if how != "new": _grow()
 	match how:
 		"live": _friends()
-		"new": _strange()
+		"new": _weave()
+		"destroy": _void()
 	_words()
 	for l in game.giant.lamps: l.visible = false          # the way ends here
+	if game.giant.lair and game.giant.lair.visible:       # Vigilia sleeps right where the picture is
+		game.giant.lair.visible = false
+		hidden.append(game.giant.lair)
 	game.sound("round", -4.0, 0.6)
 
 func _ball(at: Vector3, r: float, c: Color, power: float) -> MeshInstance3D:
@@ -118,7 +135,6 @@ func _grow() -> void:
 		i += 1
 	for p in Magic.PATHS:
 		var both: bool = game.tree.fate(p[0]) == "planted" and game.tree.fate(p[1]) == "planted"
-		if how == "new" and "destroyed" in [game.tree.fate(p[0]), game.tree.fate(p[1])]: continue      # the gaps stay open
 		_rod(_at(p[1]), _at(p[0]), 0.15 if both else 0.08, Color("fff0c0") if both else Color("9a94a6"), 1.2 if both else 0.8, maxf(lights[p[0]][1], lights[p[1]][1]) - 0.4)
 
 ## Those who came with you stand before the Tree, and it puts out leaves.
@@ -163,37 +179,195 @@ func _friends() -> void:
 	leaves.visible = false
 	add_child(leaves)
 
-## New limbs where no drawing has any: from each light you planted, out into the open, with small lights in the mixed colours of two of them.
-func _strange() -> void:
-	var mine: Array = Magic.ASPECTS.keys().filter(func(a): return game.tree.fate(a) == "planted")
-	if mine.is_empty(): mine = ["malkuth"]
+## Not a Tree: from each of the three seeds two strands go up, one to the left and one to the right. They cross, lean on each other and open at the top, with a light of mixed colours at the end of each thread that hangs there.
+func _weave() -> void:
+	var tints: Array = game.vows.TINT.values()
+	var bend := func(s: int, way: float, t: float) -> Vector3:
+		var a := s * TAU / 3.0 + PI + way * t * TAU * 0.62
+		var r := lerpf(5.0, 2.3, smoothstep(0.0, 0.42, t)) + 6.6 * smoothstep(0.38, 1.0, t)
+		return FOOT + Vector3(sin(a) * r, 0.3 + 21.0 * t, cos(a) * r)
+	var i := 0
+	for s in 3:
+		strands.append([_ball(bend.call(s, 1.0, 0.0) + Vector3(0, 0.5, 0), 0.75, tints[s], 1.35), 0.8 + 0.5 * s])
+		for way in [1.0, -1.0]:
+			for k in 18:                                     # a strong strand and a thin one, with rungs between them
+				var t := k / 18.0
+				var next := (k + 1) / 18.0
+				var c: Color = tints[s].lerp(Color.WHITE, 0.3 * t)
+				var beside := func(x: float) -> Vector3: return bend.call(s, way, x) + Vector3(0, 1.5 * sin(x * PI) + 0.2, 0)
+				var when := 2.4 + 0.32 * k
+				_rod(bend.call(s, way, t), bend.call(s, way, next), lerpf(0.42, 0.17, t), c, 1.15, when)
+				_rod(beside.call(t), beside.call(next), lerpf(0.16, 0.08, t), c.lerp(Color.WHITE, 0.35), 1.15, when + 0.3)
+				if k: _rod(bend.call(s, way, t), beside.call(t), 0.07, Color("fff3d8"), 1.0, when + 0.5)
+			for k in 3:                                      # what hangs there
+				var from: Vector3 = bend.call(s, way, 0.72 + 0.14 * k)
+				var to := from + Vector3(0, -2.2 - 1.3 * ((i * 7) % 4), 0)
+				var c: Color = tints[s].lerp(tints[(s + 1 + k % 2) % 3], 0.5)
+				_rod(from, to, 0.035, Color("fff3d8"), 1.0, GROWN + 0.2 + 0.28 * i)
+				strands.append([_ball(to, 0.42 + 0.12 * (i % 3), c, 1.35), GROWN + 0.9 + 0.28 * i])
+				i += 1
+	for ring in [[0.42, 9], [1.0, 24]]:                    # where they lean on each other, and the rim
+		var all := []
+		for k in ring[1]:
+			var a: float = k * TAU / ring[1]
+			var r: float = Vector2(bend.call(0, 1.0, ring[0]).x - FOOT.x, bend.call(0, 1.0, ring[0]).z - FOOT.z).length()
+			all.append(FOOT + Vector3(sin(a) * r, 0.3 + 21.0 * ring[0], cos(a) * r))
+		for k in ring[1]: _rod(all[k], all[(k + 1) % ring[1]], 0.10, Color("fff0c0"), 1.2, 2.4 + 0.32 * 18 * ring[0] + 0.05 * k)
+	var x := 0
+	for f in game.vows.FOLK:                               # those who brought them
+		var one = game.vows.Person.new()
+		one.who = game.vows.FOLK[f].who
+		add_child(one)
+		one.position = Vector3([-6.5, 6.5, 8.6][x], 0, [-181.0, -181.5, -178.5][x])
+		one.position = game.world.place.settle(one.position + position, 0.4)[0] - position
+		one.rotation.y = atan2(FOOT.x - one.position.x, FOOT.z - one.position.z)
+		one.play("Idle", 0.0)
+		onlookers.append(one)
+		x += 1
+
+## What was there before the Tree. It opens in the heart of it and takes everything.
+func _void() -> void:
+	void_ = Node3D.new()
+	add_child(void_)
+	void_.position = _at("tiferet")
+	for k in [[1.03, Color("f4f0ff"), 1.3], [1.0, Color("050308"), 1.0]]:
+		var m := _ball(Vector3.ZERO, k[0], k[1], k[2])
+		m.reparent(void_, false)
+		m.position = Vector3.ZERO
+		m.scale = Vector3.ONE
+	void_.get_child(0).material_override = game.vows.rim()
+	void_.visible = false
+func _swallow(dt: float) -> void:
+	var t := timer - GROWN - 0.4
+	void_.visible = t > 0.0 and not vast
+	if t <= 0.0: return
+	var r := 0.4 + 2.6 * smoothstep(0.0, 1.5, t) + (0.0 if t < 3.0 else pow((t - 3.0) * 1.75, 2.6))
+	void_.scale = Vector3.ONE * r
+	var eye: Vector3 = game.cam.position - position - void_.position
+	var i := 0
+	for a in lights:                                      # the lights fall into it
+		var go := clampf((t - 0.5 - i * 0.22) / 0.9, 0.0, 1.0)
+		lights[a][0].position = _at(a).lerp(void_.position, go * go)
+		if go >= 1.0: lights[a][0].visible = false
+		i += 1
+	for l in lines: if t > 1.6: l[0].visible = false
+	if t < 6.0: game.shake(0.05)
+	if not vast and r > eye.length() * 0.98:
+		vast = true
+		_vanish()
+		game.sound("end_defeat", -4.0, 0.5)
+	if vast and not gone and timer > TURN - 1.0:
+		gone = true
+		game.fx.puff(game.partner.position + Vector3(0, 0.6, 0), Color("c8c4d8"), 0.4, 12)
+		game.partner.visible = false
+
+## The place, and all who are in it, but you.
+func _vanish() -> void:
+	var all: Array = [game.world.place.town, game.world.place] + game.giant.get_children()
+	for n in all: if n != self and n is Node3D and n.visible:
+		n.visible = false
+		hidden.append(n)
+
+## You leave the world you made, and hold it from outside.
+func _step_out() -> void:
+	out = 0.0
+	white = 1.0
+	_vanish()
+	for c in crowd: c[0].visible = false
+	game.partner.visible = false
+	var h = game.hero
+	h.facing = 0.35
+	var tool: Dictionary = {}
+	for s in ["R", "L"]:
+		var m := 1.0 if s == "R" else -1.0
+		tool[s] = [Vector3(0.34 * m, 1.98, -0.06), Hands.hold(Vector3(0.25 * m, 0.1, -1.0), Vector3(0, -1, 0)), Vector3(m, -0.2, 0.2)]
+	h.body.grasp = tool
+	h.body.grasp_weight = 1.0
+	h.body.hold(false)
+	game.arms.styles.posed = true
+	globe = Node3D.new()
+	add_child(globe)
+	globe.position = HERO + Vector3(0, 2.05 + GLOBE, 0)
+	var land := func(r: float, p: Vector3, c: String, flat := Vector3.ONE) -> void:
+		var m := MeshInstance3D.new()
+		m.mesh = SphereMesh.new()
+		m.mesh.radius = r
+		m.mesh.height = r * 2.0
+		m.mesh.radial_segments = 40
+		m.mesh.rings = 20
+		m.material_override = Looks.toon({"tint": Color(c), "shade": Color(0.52, 0.56, 0.78)}, false)
+		m.position = p
+		m.scale = flat
+		globe.add_child(m)
+	land.call(GLOBE, Vector3.ZERO, "5fa8c8")
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(mine)
-	for i in 11:
-		var a: String = mine[i % mine.size()]
-		var b: String = mine[(i * 3 + 1) % mine.size()]
-		var from := _at(a)
-		var side := -1.0 if i % 2 else 1.0
-		var to := from + Vector3(side * rng.randf_range(3.0, 7.5), rng.randf_range(1.2, 5.0), rng.randf_range(-2.4, 3.0))
-		var bend := from.lerp(to, 0.5) + Vector3(0, -rng.randf_range(0.5, 1.4), 0)
-		var c: Color = Magic.ASPECTS[a].tint.lerp(Magic.ASPECTS[b].tint, 0.5)
-		var when := GROWN + 0.3 + i * 0.45
-		_rod(from, bend, 0.12, c, 1.1, when)
-		_rod(bend, to, 0.09, c, 1.1, when + 0.6)
-		extra.append([_ball(to, rng.randf_range(0.35, 0.7), c, 1.3), when + 1.1])
+	rng.seed = 12
+	for i in 15:                                          # land in the sea, and houses on it
+		var way := Vector3(rng.randfn(), rng.randfn() + (1.2 if i < 4 else 0.0), rng.randfn()).normalized()
+		var r := rng.randf_range(1.0, 1.9)
+		land.call(r, way * (GLOBE - r * 0.80), ["8fc46a", "a8d078", "d8c890", "7fb86a"][i % 4])
+		for k in 7:
+			var d := (way + Vector3(rng.randfn(), rng.randfn(), rng.randfn()) * 0.07).normalized()
+			var tall := rng.randf_range(0.10, 0.34)
+			var b := MeshInstance3D.new()
+			b.mesh = BoxMesh.new()
+			b.mesh.size = Vector3(0.11, tall, 0.11)
+			b.material_override = Looks.toon({"tint": Color(["fff3dc", "f0b8a0", "c8d8f0", "f4dc98"][k % 4]), "shade": Color(0.60, 0.54, 0.74)}, false)
+			globe.add_child(b)
+			b.transform = Transform3D(Basis(Quaternion(Vector3.UP, d)), d * (GLOBE + r * 0.17 + tall * 0.4))
+	var crown := Node3D.new()                             # the Tree you grew stands on top of it
+	globe.add_child(crown)
+	crown.position = Vector3(0, GLOBE - 0.25, 0)
+	crown.scale = Vector3.ONE * 0.17
+	var all: Array = [leaves] + lines.map(func(l): return l[0]) + lights.values().map(func(l): return l[0])
+	for n in all:
+		var at: Transform3D = n.transform
+		at.origin -= FOOT
+		n.reparent(crown, false)
+		n.transform = at
+	lines.clear()
+	lights.clear()
+	var stars := MultiMeshInstance3D.new()
+	stars.multimesh = MultiMesh.new()
+	stars.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	stars.multimesh.mesh = SphereMesh.new()
+	stars.multimesh.mesh.radius = 0.16
+	stars.multimesh.mesh.height = 0.32
+	stars.multimesh.mesh.radial_segments = 6
+	stars.multimesh.mesh.rings = 3
+	stars.multimesh.instance_count = 420
+	for i in 420: stars.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(0.4, 1.5)), HERO + Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized() * rng.randf_range(60.0, 110.0)))
+	stars.material_override = Looks.shader("glow.gdshader", {"tint": Color("fff6e0"), "power": 1.2})
+	stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(stars)
+	for i in 7:                                           # it hangs on you by threads of light
+		var a := i * TAU / 7.0
+		var thread := _rod(HERO + Vector3(0, 1.25, 0), globe.position + Vector3(sin(a) * 2.1, -3.7, cos(a) * 2.1), 0.018, Color("ffe9a8"), 1.2, 0.0)
+		_stretch(lines[-1], 1.0)
+		thread.visible = true
+	lines.clear()
+	game.sound("end_victory", -6.0, 0.7)
+
+func _outside(dt: float) -> void:
+	out += dt
+	white = clampf(1.0 - out / 1.8, 0.0, 1.0)
+	globe.rotation.y += dt * 0.05
 
 func _words() -> void:
 	var tree = game.tree
 	for p in TALE[how]: pages.append([Magic.ENDINGS[how].name, p])
+	if how == "destroy": return
 	var said: Array = Magic.ASPECTS.keys().filter(func(a): return tree.fates.has(a)).map(func(a): return Magic.ASPECTS[a][tree.fate(a)])
 	for i in range(0, said.size(), 5): pages.append(["What became of the cities", said.slice(i, i + 5)])
 	var left: int = Magic.ASPECTS.size() - said.size()
 	if left > 0: pages[-1][1] = pages[-1][1] + ["One aspect was never settled. It stands where the Cataclysm put it." if left == 1 else "%d aspects were never settled. They stand where the Cataclysm put them." % left]
 	var friends: Array = FRIENDS.keys().filter(func(f): return tree.stands(f) == "friend").map(func(f): return FRIENDS[f])
 	if friends: pages.append(["Those who trusted you", friends])
+	if how == "live": pages.append(EXILE)
 
 # ---- while it runs ----
 func intent(idle: Dictionary) -> Dictionary:
+	if out >= 0.0: return idle
 	if how == "new" and timer > GROWN + 2.0 and timer < GROWN + 6.5: idle.move = Vector3(0, 0, -0.5)      # towards what nobody has seen yet
 	return idle
 
@@ -227,17 +401,21 @@ func tick(dt: float) -> void:
 		i += 1
 	for l in lines: if fade < 1.0: l[0].scale *= Vector3(maxf(fade, 0.02), 1, maxf(fade, 0.02))
 	if fade <= 0.0: for l in lines: l[0].visible = false
-	for e in extra:
-		var k := clampf((timer - e[1]) / 0.5, 0.0, 1.0)
-		e[0].scale = Vector3.ONE * maxf(k * (1.0 + 0.06 * sin(timer * 2.4 + e[1])), 0.001)
+	for o in onlookers: o.animate(dt)
 	for c in crowd:
-		if timer > c[1] and not c[0].visible:
+		if out < 0.0 and timer > c[1] and not c[0].visible:
 			c[0].visible = true
 			c[0].hop = 1.0
 			game.fx.puff(c[0].position + position + Vector3(0, 0.3, 0), Color("fff3dc"), 0.34, 8)
 			game.sound("turn", -8.0, 1.2)
 		if c[0].visible: c[0].animate(dt)
-	if leaves:
+	for s in strands:
+		var k := clampf((timer - s[1]) / 0.6, 0.0, 1.0)
+		s[0].scale = Vector3.ONE * maxf(k * (1.0 + 0.25 * sin(k * PI)) * (1.0 + 0.04 * sin(timer * 2.0 + s[1])), 0.001)
+		if k > 0.0 and timer - dt < s[1]: game.sound("confirm", -10.0, 0.8 + 0.03 * fmod(s[1] * 7.0, 12.0))
+	if void_: _swallow(dt)
+	if out >= 0.0: _outside(dt)
+	if leaves and out < 0.0:
 		var k := smoothstep(GROWN + 0.5, GROWN + 5.0, timer)
 		leaves.visible = k > 0.0
 		leaves.multimesh.visible_instance_count = int(620 * k)
@@ -256,12 +434,14 @@ func tick(dt: float) -> void:
 	var on: bool = game.bot == null and (Input.is_action_just_pressed("use") or Input.is_action_just_pressed("start") or Input.is_action_just_pressed("attack"))
 	if over:
 		if on and paged > 0.8 or game.bot and paged > 1.0: _close()
-	elif on and paged > 0.5 or paged > PAGE: _turn()
+	elif on and paged > 0.5 or paged > (PAGE if out < 0.0 else PAGE * 1.8): _turn()
 
 func _turn() -> void:
 	page += 1
 	paged = 0.0
-	if page < pages.size(): return game.sound("hover", -8.0)
+	if page < pages.size():
+		if pages[page] == EXILE: _step_out()
+		return game.sound("hover", -8.0)
 	over = true
 	if not how in game.tree.seen: game.tree.seen.append(how)
 	game.tree._store()
@@ -273,9 +453,10 @@ func _air(k: float) -> void:
 	if k > 0.0 and e.background_mode != Environment.BG_COLOR:
 		e.background_mode = Environment.BG_COLOR
 	if k > 0.0: e.background_color = Color("b0b2b8").lerp(WARM[how], k)
-	e.fog_light_color = was.fog.lerp(WARM[how], k)
+	if out >= 0.0: e.background_color = Color("141232")
+	e.fog_light_color = Color("141232") if out >= 0.0 else was.fog.lerp(WARM[how], k)
 	place.sun.light_color = was.sun.lerp(SUN[how], k)
-	place.sun.light_energy = lerpf(was.power, {"restore": 1.5, "rule": 0.75, "live": 1.35, "new": 1.0}[how], k)
+	place.sun.light_energy = lerpf(was.power, {"restore": 1.5, "rule": 0.75, "live": 1.35, "new": 1.0, "destroy": 0.5}[how], k)
 
 func _close() -> void:
 	stop()
@@ -289,6 +470,14 @@ func _close() -> void:
 func stop() -> void:
 	var place = game.world.place
 	game.partner.visible = true
+	for n in hidden: if is_instance_valid(n): n.visible = true
+	hidden.clear()
+	game.hero.body.grasp = {}
+	game.hero.body.grasp_weight = 0.0
+	game.hero.body.hold(true)
+	game.arms.styles.posed = false
+	game.vows.visible = true
+	for p in game.vows.solids: if not p in game.world.solids: game.world.solids.append(p)
 	for l in game.giant.lamps: l.visible = true
 	for w in game.wilds: if w.get("trainer") == null and w.alive(): w.visible = true
 	if place == null: return
@@ -300,11 +489,17 @@ func stop() -> void:
 
 func film(cam: Camera3D, jolt: Vector3) -> void:
 	cam.far = 460.0
+	if out >= 0.0:
+		var far := smoothstep(0.0, 13.0, out)
+		cam.fov = 58.0
+		cam.position = position + HERO + Vector3(3.4, 0.9, 5.6).lerp(Vector3(8.0, 2.4, 22.0), far)
+		cam.look_at(position + HERO + Vector3(0, 1.0, 0).lerp(Vector3(0, 3.6, 0), far))
+		return
 	var k := smoothstep(0.0, GROWN, timer)
 	var late := smoothstep(GROWN, TURN, timer)
 	var a := Vector3(2.4, 2.0, -169.5).lerp(Vector3(0.0, 3.2, -150.0), k)
 	var b := Vector3(0, 2.4, -184).lerp(Vector3(0, 13.5, -190), k)
-	if how in ["restore", "rule"]:                        # back down to you
+	if how in ["restore", "rule", "destroy"]:                        # back down to you
 		a = a.lerp(Vector3(-2.6, 1.3, -180.6) if how == "rule" else Vector3(3.4, 1.7, -170.6), late)
 		b = b.lerp(Vector3(0.9, 1.5, -174) if how == "rule" else Vector3(-1.2, 2.6, -184), late)
 	else:

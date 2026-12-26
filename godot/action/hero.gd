@@ -428,6 +428,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 	damage *= Dex.OUTFITS[outfit].guard * game.tree.guard() / hardened(0.035 / 1.9)
 	hp = maxf(hp - damage, 0.0)
 	game.stats.hurt += damage
+	game.vows.struck()
 	game.aura.lose(500)
 	game.fx.number(position + Vector3(0, 1.8, 0), str(roundi(damage)), Color("ff7a66"))
 	game.fx.burst(position + Vector3(0, 1.1, 0), Color("ff6a4a"), 8)
