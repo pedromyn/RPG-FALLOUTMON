@@ -33,7 +33,7 @@ func _ready() -> void:
 	hp = life
 	ghost = life
 	body = Vao.new()
-	game.world.walker(Field.AT)
+	_ground()
 	position = Field.AT + HOME
 	facing = 0.0
 	add_child(body)
@@ -238,11 +238,7 @@ func tick(dt: float) -> void:
 			want = 0.5
 			if timer > 1.6 and timer - dt <= 1.6: _thud(Field.AT + Vector3(0, 0, -8), 10.0)
 			if timer > 4.2 and not game.over:
-				game.over = true
-				game.finished = true
-				game.sound("end_victory", -4.0)
-				game._free_mouse()
-				_enter("done")
+				_won()
 		"done":
 			fall = LEAN.core
 			_give(dt)

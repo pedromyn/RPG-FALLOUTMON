@@ -1,9 +1,9 @@
 extends SceneTree
 ## A scripted player fights the giant, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/giant.gd -- [who=ladeira|vao] [skill=0..1] [seed=1] [runs=1]
+##   godot --headless --path godot --script action/check/giant.gd -- [who=ladeira|vao] [skill=0..1] [seed=1] [runs=1] [city=salvador|istanbul]
 ## skill is how often it gets out of the way. It prints one line for each run: WON or LOST, the time, what the giant had left and which attacks it made.
 
-var options := {"who": "ladeira", "skill": "0.8", "seed": "1", "runs": "1"}
+var options := {"who": "ladeira", "skill": "0.8", "seed": "1", "runs": "1", "city": ""}
 var seen := {}
 var roll := false
 var used := {}
@@ -22,19 +22,25 @@ func _init() -> void:
 		used.clear()
 		seen.clear()
 		hits.clear()
-		g.try_giant(options.who)
+		if options.city != "": g.Giants["journey"].key = options.city
+		g.try_giant(options.who, options.city)
 		var t := 0.0
 		var last := ""
 		var hp := 100.0
-		while not g.over and t < 900.0:
+		var b = g.giant
+		if options.city != "":                    # what you have about when you come there
+			b._kit()
+			for m in g.partner.team: g.partner.xp[m] = 1250.0
+			g.hero.flasks = 5
+		while not g.over and t < 900.0 and b.state != "done":
 			g.step(1.0 / 60.0)
 			t += 1.0 / 60.0
-			var now: String = g.giant.move if g.giant.state in ["wind", "act"] else g.giant.state
+			var now: String = b.move if b.state in ["wind", "act"] else b.state
 			if now != last: used[now] = used.get(now, 0) + 1
 			last = now
 			if g.hero.hp < hp: hits[now] = hits.get(now, 0) + 1
 			hp = g.hero.hp
-		print("%s  seed %d  %d:%02d  giant %d%%  hero %d  flasks %d  falls %d  %s  hit during %s" % ["WON" if g.giant.state == "done" else "LOST", int(options.seed) + i, int(g.giant.stats.time) / 60, int(g.giant.stats.time) % 60, roundi(g.giant.hp / g.giant.life * 100), g.hero.hp, g.hero.flasks, g.giant.stats.falls, used, hits])
+		print("%s  seed %d  %d:%02d  giant %d%%  hero %d  flasks %d  falls %d  %s  hit during %s" % ["WON" if b.state == "done" else "LOST", int(options.seed) + i, int(b.stats.time) / 60, int(b.stats.time) % 60, roundi(b.hp / b.life * 100), g.hero.hp, g.hero.flasks, b.stats.falls, used, hits])
 	quit()
 
 func _intent(g) -> Dictionary:

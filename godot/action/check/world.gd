@@ -4,7 +4,7 @@ extends "res://action/check/play.gd"
 ## With walk=salvador,kyoto (or walk=all) a scripted player walks the whole way of those places and fights what attacks it, and it prints who started what. skill is how often it dodges.
 ## It ends with the number of failed checks.
 
-const FILE := "user://check_world.json"
+var FILE := "user://check_world%d.json" % OS.get_process_id()
 const DT := 1.0 / 60.0
 var bad := 0
 var done := false
@@ -13,6 +13,7 @@ func _main() -> void:
 	for a in OS.get_cmdline_user_args(): options[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	seed(int(options.seed))
 	if options.has("walk"): await _walks(options)
+	elif options.has("giants"): await _giants(options)
 	else: await _whole()
 	if not done: bad += 1
 	print("%d failed" % bad)
@@ -175,4 +176,46 @@ func _walks(o: Dictionary) -> void:
 			print("%s lv %d: %s after %d s, %d%% of the way, %d beaten of %d, %d health %d flasks, attacked %d, warned %d, quarrels %d" % [k, g.giant.strength(), "FELL" if g.over else "through", t, 100 * i[0] / (at.size() - 1), g.giant.beaten, g.giant.places.size(), g.hero.hp, g.hero.flasks, count.attacked, count.warned, count.quarrels / 2])
 		g.queue_free()
 		await process_frame
+	done = true
+
+## The giants in their cities: that both stand on open ground there, that you can walk to them, and that winning brings you back.
+func _giants(o: Dictionary) -> void:
+	for k in ["salvador", "istanbul"]:
+		if o.giants != "all" and o.giants != k: continue
+		var g = await _game()
+		g.partner.join("lunaleia", 1000.0)
+		g.set_out(k)
+		var J = g.giant
+		var spot: Vector3 = J.Arena.near(k) + g.world.place.AT
+		_is(k + ": the way comes by", J.way.any(func(p): return p.distance_to(spot) < 40.0), J.way.map(func(p): return snappedf(p.distance_to(spot), 1.0)).min())
+		g.hero.position = g.world.settle(spot + Vector3(3, 0, 3), 0.32)[0]
+		for w in g.wilds: w.reset()
+		_pass(g, 0.05)
+		_is(k + ": you can wake it", g.usable().begins_with("Wake"), g.usable())
+		g.use()
+		_is(k + ": it stands in the city", g.giant.get("city") == k and g.abroad and g.world.place != null)
+		_pass(g, 5.5)
+		var F = g.giant.Field
+		var free := 0
+		for i in 48:
+			var p: Vector3 = F.AT + Vector3(sin(i * TAU / 16), 0, cos(i * TAU / 16)) * [8.0, 16.0, 24.0][i / 16]
+			if g.world.settle(p, 0.32)[0].distance_to(p) < 1.5: free += 1
+		print("  %d of 48 places around it are open ground" % free)
+		_is(k + ": you stand on its ground", absf(g.hero.position.y) < 1.6, g.hero.position)
+		g.giant.second = true
+		g.giant.hp = 1.0
+		g.giant._lose(5.0)
+		_pass(g, 5.5)
+		await process_frame
+		await process_frame
+		_pass(g, 0.5)
+		_is(k + ": beaten, you are in the city again", g.giant.species == "journey" and g.giant.key == k and g.giant.settled.size() > 0 and g.world.place.AT == g.world.place.FAR)
+		_is(k + ": and it sleeps on", not g.usable().begins_with("Wake"), g.usable())
+		g.queue_free()
+		await process_frame
+		g = await _game()
+		_is(k + ": saved", g.giant.settled.size() > 0 and g.giant._giant() == "")
+		g.queue_free()
+		await process_frame
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 	done = true

@@ -781,9 +781,12 @@ func wake_up() -> void:
 
 ## A fight with one of the giants (the same one again if none is named), on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
 ## "yard" is the monsters of Act 2 instead, the nine workers or those of one city at a time, "mercy" a visit to the city of Mercy, "fellows" the trainers of Act 2, and "journey" the cities of Acts 2 to 4 with the ways between them.
-func try_giant(which := "") -> void:
-	if which == "" and giant: which = giant.species
-	if not (abroad and which in ["journey", "mercy"]):
+## city: the place of places.gd whose giant it is; then it is fought there, with what you have.
+func try_giant(which := "", city := "") -> void:
+	if which == "" and giant:
+		which = giant.species
+		if giant.get("city"): city = giant.city
+	if not (abroad and (which in ["journey", "mercy"] or city != "")):
 		file = ""
 		abroad = false
 	over = false
@@ -795,6 +798,7 @@ func try_giant(which := "") -> void:
 	world.field.torn = which == "vao"
 	giant = Giants[which].new()
 	giant.game = self
+	if city != "": giant.city = city
 	add_child(giant)
 	if bot == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	sound("confirm", -6.0)
@@ -808,6 +812,19 @@ func set_out(to := "", again := false) -> void:
 	if not again: J.rested = ""
 	J.from_end = false
 	try_giant("mercy" if to == "mercy" else "journey")
+
+## A giant has been beaten in its city. You stand there again, and it sleeps.
+func giant_down() -> void:
+	var J = Giants["journey"]
+	var who: String = J.Places.ALL[giant.city].giant.who
+	J.settled.append(who)
+	J.key = giant.city
+	J.beside = J.Arena.near(giant.city)
+	try_giant("journey")
+	for m in partner.team: partner.xp[m] = partner.xp.get(m, 0.0) + Dex.step_up(partner.level(m))
+	tell("%s sleeps. Your monsters learned a great deal." % J.NAMED[who], 6.0)
+	save()
+	if get("tree"): get("tree").ask({"ladeira": "malkuth", "vao": "yesod"}[who])
 
 ## Back through the gate into the soldiers' city.
 func come_home() -> void:

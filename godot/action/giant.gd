@@ -8,6 +8,7 @@ const Limb := preload("res://action/limb.gd")
 const Field := preload("res://action/field.gd")
 const Looks := preload("res://showcase/looks.gd")
 const Dex := preload("res://action/dex.gd")
+const Arena := preload("res://action/arena.gd")
 const LIFE := 4700.0
 const RING := 330.0          # what the ring on a foot takes
 const HALF := 0.55           # the hill splits below this part of its life
@@ -22,6 +23,10 @@ const PALETTE := ["f6c844", "f0705c", "4fb4c4", "f39ab0", "8ccf8a", "fbf4e6"]
 var game
 var body: Node3D
 var species := "ladeira"
+var city := ""               # the place of places.gd it fights in, or "" for the field
+var tough := 1.0             # what your blows are divided by, and its own multiplied by, in places of a higher level
+var fierce := 1.0
+var roam := ROAM
 var life := LIFE
 var half := HALF             # its second form begins below this part of its life
 var limbs := {}              # name: limb
@@ -51,7 +56,7 @@ var stats := {"time": 0.0, "falls": 0}
 
 func _ready() -> void:
 	body = Model.new()
-	game.world.walker(Field.AT)
+	_ground()
 	position = Field.AT + Vector3(0, 0, -22)
 	facing = 0.0
 	add_child(body)
@@ -81,7 +86,17 @@ func _limb(n: String, title: String, type: String, life: float, wide: float) -> 
 	game.wilds.append(l)
 	limbs[n] = l
 
-## Everyone starts with the same gear, so that the fight can be judged.
+## The field, or its own ground in its city.
+func _ground() -> void:
+	if city != "":
+		var a := Arena.about(city)
+		Arena.open(game, city)
+		roam = a.get("roam", ROAM)
+		tough = Dex.grown(Arena.Places.ALL[city].level, 0.0, 0.0246)       # as much as you have grown, see hero.hardened
+		fierce = Dex.grown(Arena.Places.ALL[city].level, 0.0, 0.0184)
+	game.world.walker(Field.AT)
+
+## From the title everyone starts with the same gear, so that the fight can be judged. In your own game you have what you brought.
 func _ready_hero() -> void:
 	var h = game.hero
 	for s in game.shots: s.queue_free()
@@ -90,22 +105,11 @@ func _ready_hero() -> void:
 	game.delayed.clear()
 	game.spot = {}
 	game.locked = null
-	game.quest.ending = "calmed"
-	game.quest.sea_ending = "freed"
-	game.quest.rail_ending = "kindled"
-	game.moves.start("guard")
-	for w in Dex.WEAPONS: if not w in h.weapons: h.weapons.append(w)
-	for o in Dex.OUTFITS: if not o in h.outfits: h.outfits.append(o)
-	for m in KIT.team: if not game.partner.has(m) and game.partner.team.size() < 5: game.partner.join(m)
-	for m in game.partner.team: game.partner.xp[m] = maxf(game.partner.xp.get(m, 0.0), KIT.xp)
+	if city == "": _kit()
 	game.partner.reeling.clear()
 	game.partner.grit.clear()
-	game.pack.count.clear()
-	for i in KIT.food: game.pack.add(i)
 	game.aura.clear()
-	if h.outfit == "coat": h.equip("plates")
-	h.most = 5
-	h.flasks = 5
+	h.flasks = h.most
 	h.hp = 100.0
 	h.stamina = 100.0
 	h.state = "move"
@@ -121,6 +125,24 @@ func _ready_hero() -> void:
 	game.toast = {}
 	game.speech = {}
 
+func _kit() -> void:
+	var h = game.hero
+	game.quest.ending = "calmed"
+	game.quest.sea_ending = "freed"
+	game.quest.rail_ending = "kindled"
+	game.moves.start("guard")
+	for w in Dex.WEAPONS: if not w in h.weapons: h.weapons.append(w)
+	for o in Dex.OUTFITS: if not o in h.outfits: h.outfits.append(o)
+	for m in KIT.team: if not game.partner.has(m) and game.partner.team.size() < 5: game.partner.join(m)
+	for m in game.partner.team: game.partner.xp[m] = maxf(game.partner.xp.get(m, 0.0), KIT.xp)
+	game.pack.count.clear()
+	for i in KIT.food: game.pack.add(i)
+	if h.outfit == "coat": h.equip("plates")
+	h.most = 5
+
+## Where your saved game goes on.
+func keep() -> Dictionary: return game.Giants["journey"].kept(city)
+
 func leave() -> void:
 	for l in limbs.values() + guests:
 		game.wilds.erase(l)
@@ -128,6 +150,7 @@ func leave() -> void:
 	for w in waves: w.node.queue_free()
 	_clear()
 	if game.locked in limbs.values() or game.locked in guests: game.locked = null
+	if city != "": Arena.close(game)
 	queue_free()
 
 func _enter(s: String) -> void:
@@ -145,8 +168,8 @@ func _snd(n: String, v: float, p: float) -> void: game.sound(n, v, p)
 
 # ---- what it does to others ----
 func _hurt(who, damage: float, push: Vector3) -> void:
-	if who == game.hero: who.hurt(damage, push)
-	else: who.knock(damage, push)
+	if who == game.hero: who.hurt(damage * fierce, push)
+	else: who.knock(damage * fierce, push)
 func _prey() -> Array: return [game.hero, game.partner] + guests.filter(func(g): return g.alive())
 func _crush(p: Vector3, size: float, damage: float) -> void:
 	for who in _prey():
@@ -270,6 +293,17 @@ func _end() -> void:
 	game.aura.gain(1000)
 	_snd("faint", 0.0, 0.5)
 	_enter("end")
+
+## In its city the game goes on, see game.giant_down.
+func _won() -> void:
+	_enter("done")
+	game.sound("end_victory", -4.0)
+	if city != "":
+		game.giant_down.call_deferred()
+		return
+	game.over = true
+	game.finished = true
+	game._free_mouse()
 
 # ---- the loop ----
 func tick(dt: float) -> void:
@@ -457,11 +491,7 @@ func tick(dt: float) -> void:
 			body.reach = smoothstep(1.0, 2.6, timer)
 			if timer > 1.6 and timer - dt <= 1.6: _thud(_out(Vector3(0, 0, 12)), 9.0)
 			if timer > 4.2 and not game.over:
-				game.over = true
-				game.finished = true
-				game.sound("end_victory", -4.0)
-				game._free_mouse()
-				_enter("done")
+				_won()
 		"done":
 			kneel = 1.0
 			body.reach = 1.0
@@ -481,7 +511,7 @@ func _step(speed: float, turn: float, dt: float) -> void:
 	facing += turn * dt
 	var p := position + forward() * speed * dt - Field.AT
 	p.y = 0
-	if state in ["walk", "come"]: p = p.limit_length(maxf(ROAM, (position - Field.AT).length()))
+	if state in ["walk", "come"]: p = p.limit_length(maxf(roam, (position - Field.AT).length()))
 	position = Field.AT + p
 	var pace := (speed + absf(turn) * 9.0) * PI / STRIDE
 	if speed > 9.0: pace *= 0.6
@@ -530,7 +560,7 @@ func _choose(l: Vector3, flat: float, off: float) -> void:
 			var h: Vector3 = game.hero.position - position
 			facing = atan2(h.x, h.z)
 			var far := h.length() + 8.0
-			while far > 6.0 and (position + forward() * far - Field.AT).length() > ROAM + 6.0: far -= 1.0
+			while far > 6.0 and (position + forward() * far - Field.AT).length() > roam + 6.0: far -= 1.0
 			aim = position + forward() * far
 			_mark(_out(Vector3(0, 0, 4)), 7.6, 1.7, forward() * (far + 13.0))
 			cooldown = 0.0
@@ -596,7 +626,7 @@ func _split() -> void:
 ## Whoever lives in the field comes out of the walls, and is against everyone.
 func _call_guests() -> void:
 	for k in [["ramophone", -0.9], ["candelhart", 0.4], ["cobblekit", 2.2]]:
-		game._wild(k[0], 6, [Field.AT + Vector3(sin(k[1]), 0, cos(k[1])) * 46.0], 0.0)
+		game._wild(k[0], 6 if city == "" else maxi(6, Arena.Places.ALL[city].level - 5), [Field.AT + Vector3(sin(k[1]), 0, cos(k[1])) * (46.0 if city == "" else Arena.about(city).wide - 3.0)], 0.0)
 		var w = game.wilds[-1]
 		guests.append(w)
 		w.leash = 400.0
@@ -644,6 +674,18 @@ func film(cam: Camera3D, jolt: Vector3) -> void:
 			cam.position = _out(Vector3(-15, 4.0, 46))
 			cam.look_at(_out(Vector3(0, 9.0, 14)) + jolt)
 	cam.fov = 60.0
+	_clear_view(cam)
+
+## In the city the camera stays where nothing stands before it.
+func _clear_view(cam: Camera3D) -> void:
+	var far: float = Arena.about(city).get("clear", 0.0) - 4.0
+	var p := cam.position - Field.AT
+	if far < 0.0 or Vector2(p.x, p.z).length() <= far: return
+	var dir := cam.global_basis
+	var q := Vector2(p.x, p.z).limit_length(far)
+	cam.position = Field.AT + Vector3(q.x, p.y, q.y)
+	cam.global_basis = dir.rotated(dir.x, 0.12)
+	cam.fov = 72.0
 
 ## Its legs do not come between you and the camera: how far back that can stay.
 func space(at: Vector3, back: Vector3, far: float, dt: float) -> float:

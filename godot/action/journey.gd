@@ -7,7 +7,10 @@ const People := preload("res://action/people.gd")
 const Looks := preload("res://showcase/looks.gd")
 const Garrison := preload("res://action/garrison.gd")
 const Ways := preload("res://action/ways.gd")
+const Arena := preload("res://action/arena.gd")
+const NAMED := {"ladeira": "Ladeira", "vao": "Vão"}
 const BOLD := ["atrilebre", "leossada", "trilobo", "jacorte", "morcelata", "cabadalo", "abutrono", "fotocorvo", "raposiris", "renaufragio", "ratola"]      # the others warn you first
+const CALL := 16.0           # how near you must be to wake the giant
 const BACK := 150.0          # seconds until a beaten one is replaced, and only while you are far away
 const REACH := 3.6           # how near you must be to the end of a place to go on
 const GIFTS := [["broth", "sugar"], ["skewer", "tea"], ["broth", "broth"], ["candy", "sugar"], ["bun", "tea"]]
@@ -17,6 +20,8 @@ static var from_end := false # you came back into it
 static var opened := {}      # place: which of its chests are open
 static var far := []         # places you have reached
 static var rested := ""      # the place whose fire you rested at last: there you get up again
+static var settled := []     # the giants you have beaten in their cities
+static var beside = null      # where you stand after that, once
 static var won := []         # trainers you have beaten out here
 var place
 var chests: Array = []       # place, solid, lid, open
@@ -62,6 +67,7 @@ func _ready() -> void:
 		here.append(game._place_trainer(id, p))
 		here[-1].beaten = id in won
 	for p in homes: _chest(p)
+	_lair()
 	_hearth()
 	_lamp(place.goal(), Color("ffe2a0"))
 	if _next(-1) != "" or game.abroad: _lamp(place.start(), Color("5a9ab8"))
@@ -69,10 +75,12 @@ func _ready() -> void:
 	game.hero.facing = _ahead()
 	game.yaw = game.hero.facing + PI
 	game.hero.safe = 2.0
+	beside = null
 	_keep()
 	game.tell("%s. %s" % [Places.ALL[key].name, "The column of light shows where the way goes on." if far.size() < 3 else ""], 6.0)
 
 func start() -> Vector3:
+	if beside != null: return game.world.settle(beside + place.AT, 0.32)[0]
 	if rested == key and fire != Vector3.ZERO: return game.world.settle(fire + Vector3(0.9, 0, 0.9), 0.32)[0]
 	if from_end: return place.goal() + (place.start() - place.goal()).normalized() * 0.01
 	return place.start()
@@ -266,6 +274,17 @@ static func lamp(under: Node3D, at: Vector3, tint: Color) -> MeshInstance3D:
 	under.add_child(m)
 	return m
 
+## The giant of this place, or "" if there is none or you have beaten it.
+func _giant() -> String:
+	var a: Dictionary = Arena.about(key)
+	return "" if a.is_empty() or a.who in settled else a.who
+
+func _lair() -> void:
+	if Arena.about(key).is_empty(): return
+	var b := Arena.asleep(key)
+	place.add_child(b)
+	if _giant() != "": _lamp(Arena.near(key) + place.AT, Color("ff5a4a"))
+
 ## The fire halfway: the same as at the camps inside the dome.
 func _hearth() -> void:
 	embers = game.world.hearth(self, fire)
@@ -329,6 +348,7 @@ func lends() -> String:
 	var t = game._trainer()
 	if t in here: return t.label()
 	if p.distance_to(fire) < 2.0: return "Rest at the fire"
+	if _giant() != "" and p.distance_to(Arena.near(key) + place.AT) < CALL: return "Wake %s" % NAMED[_giant()]
 	if _link(): return _link()[1]
 	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "The way ends here for now"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
@@ -340,6 +360,7 @@ func use() -> bool:
 	var what := lends()
 	if what == "Open the chest": _open(_by())
 	elif _link(): game.travel(_link()[0], game.hero.facing)
+	elif what.begins_with("Wake "): game.try_giant(_giant(), key)
 	elif what == "Rest at the fire":
 		rested = key
 		game.rest()
@@ -401,13 +422,14 @@ func card(hud) -> void:
 func _keep() -> void: game.save()
 func keep() -> Dictionary: return kept(key)
 ## at: where you are, "" for inside the dome.
-static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won, "rested": rested}
+static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won, "settled": settled, "rested": rested}
 static func load_from(d: Dictionary) -> void:
 	key = d.at if Places.ALL.has(d.get("at", "")) else ""
 	from_end = false
 	rested = d.get("rested", "")
 	far = d.get("far", []).duplicate()
 	won = d.get("won", []).duplicate()
+	settled = d.get("settled", []).duplicate()
 	opened = {}
 	for p in d.get("opened", {}): opened[p] = d.opened[p].map(func(i): return int(i))
 	Garrison.fallen = d.get("fallen", []).duplicate()
