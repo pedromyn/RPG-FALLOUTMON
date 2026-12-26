@@ -109,4 +109,4 @@ func _game():
 
 func _state(g) -> String:
 	return JSON.stringify([g.camp, g.partner.team, g.partner.box, g.partner.xp, g.partner.species, g.hero.weapon, g.hero.outfit, g.hero.weapons, g.hero.outfits, g.hero.most, g.hero.charm,
-		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.quest.rail, g.quest.rail_ending, g.quest.coal, g.quest.city, g.quest.city_ending, g.moves.known(), g.moves.ready, g.world.towers.cleared, g.raid.end, g.raid.trust, g.hero.finds, g.won, g.stats.caught, g.tree.fates, g.tree.taken, g.tree.points(), g.tree.light, g.tree.carried(), g.tree.swayed])
+		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.quest.rail, g.quest.rail_ending, g.quest.coal, g.quest.city, g.quest.city_ending, g.moves.known(), g.moves.ready, g.world.towers.cleared, g.raid.end, g.raid.trust, g.hero.finds, g.won, g.stats.caught, g.tree.fates, g.tree.taken, g.tree.points(), g.tree.light, g.tree.carried(), g.tree.swayed, g.vows.keep()])

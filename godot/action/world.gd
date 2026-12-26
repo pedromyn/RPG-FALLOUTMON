@@ -412,14 +412,15 @@ func _put(names: Array, at: Vector3, turn: float, size: float, looks: Dictionary
 ## A fire to rest at. What you cannot walk through of it is added to solids and given back.
 func hearth(under: Node3D, p: Vector3) -> Dictionary:
 	_put(["stones", "logs"], p, 0.0, 1.0, {"stones": Looks.toon({"tint": Color("b8aa9a"), "shade": Color(0.54, 0.52, 0.70), "rim": 0.0}, true, 1.6), "logs": Looks.toon({"tint": Color("8a5f42"), "shade": Color(0.56, 0.46, 0.60), "rim": 0.0}, true, 1.6)}, under)
-	_put(["fire"], p, 0.0, 1.0, {"fire": Looks.shader("flame.gdshader")}, under)[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var flames := _put(["fire"], p, 0.0, 1.0, {"fire": Looks.shader("flame.gdshader")}, under)
+	flames[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var fire := OmniLight3D.new()
 	fire.light_color = Color("ff9a40")
 	fire.omni_range = 5.0
 	fire.light_energy = 0.7
 	fire.position = p + Vector3(0, 0.9, 0)
 	under.add_child(fire)
-	solids.append({"p": Vector2(p.x, p.z), "r": 0.62, "low": p.y - 0.5, "tall": p.y + 0.3})
+	solids.append({"p": Vector2(p.x, p.z), "r": 0.62, "low": p.y - 0.5, "tall": p.y + 0.3, "flames": [flames[0], fire]})
 	return solids[-1]
 
 func _props() -> void:

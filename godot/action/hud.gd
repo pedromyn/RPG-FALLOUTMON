@@ -121,7 +121,7 @@ func _draw() -> void:
 		say(Vector2(size.x - 34, 104), "I  bag   M  map", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		var points: int = game.tree.spare()
 		say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
-		var small: Array = game.side.lines()
+		var small: Array = game.side.lines() if not game.abroad else game.vows.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.bout:
 			say(Vector2(size.x * 0.5, 42), game.bout.about.name, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)

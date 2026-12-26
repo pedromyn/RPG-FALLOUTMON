@@ -26,6 +26,7 @@ static var beside = null      # where you stand after that, once
 static var won := []         # trainers you have beaten out here
 var place
 var lair: Node3D = null      # the giant that sleeps here
+static var choice := ""     # the ending you chose, while its last fight goes on
 var ending = null            # while the story ends
 var chests: Array = []       # place, solid, lid, open
 var here: Array = []         # the trainers of this place
@@ -79,6 +80,8 @@ func _ready() -> void:
 	game.yaw = game.hero.facing + PI
 	game.hero.safe = 2.0
 	beside = null
+	choice = ""
+	game.vows.enter(self)
 	_keep()
 	game.tell("%s. %s" % [Places.ALL[key].name, "The column of light shows where the way goes on." if far.size() < 3 else ""], 6.0)
 
@@ -303,6 +306,11 @@ func _lair() -> void:
 func _hearth() -> void:
 	embers = game.world.hearth(self, fire)
 	_lamp(fire, Color("ff9a5a"))
+	if key in game.vows.dark: snuff()
+## The fire of this place goes out: see vows.gd.
+func snuff() -> void:
+	for n in embers.flames: n.visible = false
+	for l in lamps: if l.position.distance_to(fire + Vector3(0, 30, 0)) < 1.0: l.visible = false
 
 # ---- chests ----
 func _chest(p: Vector3) -> void:
@@ -361,10 +369,11 @@ func lends() -> String:
 	if _by() >= 0: return "Open the chest"
 	var t = game._trainer()
 	if t in here: return t.label()
-	if p.distance_to(fire) < 2.0: return "Rest at the fire"
+	if game.vows.lends() != "": return game.vows.lends()
+	if p.distance_to(fire) < 2.0 and not key in game.vows.dark: return "Rest at the fire"
 	if _giant() != "" and p.distance_to(Arena.near(key) + place.AT) < CALL: return "Wake %s" % NAMED[_giant()]
 	if _link(): return _link()[1]
-	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "Stand before the Source"
+	if p.distance_to(place.goal()) < REACH and (_next(1) != "" or _giant() == ""): return "Go on to " + _name(1) if _next(1) != "" else "Stand before the Source"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
 	if p.distance_to(place.start()) < REACH and game.abroad: return "Go back to the soldiers' city"
 	return "Swap your monsters"
@@ -373,6 +382,7 @@ func lends() -> String:
 func use() -> bool:
 	var what := lends()
 	if what == "Open the chest": _open(_by())
+	elif what != "" and what == game.vows.lends(): return game.vows.use()
 	elif _link(): game.travel(_link()[0], game.hero.facing)
 	elif what.begins_with("Wake "): game.try_giant(_giant(), key)
 	elif what == "Rest at the fire":
@@ -390,8 +400,12 @@ func use() -> bool:
 	else: game._trainer().talk()
 	return true
 
-## The story ends the way you chose.
-func finish(how: String) -> void:
+## The story ends the way you chose, after the last fight that belongs to it (Ending.BOSS). When that is won, call this again with fought.
+func finish(how: String, fought := false) -> void:
+	var last: String = Ending.BOSS.get(how, "")
+	if last != "" and not fought:
+		choice = how
+		return game.try_giant(last, key)
 	ending = Ending.new()
 	ending.game = game
 	ending.how = how
@@ -423,6 +437,7 @@ func tick(dt: float) -> void:
 func leave() -> void:
 	_keep()
 	if ending: ending.stop()
+	game.vows.leave()
 	for t in here:
 		t.stop()
 		for w in t.team: _remove(w)

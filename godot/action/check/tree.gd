@@ -1,6 +1,6 @@
 extends SceneTree
-## Tries the Tree of skills: points, what can be taken when, what every skill and spell does, the choice after an aspect, trust, and the four endings. From the repository root:
-##   godot --headless --path godot --script action/check/tree.gd [-- only=skills,spells,screen,ends]
+## Tries the Tree of skills: points, what can be taken when, what every skill and spell does, the choice after an aspect, trust, the two stories beside the journey, and the five endings. From the repository root:
+##   godot --headless --path godot --script action/check/tree.gd [-- only=skills,spells,screen,vows,fires,ends]
 ## With a screen, add out=C:/pictures for pictures. It ends with the number of failed checks.
 
 const Magic := preload("res://action/tree.gd")
@@ -41,11 +41,13 @@ func _init() -> void:
 	g.bot = func(_g): return g._idle().merged(hold, true)
 	g.begin()
 	if o.has("light"): g.trim.set_light(o.light == "1")
-	var only: Array = o.get("only", "skills,spells,screen,ends").split(",")
+	var only: Array = o.get("only", "skills,spells,screen,vows,fires,ends").split(",")
 	if "skills" in only: _skills()
 	if "spells" in only: await _spells()
 	if "screen" in only: await _screen()
-	if "ends" in only: await _ends(o.get("end", "restore,rule,live,new").split(","))
+	if "vows" in only: await _vows()
+	if "fires" in only: await _fires()
+	if "ends" in only: await _ends(o.get("end", "restore,rule,live,new,destroy").split(","))
 	print("%d failed" % bad)
 	quit(bad)
 
@@ -125,14 +127,17 @@ func _skills() -> void:
 	_is("the Concord likes what you plant", t.stands("concord") == "friend")
 	for a in ["yesod", "hod", "netzach"]: t.fates[a] = "destroyed"
 	_is("the Ascendants like what you destroy", t.stands("ascendants") == "friend" and t.stands("concord") == "enemy")
-	_is("one ending is always open", t.open_endings() == ["new"], t.open_endings())
+	_is("nothing planted opens nothing", t.open_endings() == [], t.open_endings())
+	for n in 11:                                          # whatever you decide, once all ten are settled the story can end
+		for i in 10: t.fates[Magic.ASPECTS.keys()[i]] = "planted" if i < n else "destroyed"
+		if t.open_endings().is_empty(): _is("%d planted opens an ending" % n, false)
 	t.fates.clear()
 	for a in Magic.ORDER: t.fates[a] = "planted"
-	_is("three aspects open Restore", t.open_endings() == ["restore", "new"], t.open_endings())
+	_is("three aspects open Restore", t.open_endings() == ["restore"], t.open_endings())
 	_all()
-	_is("seven planted open Live together", t.open_endings() == ["restore", "live", "new"], t.open_endings())
+	_is("four planted open Live together", t.open_endings() == ["restore", "live"], t.open_endings())
 	for a in Magic.ASPECTS: t.fates[a] = "destroyed"
-	_is("seven destroyed open Rule", t.open_endings() == ["rule", "new"], t.open_endings())
+	_is("seven destroyed open Rule", t.open_endings() == ["rule"], t.open_endings())
 	t.load_from({})
 	g.quest.ending = ""
 
@@ -243,8 +248,122 @@ func _screen() -> void:
 	g.quest.ending = ""
 	g.quest.sea_ending = ""
 
+## Into a place of the journey, without what lives there.
+func _go(k: String) -> void:
+	g.Giants["journey"].key = k
+	g.abroad = true
+	g.try_giant("journey")
+	for w in g.wilds: if w.get("trainer") == null and w.alive(): w.visible = false
+	_run(0.6)
+func _stand(p: Vector3) -> void:
+	for w in g.wilds: if w.get("trainer") == null and w.alive() and w.fighting(): w.reset()
+	g.locked = null
+	g.hero.safe = 9.0
+	g.hero.position = g.world.settle(p, 0.32)[0]
+	_run(0.05)
+## Next to somebody, where one has room to stand.
+func _near(p: Vector3) -> void:
+	for i in 12:
+		_stand(p + Vector3(0, 0, 1.5).rotated(Vector3.UP, i * TAU / 12.0))
+		if g.hero.position.distance_to(p) < 2.2 and g.vows.lends() != "": return
+func _vows() -> void:
+	print("--- the three seeds and the fires")
+	var V = g.vows
+	var J = g.Giants["journey"]
+	J.far = J.Places.ALL.keys()
+	g.wake_up()
+	for f in ["ascendants", "restorers", "concord"]:
+		_go(V.FOLK[f].at)
+		_is("%s: somebody waits in %s" % [f, J.key], V.folk.has(f))
+		_near(V.folk[f].position)
+		_is("  you can talk to them", g.usable() == "Talk to the " + V.FOLK[f].name, g.usable())
+		await _shot("vow_" + f)
+		_press("use")
+		_is("  and they ask", V.asked.get(f) == "asked")
+		_run(0.2)
+		if f == "ascendants":
+			for i in 3: V.won({})
+			var had: int = V.fights
+			g.rest()
+			_is("  a rest begins it again", had == 3 and V.fights == 0)
+			for i in 6: V.won({})
+			g.speech = {}
+			_press("use")
+		if f == "restorers":
+			_is("  three parts lie about", V.bits.size() == 3, V.bits.size())
+			for i in V.bits.keys():
+				_stand(V.bits[i].position - Vector3(0, 0.8, 0))
+				_is("  one can be picked up", g.usable() == "Pick it up", g.usable())
+				if i == 0: await _shot("vow_part")
+				_press("use")
+			_near(V.folk[f].position)
+			_press("use")
+		if f == "concord":
+			g.hero.safe = 0.0
+			for i in 3: V.struck()
+			_is("  three blows put the light out", V.flame == 0)
+			g.rest()
+			_is("  a fire lights it again", V.flame == 3)
+			_go("cairo")
+			_is("  it came along", V.spark != null and V.spark.visible)
+			for i in 12:
+				_stand(g.giant.fire + Vector3(0, 0, 1.3).rotated(Vector3.UP, i * TAU / 12.0))
+				if g.usable() == "Give the small light to the fire": break
+			_is("  it can be given to the fire", g.usable() == "Give the small light to the fire", g.usable())
+			await _shot("vow_light")
+			_press("use")
+		_is("  %s are helped" % f, V.asked[f] == "done" and g.tree.swayed.get(f, 0) >= 2, g.tree.swayed)
+	_go("temple")
+	_stand(V.middle())
+	_is("the seeds can be planted", g.usable() == "Plant the three seeds", g.usable())
+	_press("use")
+	_is("three stand there with you", V.making() and V.folk.size() == 3 and "new" in g.tree.open_endings())
+	_run(1.2)
+	g.speech = {}
+	_stand(V.middle() + Vector3(0, 0, 6.5))
+	await _shot("vow_planted")
+	for f in V.folk: _is("  %s stands on the ground, in the open" % f, absf(V.folk[f].position.y - g.world.settle(V.folk[f].position, 0.1)[0].y) < 0.3, V.folk[f].position)
+	V.beat("restorers")
+	_is("a beaten leader ends that", not V.making() and not "new" in g.tree.open_endings())
+	V.load_from({})
+	g.tree.load_from({})
+
+func _fires() -> void:
+	print("--- the fires")
+	var V = g.vows
+	g.Giants["journey"].far = g.Giants["journey"].Places.ALL.keys()
+	g.wake_up()
+	V.beat("restorers")
+	for k in V.HOLES:
+		_go(k)
+		_is("%s has a hole in the air" % k, V.hole != null and g.giant.embers.flames[0].visible)
+		_near(V.hole.position - Vector3(0, 1.5, 0))
+		_is("  you can listen", g.usable() == "Listen", g.usable())
+		await _shot("vow_hole_" + k)
+		_press("use")
+		_is("  and then put out the fire", g.usable() == "Put out the fire of this way", g.usable())
+		_press("use")
+		_run(1.6)
+		_is("  it is out, and gives no rest", not g.giant.embers.flames[0].visible and k in V.dark and V.hole == null)
+		_stand(g.giant.fire + Vector3(1.4, 0, 0))
+		_is("  not even beside it", g.usable() != "Rest at the fire", g.usable())
+	_is("the leaders are missing", not V.ruin())
+	V.beat("ascendants")
+	V.beat("concord")
+	_is("now everything can end", V.ruin() and "destroy" in g.tree.open_endings())
+	var kept: Dictionary = V.keep()
+	V.load_from({})
+	_is("a new game knows nothing of it", V.lines() == [] and not V.ruin())
+	V.load_from(JSON.parse_string(JSON.stringify(kept)))
+	_is("a saved one does", V.ruin() and V.dark.size() == 5)
+	_go("silk_road")
+	_is("and the fire stays out", not g.giant.embers.flames[0].visible)
+	V.load_from({})
+	g.tree.load_from({})
+
 func _ends(which: Array) -> void:
 	print("--- the endings")
+	var V = g.vows
 	var J = g.Giants["journey"]
 	J.key = "temple"
 	J.far = ["salvador", "temple"]
@@ -262,6 +381,7 @@ func _ends(which: Array) -> void:
 		for a in Magic.ASPECTS:
 			t.fates[a] = "destroyed" if e == "rule" or e == "new" and i % 3 == 1 else "planted"
 			i += 1
+		V.load_from({"planted": true, "asked": {"ascendants": "done", "restorers": "done", "concord": "done"}} if e == "new" else {"beaten": V.FOLK.keys(), "dark": V.HOLES} if e == "destroy" else {})
 		_press("use")
 		_is("the choice opens", g.grove.mode == "end")
 		for k in 60: g.grove.wait(DT)
@@ -277,10 +397,18 @@ func _ends(which: Array) -> void:
 		_run(6.0)
 		await _shot("end_%s_3" % e)
 		var n: int = g.giant.ending.pages.size()
-		_run(9.2 * n)
+		if e == "live":
+			while g.giant.ending.out < 0.0: g.step(DT)
+			_is("live: you leave the world", not g.world.place.town.visible and g.hero.visible and not g.partner.visible)
+			_run(1.6)
+			await _shot("end_live_4")
+			_run(12.0)
+			await _shot("end_live_5")
+			_run(4.0)
+		else: _run(9.2 * n)
 		_is("%s: %d pages, then the card" % [e, n], g.giant.ending == null or g.giant.ending.over)
 		_run(3.0)
-		_is("and you are back", g.giant.ending == null and g.partner.visible and e in t.seen and g.world.place.env.background_mode == Environment.BG_SKY)
+		_is("and you are back", g.giant.ending == null and g.partner.visible and g.world.place.town.visible and e in t.seen and g.world.place.env.background_mode == Environment.BG_SKY)
 		_is("in reach of the Source", g.usable() == "Stand before the Source", [g.usable(), g.hero.position - g.world.place.AT])
 		if g.usable() == "": _run(1.0)
 		g.hero.position = g.world.place.goal()

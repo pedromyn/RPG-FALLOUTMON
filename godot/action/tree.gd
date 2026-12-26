@@ -50,8 +50,9 @@ const SURE := {"soldiers": 1, "raiders": 1}         # how much trust makes a fri
 const ENDINGS := {
 	"restore": {"name": "Restore", "note": "The old world comes back. Magic and monsters go, your own as well.", "how": "Plant the Kingdom, Severity and Understanding"},
 	"rule": {"name": "Rule", "note": "The power stays with whoever won it: you.", "how": "Destroy seven aspects or more"},
-	"live": {"name": "Live together", "note": "The Tree lives again, and people and monsters share the world.", "how": "Plant seven aspects or more"},
-	"new": {"name": "Make something new", "note": "A Tree that never was, with the gaps you left in it.", "how": "Always open"}}
+	"live": {"name": "Live together", "note": "The Tree lives again, and people and monsters share the world.", "how": "Plant four aspects or more"},
+	"new": {"name": "Make something new", "note": "No Tree this time. Three seeds, three factions, and something nobody has seen.", "how": "Plant three seeds with the help of all three factions"},
+	"destroy": {"name": "Destroy everything", "note": "No Tree, no factions, no world. Only silence.", "how": "Beat all three leaders and put out the five fires"}}
 
 var game
 var fates := {}              # aspect -> "planted" or "destroyed"
@@ -236,8 +237,9 @@ func open_endings() -> Array:
 	var o := []
 	if ORDER.all(func(a): return fate(a) == "planted"): o.append("restore")
 	if all.count("destroyed") >= 7: o.append("rule")
-	if all.count("planted") >= 7: o.append("live")
-	o.append("new")
+	if all.count("planted") >= 4: o.append("live")
+	if game.vows.making(): o.append("new")
+	if game.vows.ruin(): o.append("destroy")
 	return o
 
 # ---- what they think of you ----
