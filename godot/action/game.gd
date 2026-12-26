@@ -35,7 +35,7 @@ const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
 const Opening := preload("res://action/opening.gd")
-const Giants := {"opening": Opening, "ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "penumbra": preload("res://action/aspects/penumbra.gd"), "perene": preload("res://action/aspects/perene.gd"), "primor": preload("res://action/aspects/primor.gd"), "sentenca": preload("res://action/aspects/sentenca.gd"), "regaco": preload("res://action/aspects/regaco.gd"), "rascunho": preload("res://action/aspects/rascunho.gd"), "vigilia": preload("res://action/aspects/vigilia.gd"), "trovoada": preload("res://action/aspects/trovoada.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd"), "court": preload("res://action/court.gd")}
+const Giants := {"opening": Opening, "ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "penumbra": preload("res://action/aspects/penumbra.gd"), "perene": preload("res://action/aspects/perene.gd"), "primor": preload("res://action/aspects/primor.gd"), "sentenca": preload("res://action/aspects/sentenca.gd"), "regaco": preload("res://action/aspects/regaco.gd"), "rascunho": preload("res://action/aspects/rascunho.gd"), "vigilia": preload("res://action/aspects/vigilia.gd"), "trovoada": preload("res://action/aspects/trovoada.gd"), "nimbo": preload("res://action/aspects/nimbo.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd"), "court": preload("res://action/court.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -1281,6 +1281,7 @@ func step(real: float) -> void:
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
 	if speech.who == "You": return true
+	if giant and giant.get("lost") and giant.lost.hears(speech.who): return true
 	if giant and giant.has_method("hears"): return giant.hears(speech.who)
 	if speech.who == "Stationmaster": return hero.position.distance_to(master.position) < 14.0
 	for t in trainers: if t.about.name == speech.who and hero.position.distance_to(t.position) < 7.0: return true
