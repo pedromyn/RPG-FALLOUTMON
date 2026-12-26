@@ -50,7 +50,7 @@ func build(world) -> void:
 		var far := MeshInstance3D.new()
 		far.mesh = BoxMesh.new()
 		far.mesh.size = Vector3(rng.randf_range(7, 15), tall, 6)
-		far.material_override = Looks.shader("skyline.gdshader", {"haze": Color("9fb6c6").lerp(Color("d9dfe0"), rng.randf_range(0.2, 0.7)), "seed": rng.randf() * 50.0, "size": Vector2(far.mesh.size.x, tall)})
+		far.material_override = Looks.shader("skyline.gdshader", {"haze": Color("a87896").lerp(Color("e3a596"), rng.randf_range(0.2, 0.7)), "seed": rng.randf() * 50.0, "size": Vector2(far.mesh.size.x, tall)})
 		var a := i * TAU / 44.0 + rng.randf_range(-0.06, 0.06)
 		far.position = Vector3(sin(a), 0, cos(a)) * rng.randf_range(118, 150) + Vector3(0, tall * 0.42, 0)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))

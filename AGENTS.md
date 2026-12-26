@@ -40,7 +40,7 @@ Steps for every task:
 3. If another agent uses the same computer, work in your own folder: `git worktree add ../rpg-falloutmon-grok -b grok/village-music origin/action-prototype`. Two agents in one folder will overwrite each other.
 4. Make small commits, limited to your task. Do not reformat, rename or tidy other code.
 5. Before you finish, fetch again and rebase your own branch on `origin/action-prototype`. If a conflict is in code you did not write, stop and ask.
-6. Push your branch and tell the owner what changed, what you ran and what you did not check. Do not push to `action-prototype` or `main`, and never force-push a branch that is not yours.
+6. Push your branch and tell the owner what changed, what you ran and what you did not check. Do not push to `main`, and never force-push a branch that is not yours. Only Claude pushes to `action-prototype`: when a task is finished, it merges the newest `action-prototype`, runs the checks and moves the branch forward (owner, 26 December 2026).
 
 ## Commands
 
@@ -59,6 +59,7 @@ The demo:
 - `godot --headless --path godot --script action/check/bouts.gd -- only=nilo_ruins runs=3 skill=0.65` lets the scripted player battle the trainers, to balance them. Leave out `only` for all of them, which takes some minutes.
 
 - `godot --path godot --script action/check/look.gd -- out=before` takes the same pictures of five places each time and counts triangles, to compare the look before and after a change. `light=1` shows the light mode. It needs a screen.
+- `godot --path godot --script action/check/strokes.gd -- out=C:/pictures/fight` takes pictures of a fight step by step: a cut, two blades that meet, and the last blow in ink. `only=cut,clash,last` picks a part, `light=1` shows the light mode. It needs a screen.
 - `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
 
 - `godot --headless --path godot --script action/check/aura.gd` tries the aura meter. With a screen, add `-- out=C:/pictures/aura` for pictures.
@@ -110,6 +111,9 @@ The owner is on Windows. Keep npm scripts and instructions free of Bash-only syn
 - `desk.gd` draws the pause, the settings (O) and the map (M); the game waits while one is open. `options.gd` keeps the settings: a new one needs an entry in its `FIRST` and a row in `desk.gd`. Sounds go to the bus "Effects" or "Ambience", so that the settings reach them.
 - `map.gd` says what is on the map. The cities and ways of `places.gd` get theirs from `action/ground/` by themselves; the places before them are pictures made by `check/maps.gd`, to be made again after one of those changed. A new place before the journey needs an entry in `AREAS`.
 - `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.
+- `strokes.gd` is what a blow looks like beyond numbers: the victim trembles during the pause, faces get a lamp of their own, and the last blow of a fight is drawn in ink (`finish`): black and white, then paper with a red sun. F3 (`trim.calm`) turns the flashes off. After a pause `game.gd` runs a little faster until the lost time (`owed`) is made up. Camera shake is smooth noise (`tremor`).
+- A sword's cut hits only what its blade passes: `hero.gd` follows the edge in small steps (`_sweep`, `_touches`). Swings marked `bare`, whirls, blows on a giant and the anchor's heavy blow do not ask the blade. When your blade meets a fighter's while both strike (`striking()`, `parried()`), they clash and neither is hurt. Animations are eased by setting the player's speed each step, not by moving bones.
+- The country of Act 1 has a low sun (`SUN` and `EVENING` in `world.gd`, `showcase/dusk_sky.gdshader`), and still water mirrors what is on the screen (`showcase/mirror.gdshader`, fewer steps in the light mode). The cities and ways of the journey, the soldiers' city, the mountain town and Mercy keep their own light.
 - Outlines: `Looks.toon` is for scenery and has no line of its own. `ink.gdshader`, on a sheet before the camera (`Looks.lens`), draws the scenery's lines and the shade in corners for the whole picture from its depth. `Looks.figure`, for people and monsters, adds a line around the model, which draws it twice. Read the depth texture only inside `fragment()`, or OpenGL refuses the shader. `shade.gdshaderinc` holds the cloud shadows.
 - `showcase/person.gd` and `showcase/monster.gd` show and animate the models. The game sets values such as `walk`, `wind` and `strike`; it does not move bones.
 

@@ -3,7 +3,7 @@ extends RefCounted
 
 const Words := preload("res://action/words.gd")
 const FILE := "user://options.json"
-const FIRST := {"language": "pt", "volume": 1.0, "effects": 1.0, "ambience": 1.0, "mouse": 1.0, "stick": 1.0, "upside": false, "full": false}
+const FIRST := {"language": "pt", "volume": 1.0, "effects": 1.0, "ambience": 1.0, "mouse": 1.0, "stick": 1.0, "upside": false, "full": false, "calm": false}
 static var now := FIRST.duplicate()          # "light" is only in here once it was chosen
 static var writes := true                    # the scripts in check/ change nothing on your computer
 

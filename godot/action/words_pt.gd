@@ -95,7 +95,7 @@ const ALL := {
 # ---- the settings, the pause and the map ----
 "settings": "ajustes", "Settings": "Ajustes", "Map": "Mapa", "Go on playing": "Continuar", "New game": "Novo jogo", "Back to the title": "Voltar ao início",
 "Language": "Idioma", "Volume": "Volume geral", "Effects": "Efeitos", "Ambience": "Som ambiente", "Mouse speed": "Velocidade do mouse", "Gamepad camera speed": "Velocidade da câmera no controle",
-"Turn the camera upside down": "Inverter câmera na vertical", "Full screen": "Tela cheia", "Light graphics": "Gráficos leves",
+"Turn the camera upside down": "Inverter câmera na vertical", "Full screen": "Tela cheia", "Light graphics": "Gráficos leves", "No flashes on the last blow": "Sem clarões no último golpe",
 "on": "sim", "off": "não",
 "Arrows or mouse to change": "Setas ou mouse para mudar", "Esc to close": "Esc para fechar", "Back to default": "Voltar ao padrão",
 "Where you are": "Onde você está", "The whole way": "O caminho todo", "E for the other map": "E para o outro mapa",
@@ -753,4 +753,7 @@ const ALL := {
 "Concord mage": "Mago da Concórdia",
 "Concord singer": "Cantora da Concórdia",
 "Veiled one of the Concord": "Velada da Concórdia",
+"No flashes on the last blow now. F3 brings them back.": "Sem clarões no último golpe agora. F3 traz de volta.",
+"The last blow flashes again. F3 turns it off.": "O último golpe volta a ter clarões. F3 desliga.",
+"Clash!": "Choque!",
 }

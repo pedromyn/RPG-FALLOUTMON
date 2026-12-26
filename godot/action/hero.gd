@@ -45,6 +45,7 @@ var weapons := ["blade"]
 var outfits := ["coat"]
 var finds := []           # things that work by themselves, see Dex.FINDS
 var meal := ""            # what you are eating; "" is a flask
+var steel: Array = []     # where the tip has been since the last step
 
 func _ready() -> void:
 	add_child(body)
@@ -127,6 +128,7 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 	timer = s.from
 	queued = false
 	struck.clear()
+	steel = []
 	crouched = false
 	_aim(want)
 	game.nudge(forward() * (0.05 if not s.has("heavy") else 0.09))
@@ -222,8 +224,6 @@ func tick(dt: float) -> void:
 				queued = true
 				game.arms.pressed()
 			noise = 5.0
-			if timer >= s.hit - 0.06 and timer <= s.stop + 0.02 and not s.has("bare"):
-				game.fx.swing(body.blade(0.1), body.blade(1.05), game.arms.trail(Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s.has("heavy") else Color(1.0, 0.97, 0.85)))
 			if timer >= s.hit and timer <= s.stop and not game.arms.work(): _cut(s)
 			if timer > s.stop:
 				if i.dodge: _roll(want)
@@ -292,19 +292,94 @@ func tick(dt: float) -> void:
 	position = game.world.settle(to, 0.32)[0]
 	hidden = crouched and game.world.in_tall_grass(position)
 	body.rotation.y = facing + game.arms.turn()
-	game.arms.pose(dt)
 	body.position.y = lift if lift > 0.0 else lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
-	body.animate(dt)
+	if state == "swing" and not swing.has("bare"): _sweep(dt)
+	else:
+		game.arms.pose(dt)
+		body.animate(dt)
+
+## Swings do not run evenly. How far along a stretch is, 0 to 1: a slow draw back and then the snap,
+static func draw(p: float) -> float: return -0.10 * sin(p / 0.4 * PI * 0.5) if p < 0.4 else -0.10 + 1.10 * pow((p - 0.4) / 0.6, 2.0)
+## and in the cut most of it at once, a little too far, and back.
+static func snap(p: float) -> float: return 1.0 + 0.16 * sin((p - 0.6) / 0.4 * PI) if p > 0.6 else 1.0 - pow(1.0 - p / 0.6, 2.2)
+## Where the swing's picture is when its clock says t. The moments it lands and ends stay where they were.
+func eased(t: float) -> float:
+	var s := swing
+	if t < s.hit: return lerpf(s.from, s.hit, draw((t - s.from) / (s.hit - s.from)))
+	if t < s.stop: return lerpf(s.hit, s.stop, snap((t - s.hit) / (s.stop - s.hit)))
+	var p := clampf((t - s.stop) / (s.end - s.stop), 0.0, 1.0)
+	return lerpf(s.stop, s.end, p * p * (3.0 - 2.0 * p))
+
+## The blade is so fast in the cut that one picture for each step would leave corners in its light, and gaps between the places it went through. So this goes in three.
+func _sweep(dt: float) -> void:
+	var s := swing
+	var now := timer
+	var long: float = dt * s.speed * Dex.WEAPONS[weapon].speed
+	var cutting: bool = timer >= s.hit - 0.10 and timer <= s.stop + 0.04
+	var parts := 3 if cutting else 1
+	steel = [_edge()] if timer > s.from else []
+	for k in parts:
+		var behind := 1.0 - float(k + 1) / parts
+		timer = maxf(now - long * behind, s.from)
+		game.arms.pose(dt / parts)
+		_ease(dt / parts)
+		body.animate(dt / parts)
+		steel.append(_edge())
+		if cutting and timer >= s.hit - 0.06 and timer <= s.stop + 0.02:
+			game.fx.swing(body.blade(0.1), body.blade(1.25), game.arms.trail(Color("ff7a1a") if game.moves.hot > 0.0 else Color("ffb01e") if edge > 0.0 or s.has("heavy") else Color("2f8cff")), null, dt * behind)
+	timer = now
+
+func _ease(dt: float) -> void:
+	if dt <= 0.0 or not body.player.is_playing(): return
+	var goal: float = maxf(swing.get("at", swing.from) + eased(timer) - swing.from, 0.01)
+	body.player.speed_scale = (goal - body.player.current_animation_position) / dt
+
+## Whether the edge itself went over this one since the last step, seen from above. It reaches as far as the light behind it shows.
+func _touches(w, far: float) -> bool:
+	if w.get("giant") or game.arms.whirls() or swing.has("bare") or weapon == "anchor" and swing.has("heavy"): return true      # the anchor splits the ground itself
+	var to := Vector2(w.position.x - position.x, w.position.z - position.z)
+	for i in steel.size() - 1:
+		for k in 5:
+			var a: Vector3 = steel[i].lerp(steel[i + 1], k / 4.0)
+			var way := Vector2(a.x, a.z)
+			if way.length() < 0.3: continue                  # it points straight up or down
+			way = way.normalized()
+			if to.distance_to(way * clampf(to.dot(way), 0.0, far)) < w.radius + 0.2: return true
+	return false
+
+## Where the tip is, from the middle of the body.
+func _edge() -> Vector3: return body.blade(1.0) - position
+
+## Two blades meet: sparks, and neither blow counts.
+func _clash(w, way: Vector3) -> void:
+	var p := position.lerp(w.position, 0.55) + Vector3(0, 1.25, 0)
+	w.parried(way * 3.5)
+	velocity = -way * 5.0
+	safe = maxf(safe, 0.30)
+	game.fx.clash(p, way)
+	game.sound("hit_resist", -1.0, 1.35)
+	game.sound("attack_scrap", -5.0, 1.6)
+	game.freeze(0.12)
+	game.shake(0.5)
+	game.punch = 1.0
+	game.flash = 1.0
+	game.fx.number(p + Vector3(0, 0.7, 0), "Clash!", Color("ffe27a"))
+	game.aura.gain(500)
 
 func _cut(s: Dictionary) -> void:
 	var first := struck.is_empty()
+	var far: float = REACH + Dex.WEAPONS[weapon].reach
 	for w in game.wilds:
 		if w in struck or not w.alive(): continue
 		var d: Vector3 = w.position - position
 		if absf(d.y) > 2.8: continue
 		d.y = 0
 		if d.length() > REACH + Dex.WEAPONS[weapon].reach + w.radius or absf(forward().angle_to(d)) > (TAU if game.arms.whirls() else s.arc if s.has("arc") else 1.75 if s.has("heavy") or s.has("last") else 1.25): continue
+		if not _touches(w, far): continue
 		struck.append(w)
+		if w.has_method("striking") and w.striking() and w.forward().dot(d) < 0.0:
+			_clash(w, d.normalized())
+			continue
 		var damage: float = s.damage
 		var tool: Dictionary = Dex.WEAPONS[weapon]
 		var how := {"type": game.arms.edge(), "stagger": 0.35 + tool.stagger if s.has("last") else 0.0, "breaks": tool.breaks}
@@ -321,7 +396,8 @@ func _cut(s: Dictionary) -> void:
 		w.hurt(damage, d.normalized() * s.push, how)
 		game.arms.landed(w, damage)
 		var hard: bool = s.has("heavy") or s.has("last")
-		game.freeze(0.13 if hard else 0.065)
+		game.freeze(0.13 if hard else 0.075)
+		game.strokes.tremble(w, 1.0 if hard else 0.6)
 		game.impact((position.lerp(w.position, 0.75) if w.get("giant") == null else Vector3(w.position.x, position.y, w.position.z).move_toward(position, w.radius)) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s.has("heavy") else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s.has("heavy") else Color("fff2cc"))
 	if first and s.has("last") and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
 

@@ -63,6 +63,8 @@ var grasp := {}            # what the arms do instead of the animation, see hand
 var grasp_weight := 0.0
 var hips_rest: Vector3
 var hair: Array = []
+var pace := ""             # how the move runs: "cut" bursts out and then settles, "draw" is a slow wind-up, "" plays evenly
+var since := 0.0           # seconds since it began
 
 func _ready() -> void:
 	add_to_group("figures")
@@ -182,6 +184,8 @@ func _ready() -> void:
 			continue
 		links.append([from, to, moves.get_bone_global_pose(from).basis.get_rotation_quaternion().inverse()])
 	links.sort_custom(func(x, y): return x[1] < y[1])
+	Looks.stuff(looks.values())
+	Looks.face(self)
 	hips_rest = moves.get_bone_global_pose(links[0][0]).origin
 	hips_ratio = hero.get_bone_global_rest(links[0][1]).origin.y / hips_rest.y
 	for b in hero.get_bone_count():
@@ -322,6 +326,7 @@ func wear(new_weapon: String, new_outfit: String) -> void:
 		held = Held.new()
 		add_child(held)
 		held.take(weapon, hero)
+		Looks.face(held)
 	for p in parts:
 		var on := true
 		for w in WEAPONS:
@@ -363,11 +368,15 @@ func _pose() -> void:
 func play(move: String, blend := 0.18, speed := 1.0) -> void:
 	if player.current_animation == move: player.speed_scale = speed
 	else:
+		pace = ""
+		since = 0.0
 		player.speed_scale = speed
 		player.play(move, blend)
 
 ## Plays a move from its start, even if it is already playing.
 func restart(move: String, blend := 0.08, speed := 1.0, from := 0.0) -> void:
+	pace = ""
+	since = 0.0
 	player.stop(true)
 	player.speed_scale = speed
 	player.play(move, blend)
@@ -375,7 +384,8 @@ func restart(move: String, blend := 0.08, speed := 1.0, from := 0.0) -> void:
 
 func animate(dt: float) -> void:
 	clock += dt
-	player.advance(dt)
+	since += dt
+	player.advance(dt * (0.35 + 2.4 * exp(-6.0 * since) if pace == "cut" else 0.55 + 1.5 * exp(-7.0 * since) if pace == "draw" else 1.0))
 	_pose()
 	if grasp and grasp_weight > 0.0: Hands.apply(hero, grasp, grasp_weight)
 	if held: held.animate(dt)

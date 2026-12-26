@@ -44,3 +44,16 @@ static func thin() -> void:
 	if ink == null: return
 	ink.set_shader_parameter("fine", not light)
 	ink.set_shader_parameter("corners", 0.0 if light else 0.55)
+
+## The layer of people and monsters, for the light that is only for them.
+const FACES := 1 << 9
+static func face(n: Node) -> void:
+	for m in n.find_children("*", "MeshInstance3D", true, false): m.layers |= FACES
+
+## Tells what a person's things are made of: whatever is polished is metal, and whatever hangs is cloth.
+static func stuff(all: Array) -> void:
+	for m in all:
+		if not m is ShaderMaterial or not m.shader.resource_path.ends_with("toon.gdshader"): continue
+		var shine = m.get_shader_parameter("gloss")
+		if shine != null and shine >= 0.5: m.set_shader_parameter("metal", 1.0)
+		elif m.get_shader_parameter("cloth"): m.set_shader_parameter("weave", 1.0)

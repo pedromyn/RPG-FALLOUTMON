@@ -125,6 +125,8 @@ func tick(dt: float) -> void:
 				if timer > 0.50:
 					_enter("act")
 					body.player.speed_scale = 1.25
+					body.since = 0.0
+					body.pace = "cut"
 			else:
 				_face(aim, 9.0, dt)
 				if timer > 0.80:
@@ -135,7 +137,7 @@ func tick(dt: float) -> void:
 		"act":
 			if move == "swing":
 				if timer < 0.22: goal = forward() * 2.6
-				if timer < 0.20: game.fx.swing(body.blade(0.2), body.blade(1.1), Color("ffb0a0"))
+				if timer < 0.20: game.fx.swing(body.blade(0.2), body.blade(1.1), Color("ff4a3a"), self)
 				if timer > 0.10 and count % 2 == 0:
 					count += 1
 					_land(aim, 1.55, 24.0)
@@ -193,6 +195,7 @@ func _ready_swing() -> void:
 	_enter("wind")
 	var back := count > 0
 	body.restart("Sword_Attack", 0.12, 0.55 if not back else 0.3, 0.10 if not back else 0.60)
+	body.pace = "draw"
 	aim = position + forward() * 1.35
 	marks = [game.fx.warn(aim, 1.55, 0.60)]
 
@@ -226,6 +229,16 @@ func _land(p: Vector3, size: float, damage: float) -> void:
 	d.y = 0
 	if d.length() < size + 0.15: game.hero.hurt(damage, d.normalized() * 3.5)
 
+## Whether his axe is coming down just now, so that a blade can meet it.
+func striking() -> bool: return move == "swing" and (state == "wind" and timer > 0.34 or state == "act" and timer < 0.10)
+## It was met: the blow is void.
+func parried(push: Vector3) -> void:
+	_clear_marks()
+	velocity = push
+	cooldown = 0.5
+	_enter("stunned")
+	body.restart("Hit_Chest", 0.05, 0.8)
+
 func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if not alive() or safe > 0.0: return
 	damage *= game.lit(self)
@@ -243,6 +256,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		body.restart("Fixing_Kneeling", 0.25, 0.6)
 		_enter("faint")
 		game.freeze(0.16)
+		game.strokes.finish(self, true)
 		game.end_duel()
 	elif taken >= 3 and state != "act":
 		_roll_off(game.hero.position - position)
