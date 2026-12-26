@@ -1,0 +1,286 @@
+extends SceneTree
+## Tries the Tree of skills: points, what can be taken when, what every skill and spell does, the choice after an aspect, trust, and the four endings. From the repository root:
+##   godot --headless --path godot --script action/check/tree.gd [-- only=skills,spells,screen,ends]
+## With a screen, add out=C:/pictures for pictures. It ends with the number of failed checks.
+
+const Magic := preload("res://action/tree.gd")
+const DT := 1.0 / 60.0
+var bad := 0
+var g
+var hold := {}
+var out := ""
+
+func _is(what: String, good: bool, more = "") -> void:
+	if not good: bad += 1
+	print("%s  %s  %s" % ["ok  " if good else "FAIL", what, "" if good else more])
+func _run(t: float) -> void: for i in int(t / DT): g.step(DT)
+func _press(k: String) -> void:
+	hold = {k: true}
+	g.step(DT)
+	hold = {}
+func _shot(n: String) -> void:
+	if out == "": return
+	g.hud.queue_redraw()
+	g.grove.queue_redraw()
+	for i in 3: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg("%s/%s.jpg" % [out, n], 0.88)
+	print("picture %s" % n)
+
+func _init() -> void:
+	seed(5)
+	var o := {}
+	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	out = o.get("out", "")
+	if out: root.size = Vector2i(1600, 900)
+	g = load("res://action/action.tscn").instantiate()
+	g.file = ""
+	root.add_child(g)
+	await process_frame
+	g.set_process(false)
+	g.bot = func(_g): return g._idle().merged(hold, true)
+	g.begin()
+	if o.has("light"): g.trim.set_light(o.light == "1")
+	var only: Array = o.get("only", "skills,spells,screen,ends").split(",")
+	if "skills" in only: _skills()
+	if "spells" in only: await _spells()
+	if "screen" in only: await _screen()
+	if "ends" in only: await _ends(o.get("end", "restore,rule,live,new").split(","))
+	print("%d failed" % bad)
+	quit(bad)
+
+func _all() -> void:
+	for a in Magic.ASPECTS: g.tree.fates[a] = "planted"
+	g.tree.light = 99000.0
+
+func _skills() -> void:
+	print("--- skills")
+	var t = g.tree
+	_is("you begin with no points", t.points() == 0 and not t.take("trunk", 0))
+	t.shine(119.0)
+	_is("a little light is no point yet", t.spare() == 0)
+	t.shine(2.0)
+	_is("enough of it is one", t.spare() == 1)
+	_is("which buys something from the trunk", t.take("trunk", 0) and t.spare() == 0 and t.has("breath"))
+	_is("a branch is shut before its aspect is settled", t.why_not("malkuth", 0).begins_with("This branch opens"))
+	g.quest.ending = "calmed"
+	t._sync()
+	t._sync()
+	_is("a guardian gives two points, once", t.spare() == 2, t.spare())
+	t.settle("malkuth", "destroyed")
+	_is("destroying gives three", t.spare() == 5, t.spare())
+	_is("and strength", is_equal_approx(t.might(null), 1.03), t.might(null))
+	_is("the second needs the first", not t.take("malkuth", 1) and t.take("malkuth", 0) and t.take("malkuth", 1))
+	_is("its spell is on the button", g.moves.ready == "roots" and "roots" in t.carried())
+	t.undo()
+	_is("all points come back", t.spare() == 6 and not g.moves.ready == "roots", [t.spare(), g.moves.ready])
+	_all()
+	for b in Magic.SKILLS: for i in Magic.SKILLS[b].size(): if not t.take(b, i): _is("take %s %d" % [b, i], false, t.why_not(b, i))
+	var ids := {}
+	for b in Magic.SKILLS: for s in Magic.SKILLS[b]:
+		ids[s.id] = true
+		if s.has("spell") and not g.moves.ALL.has(s.id): _is("%s is described" % s.id, false)
+	_is("all %d can be had" % ids.size(), t.taken.size() == ids.size() and ids.size() == 36, t.taken.size())
+	_is("only four are on the button", t.carried().size() == 4, t.hand)
+	# what they do
+	var h = g.hero
+	h.position = g.world.settle(Vector3(2.0, 0, 26.0), 0.32)[0]
+	h.hp = 100.0
+	h.hurt(20.0, Vector3.ZERO)
+	_is("blows hurt less", absf(100.0 - h.hp - 18.0) < 0.1, h.hp)
+	h.hp = 5.0
+	h.safe = 0.0
+	h.state = "move"
+	h.hurt(50.0, Vector3.ZERO)
+	_is("you stand up once more", h.hp == 40.0 and not g.over)
+	_is("but not twice in a row", not t.stands_up())
+	g.partner.reeling[g.partner.species] = 5.0
+	h.hp = 20.0
+	h.safe = 0.0
+	h.state = "move"
+	_press("heal")
+	_run(1.2)
+	_is("a flask heals more, and wakes your monster", h.hp >= 79.0 and g.partner.alive(), h.hp)
+	_is("spells cost no stamina", t.cost(30.0) == 0.0)
+	g.aura.clear()
+	g.aura.gain(1000)
+	_is("more aura", g.aura.amount == 1250.0, g.aura.amount)
+	g.aura.clear()
+	# trust
+	t.fates.clear()
+	_is("nobody is sure of you at first", t.stands("concord") == "wary" and t.stands("soldiers") == "wary")
+	g.raid.trust.soldiers = 1
+	var guard = g.wilds.filter(func(w): return w.species == "guard" and w.band == "")[0]
+	_is("soldiers you helped let you pass", g.mood(guard) == 0.0)
+	h.position = g.world.settle(guard.position + guard.forward() * 3.0, 0.32)[0]
+	_run(3.0)
+	_is("even close by", not guard.fighting(), guard.state)
+	guard.hurt(5.0, Vector3.FORWARD, {"type": "Tide", "stagger": 0.0})
+	_is("until you hit them", guard.fighting())
+	guard.reset()
+	g.raid.trust.soldiers = -1
+	_is("enemies notice you sooner", g.mood(guard) == 1.5)
+	g.raid.trust.soldiers = 0
+	for a in ["yesod", "hod"]: t.fates[a] = "planted"
+	_is("the Concord likes what you plant", t.stands("concord") == "friend")
+	for a in ["yesod", "hod", "netzach"]: t.fates[a] = "destroyed"
+	_is("the Ascendants like what you destroy", t.stands("ascendants") == "friend" and t.stands("concord") == "enemy")
+	_is("one ending is always open", t.open_endings() == ["new"], t.open_endings())
+	t.fates.clear()
+	for a in Magic.ORDER: t.fates[a] = "planted"
+	_is("three aspects open Restore", t.open_endings() == ["restore", "new"], t.open_endings())
+	_all()
+	_is("seven planted open Live together", t.open_endings() == ["restore", "live", "new"], t.open_endings())
+	for a in Magic.ASPECTS: t.fates[a] = "destroyed"
+	_is("seven destroyed open Rule", t.open_endings() == ["rule", "new"], t.open_endings())
+	t.load_from({})
+	g.quest.ending = ""
+
+func _spells() -> void:
+	print("--- spells")
+	var t = g.tree
+	var h = g.hero
+	_all()
+	for b in Magic.SKILLS: for i in 2: t.take(b, i)
+	var spot: Vector3 = g.world.settle(Vector3(1.6, 0, 30.0), 0.32)[0]
+	for m in t.spells():
+		g.wake_up()
+		g.spells.clear()
+		h.position = spot
+		h.facing = PI
+		h.hp = 50.0
+		h.stamina = 100.0
+		h.safe = 0.0
+		g.aura.clear()
+		var foes := []
+		for k in 3:
+			g._wild("sodger", 1, [g.world.settle(spot + Vector3((k - 1) * 2.4, 0, -4.2 - 0.6 * absf(k - 1)), 0.4)[0]], 0.0)
+			foes.append(g.wilds[-1])
+			foes[-1].kind.hp = 900.0
+			foes[-1].hp = 900.0
+			foes[-1].wake()
+			foes[-1].cooldown = 9.0
+		g.partner.reeling[g.partner.species] = 30.0        # it must not help
+		g.moves.waits.clear()
+		g.moves.ready = m
+		var was: Vector3 = h.position
+		_press("move_")
+		_is("%s can be cast" % m, h.act == m and h.state == "cast", h.state)
+		_run(0.45)
+		if m == "thread": _is("  it carries you", h.position.distance_to(was) > 5.0, h.position.distance_to(was))
+		if m == "petals": _is("  your blows grow", g.spells.might() == 1.4)
+		if m == "double": _is("  they go after your double", foes.filter(func(w): return w.prey() == g.spells.double).size() == 3)
+		if m == "crown": _is("  aura mode", g.aura.on)
+		if m == "open_hand": _is("  it heals, and wakes your monster", h.hp >= 74.0 and g.partner.alive(), h.hp)
+		_run(0.35)
+		await _shot("spell_" + m)
+		var spread: float = foes[0].position.distance_to(foes[2].position)
+		var lost: float = 0.0
+		if m == "double":
+			h.safe = 9.0
+			h.position = spot + Vector3(0, 0, 9)
+		_run(6.4 if m in ["double", "dawn"] else 1.0)
+		for w in foes: lost += 900.0 - w.hp
+		if m in ["roots", "sentence", "open_hand", "web", "pages", "double", "thread"]: _is("  it hurts them: %d" % lost, lost > 5.0)
+		if m == "dawn": _is("  it heals", h.hp > 80.0, h.hp)
+		if m == "web": _is("  it draws them together", spread < 3.9, spread)
+		if m == "double": _is("  and it is gone", g.spells.double == null and foes.all(func(w): return w.prey() == h or w.prey() == g.partner or w.prey() in foes))
+		_is("  ready again later", g.moves.waits[m] > 0.0)
+		for w in foes:
+			g.wilds.erase(w)
+			w._clear_marks()
+			w.queue_free()
+		g.locked = null
+		await process_frame
+
+func _key(k: int) -> void:
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.physical_keycode = k
+	e.pressed = true
+	g._unhandled_input(e)
+
+func _screen() -> void:
+	print("--- the screen")
+	var t = g.tree
+	g.wake_up()
+	t.load_from({"light": 900.0, "fates": {"malkuth": "planted", "yesod": "destroyed"}, "taken": ["breath", "rooted", "roots"]})
+	g.quest.ending = "calmed"
+	g.quest.sea_ending = "beaten"
+	_run(0.2)
+	await _shot("play")
+	_key(KEY_H)
+	_is("H opens it", g.grove.mode == "tree")
+	await _shot("tree_trunk")
+	_key(KEY_DOWN)
+	var had: int = t.spare()
+	_key(KEY_ENTER)
+	_is("Enter takes the one you are on", t.has("roller") and t.spare() == had - 1)
+	_key(KEY_RIGHT)
+	_is("right goes to the first branch", g.grove.branch == "malkuth")
+	g.grove._go("yesod")
+	await _shot("tree_branch")
+	g.grove._go("gevurah")
+	_key(KEY_ENTER)
+	_is("it says why you cannot", g.grove.hint.begins_with("This branch opens"), g.grove.hint)
+	await _shot("tree_shut")
+	_key(KEY_H)
+	_is("H closes it", g.grove.mode == "")
+	t.ask("hod")
+	_is("a beaten giant leaves you the choice", g.grove.mode == "fate")
+	_key(KEY_ENTER)
+	_is("which a hurried press does not make", g.grove.mode == "fate")
+	for i in 60: g.grove.wait(DT)
+	await _shot("fate")
+	_key(KEY_ESCAPE)
+	_is("and you cannot walk away from", g.grove.mode == "fate")
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	_is("destroy it", g.grove.mode == "" and t.fate("hod") == "destroyed")
+	var asked := [0]
+	t.ask("hod", func(): asked[0] += 1)
+	_is("it is asked once only, and the game goes on", g.grove.mode == "" and asked[0] == 1)
+	g.quest.ending = ""
+	g.quest.sea_ending = ""
+
+func _ends(which: Array) -> void:
+	print("--- the endings")
+	var J = g.Giants["journey"]
+	J.key = "temple"
+	J.far = ["salvador", "temple"]
+	J.mine = ["lunaleia", "atrilebre", "raposiris", "acendelume", "cabadalo"]
+	g.try_giant("journey")
+	var t = g.tree
+	_run(1.0)
+	g.hero.position = g.world.place.goal()
+	_run(0.3)
+	_is("at the end you stand before the Source", g.usable() == "Stand before the Source", g.usable())
+	for e in which:
+		var i := 0
+		t.fates.clear()
+		for a in Magic.ASPECTS:
+			t.fates[a] = "destroyed" if e == "rule" or e == "new" and i % 3 == 1 else "planted"
+			i += 1
+		_press("use")
+		_is("the choice opens", g.grove.mode == "end")
+		for k in 60: g.grove.wait(DT)
+		if e == which[0]: await _shot("choice")
+		g.grove.at = Magic.ENDINGS.keys().find(e)
+		g.grove._pick()
+		_is("%s begins" % e, g.giant.ending != null)
+		if g.giant.ending == null: continue
+		_run(8.4)
+		await _shot("end_%s_1" % e)
+		_run(5.0)
+		await _shot("end_%s_2" % e)
+		_run(6.0)
+		await _shot("end_%s_3" % e)
+		var n: int = g.giant.ending.pages.size()
+		_run(9.2 * n)
+		_is("%s: %d pages, then the card" % [e, n], g.giant.ending == null or g.giant.ending.over)
+		_run(3.0)
+		_is("and you are back", g.giant.ending == null and g.partner.visible and e in t.seen and g.world.place.env.background_mode == Environment.BG_SKY)
+		_is("in reach of the Source", g.usable() == "Stand before the Source", [g.usable(), g.hero.position - g.world.place.AT])
+		if g.usable() == "": _run(1.0)
+		g.hero.position = g.world.place.goal()
+		_run(0.2)

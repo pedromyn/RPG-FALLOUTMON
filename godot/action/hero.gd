@@ -67,7 +67,7 @@ func equip(what: String) -> void:
 func tool() -> Dictionary: return Dex.WEAPONS[weapon]
 
 ## What all your blows on this one are multiplied by. Without one: a spell on its way.
-func might(w) -> float: return (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * (game.moves.burning(w) if w else 1.0) * game.aura.might()
+func might(w) -> float: return (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * (game.moves.burning(w) if w else 1.0) * game.aura.might() * game.tree.might(w)
 
 func heal(amount: float) -> void:
 	hp = minf(hp + amount, 100.0)
@@ -133,7 +133,7 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 
 func _roll(want: Vector3) -> void:
 	if stamina < 12.0: return
-	stamina = maxf(stamina - Dex.OUTFITS[outfit].roll * (0.67 if "glass" in finds else 1.0), 0.0)
+	stamina = maxf(stamina - Dex.OUTFITS[outfit].roll * (0.67 if "glass" in finds else 1.0) * (0.8 if game.tree.has("roller") else 1.0), 0.0)
 	rest = 0.55
 	_enter("roll")
 	crouched = false
@@ -155,7 +155,7 @@ func tick(dt: float) -> void:
 	if i.get("move_", false) and game.moves.cast(): timer = 0.0
 	edge = maxf(edge - dt, 0.0)
 	rest = maxf(rest - dt, 0.0)
-	if rest <= 0.0 and state != "charge": stamina = minf(stamina + (52.0 if game.pack.on("tea") else 34.0) * dt, 100.0)
+	if rest <= 0.0 and state != "charge": stamina = minf(stamina + (52.0 if game.pack.on("tea") else 34.0) * (1.25 if game.tree.has("breath") else 1.0) * dt, 100.0)
 	if state != "cast": lift = 0.0
 	var goal := Vector3.ZERO
 	noise = 0.8
@@ -262,7 +262,8 @@ func tick(dt: float) -> void:
 				if meal != "": game.pack.take(meal)
 				else:
 					flasks -= 1
-					heal(60.0 if "herbs" in finds else 45.0)
+					heal((60.0 if "herbs" in finds else 45.0) + (15.0 if game.tree.has("sip") else 0.0))
+					if game.tree.has("kind"): game.partner.revive()
 				_enter("move")
 		"throw":                                   # the line flies, and the monster pulls at it by itself
 			goal = want * 1.6
@@ -320,6 +321,7 @@ func _cut(s: Dictionary) -> void:
 		var hard: bool = s.has("heavy") or s.has("last")
 		game.freeze(0.13 if hard else 0.065)
 		game.impact((position.lerp(w.position, 0.75) if w.get("giant") == null else Vector3(w.position.x, position.y, w.position.z).move_toward(position, w.radius)) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s.has("heavy") else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s.has("heavy") else Color("fff2cc"))
+	if first and not struck.is_empty() and (s.has("last") or s.has("heavy") and charge >= 1.0): game.tree.landed(struck)
 	if first and s.has("last") and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
 
 ## Returns false when the blow is dodged.
@@ -328,7 +330,8 @@ func hurt(damage: float, push: Vector3) -> bool:
 	if safe <= 0.0 and game.arms.blocks(damage, push): return true
 	if safe > 0.0:
 		if state == "roll" and edge <= 0.0:
-			edge = 3.3 if "lens" in finds else 2.2
+			edge = (3.3 if "lens" in finds else 2.2) + (1.0 if game.tree.has("signs") else 0.0)
+			game.tree.dodged()
 			stamina = minf(stamina + 30.0, 100.0)
 			game.slow = 0.45
 			game.fx.number(position + Vector3(0, 2.0, 0), "Perfect dodge!", Color("ffe27a"), 0.9)
@@ -343,7 +346,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 		game.fx.number(position + Vector3(0, 2.0, 0), "Blocked!", Color("b8f07a"), 0.9)
 		game.sound("hit_resist", -3.0)
 		return true
-	damage *= Dex.OUTFITS[outfit].guard
+	damage *= Dex.OUTFITS[outfit].guard * game.tree.guard()
 	hp = maxf(hp - damage, 0.0)
 	game.stats.hurt += damage
 	game.aura.lose(500)
@@ -358,7 +361,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 	queued = false
 	velocity = push * 1.6
 	safe = 0.75
-	if hp <= 0.0 and game.tricks.city.again(): return true
+	if hp <= 0.0 and (game.tricks.city.again() or game.tree.stands_up()): return true
 	if hp <= 0.0:
 		_enter("down")
 		velocity = Vector3.ZERO

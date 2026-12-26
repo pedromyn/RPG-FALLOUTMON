@@ -5,6 +5,7 @@ extends "res://action/yard.gd"
 const Places := preload("res://action/places.gd")
 const People := preload("res://action/people.gd")
 const Looks := preload("res://showcase/looks.gd")
+const Ending := preload("res://action/ending.gd")
 const KEPT := "user://journey.json"
 const REACH := 3.6           # how near you must be to the end of a place to go on
 const GIFTS := [["broth", "sugar"], ["skewer", "tea"], ["broth", "broth"], ["candy", "sugar"], ["bun", "tea"]]
@@ -14,7 +15,9 @@ static var from_end := false # you came back into it
 static var opened := {}      # place: which of its chests are open
 static var far := []         # places you have reached
 static var mine := []        # the monsters you had with you last time: first those you carry, then the others
+static var grown := {}        # the Tree: what you learned and what you decided
 var place
+var ending = null            # while the story ends
 var chests: Array = []       # place, solid, lid, open
 var here: Array = []         # the trainers of this place
 var spots := {}              # monster: its home
@@ -24,6 +27,7 @@ var lamps: Array = []
 func _ready() -> void:
 	species = "journey"
 	if key == "": _recall()
+	if grown: game.tree.load_from(grown)
 	game.dark = 1.0
 	game.world.enter(key)
 	place = game.world.place
@@ -221,7 +225,7 @@ func lends() -> String:
 	var t = game._trainer()
 	if t in here: return t.label()
 	if _link(): return _link()[1]
-	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "The way ends here for now"
+	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "Stand before the Source"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
 	return "Swap your monsters"
 
@@ -233,11 +237,24 @@ func use() -> bool:
 	elif what.begins_with("Go on to"): go(1)
 	elif what.begins_with("Go back to"): go(-1)
 	elif what in ["", "Swap your monsters"]: return false
-	elif not what.begins_with("The way ends"): game._trainer().talk()
+	elif what == "Stand before the Source": game.grove.open("end")
+	else: game._trainer().talk()
 	return true
+
+## The story ends the way you chose.
+func finish(how: String) -> void:
+	ending = Ending.new()
+	ending.game = game
+	ending.how = how
+	add_child(ending)
+func filming() -> bool: return ending != null
+func film(cam: Camera3D, jolt: Vector3) -> void: ending.film(cam, jolt)
+func title(hud) -> void: ending.title(hud)
+func acts(idle: Dictionary) -> Dictionary: return ending.intent(idle)
 
 func tick(dt: float) -> void:
 	super(dt)
+	if ending: return ending.tick(dt)
 	for i in lamps.size(): lamps[i].material_override.albedo_color.a = 0.24 + 0.08 * sin(game.clock * 1.6 + i)
 	if game.bout:
 		rest = REST
@@ -251,6 +268,7 @@ func tick(dt: float) -> void:
 
 func leave() -> void:
 	_keep()
+	if ending: ending.stop()
 	for t in here:
 		t.stop()
 		for w in t.team: _remove(w)
@@ -273,9 +291,10 @@ func card(hud) -> void:
 # ---- which place you are in is remembered ----
 func _keep() -> void:
 	mine = game.partner.team + game.partner.box
+	grown = game.tree.keep()
 	if game.bot: return
 	var f := FileAccess.open(KEPT, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"at": key, "far": far, "opened": opened, "mine": mine}))
+	if f: f.store_string(JSON.stringify({"at": key, "far": far, "opened": opened, "mine": mine, "tree": grown}))
 func _recall() -> void:
 	key = Places.ALL.keys()[0]
 	if game.bot or not FileAccess.file_exists(KEPT): return
@@ -284,4 +303,5 @@ func _recall() -> void:
 	if Places.ALL.has(d.get("at")): key = d.at
 	if d.get("far") is Array: far = d.far.filter(func(p): return Places.ALL.has(p))
 	if d.get("mine") is Array: mine = d.mine
+	if d.get("tree") is Dictionary: grown = d.tree
 	if d.get("opened") is Dictionary: for p in d.opened: opened[p] = d.opened[p].map(func(i): return int(i))

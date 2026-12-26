@@ -179,6 +179,9 @@ func _pick() -> void:
 	choice = randf_range(1.4, 2.8)
 	foe = null
 	if lv <= 0 or ghost_of or band: return
+	if game.spells.double and game.spells.double.alive() and position.distance_to(game.spells.double.position) < 16.0:
+		foe = game.spells.double
+		return
 	var best: float = position.distance_to(game.hero.position) + randf() * 2.5 if game.hero.state != "down" else 99.0
 	if best > 20.0 and game.hero.state != "down": return
 	var others: Array = game.wilds.filter(func(w): return w.alive() and w.fighting() and rivals(w))
@@ -210,7 +213,7 @@ func chance() -> float:
 	c -= 0.03 * maxi(lv - 1, 0)
 	if "knot" in game.hero.finds: c += 0.12
 	if game.pack.on("sugar"): c += 0.20
-	return minf(clampf(c, 0.15, 0.95) * game.aura.luck(), 0.95)
+	return minf(game.tree.line(clampf(c, 0.15, 0.95)) * game.aura.luck(), 0.95)
 
 ## Your one throw.
 func try_catch() -> void:
