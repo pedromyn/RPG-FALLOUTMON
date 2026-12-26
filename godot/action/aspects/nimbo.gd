@@ -9,7 +9,7 @@ var bitten := Vector3.ZERO
 var way := Vector3.FORWARD
 static var shade: Array = []  # the parts of an umbrella
 
-func who() -> Dictionary: return {"who": "nimbo", "body": "nimbo", "scale": 2.7, "home": Vector3(0, 0, -17), "life": 2700.0, "look": "mist", "tint": Color("ffd98a"),
+func who() -> Dictionary: return {"who": "nimbo", "body": "nimbo", "scale": 2.7, "home": Vector3(0, 0, -17), "life": 2500.0, "look": "mist", "tint": Color("ffd98a"),
 	"name": "Nimbo", "full": "Nimbo, the storm that forgot", "by": "the storm that forgot", "aspect": "Nimbo", "open": "Nimbo, who almost remembers", "of": "who almost remembers",
 	"seals": {"cloud1": 2.6, "cloud2": 2.6, "cloud3": 2.6}, "seal": "Cloud that hides him", "type": "Tide", "hp": 150.0, "need": 2, "word": "The cloud tears off!",
 	"head": ["head", Vector3(0, -0.5, 1.4)], "core": ["head", Vector3(0, -0.5, 1.4)], "lean": 0.9, "tall": 27.0, "start": Vector3(0, 0, 22),
@@ -56,13 +56,13 @@ func begin(m: String) -> void:
 			var a := facing + randf_range(-0.3, 0.3)
 			for k in range(-4, 5): across(Field.AT + Vector3.RIGHT.rotated(Vector3.UP, a) * k * 9.0, Vector3.FORWARD.rotated(Vector3.UP, a), 2.7, 1.4 if posmod(k, 2) == 0 else 2.35, 17.0, {"push": 12.0})
 		"brother":
-			for k in 9: game.later(k * 0.24, func(): if move == "brother" and state in ["wind", "act"]: circle(ahead(0.5) if k % 3 != 2 else ground(game.hero.position + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8))), 3.2, 0.95, 17.0, {"look": "bolt", "tint": Color("5ab8ff")}))
+			for k in 8: game.later(k * 0.28, func(): if move == "brother" and state in ["wind", "act"]: circle(ahead(0.5) if k % 3 != 2 else ground(game.hero.position + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8))), 3.0, 1.05, 14.0, {"look": "bolt", "tint": Color("5ab8ff")}))
 			circle(position, 24.0, 3.2, 22.0, {"hole": 12.0, "look": "bolt", "tint": Color("5ab8ff")})
 		"fog":
 			for k in 3: game.later(0.45 + k * 0.85, func():
 				if move != "fog" or not state in ["wind", "act"]: return
 				var a := randf() * TAU
-				lane(ground(game.hero.position) - Vector3(sin(a), 0, cos(a)) * 40.0, Vector3(sin(a), 0, cos(a)) * 80.0, 3.6, 1.05, 23.0))
+				lane(ground(game.hero.position) - Vector3(sin(a), 0, cos(a)) * 40.0, Vector3(sin(a), 0, cos(a)) * 80.0, 3.2, 1.25, 19.0))
 			goal = Vector3(0, 0, -17).rotated(Vector3.UP, randf() * TAU)
 			circle(Field.AT + goal, 11.0, 4.0, 24.0)
 
