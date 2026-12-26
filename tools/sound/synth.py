@@ -1,4 +1,4 @@
-"""Small synthesizer that voices.py and music.py share. Only numpy; everything it makes is our own."""
+"""Small synthesizer of voices.py. Only numpy; everything it makes is our own."""
 import subprocess, wave
 import numpy as np
 
