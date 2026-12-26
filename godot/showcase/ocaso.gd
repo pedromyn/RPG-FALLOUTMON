@@ -14,8 +14,8 @@ func _inside() -> Array: return ["core"]
 func _materials() -> Dictionary:
 	var skin := Looks.shader("cosmos.gdshader")
 	skins.append(skin)
-	return {"cosmos": skin, "folds": _c("4c4684", Color(0.46, 0.42, 0.78), {"rim": 0.3}, 2.0), "gum": _c("241c48", Color(0.6, 0.5, 0.8)), "ember": _glow("ff5a6a", 1.0, 1.6), "tooth": _c("fdf6ee", Color(0.72, 0.64, 0.84), {}, 1.2), "tooth_b": _c("dcd2e4", Color(0.68, 0.60, 0.82), {}, 1.2), "core": _glow("fff6e0", 1.3, 2.0), "corona": _glow("fff0dc", 1.15, 1.6), "void": _c("0a0816", Color(0.9, 0.9, 1.0)), "gold": _c("f0b440", Color(0.76, 0.52, 0.56), {"gloss": 0.5, "rim": 0.3}, 1.4), "gold_b": _c("d08e30", Color(0.72, 0.50, 0.56), {}, 1.2),
-		"rose": _glow("f0688e", 1.0, 1.25), "peach": _glow("ffc49a", 1.05, 1.3), "blue": _glow("4a78e8", 1.0, 1.25), "ice": _glow("b4e0ff", 1.05, 1.3), "violet": _glow("8a4ce0", 1.0, 1.25), "star": _glow("ffffff", 1.1, 1.5), "world": _c("5aa8a0", Color(0.50, 0.50, 0.76), {"rim": 0.2}, 1.6), "world_b": _c("c88a6a", Color(0.58, 0.46, 0.70), {"rim": 0.2}, 1.6), "hot": _glow("ff8a3c", 1.1, 1.5)}
+	return {"cosmos": skin, "folds": _c("3e3858", Color(0.46, 0.42, 0.72), {"rim": 0.3}, 2.0), "gum": _c("1c1630", Color(0.6, 0.5, 0.8)), "ember": _glow("ff3c30", 1.0, 1.6), "tooth": _c("f6f0ea", Color(0.72, 0.64, 0.84), {}, 1.2), "tooth_b": _c("cfc6d2", Color(0.68, 0.60, 0.82), {}, 1.2), "core": _glow("fff6e0", 1.3, 2.0), "corona": _glow("fff0dc", 1.15, 1.6), "void": _c("06050e", Color(0.9, 0.9, 1.0)), "gold": _c("7c6238", Color(0.56, 0.46, 0.64), {"gloss": 0.5, "rim": 0.3}, 1.4), "gold_b": _c("57452c", Color(0.54, 0.44, 0.62), {}, 1.2),
+		"rose": _glow("a82c3c", 1.0, 1.25), "peach": _glow("f4a088", 1.05, 1.3), "blue": _glow("3c3a78", 1.0, 1.25), "ice": _glow("cfd4ff", 1.05, 1.3), "violet": _glow("4a2c78", 1.0, 1.25), "star": _glow("ffffff", 1.1, 1.5), "world": _c("4c4a5e", Color(0.48, 0.44, 0.72), {"rim": 0.2}, 1.6), "world_b": _c("6a5a62", Color(0.50, 0.44, 0.70), {"rim": 0.2}, 1.6), "hot": _glow("ff5a30", 1.1, 1.5)}
 
 func _move(t: float, o: float) -> void:
 	var g := maxf(o, gape)

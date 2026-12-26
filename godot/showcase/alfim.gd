@@ -14,9 +14,17 @@ func _inside() -> Array: return []
 
 func _materials() -> Dictionary:
 	return {"ivory": _c("fff6e6", Color(0.80, 0.70, 0.84), {"rim": 0.3}, 2.0), "pearl": _c("f6dcc0", Color(0.80, 0.66, 0.80), {"rim": 0.2}, 1.4), "gold": _c("f2ba4c", Color(0.76, 0.54, 0.54), {"gloss": 0.5, "rim": 0.3}, 1.4), "night": _c("2a2250", Color(0.52, 0.46, 0.80), {"rim": 0.45}, 2.0), "dusk": _c("4a3288", Color(0.54, 0.46, 0.80), {"rim": 0.4}, 1.4), "violet": _c("a05ae0", Color(0.62, 0.52, 0.84), {"rim": 0.3}), "violet_l": _glow("b07aff", 1.1, 1.6),
-		"void": _c("0a0814", Color(0.9, 0.9, 1.0)), "lamp": _glow("ffe9a8", 1.2, 1.8), "sun": _glow("fff6d8", 1.2, 1.7)}
+		"void": _c("0a0814", Color(0.9, 0.9, 1.0)), "coral": _c("ee7a6a", Color(0.70, 0.50, 0.66), {"rim": 0.35}, 1.4), "peach": _c("ffc79a", Color(0.76, 0.58, 0.68), {"rim": 0.2}, 1.2), "teal": _c("3f9c9a", Color(0.48, 0.52, 0.76), {"rim": 0.35}, 1.4), "foam": _c("bfe8dc", Color(0.62, 0.64, 0.82), {"rim": 0.2}, 1.2), "blue": _c("4a68c8", Color(0.50, 0.48, 0.80), {"rim": 0.35}, 1.4),
+		"lamp": _glow("ffe9a8", 1.2, 1.8), "sun": _glow("fff6d8", 1.2, 1.7)}
+
+## How the ways of its planets lean, and how fast each goes round. As in tools/sculpt/alfim.py.
+const WAYS := [[0.16, 0.10, 0.10], [-0.20, 0.16, 0.07], [-0.20, 0.16, 0.07], [0.10, -0.24, -0.055], [0.10, -0.24, -0.055], [-0.10, -0.10, 0.04], [-0.10, -0.10, 0.04], [0.20, 0.06, -0.03], [0.20, 0.06, -0.03]]
 
 func _move(t: float, o: float) -> void:
+	for i in 9:
+		var n := Vector3(sin(WAYS[i][0]), 1.0, sin(WAYS[i][1])).normalized()
+		_bone("way%d" % i, Basis(n, t * WAYS[i][2] * (1.0 + 2.0 * rage)).get_euler())
+		_bone("planet%d" % i, Vector3(0, t * 0.3, 0))
 	var f := sin(t * 0.9)
 	_bone("root", Vector3.ZERO, Vector3.ONE, Vector3(0, 0.55 - 0.16 * f, 0))
 	_bone("body", Vector3(0.03 * sin(t * 0.9 - 0.7) + 0.20 * bow, 0, 0.02 * sin(t * 0.4)))

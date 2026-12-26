@@ -16,6 +16,15 @@ def along(P, t):
     """The point and the direction at t (0 to 1) of a smooth line through P."""
     P = [V(*p) for p in P]; u = np.clip(t, 0, 1) * (len(P) - 1); i = min(int(u), len(P) - 2); f = u - i; g = lambda j: P[j] if 0 <= j < len(P) else (2 * P[0] - P[1] if j < 0 else 2 * P[-1] - P[-2]); a, b, c, d = g(i - 1), g(i), g(i + 1), g(i + 2)
     p = .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f ** 3); v = .5 * ((c - a) + 2 * (2 * a - 5 * b + 4 * c - d) * f + 3 * (3 * b - a - 3 * c + d) * f * f); return p, unit(*v)
+def wing(a, names, up, P, feather, tip, rib, count, lengths, face_n, spread, w, both_sides=False, rows=((1., 1., 0.), (.62, .9, .10), (.34, .85, .19)), bare=lambda k, i: False):
+    """Rows of long feathers on a bent arm. Where bare(row, feather) says so, only the quill is left."""
+    fw = a.limb(names, up, [P[0], P[len(P) // 2], P[-1]]); n = V(*face_n); m = a.faces(fw); m.tube(feather, [along(P, t)[0] for t in np.linspace(0, 1, 14)], np.linspace(.26, .07, 14), 8)
+    for k, (rl, rw, lift) in enumerate(rows):
+        N = max(4, int(count * (1 - .15 * k)))
+        for i in range(N):
+            t = (i + .5) / N; p, d = along(P, t); l = np.interp(t, np.linspace(0, 1, len(lengths)), lengths) * rl * (1 + .05 * np.sin(i * 2.7)); g = np.interp(t, [0, 1], spread)
+            if bare(k, i): m.tube(rib, [p, p + unit(*(unit(*np.cross(d, n)) * np.cos(g) + d * np.sin(g))) * l * .8], [.035, .006], 4); continue
+            for sg in ((1, -1) if both_sides else (1,)): x = unit(*np.cross(d, n)) * sg; nn = unit(*np.cross(x, d)) * sg; e = unit(*(x * np.cos(g) + d * np.sin(g))); blade(m, feather if k < 2 else rib, p + nn * lift - e * .1, e, nn, l, w * rw * (.75 + .1 * l), .10, 6, "gold" if k == 0 and i % 2 == 0 else None, tip if k < 2 else None)
 def hand_of(W, d, up, k, curl, thin=1.):
     """A hand at the wrist W whose fingers point along d. Returns its distances and its box."""
     W = V(*W); M = frame(d, up); o = lambda x, y, z: W + M @ V(x, y, z) * k; into = lambda p: (p - W) @ M / k

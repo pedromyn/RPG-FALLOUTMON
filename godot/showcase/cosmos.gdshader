@@ -26,14 +26,14 @@ void fragment() {
 	vec2 q = b.y > max(b.x, b.z) ? e.xz / b.y : (b.x > b.z ? e.yz / b.x + 7.0 : e.xy / b.z + 13.0);
 	q += world.xy * 0.00035 + world.z * 0.0002;            // a little of it moves with the skin
 	float cloud = haze(q * 5.0); float cloud2 = haze(q * 4.0 + 31.0);
-	vec3 c = vec3(0.035, 0.030, 0.115);
-	c = mix(c, vec3(0.11, 0.07, 0.30), step(0.46, cloud)); c = mix(c, vec3(0.24, 0.10, 0.44), step(0.57, cloud)); c = mix(c, vec3(0.50, 0.16, 0.50), step(0.67, cloud));
-	c = mix(c, vec3(0.06, 0.18, 0.42), step(0.60, cloud2) * 0.85); c = mix(c, vec3(0.10, 0.36, 0.62), step(0.70, cloud2) * 0.85);
+	vec3 c = vec3(0.010, 0.009, 0.028);                    // almost black: the light in it is far away
+	c = mix(c, vec3(0.026, 0.019, 0.062), step(0.50, cloud)); c = mix(c, vec3(0.052, 0.028, 0.098), step(0.61, cloud)); c = mix(c, vec3(0.105, 0.030, 0.085), step(0.71, cloud));
+	c = mix(c, vec3(0.018, 0.032, 0.085), step(0.64, cloud2) * 0.85);
 	vec2 g = spiral(q, 4.5, 0.0); vec2 k = spiral(q + 0.37, 9.0, 57.0);
-	c = mix(c, vec3(0.36, 0.40, 0.86), step(0.22, k.x)); c = mix(c, vec3(0.74, 0.80, 1.0), step(0.55, k.x));
-	c = mix(c, vec3(0.62, 0.24, 0.66), step(0.18, g.x)); c = mix(c, vec3(0.98, 0.52, 0.58), step(0.40, g.x)); c = mix(c, vec3(1.0, 0.84, 0.66), step(0.64, g.x)); c = mix(c, vec3(1.0, 0.98, 0.90), max(step(0.5, g.y), step(0.5, k.y)));
+	c = mix(c, vec3(0.085, 0.080, 0.200), step(0.22, k.x)); c = mix(c, vec3(0.36, 0.36, 0.60), step(0.58, k.x));
+	c = mix(c, vec3(0.125, 0.052, 0.170), step(0.18, g.x)); c = mix(c, vec3(0.46, 0.080, 0.105), step(0.42, g.x)); c = mix(c, vec3(0.86, 0.44, 0.34), step(0.70, g.x)); c = mix(c, vec3(1.0, 0.94, 0.86), max(step(0.72, g.y), step(0.72, k.y)));
 	c += stars(q, 46.0, 0.10) * vec3(1.0, 0.95, 0.85) + stars(q + 3.0, 100.0, 0.13) * vec3(0.6, 0.75, 1.0);
 	float up = smoothstep(-0.3, 0.9, world_n.y); c *= mix(0.62, 1.12, up);      // enough shape to tell its body
-	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0); c += smoothstep(0.62, 0.70, f) * vec3(0.10, 0.10, 0.26) + smoothstep(0.82, 0.88, f) * vec3(0.32, 0.30, 0.55) * up;
+	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0); c += smoothstep(0.62, 0.70, f) * vec3(0.040, 0.036, 0.085) + smoothstep(0.82, 0.88, f) * vec3(0.17, 0.155, 0.28) * up;
 	ALBEDO = mix(c * power, vec3(1.2), flash);
 }
