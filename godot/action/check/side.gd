@@ -28,7 +28,7 @@ func _game() -> void:
 	root.add_child(g)
 	await process_frame
 	g.set_process(false)
-	g.begin()
+	g.begin(true)
 
 func _is(what: String, fine: bool, more = "") -> void:
 	print("%s: %s" % [what, "OK" if fine else "FAILED " + str(more)])

@@ -499,7 +499,7 @@ func acting(w, dt: float) -> bool:
 				for k in 2: fx.ring(at + Vector3(0, 0.8 + 0.4 * k, 0), Color("ffe27a"), 1.7 + 0.5 * k)
 				w._sound("attack_volt", -1.0, 0.4)
 				w._shake(0.2)
-				if game.hero in tricks._struck(w, at, 1.65, 24.0, 7.0): tricks.slow = maxf(tricks.slow, 1.2)
+				tricks._struck(w, at, 1.65, 24.0, 7.0, func(who): if who == game.hero: tricks.slow = maxf(tricks.slow, 1.2))
 			if t > 0.75: w._done(true)
 		"toll":                                    # first near the bell, then away from it
 			if once:
@@ -701,8 +701,7 @@ func _vow(w, prey, t: float) -> void:
 		w.body.strike = 1.0
 		game.fx.thorns(w.position + w.forward() * 1.2, 1.5)
 		w._sound("attack_bloom", -1.0, 0.5)
-		var hit: Array = tricks._struck(w, w.position, 2.3, 24.0, 2.0)
-		if hit: w.hp = minf(w.hp + 25.0, w.kind.hp)      # the dress has eaten
+		tricks._struck(w, w.position, 2.3, 24.0, 2.0, func(_who): w.hp = minf(w.hp + 25.0, w.kind.hp))      # the dress has eaten
 	if t > 3.5: w._done(true)
 
 ## Something struck w. how can still be changed.
