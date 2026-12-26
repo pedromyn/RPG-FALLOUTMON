@@ -6,8 +6,9 @@ extends Node3D
 const Looks := preload("res://showcase/looks.gd")
 const Person := preload("res://showcase/person.gd")
 const City := preload("res://action/city_tricks.gd")
+const Ranks := preload("res://action/ranks.gd")      # the grunts of the three factions
 const WORKERS := ["tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo"]
-const ALL := WORKERS + City.ALL
+const ALL := WORKERS + City.ALL + Ranks.ALL
 const LENDERS := ["tabuleira", "guaxinistro", "acendelume", "ratola", "raposiris"]      # their special needs no enemy
 const HELPERS := LENDERS + City.HELPERS
 ## Seconds between the mark on the ground and the blow.
@@ -37,14 +38,18 @@ var line := {}               # {a, b, left}: the line itself
 var copy: Node3D
 var copying := 0.0
 var city := City.new()
+var ranks := Ranks.new()
 
 func _ready() -> void:
 	city.game = game
 	city.tricks = self
 	add_child(city)
+	ranks.game = game
+	ranks.tricks = self
+	add_child(ranks)
 
 ## Seconds between the mark on the ground and the blow.
-func lead(move: String) -> float: return LEAD[move] if LEAD.has(move) else City.LEAD[move]
+func lead(move: String) -> float: return LEAD[move] if LEAD.has(move) else City.LEAD[move] if City.LEAD.has(move) else Ranks.LEAD[move]
 
 static func fights(kind: String) -> bool: return kind in ALL
 
@@ -55,6 +60,7 @@ func wind_up(w, far: float) -> void:
 	var way: Vector3 = to.normalized() if to.length() > 0.05 else w.forward()
 	var at: Vector3 = w.position
 	if City.fights(w.base): return city.wind_up(w, far, way)
+	if Ranks.fights(w.base): return ranks.wind_up(w, far, way)
 	match w.base:
 		"tabuleira":
 			w.move = "tray" if far < 2.9 else "oil"
@@ -115,6 +121,7 @@ func _strip(w, way: Vector3, far: float, wide: float, damage: float, push := 3.0
 ## One step of the attack w is making. Returns whether it stands still.
 func acting(w, dt: float) -> bool:
 	if City.fights(w.base): return city.acting(w, dt)
+	if Ranks.fights(w.base): return ranks.acting(w, dt)
 	var prey = w.prey()
 	var t: float = w.timer
 	var once: bool = w.count == 0
@@ -733,6 +740,7 @@ func tick(dt: float) -> void:
 ## Nothing of a fight is left lying about.
 func clear() -> void:
 	city.clear()
+	ranks.clear()
 	sick = 0.0
 	slow = 0.0
 	for w in inside.keys(): _give_back(w)

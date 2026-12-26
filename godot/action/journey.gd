@@ -5,6 +5,7 @@ extends "res://action/yard.gd"
 const Places := preload("res://action/places.gd")
 const People := preload("res://action/people.gd")
 const Looks := preload("res://showcase/looks.gd")
+const Garrison := preload("res://action/garrison.gd")
 const KEPT := "user://journey.json"
 const REACH := 3.6           # how near you must be to the end of a place to go on
 const GIFTS := [["broth", "sugar"], ["skewer", "tea"], ["broth", "broth"], ["candy", "sugar"], ["bun", "tea"]]
@@ -19,6 +20,7 @@ var chests: Array = []       # place, solid, lid, open
 var here: Array = []         # the trainers of this place
 var spots := {}              # monster: its home
 var rest := 0.0
+var post = null              # what a faction has set up here
 var lamps: Array = []
 
 func _ready() -> void:
@@ -28,12 +30,18 @@ func _ready() -> void:
 	game.world.enter(key)
 	place = game.world.place
 	if not key in far: far.append(key)
+	var scene: String = Places.ALL[key].scene
+	place.kept = Garrison.middle(scene)
 	var all: Array = _wild()
 	var homes: Array = place.spots(all.size() + 4 + Places.ALL[key].get("people", []).size(), 15.0, 60.0)
 	for i in all.size(): spots[all[i]] = homes[i % homes.size()] if homes else start()
 	super()
 	game.dark = 1.0
 	from_end = false
+	if Garrison.holds(scene):
+		post = Garrison.new()
+		add_child(post)
+		post.build(game, scene, place.AT, func(p): return place.floor_.stand(p), func(s): game.world.solids.append(s), Places.ALL[key].get("level", LEVEL))
 	for i in range(folk().size(), all.size()): _place(all[i])
 	homes = homes.slice(all.size())
 	for id: String in Places.ALL[key].get("people", []):
@@ -238,6 +246,7 @@ func use() -> bool:
 
 func tick(dt: float) -> void:
 	super(dt)
+	if post: post.tick(dt)
 	for i in lamps.size(): lamps[i].material_override.albedo_color.a = 0.24 + 0.08 * sin(game.clock * 1.6 + i)
 	if game.bout:
 		rest = REST
@@ -258,6 +267,9 @@ func leave() -> void:
 		game.trainers.erase(t)
 		t.queue_free()
 	for c in chests: game.world.solids.erase(c[1])
+	if post:
+		for w in post.guards: _remove(w)
+		post.leave()
 	if game.world.place: game.world.place.leave()
 	super()
 
@@ -275,7 +287,7 @@ func _keep() -> void:
 	mine = game.partner.team + game.partner.box
 	if game.bot: return
 	var f := FileAccess.open(KEPT, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"at": key, "far": far, "opened": opened, "mine": mine}))
+	if f: f.store_string(JSON.stringify({"at": key, "far": far, "opened": opened, "mine": mine, "fallen": Garrison.fallen}))
 func _recall() -> void:
 	key = Places.ALL.keys()[0]
 	if game.bot or not FileAccess.file_exists(KEPT): return
@@ -284,4 +296,5 @@ func _recall() -> void:
 	if Places.ALL.has(d.get("at")): key = d.at
 	if d.get("far") is Array: far = d.far.filter(func(p): return Places.ALL.has(p))
 	if d.get("mine") is Array: mine = d.mine
+	if d.get("fallen") is Array: Garrison.fallen = d.fallen
 	if d.get("opened") is Dictionary: for p in d.opened: opened[p] = d.opened[p].map(func(i): return int(i))

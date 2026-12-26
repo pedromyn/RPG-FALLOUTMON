@@ -1,6 +1,6 @@
 extends Node3D
 ## A small post of one of the three factions, to put into a city: who is "asc" (Ascendants), "res" (Restorers) or "con" (the Concord).
-## A design to look at: no city has them in the game yet. outposts.place(town, "salvador") puts all of a city's posts, flags and guards into its scene.
+## outposts.place(town, "salvador") puts all of a city's posts, flags and guards into its scene, to look at. In the game action/garrison.gd calls put_up() and brings guards who fight.
 
 const Looks := preload("res://showcase/looks.gd")
 const Person := preload("res://showcase/person.gd")
@@ -10,9 +10,11 @@ const HANGS := {"asc": [6.86, 0.24, 0.98], "res": [7.24, 0.16, 1.10], "con": [7.
 const JUTS := {"asc": [-0.18, 0.44, 0.98], "res": [0.03, 0.44, 1.10], "con": [0.08, 0.44, 1.10]}      # the same on a wall
 const GUARDS := {"asc": ["asc_common", "asc_brute", "asc_seer"], "res": ["res_common", "res_elite", "res_engineer"], "con": ["con_common", "con_veiled", "con_singer"]}
 static var parts := {}
-static var mats := {}
+var mats := {}                # each has its own, because the game changes their shaders
+var cloths: Array = []
+var solid: Array = []         # what you bump into: place, radius
 
-static func _paint(who: String, part: String) -> Material:
+func _paint(who: String, part: String) -> Material:
 	if mats.has(who + part): return mats[who + part]
 	var steel := func(t: String): return Looks.shader("asc_steel.gdshader", {"tint": Color(t)})
 	var glow := func(t: String, p: float): return Looks.shader("glow.gdshader", {"tint": Color(t), "power": p})
@@ -33,6 +35,7 @@ func thing(who: String, what: String, at := Vector3.ZERO, turn := 0.0, size := 1
 		for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false): parts[String(m.name)] = m.mesh
 		scene.free()
 	var root := Node3D.new(); root.position = at; root.rotation.y = turn; root.scale = Vector3.ONE * size; add_child(root)
+	for x: float in [-1.3, 0.0, 1.3] if what == "barrier" else [0.0]: solid.append([at + Basis(Vector3.UP, turn) * Vector3(x, 0, 0) * size, {"hut": 1.95, "mast": 0.40, "barrier": 0.60, "light": 0.35}.get(what, 0.0)])
 	var key := "post_%s_%s" % [who, what]
 	for n: String in parts:
 		if n != key and not n.begins_with(key + "_"): continue
@@ -42,7 +45,7 @@ func _cloth(under: Node3D, who: String, hang: Array, wind: float, long := 1.0) -
 	var m := MeshInstance3D.new(); var q := PlaneMesh.new(); var size := Vector2(CLOTH.x, CLOTH.y * long)
 	q.size = size; q.subdivide_width = 16; q.subdivide_depth = 30; q.orientation = PlaneMesh.FACE_Z; q.center_offset = Vector3(0, -size.y / 2.0, 0); m.mesh = q
 	m.position = Vector3(0, hang[0], hang[1]); m.scale = Vector3(hang[2], hang[2], 1); m.extra_cull_margin = 0.8
-	m.material_override = Looks.shader("flag.gdshader", {"who": SIGNS.find(who), "size": size, "wind": wind}); under.add_child(m)
+	m.material_override = Looks.shader("flag.gdshader", {"who": SIGNS.find(who), "size": size, "wind": wind}); under.add_child(m); cloths.append(m)
 ## A flag on its mast, some 8 m high.
 func flag(who: String, at: Vector3, turn := 0.0, size := 1.0) -> void: _cloth(thing(who, "mast", at, turn, size), who, HANGS[who], 1.0)
 ## A flag on a wall; at is where its bar meets the wall.
@@ -75,14 +78,19 @@ const HELD := {
 	"hongkong_town": {"who": "con", "posts": [[Vector3(0, 1.1, 118.4), 0.0, 5.0]], "walls": [[Vector3(-5, 7.2, 128.6), 0.0, 0.75, 1.0], [Vector3(5, 7.2, 128.6), 0.0, 0.75, 1.0]]},
 	"cairo_town": {"who": "con", "posts": [[Vector3(20, 0, 131), 0.0, 0.0]], "walls": [[Vector3(4.6, 17, 127), 0.0, 1.7, 1.0], [Vector3(36, 10.5, 121), -PI / 2, 1.3, 1.0], [Vector3(36, 10.5, 131), -PI / 2, 1.3, 1.0]]},
 }
-## Puts all posts, flags and guards of a city into its scene. heights as above.
-static func place(town: Node3D, city: String, heights := Callable()) -> Node3D:
-	var all = load("res://showcase/outposts.gd").new(); town.add_child(all); var e: Dictionary = HELD[city]
+## All posts and flags of a city. heights as above. Returns the guards: [who, place, turn].
+func put_up(city: String, heights := Callable()) -> Array:
+	var e: Dictionary = HELD[city]; var guards := []
 	for p: Array in e.posts:
-		for g: Array in all.post(e.who, p[0], p[1], p[2], heights): town.add_body(g[0], g[1].x, g[1].z, g[2], 1.0, g[1].y)
+		guards.append_array(post(e.who, p[0], p[1], p[2], heights))
 		if e.who == "res":
 			var m: Vector3 = Transform3D(Basis(Vector3.UP, p[1]), p[0]) * Vector3(-p[2] / 2.0 - 3.6, 0, -1.6)
 			if heights.is_valid(): m = heights.call(m)
-			town.add_body("ovigia", m.x, m.z, p[1] + 0.4, 1.0, m.y)
-	for w: Array in e.get("walls", []): all.banner(e.who, w[0], w[1], w[2], w[3])
+			guards.append(["ovigia", m, p[1] + 0.4])
+	for w: Array in e.get("walls", []): banner(e.who, w[0], w[1], w[2], w[3])
+	return guards
+## The same with guards who only stand there.
+static func place(town: Node3D, city: String, heights := Callable()) -> Node3D:
+	var all = load("res://showcase/outposts.gd").new(); town.add_child(all)
+	for g: Array in all.put_up(city, heights): town.add_body(g[0], g[1].x, g[1].z, g[2], 1.0, g[1].y)
 	return all

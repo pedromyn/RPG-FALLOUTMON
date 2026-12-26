@@ -75,6 +75,16 @@ const KINDS := {
 	"rixa": {"name": "Rixa", "type": "", "hp": 130.0, "speed": 3.9, "run": 7.0, "radius": 0.34, "near": 1.6, "far": 5.8, "rest": 1.3},
 	"bram": {"name": "Bram", "type": "", "hp": 185.0, "speed": 2.5, "run": 5.8, "radius": 0.38, "near": 1.7, "far": 6.5, "rest": 1.7},
 	"lis": {"name": "Lis", "type": "", "hp": 130.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 1.8, "far": 6.5, "rest": 1.5},
+	"asc_common": {"name": "Ascendant fighter", "type": "", "hp": 180.0, "speed": 3.4, "run": 6.8, "radius": 0.36, "near": 1.6, "far": 5.8, "rest": 1.4, "side": "asc"},
+	"asc_seer": {"name": "Ascendant seer", "type": "", "hp": 150.0, "speed": 3.0, "run": 6.4, "radius": 0.36, "near": 3.4, "far": 7.4, "rest": 1.6, "side": "asc"},
+	"asc_brute": {"name": "Ascendant elite", "type": "", "hp": 320.0, "speed": 2.8, "run": 6.6, "radius": 0.45, "near": 1.8, "far": 7.0, "rest": 1.6, "side": "asc", "tall": 2.4},
+	"res_common": {"name": "Restorer soldier", "type": "", "hp": 180.0, "speed": 3.0, "run": 6.4, "radius": 0.34, "near": 1.8, "far": 6.5, "rest": 1.4, "side": "res"},
+	"res_engineer": {"name": "Restorer engineer", "type": "", "hp": 140.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 3.6, "far": 7.5, "rest": 1.7, "side": "res"},
+	"res_elite": {"name": "Restorer elite", "type": "", "hp": 300.0, "speed": 2.5, "run": 6.0, "radius": 0.40, "near": 1.7, "far": 6.8, "rest": 1.6, "side": "res", "tall": 2.1},
+	"ovigia": {"name": "Ovigia", "type": "Volt", "hp": 130.0, "speed": 3.0, "run": 6.4, "radius": 0.50, "near": 2.0, "far": 7.2, "rest": 1.7, "side": "res", "tall": 1.2, "middle": 0.6, "machine": true},
+	"con_common": {"name": "Concord mage", "type": "", "hp": 160.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 2.2, "far": 7.2, "rest": 1.6, "side": "con"},
+	"con_singer": {"name": "Concord singer", "type": "", "hp": 140.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 3.6, "far": 7.6, "rest": 1.8, "side": "con"},
+	"con_veiled": {"name": "Veiled one of the Concord", "type": "", "hp": 280.0, "speed": 2.6, "run": 5.8, "radius": 0.38, "near": 2.0, "far": 7.4, "rest": 1.7, "side": "con", "tall": 2.2},
 	"stationmaster": {"name": "The Stationmaster", "type": "", "hp": 1900.0, "speed": 3.0, "run": 6.4, "radius": 0.42, "near": 1.8, "far": 6.0, "rest": 1.3},
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"mapinguard": {"name": "Mapinguard", "type": "Ember", "hp": 1900.0, "speed": 2.4, "run": 5.2, "radius": 1.25, "near": 2.6, "far": 6.4, "rest": 1.5},
@@ -140,7 +150,7 @@ var absent := false          # and nowhere to be hit, or inside Postigo
 
 func _ready() -> void:
 	kind = KINDS[species].duplicate()
-	base = STYLE.get(species, species.get_slice("_", 0))
+	base = species if Tricks.Ranks.fights(species) else STYLE.get(species, species.get_slice("_", 0))
 	if lv > 0:
 		kind.hp = roundf(kind.hp * HP * (1.0 + 0.16 * (lv - 1)))
 		kind.lv = lv
@@ -171,6 +181,7 @@ func prey(): return foe if foe else game.hero
 
 ## Does it fight this other one, once a fight is on? Bosses, trainers' monsters and the raid keep to themselves, and the army stands together.
 func rivals(o) -> bool:
+	if kind.has("side") and o.get("kind") and o.kind.get("side") == kind.side: return false      # those of one faction stand together
 	if o == self or not o.get("lv") or lv <= 0 or trainer or o.trainer or band or o.band or ghost_of or o.ghost_of or base == o.base: return false
 	return not ((soldier or species.ends_with("_ruined")) and (o.soldier or o.species.ends_with("_ruined")))
 
@@ -203,7 +214,7 @@ func napping() -> bool: return body.asleep
 func height() -> float: return kind.tall if kind.has("tall") else {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75, "reeleon": 1.75, "parcoil": 1.5, "candelhart": 2.8, "delfang": 1.9, "beakerbill": 1.6, "bellopus": 1.8, "barbotter": 1.75, "boilpup": 1.6, "flukejaw": 2.6, "umisento": 2.2, "shenmira": 2.35, "boitawake": 2.2, "ramophone": 2.2}.get(base, 1.95 if soldier else 2.05)
 ## Beaten, and lying there for you to catch.
 func catchable() -> bool: return not out and state == "down" and trial <= 0.0
-func may_be_caught() -> bool: return (lv > 0 or self == game.guardian) and not soldier and trainer == null and ghost_of == null and (not game.partner.has(species) or game.giant != null and game.giant.has_method("lends"))
+func may_be_caught() -> bool: return (lv > 0 or self == game.guardian) and not soldier and not kind.has("machine") and trainer == null and ghost_of == null and (not game.partner.has(species) or game.giant != null and game.giant.has_method("lends"))
 ## How likely your line holds, 0 to 1.
 func chance() -> float:
 	var c: float = kind.odds if kind.has("odds") else 0.40 if kind.get("grip", 1.0) < 1.0 else 0.70
