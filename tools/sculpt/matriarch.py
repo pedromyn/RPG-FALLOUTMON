@@ -1,128 +1,126 @@
-"""Sculpts what grows out of the General in her second form. She lost three children and built a city in which nobody could be taken again; now she will not let go of it, and it has grown into her.
-Below the waist she is the beast that carries it: raw flesh under broken porcelain, six legs that end in swords, and the white city like a shell on her back. In her belly a door stands open for the three who do not come home.
-Two arms, larger than she is, grow from her shoulders: one still holds a sword, the other an empty place. Eyes watch from wherever the porcelain broke. The only colours are what her children left.
-Her own body is showcase/res_general_*.glb. In metres, about ten high, with the ground at 0. Writes godot/showcase/matriarch.glb. Usage: python tools/sculpt/matriarch.py
+"""Builds the General's second form: the war machine in which she let herself be shut. She lost three children and built a city in which nobody could be taken again; this is its last door, and she is behind it.
+A tall white robot with the bearing of an officer: sharp plates, gold on its shoulders, a coat of armour, her long silver hair as cables. In its right hand a sword of light, on its left arm a leaf of the city gate,
+on its back six blades that can fly. The hatch in its breast opens, and there she is, with what her children left: a star, a flower, a little green car.
+Everything here is flat faces, so that it looks machined. Her own body is showcase/res_general_*.glb. In metres, before matriarch.gd makes it larger; the ground at 0. Writes godot/showcase/matriarch.glb. Usage: python tools/sculpt/matriarch.py
 """
 from finals import *
 
-a = Aspect("matriarch"); a.bone("root", None, (0, 0, 0)); a.bone("body", "root", (0, 3.1, -.9)); a.bone("waist", "body", (0, 4.3, 0)); a.bone("city", "body", (0, 3.6, -2.2)); rng = np.random.default_rng(3)
-X, Y, Z = (lambda p: p[..., 0]), (lambda p: p[..., 1]), (lambda p: p[..., 2])
-door = lambda x, y, r: np.where(y > 0, np.hypot(x, y) - r, np.maximum(np.abs(x) - r, -1.9 * r - y))                  # the mark of the Restorers
-def broken(seeds):
-    """Breaks space into pieces: how far a point is from the nearest gap, and which piece it is in."""
-    S = np.array(seeds, np.float32)
-    def f(p):
-        d1 = np.full(p.shape[:-1], 1e9, np.float32); d2 = d1.copy(); k = np.zeros(p.shape[:-1], np.int16)
-        for i, c in enumerate(S): d = L(p - c); n = d < d1; d2 = np.where(n, d1, np.minimum(d2, d)); d1 = np.where(n, d, d1); k = np.where(n, i, k)
-        return (d2 - d1) / 2, k
-    return f
-def shell(f, seeds, gone, out=.07, thick=.045, gap=.030, more=None):
-    """Porcelain over a shape, broken along the pieces; those in `gone` have fallen off."""
-    b = broken(seeds)
-    def g(p):
-        d = f(p); e, k = b(p); e = gap - e
-        for i in gone: e = np.where(k == i, .3, e)
-        return smax(np.abs(d - out) - thick, e if more is None else np.maximum(e, more(p)), .02)
-    return g
-def shards(f, P, r, many, lost, h, bone, box, seed, keep, both=False):
-    """Porcelain over a limb, broken into pieces of which some are gone."""
-    g = np.random.default_rng(seed); S = []
-    for i in range(many): q, d = along(P, (i + .5) / many); u = g.normal(size=3); u = unit(*(u - d * (u @ d))); S += [q + u * r, q - u * r]
-    gone = [i for i in range(len(S)) if g.random() < lost]; sh = shell(f, S, gone, .060, .040, .022, keep); a.shape("shell", sh, *box, h, bone, .34, both); a.shape("line", lambda p: np.maximum(sh(p) - .028, np.abs(f(p) - .030) - .018), *box, h, bone, .14, both)
-# ---- the beast: flesh, the porcelain that broke over it, and the open door ---------------------------------------------------------------
-veins = lambda p: .035 * np.abs(np.sin(X(p) * 5 + 1.7 * np.sin(Z(p) * 2.1) + Y(p) * 1.3)) ** .6 + .018 * np.sin(Y(p) * 11 + 2 * np.sin(X(p) * 4 + Z(p) * 3))
-bulk = lambda p: smin(smin(ell(p, (0, 2.85, -2.45), (1.95, 1.45, 2.35)), ell(p, (0, 2.85, .10), (1.25, 1.45, 1.10)), .55), rope(p, [(0, 3.7, .05), (0, 4.35, -.04), (0, 4.66, -.08)], [.80, .42, .20], .05, 6), .45)
-DY = 2.75; hole = lambda p, g=0.: np.maximum(door(X(p), Y(p) - DY, .60 + g), .35 - Z(p)); B = ((-2.4, .9, -5.2), (2.4, 5.2, 1.6))
-a.shape("flesh", lambda p: smax(bulk(p) - veins(p), -hole(p), .05), *B, .045, lambda v: (lambda k: {"body": 1 - k, "waist": k})(ss(3.9, 4.7, v[:, 1])), .42)
-seeds = []
-while len(seeds) < 46:
-    u = unit(*rng.normal(size=3)); c = V(u[0] * 1.95, 2.85 + u[1] * 1.45, -2.45 + u[2] * 2.35) if len(seeds) < 30 else V(u[0] * 1.25, 2.85 + u[1] * 1.45, .1 + abs(u[2]) * 1.1)
-    if all(np.linalg.norm(c - s) > .62 for s in seeds) or rng.random() < .02: seeds.append(c)
-GONE = (2, 7, 11, 16, 21, 25, 33, 38)
-sh = shell(bulk, seeds, GONE, more=lambda p: most(Y(p) - 4.15, .10 - hole(p, .14), *[r * 1.5 + .05 * np.sin(Y(p) * 9 + X(p) * 7) - L(p - c) for c, r in EYES])); a.shape("shell", sh, *B, .040, "body", .34)
-a.shape("line", lambda p: np.maximum(np.abs(bulk(p) - .035) - .020, sh(p) - .035), *B, .046, "body", .25)
-a.shape("frame", lambda p: smax(np.maximum(np.abs(door(X(p), Y(p) - DY, .70)) - .10, np.abs(bulk(p) - .06) - .15), .3 - Z(p), .03), (-1.2, 1, 0), (1.2, 4, 1.7), .030, "body", .3); a.shape("light", lambda p: np.maximum(np.abs(door(X(p), Y(p) - DY, .84)) - .028, np.maximum(np.abs(bulk(p) - .10) - .055, .3 - Z(p))), (-1.3, 1, 0), (1.3, 4, 1.7), .026, "body", .3)
-a.shape("glow", lambda p: np.maximum(door(X(p), Y(p) - DY, .64), np.abs(Z(p) - .42) - .04), (-.8, 1.4, .2), (.8, 3.6, .6), .040, "body", .2)
-m = a.faces("body"); brick(m, "frame", -.78, .78, 1.52, 1.68, .40, 1.42, .04)
-for i in range(9):                                    # ribs of flesh that grew round the door, like fingers that will not open
-    s = 1 if i % 2 else -1; y = 1.75 + .23 * i; r = .30 + .10 * np.sin(i * 2.1); m.tube("root", smooth([(s * 1.12, y - .10, .62), (s * .98, y, 1.12), (s * .74, y + .05, 1.34), (s * (.74 - r), y + .02, 1.38)], 5), np.linspace(.12, .025, 16), 6)
-# what the children left: a ribbon with a star, a ribbon with a flower, a little green car
-for x, y, c in ((-.27, 3.02, "star"), (.27, 2.80, "bloom")):
-    q = V(x, y, 1.02); m.tube("red", [q + V(0, .50, 0), q + V(0, .16, 0)], .035, 4); pts = [q + V(np.sin(t), np.cos(t), 0) * (.22 if i % 2 == 0 else .10 if c == "star" else .16) for i, t in enumerate(np.linspace(0, 2 * np.pi, 11 if c == "star" else 13)[:-1])]
-    for u, w in zip(pts, pts[1:] + pts[:1]): m.face("gold" if c == "star" else "red", u, w, q + V(0, 0, .09), out=(0, 0, 1)); m.face("gold" if c == "star" else "red", u, w, q - V(0, 0, .05), out=(0, 0, -1))
-    if c == "bloom": orb(m, "gold", q + V(0, 0, .07), .065, 8)
-brick(m, "green", -.30, .30, 1.78, 1.94, .98, 1.26, .04); brick(m, "green", -.15, .17, 1.92, 2.08, 1.01, 1.23, .04)
-for x in (-.18, .18):
-    with m.at(x, 1.77, 1.24, lean=np.pi / 2): m.turned("night", [(0, 0), (.085, 0), (.085, .06), (0, .06)], 10)
-# ---- eyes, where the porcelain broke -------------------------------------------------------------------------------------------------------
-EYES = []                                             # the porcelain leaves them free
-def surface(c, d, f=bulk):
-    c, d = V(*c), unit(*d)
-    for k in np.linspace(2.6, -.6, 320):
-        if f((c + d * k)[None])[0] < 0: return c + d * k
-def eye(n, up, c, d, r, both=False):
-    """An eye that looks along d, with a keyhole for its pupil, in a lid of flesh."""
-    M = frame(d); C = V(*c); a.bone(n, up, C); m = a.faces(n); o = lambda x, y, z: C + M @ V(x, y, z) * r; orb(m, "white", C, r, 14); T = np.linspace(0, 2 * np.pi, 21)[:-1]
-    m.face("iris", *[o(.60 * np.sin(t), .60 * np.cos(t), .92) for t in T], out=d); m.face("pupil", *[o(.17 * np.sin(t), .14 + .17 * np.cos(t), .98) for t in T], out=d); m.face("pupil", o(-.08, .08, .985), o(.08, .08, .985), o(.15, -.36, .955), o(-.15, -.36, .955), out=d)
-    a.shape("root", lambda p: (lambda q: smax(np.abs(L(q) - 1.10) - .14, .56 - np.abs(q[..., 1]) + .30 * q[..., 0] ** 2 - 9 * (q[..., 2] < 0), .06) * r)((p - C) @ M / r), C - r * 1.4, C + r * 1.4, r * .085, n, .4)
-k_ = 0
-for c, d, r in (((-1.0, 3.55, .6), (-.35, .25, 1), .34), ((1.02, 3.20, .6), (.45, .10, 1), .28), ((-1.15, 2.35, .3), (-.75, -.05, 1), .22), ((1.05, 2.10, .3), (.7, -.15, 1), .20), ((.62, 4.00, .3), (.30, .40, 1), .19), ((-1.95, 2.9, -1.6), (-1, .1, .55), .36), ((1.95, 2.8, -1.7), (1, .1, .55), .36), ((1.6, 2.6, -3.9), (1, .1, -.3), .30), ((-1.6, 2.7, -3.9), (-1, .1, -.3), .30), ((0, 2.9, -4.8), (.1, .1, -1), .40)):
-    b = surface(c, d); eye(f"eye{k_}", "body", b - unit(*d) * r * .30, d, r); k_ += 1; EYES.append((b, r))
-# ---- six legs that end in swords --------------------------------------------------------------------------------------------------------------
-for n, (H, K, F, T_) in enumerate((((.95, 2.95, .35), (2.75, 4.55, 1.75), (3.55, 1.85, 3.00), (3.75, .0, 3.45)), ((1.55, 3.05, -1.7), (3.75, 5.05, -1.5), (5.05, 2.0, -1.2), (5.45, .0, -1.0)), ((1.35, 3.0, -3.5), (3.10, 4.75, -4.7), (4.10, 1.9, -5.9), (4.40, .0, -6.35)))):
-    N = [f"leg{n}a_", f"leg{n}b_"]; w = a.limbs(N, "body", [H, K, T_]); H, K, F, T_ = map(lambda c: V(*c), (H, K, F, T_)); up = lambda p, H=H, K=K: rope(p, [at(H), at((H + K) / 2 + V(0, .22, 0)), at(K)], [.40, .34, .22], .05, 6); lo = lambda p, K=K, F=F: rope(p, [at(K), at((K + F) / 2 + V(.12, .1, 0)), at(F)], [.24, .33, .15], .05, 6)
-    b0, b1 = around([H, K], .75), around([K, F], .6); a.shape("flesh", lambda p, up=up: up(p) - .5 * veins(p * 1.6), *b0, .036, w, .4, True); a.shape("flesh", lambda p, lo=lo, K=K: smin(lo(p), L(p - K) - .30, .1) - .4 * veins(p * 1.8), *b1, .034, w, .4, True)
-    shards(up, (H, (H + K) / 2 + V(0, .22, 0), K), .33, 5, .30, .034, N[0], b0, 20 + n, lambda p, H=H, K=K: (.20 - ((p - H) @ (K - H)) / float((K - H) @ (K - H))) * 2.5, True); shards(lo, (K, (K + F) / 2 + V(.12, .1, 0), F), .28, 5, .26, .032, N[1], b1, 40 + n, lambda p, K=K: .34 - L(p - K), True)
-    m = a.faces(N[1], True); d = unit(*(T_ - F)); s_ = unit(*np.cross(d, V(0, 0, 1))); n_ = np.cross(s_, d); q = [F - d * .15, F + d * .45, T_ - d * .35, T_]; W_ = [.13, .24, .17, 0]; 
-    for i in range(3):
-        for u in (1, -1):
-            for v in (1, -1): m.face("blade", q[i] + n_ * .10 * u * (W_[i] > 0), q[i] + s_ * W_[i] * v, q[i + 1] + s_ * W_[i + 1] * v, q[i + 1] + n_ * .10 * u * (W_[i + 1] > 0), out=n_ * u + s_ * v * .5)
-    m.tube("frame", [F - d * .16, F + d * .02], [.24, .20], 8); m.tube("light", [F + d * .02, F + d * .07], .215, 8)
-    h = a.faces(N[1], True); e = unit(*(K - (H + F) / 2)); crystal(h, ("shell", "shell"), [K + e * .10, K + e * .45, K + e * (1.05 - .12 * n)], [.27, .17, 0], 7)      # a spur on each knee
-for s, q in ((1, "l"), (-1, "r")):                     # one more eye on each front leg
-    f = lambda p, s=s: rope(p, [(s * .95, 2.95, .35), (s * 1.85, 3.97, 1.05), (s * 2.75, 4.55, 1.75)], [.40, .34, .22], .05, 6); d = (s * -.10, .12, 1); b = surface((s * 2.05, 4.10, 1.2), d, f); eye(f"eye{12 if s > 0 else 13}", f"leg0a_{q}", b + V(0, 0, .02), d, .27)
-# ---- the white city on her back ------------------------------------------------------------------------------------------------------------------
-def house(c, up, face_, w, dp, h, roof, tower=False, warm=0):
-    """A white house, or a tower, that stands along `up` and looks along `face_`."""
-    m = a.faces("city"); M = frame(face_, up) if abs(unit(*up) @ unit(*face_)) < .3 else frame(np.cross(np.cross(up, face_), up), up); C = V(*c); o = lambda x, y, z: C + M @ V(x, y, z)
-    def box(part, x, y0, y1, z, x1=None, z1=None):
-        x1, z1 = x1 if x1 is not None else x, z1 if z1 is not None else z; b = [(-x, -z), (x, -z), (x, z), (-x, z)]; t = [(-x1, -z1), (x1, -z1), (x1, z1), (-x1, z1)]
-        for i in range(4): j = (i + 1) % 4; n = V(b[i][0] + b[j][0], 0, b[i][1] + b[j][1]); m.face(part, o(b[i][0], y0, b[i][1]), o(b[j][0], y0, b[j][1]), o(t[j][0], y1, t[j][1]), o(t[i][0], y1, t[i][1]), out=M @ n)
-        if min(x1, z1) > .01: m.face(part, *[o(u, y1, v) for u, v in t], out=M[:, 1])
-    box("shell", w, -.5, h, dp); box("frame", w * 1.10, h, h + .07, dp * 1.10); box("roof", w * 1.06, h + .07, h + roof, dp * 1.06, *((.0, .0) if tower else (w * .72, dp * .60)))
-    if tower: orb(m, "light", o(0, h + roof + .05, 0), .07, 8)
-    rows = max(1, int((h - .15) / .52)); cols = max(1, int(w * 2 / .36))
-    for f in range(4):
-        R_ = [(0, 1), (1, 0), (0, -1), (-1, 0)][f]; half, out = (w, dp) if f % 2 == 0 else (dp, w); n = V(R_[0], 0, R_[1]); s_ = V(R_[1], 0, -R_[0]); cs = max(1, int(half * 2 / .36))
-        for r in range(rows):
-            for k in range(cs):
-                x = (k - (cs - 1) / 2) * .36; y = .28 + r * .52; g = "window" if (r * 3 + k * 5 + f + warm) % 4 < 2 else "night" if (r + k + warm) % 3 else "light"
-                z = out + .012; pt = lambda u, v, z=z: C + M @ (n * z + s_ * (x + u) + V(0, y + v, 0)); m.face(g, pt(-.09, -.15), pt(.09, -.15), pt(.09, .08), pt(.063, .143), pt(0, .17), pt(-.063, .143), pt(-.09, .08), out=M @ n)
-top = lambda x, z: next((y for y in np.linspace(5, 2, 200) if bulk(V(x, y, z)[None])[0] < 0), 2.6)
-for i, (x, z, w, dp, h, r, tw) in enumerate(((0, -2.3, .52, .52, 4.1, 1.5, True), (-.98, -2.0, .40, .40, 3.0, 1.25, True), (1.02, -2.2, .42, .42, 2.45, 1.15, True), (.10, -3.6, .46, .46, 2.9, 1.2, True), (-1.15, -3.3, .42, .50, 1.5, .42, False), (1.10, -3.4, .46, .46, 1.25, .42, False), (-.62, -1.25, .36, .36, 1.15, .38, False), (.70, -1.30, .38, .36, .95, .38, False), (-.60, -4.25, .42, .36, .95, .36, False), (.75, -4.3, .38, .36, .80, .36, False), (-1.62, -2.55, .34, .46, .95, .36, False), (1.64, -2.75, .34, .46, .85, .36, False), (-1.45, -1.55, .30, .34, .80, .34, False), (1.45, -1.5, .30, .34, .95, .34, False))):
-    house((x, top(x * .92, z) - .05, z), (x * .20, 1, (z + 2.4) * .10), (x * .25, 0, 1), w, dp, h, r, tw, i)
-# ---- what is left of her coat, over the place where she ends and the beast begins -------------------------------------------------------------------
-m = a.faces("waist")
-for k, (y, r0, l, w, n_, part, tip) in enumerate(((4.62, .36, 1.75, .36, 12, "shell", "line"), (4.76, .33, 1.10, .27, 11, "line", "shell"), (4.86, .30, .62, .20, 11, "shell", None))):
-    for i in range(n_):
-        t = (i + .5 * (k % 2)) * 2 * np.pi / n_; u = V(np.sin(t), 0, np.cos(t)); blade(m, part, u * r0 + V(0, y, 0), u * (.75 + .12 * k) + V(0, -1, 0), u, l * (1 + .10 * np.cos(i * 2.3)) * (.62 if k == 0 and u[2] > .8 else 1), w, .10, 6, "light" if k == 0 else "frame", tip)
-# cables of silver from her nape into the city
-for i in range(9):
-    t = (i - 4) / 4; m.tube("silver", smooth([(t * .10, 5.70, -.26), (t * .55, 5.55 - .1 * (i % 2), -.80), (t * 1.0, 4.95, -1.25), (t * 1.35, 4.15, -1.65 - .2 * (i % 3))], 5), np.interp(np.linspace(0, 1, 16), [0, .4, 1], [.035, .075, .06]), 6)
-# ---- two arms, larger than she is: one for the sword, one for an empty place ----------------------------------------------------------------------------
-def arm(q, A, fing, up, k, curl):
-    A = [V(*c) for c in A]; w = a.limb([f"arm0_{q}", f"arm1_{q}"], "waist", A); fl = lambda p: smin(rope(p, [at(A[0]), at((A[0] + A[1]) / 2 + V(0, .15, 0)), at(A[1]), at((A[1] + A[2]) / 2), at(A[2])], [.16, .27, .23, .29, .17], .04, 6), L(p - A[1]) - .27, .1); bx = around(A, .75); a.shape("flesh", lambda p: fl(p) - .5 * veins(p * 1.6), *bx, .032, w, .42)
-    mid = (A[0] + A[1]) / 2 + V(0, .15, 0); b0, b1 = around([A[0], A[1]], .6), around([A[1], A[2]], .6); shards(fl, (A[0], mid, A[1]), .24, 4, .55, .030, f"arm0_{q}", b0, 61 if q == "l" else 62, lambda p: np.maximum(.55 - L(p - A[0]), L(p - A[0]) - L(A[1] - A[0]) + .25))
-    e = unit(*(A[2] - A[1])); ln = float(L(A[2] - A[1])); t = lambda p: (p - A[1]) @ e; cuff = lambda p: np.abs(fl(p) - .06 - .16 * np.clip(t(p) / ln - .5, 0, 1)); shards(fl, (A[1], (A[1] + A[2]) / 2, A[2]), .27, 4, .30, .030, f"arm1_{q}", b1, 71 if q == "l" else 72, lambda p: np.maximum(.32 - t(p), t(p) - ln * .66))
-    a.shape("shell", lambda p: smax(cuff(p) - .040, np.maximum(ln * .70 - t(p), t(p) - ln * .97), .02), *b1, .030, f"arm1_{q}", .34); a.shape("light", lambda p: np.maximum(cuff(p) - .055, np.abs(t(p) - ln * .91) - .028), *b1, .026, f"arm1_{q}", .3)      # what is left of her sleeve
-    d = unit(*(A[2] - A[1])); f, b_ = hand_of(A[2] + d * .30, fing, up, k, curl, .92); a.bone(f"hand_{q}", f"arm1_{q}", A[2]); a.shape("glove", f, *b_, .022, f"hand_{q}", .4); return A[2] + d * .30
-arm("l", ((.42, 5.35, -.35), (2.65, 6.75, -.20), (2.75, 4.95, 2.00)), (-.88, -.12, .45), (-.1, -1, .1), .92, .55)
-D = unit(-.50, -.80, -.25); HOLD = unit(-.10, -.35, .93); PALM = np.cross(D, HOLD)      # the sword lies across the palm
-G0 = arm("r", ((-.42, 5.35, -.35), (-2.85, 7.05, -.55), (-3.45, 5.65, 1.45)), HOLD, PALM, .92, 1.0)
-eye(f"eye{k_}", "arm1_l", (2.68, 6.70, .06), (.05, -.12, 1), .27); eye(f"eye{k_ + 1}", "arm1_r", (-2.88, 6.98, -.28), (-.05, -.12, 1), .27)
-# ---- the sword ------------------------------------------------------------------------------------------------------------------------------------------------
-M0 = frame(HOLD, PALM); G = G0 + M0 @ V(0, -.30, 1.02) * .92 + D * .22; M = frame(D, (0, 1, .2)); a.bone("sword", "hand_r", G); into = lambda p: (p - G) @ M / .72; SB = around([G - D * 1.2, G + D * 6.4], .85)
-bl = lambda p: (lambda q: (lambda w: np.maximum(np.maximum(np.abs(q[..., 1]) * .8 + np.abs(q[..., 0]) * .20 - .20 * w / .42, np.abs(q[..., 0]) - w), np.maximum(.75 - q[..., 2], q[..., 2] - 8.4)))(np.interp(q[..., 2], [.7, 1.2, 7.0, 8.4], [.40, .50, .46, .01]).astype(np.float32)))(into(p)) * .72
-a.shape("blade", lambda p: np.maximum(bl(p), -np.maximum(np.abs(into(p)[..., 0]) - .08, np.abs(into(p)[..., 2] - 4.2) - 2.9) * .72), *SB, .030, "sword", .35); a.shape("light", lambda p: (lambda q: np.maximum(np.maximum(np.abs(q[..., 0]) - .085, np.abs(q[..., 1]) - .10), np.abs(q[..., 2] - 4.2) - 2.88))(into(p)) * .72, *SB, .026, "sword", .3)
-a.shape("frame", lambda p: (lambda q: least(np.maximum(np.abs(door(q[..., 0], q[..., 2] - .30, .42)) - .085, np.abs(q[..., 1]) - .13), np.maximum(np.hypot(q[..., 0], q[..., 1]) - .13, np.abs(q[..., 2] + .45) - .85), L(q - V(0, 0, -1.38)) - .20, np.maximum(np.hypot(q[..., 1], q[..., 2] - .72) - .12, np.abs(q[..., 0]) - .95)))(into(p)) * .72, *SB, .026, "sword", .3); orb(a.faces("sword"), "lamp", G + D * .23, .13, 10)
+a = Aspect("matriarch"); a.bone("root", None, (0, 0, 0)); a.bone("hips", "root", (0, 5.05, 0)); a.bone("chest", "hips", (0, 5.75, 0)); a.bone("neck", "chest", (0, 8.05, -.05)); a.bone("head", "neck", (0, 8.35, 0)); a.bone("hatch", "chest", (0, 6.40, 1.10))
+
+# ---- tools: a block that changes its width along a line, and a plate cut to an outline -------------------------------------------------
+def axes(A, B, front=(0, 0, 1)):
+    """The side (towards +x), the way from A to B, and the front."""
+    y = unit(*(V(*B) - V(*A))); z = V(*front); z = unit(*(z - y * (z @ y))); x = np.cross(y, z); return x if x[0] >= -1e-6 else -x, y, z
+def block(m, part, A, B, rows, front=(0, 0, 1), ch=.28, caps=True):
+    """Armour round the line from A to B. Each row: how far along it (0 to 1), half its width, half its depth, moved aside, moved forward."""
+    A, B = V(*A), V(*B); x, y, z = axes(A, B, front); R = []
+    for t, w, d, *o in rows:
+        ox, oz = (list(o) + [0, 0])[:2]; c = A + (B - A) * t + x * ox + z * oz; k = ch * min(w, d); R.append((c, [c + x * u + z * v for u, v in ((w - k, d), (w, d - k), (w, k - d), (w - k, -d), (k - w, -d), (-w, k - d), (-w, d - k), (k - w, d))]))
+    for (c0, r0), (c1, r1) in zip(R, R[1:]):
+        for i in range(8): j = (i + 1) % 8; q = [r0[i], r0[j], r1[j], r1[i]]; m.face(part, *q, out=np.mean(q, 0) - (c0 + c1) / 2)
+    if caps: m.face(part, *R[0][1], out=-y); m.face(part, *R[-1][1], out=y)
+def band(m, part, A, B, t, w, d, h=.03, front=(0, 0, 1), o=(0, 0)): e = h / float(L(V(*B) - V(*A))); block(m, part, A, B, [(t - e, w, d, *o), (t + e, w, d, *o)], front)
+def plate(m, part, O, M, pts, z0, z1, bev=.05, rim=None, inset=.0):
+    """A plate with the outline pts (convex) in the plane of M's first two columns, from z0 to z1 along its third, with cut edges. rim: a strip of another colour along its edge."""
+    O = V(*O); P = np.array(pts, float); c = P.mean(0); sz = np.abs(P - c).max(); k = lambda b: c + (P - c) * (1 - b / sz); w = lambda q, z: O + M @ V(q[0], q[1], z); n = len(P); lo, hi, inner = P, P, k(bev)
+    for i in range(n):
+        j = (i + 1) % n; e = (P[i] + P[j]) / 2 - c; o_ = M @ V(e[0], e[1], 0)
+        m.face(rim or part, w(P[i], z0 + bev * .6), w(P[j], z0 + bev * .6), w(P[j], z1 - bev * .6), w(P[i], z1 - bev * .6), out=o_)
+        m.face(rim or part, w(P[i], z1 - bev * .6), w(P[j], z1 - bev * .6), w(inner[j], z1), w(inner[i], z1), out=M[:, 2] + o_ * .2); m.face(rim or part, w(P[i], z0 + bev * .6), w(P[j], z0 + bev * .6), w(inner[j], z0), w(inner[i], z0), out=-M[:, 2] + o_ * .2)
+    m.face(part, *[w(q, z1) for q in inner], out=M[:, 2]); m.face(part, *[w(q, z0) for q in inner], out=-M[:, 2])
+def slab(m, part, O, M, pts, z, h=.012): O = V(*O); [m.face(part, *[O + M @ V(x, y, z + (h if s > 0 else -h)) for x, y in pts], out=M[:, 2] * s) for s in (1,)]
+arch = lambda x, y, r, l=1.9: [(x - r, y - r * l), (x + r, y - r * l)] + [(x + r * np.cos(t), y + r * np.sin(t)) for t in np.linspace(0, np.pi, 9)]
+def mark(m, O, M, x, y, r, z, t=.16):
+    """The mark of the Restorers, a doorway, as a line of light."""
+    q = arch(x, y, r); i_ = arch(x, y, r * (1 - t), 1.9); O = V(*O)
+    for j in range(len(q)): k = (j + 1) % len(q); m.face("light", *[O + M @ V(*p, z) for p in (q[j], q[k], i_[k], i_[j])], out=M[:, 2])
+I = np.eye(3)
+# ---- breast: two halves, a back and a bridge, so that there is room for her ---------------------------------------------------------------
+m = a.faces("chest", True)
+block(m, "shell", (.98, 6.00, -.05), (.98, 7.95, -.05), [(0, .34, .50, -.16, -.05), (.20, .50, .82, -.04, .02), (.55, .56, .98, .02, .06), (.86, .50, .82, -.04, .0), (1, .34, .55, -.16, -.10)])
+M_ = frame((.30, .16, 1)); plate(m, "shell", (1.00, 7.22, .98), M_, [(-.42, -.36), (.30, -.46), (.52, -.10), (.46, .40), (-.36, .46)], -.12, .20, .08); plate(m, "navy", (1.00, 7.20, 1.12), M_, [(-.26, -.20), (.24, -.26), (.36, -.04), (.32, .24), (-.22, .28)], .0, .12, .03)      # breastplates, with vents in them
+for i in range(4): slab(m, "light" if i % 2 == 0 else "frame", (1.00, 7.20, 1.12), M_, [(-.20, -.15 + i * .105), (.25, -.17 + i * .105), (.27, -.12 + i * .105), (-.20, -.10 + i * .105)], .13)
+plate(m, "navy", (.96, 6.52, .84), frame((.35, -.35, 1)), [(-.32, -.24), (.22, -.30), (.38, .14), (-.34, .24)], -.10, .06, .04); band(m, "gold", (.98, 6.00, -.05), (.98, 7.95, -.05), .70, .50, .985, .022, o=(.10, .04))
+block(m, "frame", (1.30, 7.5, 0), (1.78, 7.5, 0), [(0, .32, .34), (1, .30, .32)])
+m = a.faces("chest")
+block(m, "shell", (0, 7.58, .0), (0, 8.02, -.05), [(0, .62, .90, 0, .05), (.45, .66, .80), (1, .46, .46)]); block(m, "night", (0, 6.0, -.45), (0, 7.65, -.45), [(0, .55, .30), (1, .62, .38)]); block(m, "shell", (0, 5.95, .1), (0, 6.32, .1), [(0, .42, .52), (.5, .60, .86), (1, .56, .92)])
+m.box("glow", -.50, .50, 6.30, 7.60, -.16, -.10)
+for s in (-1, 1): brick(m, "frame", s * .50 - .05, s * .50 + .05, 6.30, 7.62, -.05, 1.02, .02); brick(m, "light", s * .435 - .012, s * .435 + .012, 6.36, 7.55, .92, .98, .004)
+brick(m, "frame", -.50, .50, 6.28, 6.36, .0, 1.12, .02); brick(m, "frame", -.50, .50, 7.56, 7.66, .3, 1.02, .02)
+# what the children left, on the sill before her
+brick(m, "green", .12, .40, 6.41, 6.49, .92, 1.06, .02); brick(m, "green", .19, .34, 6.48, 6.56, .94, 1.04, .02)
+for x in (.18, .34):
+    with m.at(x, 6.40, 1.05, lean=np.pi / 2): m.turned("night", [(0, 0), (.042, 0), (.042, .03), (0, .03)], 9)
+for x, c in ((-.36, "star"), (.36, "bloom")):
+    q = V(x, 7.32, .97); m.tube("red", [q + V(0, .30, 0), q + V(0, .08, 0)], .018, 4); pts = [q + V(np.sin(t), np.cos(t), 0) * (.12 if i % 2 == 0 else .055 if c == "star" else .09) for i, t in enumerate(np.linspace(0, 2 * np.pi, 11 if c == "star" else 13)[:-1])]
+    for u, w in zip(pts, pts[1:] + pts[:1]): m.face("gold" if c == "star" else "red", u, w, q + V(0, 0, .05), out=(0, 0, 1)); m.face("gold" if c == "star" else "red", u, w, q - V(0, 0, .03), out=(0, 0, -1))
+m = a.faces("hatch"); H_ = frame((0, .10, 1)); hx = [(-.47, -.62), (.47, -.62), (.47, .34), (.30, .58), (-.30, .58), (-.47, .34)]; plate(m, "shell", (0, 6.98, 1.06), H_, hx, .0, .16, .07, "frame"); plate(m, "navy", (0, 6.98, 1.06), H_, [(-.30, -.44), (.30, -.44), (.30, .20), (.18, .38), (-.18, .38), (-.30, .20)], .12, .21, .04); mark(m, (0, 6.98, 1.06), H_, 0, .06, .19, .225); slab(m, "lamp", (0, 6.98, 1.06), H_, [(-.05, -.12), (.05, -.12), (.05, .08), (-.05, .08)], .225)
+block(m, "frame", (-.40, 6.38, 1.12), (.40, 6.38, 1.12), [(0, .06, .06), (1, .06, .06)])
+# ---- collar, neck and head ------------------------------------------------------------------------------------------------------------------
+m = a.faces("chest", True); plate(m, "shell", (.36, 8.10, .30), frame((.55, .25, 1)), [(-.34, -.22), (.30, -.16), (.40, .30), (.06, .20)], -.05, .05, .03, "gold"); plate(m, "shell", (.52, 8.18, -.32), frame((1, .10, -.35), (0, 1, 0)), [(-.40, -.26), (.40, -.26), (.30, .34), (-.44, .28)], -.05, .05, .03, "gold")
+m = a.faces("neck"); block(m, "night", (0, 7.9, -.05), (0, 8.5, .0), [(0, .24, .24), (1, .20, .20)])
+m = a.faces("head")
+block(m, "shell", (0, 8.52, -.06), (0, 9.42, -.06), [(0, .30, .30), (.14, .41, .42), (.55, .45, .50), (.82, .38, .44, 0, -.02), (1, .20, .26, 0, -.05)], ch=.40)
+block(m, "night", (0, 8.80, .20), (0, 9.05, .20), [(0, .33, .30), (1, .35, .31)], ch=.35)                         # the dark behind its eyes
+block(m, "frame", (0, 8.36, .16), (0, 8.80, .20), [(0, .15, .20, 0, -.02), (.35, .27, .27, 0, -.01), (1, .35, .32, 0, -.01)], ch=.40); plate(m, "shell", (0, 8.60, .44), frame((0, -.10, 1)), [(-.10, -.20), (.10, -.20), (.21, .08), (.10, .20), (-.10, .20), (-.21, .08)], -.05, .055, .025)
+block(m, "shell", (0, 9.04, .10), (0, 9.26, .04), [(0, .40, .50, 0, .02), (1, .38, .42)], ch=.42); plate(m, "gold", (0, 9.06, .30), frame((0, 1, -.16), (0, 0, 1)), [(-.42, -.02), (.42, -.02), (.22, .34), (.0, .42), (-.22, .34)], -.02, .035, .015)      # the peak of an officer's cap
+for s in (-1, 1):
+    [m.face("lamp", *[V(s * x, y, z) for x, y, z in e], out=(0, 0, 1)) for e in (((.045, 8.865, .53), (.225, 8.885, .53), (.225, 8.965, .53), (.075, 8.925, .53)), ((.225, 8.885, .53), (.325, 8.925, .445), (.33, 9.01, .445), (.225, 8.965, .53)))]
+    N_ = frame((s, .0, .10), (0, 1, 0)); plate(m, "frame", (s * .45, 8.98, -.08), N_, [(-.20, -.24), (.20, -.24), (.24, .06), (.0, .26), (-.24, .06)], -.02, .10, .04); mark(m, (s * .45, 8.98, -.08), N_, 0, .02, .09, .115)
+    F_ = frame((s, .15, .25), (0, 1, -.9)); plate(m, "shell", (s * .55, 9.12, -.16), F_, [(-.10, -.06), (.12, -.06), (.06, .95), (.0, 1.10)], -.025, .035, .02, "frame")                               # fins that sweep back from its ears
+plate(m, "shell", (0, 9.24, .30), np.stack([V(0, .35, -.94) / 1.003, V(0, .94, .35) / 1.003, V(1, 0, 0)], 1), [(-.10, -.05), (.44, .0), (.40, .50), (.30, .98), (.02, .34)], -.04, .04, .02, "gold"); orb(m, "lamp", (0, 9.20, .50), .06, 8)      # its crest: one blade
+for i in range(13):                                  # her hair: cables of silver
+    t = (i - 6) / 6; an = t * 1.5; b = V(np.sin(an) * .36, 9.02 + .12 * np.cos(an), -np.cos(an) * .42 - .10); l = 3.5 + .5 * np.cos(i * 2.1) - .9 * abs(t); k = f"hair{i % 3}"
+    if i < 3: a.bone(k, "head", (.3 * (i - 1), 8.9, -.45))
+    P = smooth([b, b + V(np.sin(an) * .25, -.30, -np.cos(an) * .30 - .10), b + V(t * .62, -1.3, -.95), b + V(t * 1.05, -.62 * l, -1.40), b + V(t * 1.35, -l, -1.30 - .2 * np.cos(i))], 5); h = a.faces(k); h.tube("silver", P, np.interp(np.linspace(0, 1, len(P)), [0, .2, .65, 1], [.08, .125, .10, .015]), 6)
+    for u in (.40, .74): p, d = along(P, u); h.tube("light", [p - d * .035, p + d * .035], .13 if u < .5 else .10, 6)
+# ---- waist, belt and the coat of plates ---------------------------------------------------------------------------------------------------------
+m = a.faces("hips")
+for i, (y, w) in enumerate(((5.36, .56), (5.56, .52), (5.76, .54))): block(m, "night" if i % 2 else "metal", (0, y - .11, 0), (0, y + .11, 0), [(0, w * .92, w * .74), (.5, w, w * .82), (1, w * .92, w * .74)])
+m2 = a.faces("chest"); block(m2, "metal", (0, 5.84, 0), (0, 6.04, 0), [(0, .50, .42), (1, .62, .55)])
+block(m, "shell", (0, 4.72, 0), (0, 5.28, 0), [(0, .52, .42), (.4, .84, .58), (1, .74, .56)]); band(m, "gold", (0, 4.72, 0), (0, 5.28, 0), .84, .80, .61, .045); block(m, "shell", (0, 4.25, .12), (0, 5.02, .42), [(0, .13, .16), (.6, .24, .24), (1, .22, .22)]); block(m, "metal", (0, 4.45, -.05), (0, 4.85, -.05), [(0, .30, .30), (1, .46, .40)])
+plate(m, "navy", (0, 5.16, .60), I, [(-.24, -.17), (.24, -.17), (.30, .04), (.18, .20), (-.18, .20), (-.30, .04)], .0, .12, .04, "gold"); slab(m, "lamp", (0, 5.16, .60), I, [(-.07, -.10), (.07, -.10), (.07, .04), (0, .11), (-.07, .04)], .125)
+def skirt(n, c, out, pts, both_name=None):
+    a.bone(n + "l", "hips", c); a.bone(n + "r", "hips", flip(c)); h = a.faces(n, True); M = frame(out, (0, 1, 0)); plate(h, "shell", c, M, pts, .0, .11, .05, "frame"); P = np.array(pts); q = P.mean(0); return h, M, q
+h, M, q = skirt("front_", (.46, 5.05, .58), (.18, .22, 1), [(-.32, .05), (.34, .05), (.44, -.95), (.10, -1.32), (-.34, -1.05)]); plate(h, "navy", (.46, 5.05, .58), M, [(-.18, -.18), (.20, -.18), (.26, -.84), (.08, -1.04), (-.18, -.88)], .08, .14, .03); mark(h, (.46, 5.05, .58), M, .04, -.42, .12, .155)
+h, M, q = skirt("side_", (.88, 5.10, -.02), (1, .30, .06), [(-.44, .08), (.44, .08), (.62, -1.35), (.16, -2.05), (-.50, -1.45)]); plate(h, "navy", (.88, 5.10, -.02), M, [(-.24, -.20), (.26, -.20), (.36, -1.22), (.12, -1.62), (-.28, -1.26)], .08, .14, .03); slab(h, "light", (.88, 5.10, -.02), M, [(-.03, -.35), (.05, -.35), (.09, -1.42), (.05, -1.42)], .15)
+h, M, q = skirt("tail_", (.42, 5.08, -.55), (.22, .26, -1), [(-.40, .06), (.40, .06), (.62, -2.3), (.0, -3.10), (-.44, -2.35)]); plate(h, "navy", (.42, 5.08, -.55), M, [(-.20, -.20), (.22, -.20), (.36, -2.15), (.0, -2.60), (-.24, -2.18)], .08, .14, .03); slab(h, "light", (.42, 5.08, -.55), M, [(-.03, -.4), (.04, -.4), (.06, -2.3), (.0, -2.4)], .15)
+# ---- legs -------------------------------------------------------------------------------------------------------------------------------------------
+HP, KN, AN = (.60, 4.85, .0), (.90, 2.85, .14), (1.12, .72, -.14); a.limbs(["leg0_", "leg1_"], "hips", [HP, KN, AN]); [a.bone(f"foot_{q}", f"leg1_{q}", V(1.12 * s, .72, -.14)) for q, s in (("l", 1), ("r", -1))]
+m = a.faces("leg0_", True); block(m, "metal", (.52, 4.75, 0), (.74, 4.75, 0), [(0, .28, .28), (1, .28, .28)]); block(m, "night", HP, KN, [(0, .25, .27), (1, .24, .24)]); block(m, "navy", HP, KN, [(.12, .32, .36), (.30, .43, .47, .03, .02), (.62, .40, .43, .03, .02), (.80, .33, .36)]); band(m, "light", HP, KN, .70, .395, .43, .022, o=(.03, .02))
+block(m, "metal", (.58, 2.85, .14), (1.22, 2.85, .14), [(0, .20, .20), (.2, .27, .27), (.8, .27, .27), (1, .20, .20)])
+m = a.faces("leg1_", True); block(m, "night", KN, AN, [(0, .22, .24), (1, .20, .20)])
+block(m, "shell", KN, AN, [(.10, .32, .33, 0, .02), (.24, .46, .50, .03, -.04), (.52, .50, .60, .05, -.10), (.80, .40, .46, .03, -.03), (.94, .46, .54, .03, 0)]); band(m, "frame", KN, AN, .60, .502, .60, .02, o=(.05, -.09)); band(m, "light", KN, AN, .885, .445, .52, .025, o=(.03, -.01))
+plate(m, "shell", (.93, 2.55, .56), frame((.06, .10, 1)), [(-.26, -.75), (.0, -1.10), (.26, -.75), (.32, .20), (.17, .72), (-.17, .72), (-.32, .20)], -.05, .13, .06, "gold"); mark(m, (.93, 2.55, .56), frame((.06, .10, 1)), 0, .14, .13, .145)
+for s in (-1, 1): plate(m, "navy", (1.0 + s * .50, 1.85, -.18), frame((s, 0, -.05), (0, 1, 0)), [(-.24, -.55), (.22, -.50), (.28, .30), (-.10, .48)], -.04, .06, .03)
+for y in (2.0, 1.72): block(m, "night", (.98, y, -.80), (.98, y + .02, -.96), [(0, .20, .11), (1, .25, .14)], front=(0, 1, 0)); block(m, "glow", (.98, y, -.90), (.98, y + .02, -.965), [(0, .16, .07), (1, .18, .09)], front=(0, 1, 0))
+m = a.faces("foot_", True); block(m, "metal", (1.12, .40, -.12), (1.12, .80, -.12), [(0, .24, .26), (1, .22, .22)]); block(m, "shell", (1.14, .02, .20), (1.14, .62, .05), [(0, .44, .92, 0, .08), (.30, .43, .90, 0, .06), (.70, .33, .52, 0, -.06), (1, .24, .32, 0, -.12)]); block(m, "navy", (1.14, .0, .20), (1.14, .10, .20), [(0, .46, .95, 0, .08), (1, .46, .95, 0, .08)]); plate(m, "gold", (1.14, .30, .98), frame((0, .75, 1)), [(-.24, -.20), (.24, -.20), (.16, .22), (-.16, .22)], -.03, .06, .03)
+# ---- shoulders with an officer's gold, and arms ----------------------------------------------------------------------------------------------------------
+SH, EL, WR = V(1.86, 7.45, -.02), V(2.40, 5.75, -.10), V(2.55, 4.30, .55); a.limbs(["arm0_", "arm1_"], "chest", [SH, EL, WR]); a.bone("hand_l", "arm1_l", WR); a.bone("hand_r", "arm1_r", flip(WR))
+m = a.faces("arm0_", True); block(m, "metal", SH - V(.1, 0, 0), SH + V(.3, 0, 0), [(0, .28, .28), (1, .28, .28)])
+S0, S1 = V(1.62, 7.66, -.02), V(2.78, 7.44, -.02); block(m, "shell", S0, S1, [(0, .40, .56), (.22, .60, .76), (.70, .66, .72, -.06), (1, .44, .46, -.12)]); block(m, "shell", V(1.95, 7.10, 0), V(2.80, 6.86, 0), [(0, .22, .52), (.4, .34, .62), (1, .26, .42, -.06)]); band(m, "light", S0, S1, .86, .565, .61, .025, o=(-.09, 0))
+E_ = frame((.20, 1, 0), (0, 0, 1)); plate(m, "gold", (2.24, 8.22, -.02), E_, [(-.30, -.50), (.30, -.50), (.42, .0), (.30, .50), (-.30, .50), (-.42, .0)], -.03, .07, .04); plate(m, "navy", (2.24, 8.22, -.02), E_, [(-.16, -.32), (.16, -.32), (.24, .0), (.16, .32), (-.16, .32), (-.24, .0)], .05, .10, .02)
+for i in range(7): z = (i - 3) * .15; crystal(m, ("gold", "gold"), [(2.72, 7.98, z), (2.92, 7.72, z * 1.05), (2.96, 7.40, z * 1.08)], [.055, .055, .02], 5)      # the fringe of her epaulettes
+plate(m, "navy", (2.22, 7.52, .72), frame((.10, .06, 1)), [(-.30, -.30), (.28, -.26), (.32, .22), (-.24, .30)], -.03, .05, .03); mark(m, (2.22, 7.52, .72), frame((.10, .06, 1)), .02, .06, .12, .065)
+block(m, "night", SH, EL, [(.2, .22, .22), (1, .20, .20)]); block(m, "shell", SH, EL, [(.42, .24, .27), (.55, .31, .33), (.80, .28, .30), (.86, .22, .24)]); block(m, "metal", EL - V(.30, 0, 0), EL + V(.30, 0, 0), [(0, .16, .16), (.25, .23, .23), (.75, .23, .23), (1, .16, .16)])
+m = a.faces("arm1_", True); block(m, "night", EL, WR + (WR - EL) * .08, [(0, .18, .18), (1, .16, .16)]); block(m, "shell", EL, WR, [(.12, .25, .27), (.30, .35, .38, .02), (.62, .36, .38, .02), (.90, .44, .46), (.99, .46, .48)]); band(m, "gold", EL, WR, .93, .465, .485, .03); band(m, "light", EL, WR, .74, .405, .43, .022, o=(.01, 0)); plate(m, "shell", EL + V(.22, .06, -.18), frame((.7, .1, -.7), (0, 1, 0)), [(-.18, -.55), (.18, -.55), (.24, .10), (.0, .62), (-.24, .10)], -.03, .08, .04, "frame")
+def fist(n, s, hold):
+    """A closed hand round a bar that lies along `hold`."""
+    m = a.faces(n); W = V(s * WR[0], WR[1], WR[2]); d = V(s * (WR - EL)[0], *(WR - EL)[1:]); d = unit(*d); h = V(*hold); h = unit(*(h - d * (h @ d))); n_ = np.cross(d, h) * s; C = W + d * .52; block(m, "metal", W, W + d * .2, [(0, .16, .16), (1, .20, .20)], front=n_)
+    block(m, "frame", C - h * .30 + n_ * .17, C + h * .30 + n_ * .17, [(0, .27, .10), (1, .27, .10)], front=n_)          # back of the hand
+    for i in range(4): q = C + h * (.225 - .15 * i); block(m, "shell", q + d * .27 + n_ * .20, q + d * .27 - n_ * .16, [(0, .065, .09), (1, .065, .08)], front=d); block(m, "shell", q + d * .27 - n_ * .15, q - d * .06 - n_ * .17, [(0, .062, .075), (1, .058, .065)], front=n_)
+    block(m, "shell", C + h * .30 - d * .18, C + h * .16 + d * .10 - n_ * .24, [(0, .08, .09), (1, .06, .07)], front=n_); return C, h
+# ---- the sword of light --------------------------------------------------------------------------------------------------------------------------------------
+G, D = fist("hand_r", -1, (-.42, .62, .66)); a.bone("sword", "hand_r", G); m = a.faces("sword"); block(m, "night", G - D * .62, G + D * .42, [(0, .07, .07), (.1, .10, .10), (.9, .09, .09), (1, .13, .13)], front=(1, 0, 0)); block(m, "gold", G - D * .74, G - D * .60, [(0, .07, .07), (1, .13, .13)], front=(1, 0, 0)); block(m, "shell", G + D * .40, G + D * .64, [(0, .17, .17), (.5, .26, .15), (1, .14, .12)], front=np.cross(D, (1, 0, 0)))
+n_ = unit(*np.cross(D, (1, 0, 0))); block(m, "lamp", G + D * .60, G + D * 6.2, [(0, .09, .05), (.05, .14, .06), (.88, .12, .06), (1, .004, .004)], front=n_); a.bone("beam", "sword", G + D * .6)
+for q in (0, 1): u = [V(0, 0, 0), D][0]; e = np.cross(n_, D); [a.faces("beam").face("beam", G + D * .66 + e * w0 * s, G + D * 5.7 + e * w0 * .9 * s, G + D * 6.55, G + D * .60, out=n_ * (1 if q else -1)) for s in (1, -1) for w0 in (.32,)]
+# ---- the shield: a leaf of the city gate ---------------------------------------------------------------------------------------------------------------------------
+W = V(*WR); a.bone("shield", "arm1_l", W + V(.42, .3, 0)); m = a.faces("shield"); M = frame((.60, .04, .80), (0, 1, 0)); O = W + V(.62, .15, .12); X_ = lambda k, lo=0.: [(-.80 * k, -2.0 * k + lo), (0, -2.75 * k + lo), (.80 * k, -2.0 * k + lo), (.92 * k, .9 * k), (.62 * k, 1.75 * k), (0, 2.10 * k), (-.62 * k, 1.75 * k), (-.92 * k, .9 * k)]
+plate(m, "shell", O, M, X_(1), .0, .20, .10, "frame"); plate(m, "navy", O, M, X_(.70), .14, .26, .05); mark(m, O, M, 0, .30, .40, .275, .14); mark(m, O, M, 0, .22, .20, .275, .22); slab(m, "gold", O, M, [(-.04, -.70), (.04, -.70), (.0, -1.75)], .275); block(m, "metal", W + V(.2, .25, 0), O, [(0, .12, .12), (1, .16, .16)])
+# ---- on its back: thrusters, and six blades that can fly ------------------------------------------------------------------------------------------------------------------
+m = a.faces("chest"); block(m, "frame", (0, 6.35, -1.10), (0, 7.75, -1.10), [(0, .50, .30), (.3, .72, .42), (.8, .66, .40), (1, .40, .26)]); block(m, "navy", (0, 6.6, -1.52), (0, 7.5, -1.52), [(0, .22, .10), (1, .30, .12)])
+m = a.faces("chest", True); block(m, "night", (.44, 6.55, -1.25), (.56, 5.85, -1.62), [(0, .22, .22), (.45, .20, .20), (1, .36, .36)]); block(m, "glow", (.55, 5.92, -1.60), (.565, 5.83, -1.63), [(0, .26, .26), (1, .30, .30)])
+for i, (an, l) in enumerate(((.55, 3.9), (1.05, 3.4), (1.62, 2.8))):
+    c = V(.62, 7.35 - .28 * i, -1.35 - .06 * i); u = unit(np.sin(an), np.cos(an), -.42); M = frame((-.30 * np.cos(an), .30 * np.sin(an) + .1, -1), u); a.bone(f"wing{i}_l", "chest", c); a.bone(f"wing{i}_r", "chest", flip(c)); m = a.faces(f"wing{i}_", True); block(m, "metal", c, c + M[:, 1] * .9, [(0, .11, .11), (1, .08, .08)], front=M[:, 2])
+    o_ = c + M[:, 1] * .55; plate(m, "shell", o_, M, [(-.20, .0), (.20, .0), (.40, .85), (.24, l * .75), (.0, l), (-.18, l * .72), (-.30, .70)], -.05, .08, .05, "frame"); plate(m, "navy", o_, M, [(-.10, .28), (.10, .28), (.20, .90), (.10, l * .66), (-.08, l * .64), (-.16, .75)], -.08, .11, .03); [slab(m, "light", o_, M * V(1, 1, f), [(-.025, .5), (.035, .5), (.03, l * .60), (.0, l * .62)], .12) for f in (1, -1)]
 a.write()
