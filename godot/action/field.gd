@@ -2,7 +2,8 @@ extends Node3D
 ## An open field, far from everything, where you try the fight with the first giant. Only grass, old walls at its edge and the drowned city behind.
 
 const Looks := preload("res://showcase/looks.gd")
-const AT := Vector3(-700, 0, 0)
+const HERE := Vector3(-700, 0, 0)
+static var AT := HERE        # the middle of a giant's ground: here, or in its city, see arena.gd
 const WIDE := 62.0           # how far you can walk from the middle
 var rects: Array = []
 var lanes: Array = [{"a": Vector2(AT.x - 0.5, AT.z), "b": Vector2(AT.x + 0.5, AT.z), "w": WIDE}]

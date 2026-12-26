@@ -181,6 +181,7 @@ func use() -> bool:
 	return true
 
 func leave() -> void:
+	_keep()
 	for c in chests: game.world.willow.unblock(c[1])
 	for s in post.solids: game.world.willow.unblock(s)
 	for w in post.guards: _remove(w)

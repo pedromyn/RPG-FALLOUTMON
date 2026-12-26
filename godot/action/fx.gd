@@ -410,9 +410,10 @@ func ice(p: Vector3, size: float, many: int, time := 0.8) -> void:
 
 func thorns(p: Vector3, size: float) -> void:
 	var mat := Looks.toon({"tint": Color("6d8f3a"), "shade": Color(0.46, 0.50, 0.60)}, true, 1.2)
-	for i in 11:
+	var many := clampi(int(size * 7.0), 11, 26)
+	for i in many:
 		var a := i * 2.4
-		var o := Vector3(cos(a), 0, sin(a)) * size * sqrt((i + 0.5) / 11.0)
+		var o := Vector3(cos(a), 0, sin(a)) * size * sqrt((i + 0.5) / many)
 		var m := MeshInstance3D.new()
 		m.mesh = CylinderMesh.new()
 		m.mesh.top_radius = 0.0
@@ -420,6 +421,6 @@ func thorns(p: Vector3, size: float) -> void:
 		m.mesh.height = randf_range(0.8, 1.3)
 		m.mesh.radial_segments = 7
 		m.material_override = mat
-		m.rotation = Vector3(o.z, 0, -o.x) * 0.45
+		m.rotation = Vector3(o.z, 0, -o.x) / size * 0.6
 		var tall: float = m.mesh.height
 		_keep(m, 0.75, func(n, t): n.position = p + o + Vector3(0, tall * (minf(t * 9.0, 1.0) - maxf(t - 0.6, 0.0) * 2.5 - 0.5), 0))

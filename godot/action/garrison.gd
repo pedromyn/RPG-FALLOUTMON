@@ -80,7 +80,7 @@ func tick(_dt: float) -> void:
 		w.body.visible = d < SEEN
 	if near < NOTICE and not told:
 		told = true
-		game.tell("%s hold this place. Break their post, or run past." % NAMES[who], 5.0)
+		game.tell("%s hold this place. %s" % [NAMES[who], "They trust you, and let you pass." if game.tree.stands(FACTION[who]) == "friend" else "Break their post, or run past."], 5.0)
 	if city in fallen: return
 	if standing() == 0: return _fall()
 	var up: bool = guards.any(func(w): return w.fighting())
@@ -101,6 +101,7 @@ func _fall() -> void:
 	game.sound("round", -4.0)
 	game.tell("The post has fallen. The flags come down.", 6.0)
 	game.give_all(PRIZE)
+	game.tree.sway(FACTION[who], -1)             # they do not forget it
 	if game.giant.has_method("_keep"): game.giant._keep()
 
 func leave() -> void:

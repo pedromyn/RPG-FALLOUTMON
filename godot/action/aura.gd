@@ -59,7 +59,7 @@ func rank() -> String:
 ## You did something stylish. In aura mode it counts half, so the mode lasts longer but not for ever.
 func gain(much: float) -> void:
 	if game.over: return
-	much *= 0.5 if on else 1.0
+	much = roundf(much * (0.5 if on else 1.0) * (1.25 if game.tree.has("grace") else 1.0))
 	amount = minf(amount + much, FULL)
 	_shout("+%d AURA" % much, GOLD)
 	if amount >= FULL and not on: _start()
@@ -112,7 +112,7 @@ func _stop() -> void:
 func tick(dt: float) -> void:
 	position = game.hero.position
 	if not on: return
-	amount = maxf(amount - FULL / LASTS * dt, 0.0)
+	amount = maxf(amount - FULL / (LASTS * (1.5 if game.tree.has("bloom") else 1.0)) * dt, 0.0)
 	if fmod(game.clock, 0.09) < dt:
 		var a := randf() * TAU
 		game.fx.burst(position + Vector3(cos(a) * 0.6, randf_range(0.1, 1.2), sin(a) * 0.6), GOLD if randf() < 0.5 else VIOLET, 1, 1.8, 0.07)

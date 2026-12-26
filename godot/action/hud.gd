@@ -50,7 +50,7 @@ func face(r: Rect2, species: String) -> void:
 
 func _draw() -> void:
 	anew = Rect2()
-	if game == null or game.looking: return
+	if game == null or game.looking or game.grove.mode != "": return
 	var hero = game.hero
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
 	_dark()
@@ -113,12 +113,14 @@ func _draw() -> void:
 			else: draw_arc(o, 19, -PI / 2, -PI / 2 + TAU * full, 40, m.tint, 12)
 			say(o + Vector2(0, 8), "R", 23, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			say(o + Vector2(-42, 0), m.name, 20, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
+			if game.tree.carried().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var goal: Array = game.quest.goal()
 		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.master.on or game.giant != null or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
 		if not big: say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag   M  map", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		var points: int = game.tree.spare()
+		say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var small: Array = game.side.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.bout:
@@ -165,7 +167,7 @@ func _draw() -> void:
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["Your village lives in a well that runs dry. Talk to your father, down by the water.", "Fight, catch or avoid what you meet. Side paths hide chests.", "",
-		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   M  map   O  settings   F3  flashes   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
+		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag          H  the Tree of skills", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 		tools = _button(Vector2(size.x - 130, 44), "O: settings", 200)
 		trial = _button(size * 0.5 + Vector2(-495, 374), "B: fight Ladeira (test)", 310)
