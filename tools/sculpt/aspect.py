@@ -30,7 +30,9 @@ JOB = []
 def _one(i): f, lo, hi, h, keep = JOB[i]; m = mesh(f, lo, hi, h, True); return i, thin(f, m, keep) if len(m[2]) else m
 
 class Aspect:
-    def __init__(s, name): s.name, s.bones, s.jobs, s.flat = name, [], [], []
+    def __init__(s, name, scale=1., light=1.):
+        """scale: how large it is written, whatever units it was made in. light: how many of its triangles stay, for a creature that is met often."""
+        s.name, s.scale, s.light, s.bones, s.jobs, s.flat = name, scale, light, [], [], []
     def bone(s, name, up, c): s.bones.append((name, None if up is None else [b[0] for b in s.bones].index(up), at(c)))
     def limb(s, names, up, pts):
         """A bone at each point but the last, each hanging on the one before. Returns what makes points follow them."""
@@ -40,7 +42,7 @@ class Aspect:
         """The same on both sides. The names must end in _."""
         for k, f in (("l", at), ("r", flip)): s.limb([n + k for n in names], up + k if up_sided else up, [f(c) for c in pts])
         return follow(names, pts)
-    def shape(s, part, f, lo, hi, h, bone, keep=.3, both=False): s.jobs.append((part, f, lo, hi, h, bone, keep, both))
+    def shape(s, part, f, lo, hi, h, bone, keep=.3, both=False): s.jobs.append((part, f, lo, hi, h, bone, keep * s.light, both))
     def faces(s, bone, both=False): m = Facets(); s.flat.append((m, bone, both)); return m
     def _rows(s, bone, v, side=""):
         names = [b[0] for b in s.bones]; W = np.zeros((len(v), len(names)), np.float32); b = bone(v) if callable(bone) else {bone: 1.}
@@ -62,6 +64,7 @@ class Aspect:
         made, bind = {}, {}
         for k, L_ in heap.items(): o = np.cumsum([0] + [len(x[0]) for x in L_]); made[k] = (np.concatenate([x[0] for x in L_]).astype(np.float32), np.concatenate([x[1] for x in L_]), np.concatenate([x[2] + i for x, i in zip(L_, o)])); bind[k] = np.concatenate([x[3] for x in L_])
         def weights(part, v): W = bind[part]; o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); return o.astype(np.uint8), (w / np.maximum(w.sum(1, keepdims=True), 1e-6)).astype(np.float32)
+        if s.scale != 1.: made = {k: (m[0] * np.float32(s.scale),) + tuple(m[1:]) for k, m in made.items()}; s.bones = [(n, up, at(V(*c) * s.scale)) for n, up, c in s.bones]
         print("heaviest:", *[f"{k} {len(m[2])}" for k, m in sorted(made.items(), key=lambda x: -len(x[1][2]))[:6]])
         write_glb(OUT / f"{s.name}.glb", s.name.capitalize(), made, s.bones, weights)
 
