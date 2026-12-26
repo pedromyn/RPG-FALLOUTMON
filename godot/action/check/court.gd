@@ -31,7 +31,7 @@ func _game(file := ""):
 	root.add_child(g)
 	await process_frame
 	g.set_process(false)
-	g.begin()
+	g.begin(true)
 	return g
 
 func _cities() -> Array: return Places.COURTS.values().map(func(c): return c.from).filter(func(c): return not options.has("only") or options.only == c)
@@ -124,7 +124,7 @@ func _attacks() -> void:
 		l.begin()
 		for half in 2:
 			l.second = half == 1
-			for m in l._lead():
+			for m in l._leads():
 				g.hero.hp = 100.0
 				g.hero.safe = 0.0
 				g.hero.state = "move"
@@ -239,9 +239,9 @@ func _pictures() -> void:
 		g.hero.safe = 9999.0
 		var n := 0
 		var shots: Array = [["arrive", 0.6, false]]
-		for m in l._lead():
-			shots.append([m, l._lead()[m] * 0.8, false])
-			shots.append([m, l._lead()[m] + {"leap": 0.52, "sign": 1.52, "salute": 0.06, "plate": 0.7, "rain": 0.9, "gates": 1.0, "quake": 0.7, "lunge": 0.14, "rush": 0.3, "eclipse": 0.06, "volley": 0.05, "machines": 0.5, "choir": 0.6}.get(m, 0.10), true])
+		for m in l._leads():
+			shots.append([m, l._leads()[m] * 0.8, false])
+			shots.append([m, l._leads()[m] + {"leap": 0.52, "sign": 1.52, "salute": 0.06, "plate": 0.7, "rain": 0.9, "gates": 1.0, "quake": 0.7, "lunge": 0.14, "rush": 0.3, "eclipse": 0.06, "volley": 0.05, "machines": 0.5, "choir": 0.6}.get(m, 0.10), true])
 		for s in shots:
 			if options.has("move") and not s[0] in options.move.split(","): continue
 			g.hero.safe = 9999.0

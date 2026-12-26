@@ -68,7 +68,7 @@ func tick(dt: float) -> void:
 	body.animate(dt)
 
 # ---- what each of them says for themselves ----
-func _lead() -> Dictionary: return {}             # attack: seconds between the mark and the blow
+func _leads() -> Dictionary: return {}             # attack: seconds between the mark and the blow
 func _choose(_far: float) -> String: return ""
 func _show(_way: Vector3) -> void: pass
 func _strike(_dt: float) -> bool: return true
@@ -86,12 +86,13 @@ func _wind_up(far: float) -> void:
 		if move != before: break
 	before = move
 	_show(_way())
+	game.claws.gather(self, _leads()[move])
 
 func _way() -> Vector3: return game.tricks.city._way(self)
 
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer <= _lead()[move]: return
+	if timer <= _leads()[move]: return
 	_enter("act")
 	from = position
 	body.strike = 1.0
@@ -146,7 +147,7 @@ func parried(push: Vector3) -> void:
 
 # ---- marks and blows ----
 func _mark(p: Vector3, size: float, time: float, along := Vector3.ZERO, colour := ink) -> void: marks.append(game.fx.warn(p, size, time, along, colour))
-func _hit(p: Vector3, size: float, damage: float, push := 4.0) -> Array: return game.tricks._struck(self, p, size, damage, push)
+func _hit(p: Vector3, size: float, damage: float, push := 4.0) -> void: game.tricks._struck(self, p, size, damage, push)
 func _line(a: Vector3, b: Vector3, half: float, damage: float, push := 4.0) -> Array: return game.tricks.city._strip(self, a, b, half, damage, (b - a).normalized() * push)
 ## Later on, unless something heavy has stopped them meanwhile.
 func _then(time: float, what: Callable) -> void: game.tricks._lands(self, time, what)

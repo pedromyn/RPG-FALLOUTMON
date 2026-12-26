@@ -31,7 +31,7 @@ func _init() -> void:
 		var i: Dictionary = x._idle()
 		i.attack = swing.on
 		return i
-	g.begin()
+	g.begin(true)
 	var a = g.aura
 	var w = g.wilds[2]                                # the sodger asleep on the path, made too tough to fall
 	for o in g.wilds: if o != w and o != g.rival: o.out = true

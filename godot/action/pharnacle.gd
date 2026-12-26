@@ -134,6 +134,7 @@ func _wind_up(_far: float) -> void:
 			from = Vector3(at.x + (13.0 if side > 0.0 else -5.0), aim.y, clampf(aim.z, at.z - 63.4, at.z - 59.6))
 			marks = [game.fx.warn(from, 1.35, 1.25, Vector3(-side, 0, 0) * 17.0, Color("36b8e6"))]
 	game.sound("step_water" if move == "surge" else "attack_stone", -6.0, 0.55)
+	game.claws.gather(self, {"claw": 1.15, "surge": 1.25, "oil": 0.6}[move])
 
 func _winding(_dt: float) -> void:
 	if timer > {"claw": 1.15, "surge": 1.25, "oil": 0.6}[move]:

@@ -6,6 +6,7 @@ const World := preload("res://action/world.gd")
 const Moves := preload("res://action/moves.gd")
 const Arms := preload("res://action/arms.gd")
 const Strokes := preload("res://action/strokes.gd")
+const Claws := preload("res://action/claws.gd")
 const Trim := preload("res://action/trim.gd")
 const Hero := preload("res://action/hero.gd")
 const Partner := preload("res://action/partner.gd")
@@ -33,7 +34,8 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
-const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd"), "court": preload("res://action/court.gd")}
+const Opening := preload("res://action/opening.gd")
+const Giants := {"opening": Opening, "ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd"), "court": preload("res://action/court.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -121,6 +123,7 @@ var sounds := {}
 var speakers: Array[AudioStreamPlayer] = []
 var trim := Trim.new()
 var strokes := Strokes.new()
+var claws := Claws.new()
 var owed := 0.0             # what a pause on a blow took from the fight, given back right after
 var tremor := FastNoiseLite.new()
 var tricks := Tricks.new()
@@ -279,6 +282,7 @@ func _ready() -> void:
 	cam.add_child(Looks.lens())
 	tremor.frequency = 0.05
 	strokes.game = self
+	claws.game = self
 	strokes.build()
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -790,6 +794,7 @@ func _told() -> void:
 ## After a defeat you wake at the last camp and keep what you found.
 func wake_up() -> void:
 	tricks.clear()
+	claws.clear()
 	if giant: return try_giant()
 	over = false
 	if duel == "on": duel = "asked"
@@ -810,7 +815,7 @@ func try_giant(which := "", city := "") -> void:
 	if which == "" and giant:
 		which = giant.species
 		if giant.get("city"): city = giant.city
-	if not (abroad and (which in ["journey", "mercy"] or city != "")):
+	if not (abroad and (which in ["journey", "mercy", "opening"] or city != "")):
 		file = ""
 		abroad = false
 	over = false
@@ -861,6 +866,17 @@ func come_home() -> void:
 	travel(world.Capital.WAY + Vector3(0, 0, -3), PI)
 	save()
 
+## The opening is over: out of the hero's village and into the ruins, where the way through the dome begins.
+func leave_home() -> void:
+	giant.leave()
+	giant = null
+	abroad = false
+	dark = 1.0
+	hero.hp = 100.0
+	travel(Vector3(world.path_x(19.0), 0, 19.0), PI)
+	speak("You", "I walked until it was light. There are ruins ahead, and a path that leads north.", 8.0)
+	save()
+
 func open_bag(on: bool, with_keeper := false) -> void:
 	if on and (not started or over or paused): return
 	looking = on
@@ -907,7 +923,7 @@ func save() -> void:
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "dome": true, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
-		"journey": giant.keep() if abroad and giant else Giants["journey"].kept(""), "move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "tree": tree.keep(), "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
+		"opening": Opening.kept(), "journey": giant.keep() if abroad and giant else Giants["journey"].kept(""), "move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "tree": tree.keep(), "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -1049,11 +1065,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif looking:
 		if e.is_action_pressed("tree") or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_Y:
 			open_bag(false)
-			grove.open("tree")
+			if not tree.before_seed(): grove.open("tree")
 		elif e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
 		else: bag.input(e)
 	elif e.is_action_pressed("bag"): open_bag(true)
-	elif e.is_action_pressed("tree"): grove.open("tree")
+	elif e.is_action_pressed("tree"):
+		if not tree.before_seed(): grove.open("tree")
 	elif e is InputEventMouseButton and e.pressed and not over:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: zoom = maxf(zoom - 0.25, 2.0)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom = minf(zoom + 0.25, 5.0)
@@ -1078,7 +1095,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.keycode == KEY_ESCAPE: _pause()
 		if e.keycode == KEY_F3:
 			Options.put("calm", not trim.calm)
-			tell("No flashes on the last blow now. F3 brings them back." if trim.calm else "The last blow flashes again. F3 turns it off.")
+			tell("No streaks on heavy blows now. F3 brings them back." if trim.calm else "Heavy blows streak again. F3 turns it off.")
 		if e.keycode == KEY_F2:
 			trim.choose(not trim.light)
 			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)
@@ -1106,8 +1123,10 @@ func new_game() -> void:
 	if file != "" and FileAccess.file_exists(file): DirAccess.rename_absolute(ProjectSettings.globalize_path(file), ProjectSettings.globalize_path(file.get_basename() + "_before.json"))
 	get_tree().reload_current_scene()
 
-func begin() -> void:
+## at_ruins: without the opening, for the scripts in check/.
+func begin(at_ruins := false) -> void:
 	if started: return
+	Opening.load_from(saved.get("opening", {"chapter": "done"}) if at_ruins or bot or not saved.is_empty() else {})
 	if not saved.is_empty() and bot == null: _load(saved)
 	moves.start(saved.get("move", ""))
 	started = true
@@ -1115,6 +1134,9 @@ func begin() -> void:
 	var j: Dictionary = saved.get("journey", {})
 	if bot == null or file != "": Giants["journey"].load_from(j)
 	if j.get("at", "") != "": set_out(j.at, true)
+	if Opening.chapter != "done":
+		abroad = true
+		try_giant("opening")
 
 # ---- the loop ----------------------------------------------------------
 func _process(dt: float) -> void:
@@ -1178,7 +1200,10 @@ func step(real: float) -> void:
 	strokes.tick(real)
 	var i := _idle()
 	if started and not over and going.is_empty() and dark < 0.5 and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
-	if giant and giant.filming(): i = giant.acts(_idle()) if giant.has_method("acts") else _idle()
+	if giant and giant.filming():
+		var go_on: bool = i.use
+		i = giant.acts(_idle()) if giant.has_method("acts") else _idle()
+		if giant.species == "opening": i.use = go_on
 	if finale.on: i = finale.intent(_idle())
 	# a press during a freeze must not be lost
 	if dt == 0.0:
@@ -1206,6 +1231,7 @@ func step(real: float) -> void:
 		spells.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
+		claws.tick(dt)
 		if giant: giant.tick(dt)
 		raid.tick(dt)
 		tricks.tick(dt)
@@ -1254,7 +1280,7 @@ func step(real: float) -> void:
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
 	if speech.who == "You": return true
-	if giant and giant.has_method("hears") and giant.hears(): return true
+	if giant and giant.has_method("hears"): return giant.hears(speech.who)
 	if speech.who == "Stationmaster": return hero.position.distance_to(master.position) < 14.0
 	for t in trainers: if t.about.name == speech.who and hero.position.distance_to(t.position) < 7.0: return true
 	for w in raid.crew: if w.kind.name == speech.who and hero.position.distance_to(w.position) < 9.0: return true

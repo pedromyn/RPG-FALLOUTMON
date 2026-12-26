@@ -137,7 +137,7 @@ func _won() -> void:
 	if game.get("vows"): game.vows.beat(Garrison.FACTION[side])      # for the ending in which everything is destroyed
 	game.save()
 
-func hears() -> bool: return true                 # nobody is far away here
+func hears(_who: String) -> bool: return true                 # nobody is far away here
 
 # ---- the use key ----
 func lends() -> String:

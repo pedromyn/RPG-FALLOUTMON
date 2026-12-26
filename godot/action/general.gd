@@ -15,10 +15,10 @@ var since := 0               # attacks since the last salute
 
 func _ready() -> void:
 	tint = Color("38a4ff")
-	ink = Color("2a62ff")
+	ink = Color("b03cf0")
 	super()
 
-func _lead() -> Dictionary: return LEADS_
+func _leads() -> Dictionary: return LEADS_
 
 func _choose(far: float) -> String:
 	if second and not called_them: return "machines"

@@ -120,7 +120,7 @@ func _draw() -> void:
 		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag   M  map", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		var points: int = game.tree.spare()
-		say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
+		if not game.tree.before_seed(): say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var small: Array = game.side.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.bout:
@@ -166,7 +166,7 @@ func _draw() -> void:
 		if game.sure: _sure()
 	elif game.sure: _sure()
 	elif not game.started:
-		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
+		_card("Falloutmon", ["Your village lives in a well that runs dry. Talk to your father, down by the water.", "Fight, catch or avoid what you meet. Side paths hide chests.", "",
 		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag          H  the Tree of skills", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 		tools = _button(Vector2(size.x - 130, 44), "O: settings", 200)
@@ -281,12 +281,13 @@ func _strip(text: String) -> void:
 	draw_rect(r, Color("3a2834"))
 	say(r.position + Vector2(24, 32), text, 24, Color("ffe9a8"))
 
-func _speech() -> void:
+## lower: so far below its usual place, during a scene.
+func _speech(lower := 0.0) -> void:
 	var lines: PackedStringArray = [""]
 	for word in Words.t(game.speech.text).split(" "):
 		if font.get_string_size(lines[-1] + word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x > 640: lines.append("")
 		lines[-1] += word + " "
-	var r := Rect2(size.x * 0.5 - 350, size.y - 236 - lines.size() * 30, 700, 30 + lines.size() * 30)
+	var r := Rect2(size.x * 0.5 - 350, size.y - 236 + lower - lines.size() * 30, 700, 30 + lines.size() * 30)
 	draw_rect(r.grow(4), INK)
 	draw_rect(r, CREAM)
 	var tag := Rect2(r.position + Vector2(18, -24), Vector2(maxf(104.0, font.get_string_size(Words.t(game.speech.who), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 24.0), 34))

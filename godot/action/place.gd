@@ -37,7 +37,7 @@ func _init(k := "") -> void: key = k
 
 func build(in_world) -> void:
 	world = in_world
-	about = Places.about(key)
+	about = Places.of(key)
 	first = world.solids.size()
 	position = AT
 	world.add_child(self)

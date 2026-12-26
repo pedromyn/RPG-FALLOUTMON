@@ -9,7 +9,7 @@ const DARE := 1.7            # how long he stands there
 var answered := false
 var dared := 0.0             # when he may dare you again
 
-func _lead() -> Dictionary: return LEADS_
+func _leads() -> Dictionary: return LEADS_
 func _many() -> int: return 4 if second else 3
 
 func _choose(far: float) -> String:

@@ -18,7 +18,7 @@ func _ready() -> void:
 	ink = Color("ffd23a")
 	super()
 
-func _lead() -> Dictionary: return LEADS_
+func _leads() -> Dictionary: return LEADS_
 
 func _choose(far: float) -> String:
 	if second and not called_them: return "choir"

@@ -232,7 +232,7 @@ func acting(w, dt: float) -> bool:
 			if once:
 				for k in 3: fx.ring(at + Vector3(0, 0.4 + 0.5 * k, 0), Color("e6d2ff"), 2.5 - 0.3 * k)
 				w._sound("attack_bloom", -4.0, 1.4)
-				if game.hero in tricks._struck(w, at, 2.5, 13.0, 5.0): tricks.slow = maxf(tricks.slow, 1.2)
+				tricks._struck(w, at, 2.5, 13.0, 5.0, func(who): if who == game.hero: tricks.slow = maxf(tricks.slow, 1.2))
 			if t > 0.6: w._done(true)
 		"hymn":                                    # it hurts you, and heals her own
 			if w.count < 3 and t >= (w.count - 1) * 0.75:
