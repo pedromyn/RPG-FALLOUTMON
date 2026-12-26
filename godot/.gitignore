@@ -3,3 +3,8 @@
 **/bin/
 **/obj/
 *.user
+build/
+
+# Written again by Godot when it imports the assets
+*.import
+assets/models/**/*_[0-9].png

@@ -17,30 +17,54 @@ public partial class ArenaCameraRig : Node3D
     public Camera3D PreviewCamera { get; private set; } = null!;
 
     public Aabb WorldBounds { get; private set; }
+    bool _built;
 
     public void Build(int width, int height)
     {
-        Name = "CameraRig";
+        if (_built) return;
+        if (string.IsNullOrEmpty(Name.ToString()))
+            Name = "CameraRig";
         WorldBounds = ArenaLayout.Bounds(width, height);
 
-        ArenaCenter = Anchor("ArenaCenter", Vector3.Zero);
-        ArenaBoundsMin = Anchor("ArenaBoundsMin", WorldBounds.Position);
-        ArenaBoundsMax = Anchor("ArenaBoundsMax", WorldBounds.End);
-        AttackerFocus = Anchor("AttackerFocus", new Vector3(0f, 0.8f, 0f));
-        TargetFocus = Anchor("TargetFocus", new Vector3(0f, 0.8f, 0f));
-        DefaultShot = Anchor("DefaultShot", new Vector3(0.4f, 8.6f, 12.2f));
+        ArenaCenter = Adopt("ArenaCenter", Vector3.Zero);
+        ArenaBoundsMin = Adopt("ArenaBoundsMin", WorldBounds.Position);
+        ArenaBoundsMax = Adopt("ArenaBoundsMax", WorldBounds.End);
+        AttackerFocus = Adopt("AttackerFocus", new Vector3(0f, 0.8f, 0f));
+        TargetFocus = Adopt("TargetFocus", new Vector3(0f, 0.8f, 0f));
+        DefaultShot = Adopt("DefaultShot", new Vector3(0f, 17.6f, 12.6f));
 
-        PreviewCamera = new Camera3D
+        PreviewCamera = GetNodeOrNull<Camera3D>("Camera3D")
+            ?? GetNodeOrNull<Camera3D>("ArenaPreviewCamera");
+        if (PreviewCamera is null)
         {
-            Name = "ArenaPreviewCamera",
-            Fov = 42f,
-            Near = 0.08f,
-            Far = 80f,
-            Current = false,
-        };
-        AddChild(PreviewCamera);
-        PreviewCamera.Position = DefaultShot.Position;
-        PreviewCamera.LookAt(ArenaCenter.GlobalPosition + new Vector3(0f, 0.4f, 0f), Vector3.Up);
+            PreviewCamera = new Camera3D
+            {
+                Name = "ArenaPreviewCamera",
+                Fov = 42f,
+                Near = 0.08f,
+                Far = 80f,
+                Current = false,
+            };
+            AddChild(PreviewCamera);
+            PreviewCamera.Position = DefaultShot.Position;
+            PreviewCamera.LookAt(ArenaCenter.GlobalPosition + new Vector3(0f, 0.4f, 0f), Vector3.Up);
+        }
+
+        _built = true;
+    }
+
+    Node3D Adopt(string name, Vector3 position)
+    {
+        var node = GetNodeOrNull<Node3D>(name);
+        if (node is null)
+        {
+            node = new Node3D { Name = name, Position = position };
+            AddChild(node);
+            return node;
+        }
+
+        node.Position = position;
+        return node;
     }
 
     public void SetAttacker(Vector3 world) => AttackerFocus.GlobalPosition = world + new Vector3(0f, 0.8f, 0f);
@@ -51,14 +75,7 @@ public partial class ArenaCameraRig : Node3D
     {
         var viewport = GetViewport();
         if (viewport is null) return;
-        if (viewport.GetCamera3D() is null)
+        if (PreviewCamera is not null && viewport.GetCamera3D() is null)
             PreviewCamera.Current = true;
-    }
-
-    Node3D Anchor(string name, Vector3 position)
-    {
-        var node = new Node3D { Name = name, Position = position };
-        AddChild(node);
-        return node;
     }
 }

@@ -33,19 +33,23 @@ public sealed class ArenaHighlights
 
     public void Show(Telegraph telegraph, CombatState? snapshot)
     {
-        var needed = telegraph.Reachable.Count + telegraph.Targets.Count + telegraph.Path.Count;
+        var needed = telegraph.Reachable.Count + telegraph.Targets.Count + telegraph.Path.Count + (telegraph.Range?.Count ?? 0);
         EnsurePool(needed);
         var i = 0;
 
         var healAim = telegraph.Text.Contains("green", StringComparison.OrdinalIgnoreCase)
             || telegraph.Hits.Any(h => h.Dmg < 0);
 
+        foreach (var p in telegraph.Range ?? [])
+            if (!telegraph.Targets.Contains(p))
+                Place(_pool[i++], p, new Color(1f, 1f, 1f, 0.22f));
         foreach (var p in telegraph.Reachable)
-            Place(_pool[i++], p, new Color(0.25f, 0.55f, 1f, 0.42f));
+            if (!telegraph.Path.Contains(p))
+                Place(_pool[i++], p, new Color(0.40f, 0.78f, 1f, 0.50f));
         foreach (var p in telegraph.Targets)
-            Place(_pool[i++], p, healAim ? new Color(0.30f, 0.85f, 0.40f, 0.48f) : new Color(0.95f, 0.28f, 0.22f, 0.48f));
+            Place(_pool[i++], p, healAim ? new Color(0.30f, 0.95f, 0.40f, 0.85f) : new Color(1f, 0.22f, 0.16f, 0.85f), 0.65f);
         foreach (var p in telegraph.Path)
-            Place(_pool[i++], p, new Color(0.95f, 0.85f, 0.30f, 0.50f));
+            Place(_pool[i++], p, new Color(1f, 0.88f, 0.30f, 0.90f), 0.45f);
 
         for (; i < _pool.Count; i++)
             _pool[i].Visible = false;
@@ -69,12 +73,14 @@ public sealed class ArenaHighlights
 
     public void ClearHover() => _hover.Visible = false;
 
-    void Place(MeshInstance3D quad, Pos pos, Color tint)
+    /// <param name="fill">How solid the middle is. Targets and paths must read through tall grass.</param>
+    void Place(MeshInstance3D quad, Pos pos, Color tint, float fill = 0.22f)
     {
         quad.Visible = true;
         quad.Position = ArenaLayout.TileCenter(pos.X, pos.Y, _width, _height) + new Vector3(0f, 0.10f, 0f);
-        if (quad.MaterialOverride is ShaderMaterial sm)
-            sm.SetShaderParameter("tint", tint);
+        if (quad.MaterialOverride is not ShaderMaterial sm) return;
+        sm.SetShaderParameter("tint", tint);
+        sm.SetShaderParameter("fill", fill);
     }
 
     void EnsurePool(int count)

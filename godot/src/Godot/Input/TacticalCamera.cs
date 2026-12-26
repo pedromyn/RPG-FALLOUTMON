@@ -14,6 +14,8 @@ public sealed class TacticalCamera
     public const float DefaultYaw = 0.72f;
     public const float DefaultPitch = 0.92f;
     public const float DefaultDistance = 18.5f;
+    /// <summary>A punch-in turns the camera at most this far, so left and right never swap.</summary>
+    const float MaxPunchTurn = 0.35f;
     public const float MinDistance = 8f;
     public const float MaxDistance = 32f;
     public const float MinPitch = 0.38f;
@@ -23,6 +25,12 @@ public sealed class TacticalCamera
     Camera3D? _camera;
     bool _ownsCamera;
     ArenaGrid _grid = ArenaGrid.Demo;
+    Node3D? _arenaCenter;
+    Node3D? _boundsMin;
+    Node3D? _boundsMax;
+    Node3D? _attackerFocus;
+    Node3D? _targetFocus;
+    Node3D? _defaultShot;
 
     float _yaw = DefaultYaw;
     float _pitch = DefaultPitch;
@@ -42,18 +50,15 @@ public sealed class TacticalCamera
     public Camera3D? Camera => _camera;
     public bool Bound => _camera is not null;
     public bool Punching => _punch > 0.01f;
+    public bool AnchorsBound =>
+        Live(_arenaCenter) && Live(_boundsMin) && Live(_boundsMax)
+        && Live(_attackerFocus) && Live(_targetFocus) && Live(_defaultShot);
 
     public void Bind(Node host, ArenaGrid grid)
     {
         _grid = grid;
         _focus = grid.BoundsCenter();
         _focusNow = _focus;
-
-        if (_camera is not null && GodotObject.IsInstanceValid(_camera))
-        {
-            ApplyPose(immediate: true);
-            return;
-        }
 
         Discover(host);
         if (_camera is null)
@@ -62,6 +67,8 @@ public sealed class TacticalCamera
         if (_camera is not null)
         {
             _camera.Current = true;
+            if (AnchorsBound)
+                ApplyDefaultShot(snap: true);
             ApplyPose(immediate: true);
         }
     }
@@ -74,11 +81,17 @@ public sealed class TacticalCamera
 
     public void ResetTactical()
     {
+        _punch = 0f;
+        if (AnchorsBound)
+        {
+            ApplyDefaultShot(snap: false);
+            return;
+        }
+
         _yaw = DefaultYaw;
         _pitch = DefaultPitch;
         _distance = DefaultDistance;
         _focus = _grid.BoundsCenter();
-        _punch = 0f;
     }
 
     public void FocusUnit(CombatState snapshot, int unitId, bool snap = false)
@@ -86,7 +99,7 @@ public sealed class TacticalCamera
         if (unitId < 0 || unitId >= snapshot.Units.Count) return;
         var unit = snapshot.UnitById(unitId);
         if (unit.Hp <= 0) return;
-        _focus = _grid.ClampFocus(_grid.TileCenter(unit.X, unit.Y));
+        FocusPoint(_grid.TileCenter(unit.X, unit.Y));
         if (snap)
         {
             _focusNow = _focus;
@@ -94,20 +107,44 @@ public sealed class TacticalCamera
         }
     }
 
+    /// <summary>Leans towards a point but keeps most of the arena in frame, so the whole grid stays readable.</summary>
+    public void FocusPoint(Vector3 point) =>
+        _focus = _grid.ClampFocus(Home.Lerp(point with { Y = 0f }, FollowStrength));
+
+    /// <summary>The centre of the grid, pulled towards the camera so the arena sits above the bottom HUD dock.</summary>
+    Vector3 Home => _grid.BoundsCenter() + new Vector3(Mathf.Sin(_yaw), 0f, Mathf.Cos(_yaw)) * DockOffset;
+
+    const float FollowStrength = 0.08f;
+    const float DockOffset = 2.1f;
+
     public void FocusActive(CombatState snapshot, bool snap = false)
     {
         if (snapshot.Winner is not null || snapshot.Order.Count == 0) return;
         FocusUnit(snapshot, snapshot.Active.Id, snap);
     }
 
+    /// <summary>
+    /// Punch between pixel's attacker/target anchors when they already mark this strike,
+    /// otherwise between the grid points pulse computed for the same tiles.
+    /// </summary>
+    public void PunchAttack(Vector3 fallbackFrom, Vector3 fallbackTo)
+    {
+        if (TryFocusPair(out var from, out var to)
+            && from.DistanceSquaredTo(fallbackFrom) < 2.25f
+            && to.DistanceSquaredTo(fallbackTo) < 2.25f)
+            Punch(from, to);
+        else
+            Punch(fallbackFrom, fallbackTo);
+    }
+
     public void Punch(Vector3 attacker, Vector3 target)
     {
         _punchFocus = _grid.ClampFocus(attacker.Lerp(target, 0.55f), 0.2f);
-        _punchDistance = Mathf.Clamp(_distance * 0.52f, MinDistance, 14f);
-        _punchPitch = 0.58f;
+        _punchDistance = Mathf.Clamp(_distance * 0.62f, MinDistance, 15f);
+        _punchPitch = 0.72f;
         var delta = target - attacker;
         _punchYaw = delta.LengthSquared() > 0.001f
-            ? Mathf.Atan2(delta.X, delta.Z) + 0.55f
+            ? _yaw + Mathf.Clamp(Mathf.AngleDifference(_yaw, Mathf.Atan2(delta.X, delta.Z)), -MaxPunchTurn, MaxPunchTurn)
             : _yaw;
         _punch = 1f;
     }
@@ -211,27 +248,58 @@ public sealed class TacticalCamera
             Mathf.Sin(_pitchNow),
             Mathf.Cos(_yawNow) * cp) * _distanceNow;
         var eye = _focusNow + offset;
+        var look = _focusNow + new Vector3(0f, 0.4f, 0f);
 
-        if (_rig is not null && GodotObject.IsInstanceValid(_rig) && _rig != _camera)
-        {
-            _rig.GlobalPosition = _focusNow;
-            _camera.GlobalPosition = eye;
-            if (!_camera.GlobalPosition.IsEqualApprox(_focusNow))
-                _camera.LookAt(_focusNow, Vector3.Up);
-        }
-        else
-        {
-            _camera.GlobalPosition = eye;
-            if (!eye.IsEqualApprox(_focusNow))
-                _camera.LookAt(_focusNow, Vector3.Up);
-        }
+        // Only the camera moves. The rig carries the arena bounds that picking relies on.
+        _camera.GlobalPosition = eye;
+        if (!_camera.GlobalPosition.IsEqualApprox(look))
+            _camera.LookAt(look, Vector3.Up);
     }
+
+    void ApplyDefaultShot(bool snap)
+    {
+        if (!Live(_defaultShot)) return;
+        var center = Live(_arenaCenter) ? _arenaCenter!.GlobalPosition : _grid.BoundsCenter();
+        var offset = _defaultShot!.GlobalPosition - center;
+        var dist = offset.Length();
+        if (dist < 0.5f) return;
+
+        _distance = Mathf.Clamp(dist, MinDistance, MaxDistance);
+        _pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(offset.Y / dist, -1f, 1f)), MinPitch, MaxPitch);
+        _yaw = Mathf.Atan2(offset.X, offset.Z);
+        _focus = _grid.ClampFocus(Home);
+        if (!snap) return;
+
+        _distanceNow = _distance;
+        _pitchNow = _pitch;
+        _yawNow = _yaw;
+        _focusNow = _focus;
+    }
+
+    bool TryFocusPair(out Vector3 attacker, out Vector3 target)
+    {
+        attacker = default;
+        target = default;
+        if (!Live(_attackerFocus) || !Live(_targetFocus)) return false;
+        attacker = _attackerFocus!.GlobalPosition;
+        target = _targetFocus!.GlobalPosition;
+        return true;
+    }
+
+    static bool Live(Node3D? node) => node is not null && GodotObject.IsInstanceValid(node);
 
     void Discover(Node host)
     {
         var tree = host.GetTree();
         if (tree is null) return;
         var root = tree.CurrentScene ?? tree.Root;
+
+        _arenaCenter = FindNamed<Node3D>(root, "ArenaCenter");
+        _boundsMin = FindNamed<Node3D>(root, "ArenaBoundsMin");
+        _boundsMax = FindNamed<Node3D>(root, "ArenaBoundsMax");
+        _attackerFocus = FindNamed<Node3D>(root, "AttackerFocus");
+        _targetFocus = FindNamed<Node3D>(root, "TargetFocus");
+        _defaultShot = FindNamed<Node3D>(root, "DefaultShot");
 
         _rig = FindNamed<Node3D>(root, "CameraRig", "TacticalCamera", "CameraPivot", "PulseCamera");
         _camera = FindNamed<Camera3D>(root, "TacticalCamera", "BattleCamera", "Camera3D")

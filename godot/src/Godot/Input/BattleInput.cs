@@ -1,5 +1,6 @@
 using Falloutmon.Core;
 using Falloutmon.Core.Ports;
+using Falloutmon.Godot.Arena;
 using Godot;
 using GodotInput = Godot.Input;
 using Side = Falloutmon.Core.Side;
@@ -24,12 +25,12 @@ public partial class BattleInput : Node3D, IPulsePort
 
     CombatState? _snapshot;
     CombatSession? _session;
+    ArenaView? _arena;
     ArenaGrid _grid = ArenaGrid.Demo;
     Move? _aiming;
     CombatCommand? _queued;
     Telegraph? _telegraph;
 
-    bool _attached;
     bool _sessionDriving;
     bool _selfDriving;
     bool _hoverDirty = true;
@@ -44,19 +45,17 @@ public partial class BattleInput : Node3D, IPulsePort
     public Pos? Cursor => _picker.Hover;
     public Move? Aiming => _aiming;
     public Telegraph? LastTelegraph => _telegraph;
-    public bool Busy => _playback.Busy || _turns.AwaitingEnemyBeat;
+    /// <summary>The arena sets the pace when there is one; the timer queue covers running without it.</summary>
+    bool Playing => _arena?.Playing ?? _playback.Busy;
+    bool _wasPlaying;
+
+    public bool Busy => Playing || _turns.AwaitingEnemyBeat;
     public ArenaGrid Grid => _grid;
     public TacticalCamera Camera => _camera;
 
-    public BattleInput()
-    {
-        Name = "Pulse";
-        ProcessMode = ProcessModeEnum.Always;
-        ScheduleAttach();
-    }
-
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always;
         PulseBindings.Ensure();
         BindWorld(_snapshot);
         _session ??= SessionBridge.Find(this);
@@ -65,7 +64,6 @@ public partial class BattleInput : Node3D, IPulsePort
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        if (!_attached) TryAttach();
         _session ??= SessionBridge.Find(this);
 
         if (_snapshot is not null)
@@ -124,9 +122,12 @@ public partial class BattleInput : Node3D, IPulsePort
     {
         Remember(snapshot);
         _queued = null;
-        _playback.Begin(snapshot, events);
-        if (_playback.Tick(0f, _camera, _grid) is { } first)
-            _playback.FrameEvent(first, _camera, _grid);
+        if (_arena is null)
+        {
+            _playback.Begin(snapshot, events);
+            if (_playback.Tick(0f, _camera, _grid) is { } first)
+                _playback.FrameEvent(first, _camera, _grid);
+        }
         if (_aiming is not null && !StillLegalAim(snapshot, _aiming))
             _aiming = null;
         _hoverDirty = true;
@@ -134,45 +135,64 @@ public partial class BattleInput : Node3D, IPulsePort
             _camera.ReleasePunch();
     }
 
-    void ScheduleAttach()
+    /// <summary>Bind the orbit camera and pick grid to the arena rig anchors.</summary>
+    public void BindArena(ArenaView arena)
     {
-        try
-        {
-            if (Engine.GetMainLoop() is SceneTree tree)
-                tree.CreateTimer(0.0).Timeout += TryAttach;
-        }
-        catch (Exception)
-        {
-            // Engine is not running (editor build / headless compile).
-        }
+        if (_arena is null)
+            arena.EventStarted += ev => { if (_snapshot is not null) _playback.FrameEvent(ev, _camera, _grid, arena.ScreenPosition); };
+        _arena = arena;
+        _session ??= SessionBridge.Find(this);
+        if (arena.LastSnapshot is { } snap)
+            Remember(snap);
+        else if (_snapshot is not null)
+            RefreshGrid(_snapshot);
+
+        if (!_camera.AnchorsBound)
+            _camera.Bind(this, _grid);
+
+        if (_snapshot is not null)
+            _camera.FocusActive(_snapshot, snap: true);
+        else
+            _camera.ResetTactical();
     }
 
-    void TryAttach()
+    /// <summary>HUD action button. Aims the move, and strikes immediately when the target is already known.</summary>
+    public void RequestAimMove(int index)
     {
-        if (_attached && IsInsideTree()) return;
-        try
-        {
-            if (Engine.GetMainLoop() is not SceneTree tree) return;
-            var host = tree.CurrentScene ?? tree.Root;
-            if (host is null) return;
-            if (!IsInsideTree())
-            {
-                if (GetParent() is null)
-                    host.AddChild(this);
-            }
+        if (_snapshot is null || !CanAcceptPlayerCommand(_snapshot)) return;
+        var unit = _snapshot.Active;
+        if (index < 0 || index >= unit.Moves.Count) return;
 
-            _attached = IsInsideTree();
-            if (_attached)
-            {
-                PulseBindings.Ensure();
-                BindWorld(_snapshot);
-                _session ??= SessionBridge.Find(this);
-            }
-        }
-        catch (Exception)
+        ToggleAim(_snapshot, unit.Moves[index], forceOn: true);
+        if (_aiming is null)
         {
-            // Optional scene nodes may still be missing; keep polling next frame.
+            PublishTelegraph(_snapshot);
+            return;
         }
+
+        var legal = CombatQueries.Targets(_snapshot, unit, _aiming);
+        Pos? chosen = null;
+        if (_picker.Hover is { } hover && legal.Any(p => CombatQueries.Same(p, hover)))
+            chosen = hover;
+        else if (legal.Count == 1)
+            chosen = legal[0];
+
+        if (chosen is { } at)
+        {
+            Queue(new AttackCommand(_aiming.Name, at.X, at.Y));
+            _aiming = null;
+        }
+
+        PublishTelegraph(_snapshot);
+    }
+
+    /// <summary>HUD End Turn button and the same command the End Turn shortcut queues.</summary>
+    public void RequestEndTurn()
+    {
+        if (_snapshot is null || Playing || _snapshot.Winner is not null) return;
+        if (_snapshot.Order.Count == 0 || _snapshot.Active.Side != Side.Player || _snapshot.Active.Hp <= 0)
+            return;
+        Queue(EndTurnCommand.Instance);
     }
 
     void Remember(CombatState snapshot)
@@ -196,10 +216,34 @@ public partial class BattleInput : Node3D, IPulsePort
 
     void RefreshGrid(CombatState snapshot)
     {
-        var tileSize = DiscoverTileSize();
-        var origin = DiscoverOrigin();
-        _grid = ArenaGrid.FromSnapshot(snapshot, tileSize, origin);
+        _grid = GridFor(snapshot);
         _camera.SetGrid(_grid);
+        if (!_camera.AnchorsBound && IsInsideTree())
+            _camera.Bind(this, _grid);
+    }
+
+    ArenaGrid GridFor(CombatState snapshot)
+    {
+        var min = _arena?.Rig?.ArenaBoundsMin;
+        var max = _arena?.Rig?.ArenaBoundsMax;
+        if (min is not null && max is not null
+            && GodotObject.IsInstanceValid(min) && GodotObject.IsInstanceValid(max)
+            && snapshot.Width > 0)
+        {
+            var span = max.GlobalPosition.X - min.GlobalPosition.X;
+            if (span > 0.05f)
+            {
+                var origin = new Vector3(min.GlobalPosition.X, 0f, min.GlobalPosition.Z);
+                return new ArenaGrid(snapshot.Width, snapshot.Height, span / snapshot.Width, origin);
+            }
+        }
+
+        var tile = ArenaLayout.TileSize;
+        return new ArenaGrid(
+            snapshot.Width,
+            snapshot.Height,
+            tile,
+            new Vector3(-snapshot.Width * tile * 0.5f, 0f, -snapshot.Height * tile * 0.5f));
     }
 
     void BindWorld(CombatState? snapshot)
@@ -210,40 +254,17 @@ public partial class BattleInput : Node3D, IPulsePort
         else _camera.ResetTactical();
     }
 
-    float DiscoverTileSize()
-    {
-        if (!IsInsideTree()) return ArenaGrid.DefaultTileSize;
-        var root = GetTree().CurrentScene ?? GetTree().Root;
-        var gridMap = FindNode<GridMap>(root);
-        if (gridMap is not null && gridMap.CellSize.X > 0.01f)
-            return gridMap.CellSize.X;
-
-        var marked = FindMetaFloat(root, "tile_size");
-        return marked ?? ArenaGrid.DefaultTileSize;
-    }
-
-    Vector3 DiscoverOrigin()
-    {
-        if (!IsInsideTree()) return Vector3.Zero;
-        var root = GetTree().CurrentScene ?? GetTree().Root;
-        var gridMap = FindNode<GridMap>(root);
-        if (gridMap is not null) return gridMap.GlobalPosition;
-        var arena = FindNamed(root, "Arena", "ArenaRoot", "Grid", "Diorama");
-        return arena?.GlobalPosition ?? Vector3.Zero;
-    }
-
     void TickPlayback(float dt)
     {
-        if (!_playback.Busy) return;
-        var started = _playback.Tick(dt, _camera, _grid);
-        if (started is not null)
+        if (_arena is null && _playback.Tick(dt, _camera, _grid) is { } started)
             _playback.FrameEvent(started, _camera, _grid);
-        if (!_playback.Busy)
+        if (_wasPlaying && !Playing)
         {
             _camera.ReleasePunch();
             if (_snapshot is not null) _camera.FocusActive(_snapshot);
             _hoverDirty = true;
         }
+        _wasPlaying = Playing;
     }
 
     void TickHover()
@@ -252,7 +273,7 @@ public partial class BattleInput : Node3D, IPulsePort
 
         var viewport = GetViewport();
         var usedPointer = _mouseMoved || _picker.PointerOnGrid;
-        if (usedPointer && !_orbiting && !_playback.Busy)
+        if (usedPointer && !_orbiting && !Playing)
         {
             var world = GetWorld3D();
             if (_picker.UpdateFromPointer(viewport, _camera.Camera, _grid, world))
@@ -261,7 +282,7 @@ public partial class BattleInput : Node3D, IPulsePort
 
         _mouseMoved = false;
 
-        if (_hoverDirty)
+        if (_hoverDirty && !Playing)
         {
             PublishTelegraph(_snapshot);
             _hoverDirty = false;
@@ -300,7 +321,7 @@ public partial class BattleInput : Node3D, IPulsePort
     {
         _turns.Tick(dt);
         if (_sessionDriving || _session is null) return;
-        if (_playback.Busy) return;
+        if (Playing) return;
 
         var snapshot = _session.State;
         Remember(snapshot);
@@ -527,7 +548,7 @@ public partial class BattleInput : Node3D, IPulsePort
 
     void Queue(CombatCommand command)
     {
-        if (_playback.Busy) return;
+        if (Playing) return;
         _queued = command;
     }
 
@@ -538,14 +559,12 @@ public partial class BattleInput : Node3D, IPulsePort
         _telegraph = CombatQueries.Describe(snapshot, cursor, aiming);
         if (aiming is not null && cursor is { } at && CombatQueries.Targets(snapshot, snapshot.Active, aiming).Any(p => CombatQueries.Same(p, at)))
             _ = CombatQueries.Preview(snapshot, snapshot.Active, aiming, at.X, at.Y);
-        if (_session is not null && !_playback.Busy)
+        if (_session is not null && !Playing)
             SessionBridge.PublishHover(_session, cursor, aiming);
-        else if (_session is not null)
-            SessionBridge.PublishHover(_session, null, null);
     }
 
     bool CanAcceptPlayerCommand(CombatState snapshot) =>
-        !_playback.Busy
+        !Playing
         && snapshot.Winner is null
         && snapshot.Order.Count > 0
         && snapshot.Active.Side == Side.Player
@@ -592,39 +611,4 @@ public partial class BattleInput : Node3D, IPulsePort
 
     static bool Pressed(string action) =>
         InputMap.HasAction(action) && GodotInput.IsActionPressed(action);
-
-    static T? FindNode<T>(Node root) where T : Node
-    {
-        if (root is T match) return match;
-        foreach (var child in root.GetChildren())
-        {
-            var nested = FindNode<T>(child);
-            if (nested is not null) return nested;
-        }
-
-        return null;
-    }
-
-    static Node3D? FindNamed(Node root, params string[] names)
-    {
-        foreach (var name in names)
-        {
-            var found = root.FindChild(name, recursive: true, owned: false);
-            if (found is Node3D node) return node;
-        }
-
-        return null;
-    }
-
-    static float? FindMetaFloat(Node root, string key)
-    {
-        if (root.HasMeta(key)) return root.GetMeta(key).AsSingle();
-        foreach (var child in root.GetChildren())
-        {
-            var nested = FindMetaFloat(child, key);
-            if (nested is not null) return nested;
-        }
-
-        return null;
-    }
 }

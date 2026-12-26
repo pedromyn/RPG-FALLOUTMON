@@ -8,6 +8,7 @@ public sealed class ArenaMaterials
 {
     public ShaderMaterial Grass { get; }
     public ShaderMaterial Path { get; }
+    public ShaderMaterial Bed { get; }
     public ShaderMaterial Tall { get; }
     public ShaderMaterial Ash { get; }
     public ShaderMaterial Water { get; }
@@ -17,6 +18,16 @@ public sealed class ArenaMaterials
     public ShaderMaterial Scrap { get; }
     public ShaderMaterial Fire { get; }
     public ShaderMaterial Steam { get; }
+
+    /// <summary>Glowing ground under a burning tile.</summary>
+    public StandardMaterial3D Scorch { get; } = new()
+    {
+        AlbedoColor = new Color(0.35f, 0.09f, 0.03f),
+        EmissionEnabled = true,
+        Emission = new Color(0.9f, 0.25f, 0.05f),
+        EmissionEnergyMultiplier = 0.5f,
+    };
+
     public Shader TerrainShader { get; }
     public Shader UnitShader { get; }
     public Shader HighlightShader { get; }
@@ -27,26 +38,29 @@ public sealed class ArenaMaterials
         UnitShader = ArenaShaders.Unit;
         HighlightShader = ArenaShaders.Highlight;
 
-        Grass = TerrainMat(new Color(0.34f, 0.50f, 0.24f), 0.9f);
-        Path = TerrainMat(new Color(0.58f, 0.47f, 0.30f), 0.82f, 0.04f);
-        Tall = TerrainMat(new Color(0.22f, 0.46f, 0.16f), 0.92f);
+        Grass = TerrainMat(new Color(0.92f, 0.80f, 0.62f), 0.9f, 0f, "ground_grass");
+        Path = TerrainMat(new Color(0.86f, 0.80f, 0.74f), 0.82f, 0f, "ground_path");
+        Bed = TerrainMat(new Color(0.10f, 0.20f, 0.24f), 0.9f);
+        Tall = TerrainMat(new Color(0.95f, 0.90f, 0.60f), 0.92f, 0f, "foliage");
         Ash = TerrainMat(new Color(0.22f, 0.20f, 0.18f), 0.95f);
         TreeBark = TerrainMat(new Color(0.32f, 0.22f, 0.14f), 0.86f);
         TreeLeaf = TerrainMat(new Color(0.24f, 0.40f, 0.18f), 0.8f);
-        Ruin = TerrainMat(new Color(0.48f, 0.46f, 0.42f), 0.78f, 0.08f);
-        Scrap = TerrainMat(new Color(0.42f, 0.28f, 0.18f), 0.55f, 0.45f);
+        Ruin = TerrainMat(new Color(0.78f, 0.76f, 0.68f), 0.85f, 0f, "ruin_stone");
+        Scrap = TerrainMat(new Color(0.9f, 0.85f, 0.8f), 0.6f, 0.3f, "scrap_metal");
 
         Water = new ShaderMaterial { Shader = ArenaShaders.Water };
         Fire = new ShaderMaterial { Shader = ArenaShaders.Fire };
         Steam = new ShaderMaterial { Shader = ArenaShaders.Steam };
     }
 
-    ShaderMaterial TerrainMat(Color albedo, float roughness, float metallic = 0f)
+    ShaderMaterial TerrainMat(Color albedo, float roughness, float metallic = 0f, string? texture = null)
     {
         var mat = new ShaderMaterial { Shader = TerrainShader };
         mat.SetShaderParameter("albedo", albedo);
         mat.SetShaderParameter("roughness", roughness);
         mat.SetShaderParameter("metallic", metallic);
+        if (texture is not null && ResourceLoader.Load<Texture2D>($"res://assets/textures/arenas/{texture}_albedo.png") is { } albedoMap)
+            mat.SetShaderParameter("detail", albedoMap);
         return mat;
     }
 
@@ -54,6 +68,13 @@ public sealed class ArenaMaterials
     {
         var mat = new ShaderMaterial { Shader = HighlightShader };
         mat.SetShaderParameter("tint", tint);
+        return mat;
+    }
+
+    public ShaderMaterial HpBar(Falloutmon.Core.Side side)
+    {
+        var mat = new ShaderMaterial { Shader = ArenaShaders.HpBar, RenderPriority = 10 };
+        mat.SetShaderParameter("fill_color", side == Falloutmon.Core.Side.Player ? new Color(0.42f, 0.88f, 0.36f) : new Color(0.96f, 0.32f, 0.24f));
         return mat;
     }
 

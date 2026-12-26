@@ -386,6 +386,44 @@ def render_round(rng: random.Random) -> list[float]:
     return fade_edges(normalize(out, 0.6), 3)
 
 
+def render_aura_beat(rng: random.Random) -> list[float]:
+    """Two bars at 130 bpm for aura mode: a kick, a gliding bass, a cowbell tune and hats. It loops without a seam."""
+    step = int(SR * 60.0 / 130.0 / 4.0)
+    out = [0.0] * (step * 32)
+
+    def put(at: int, sound: list[float], g: float) -> None:
+        for i, s in enumerate(sound):
+            out[(at * step + i) % len(out)] += s * g
+
+    def bell(f: float) -> list[float]:
+        n = int(SR * 0.22)
+        return [math.tanh(2.5 * (math.sin(math.tau * f * i / SR) + 0.7 * math.sin(math.tau * f * 1.504 * i / SR))) * math.exp(-i / SR * 16.0) for i in range(n)]
+
+    def drum(f: float, drop: float, length: float, decay: float) -> list[float]:
+        phase, sound = 0.0, []
+        for i in range(int(SR * length)):
+            t = i / SR
+            phase += math.tau * (f + drop * math.exp(-t * 34.0)) / SR
+            sound.append(math.tanh(2.2 * math.sin(phase)) * math.exp(-t * decay) * min(1.0, i / 60.0))
+        return sound
+
+    for at in (0, 6, 10, 16, 22, 26, 29):
+        put(at, drum(48.0, 130.0, 0.22, 13.0), 0.9)
+    for at, f in ((0, 55.0), (6, 55.0), (10, 65.4), (16, 49.0), (22, 49.0), (26, 58.3)):
+        put(at, drum(f, 24.0, 0.42, 5.0), 0.5)
+    for at, f in ((0, 880.0), (3, 880.0), (6, 1046.5), (8, 880.0), (11, 784.0), (14, 659.3), (16, 784.0), (19, 784.0), (22, 932.3), (24, 784.0), (27, 659.3), (30, 587.3)):
+        put(at, bell(f), 0.30)
+    for at in range(0, 32, 2):
+        n = int(SR * 0.05)
+        hat = one_pole_hp(noise(n, rng), 6000.0)
+        put(at, [s * math.exp(-i / SR * 70.0) for i, s in enumerate(hat)], 0.22)
+    for at in (4, 12, 20, 28):
+        n = int(SR * 0.14)
+        clap = one_pole_hp(noise(n, rng), 1200.0)
+        put(at, [s * math.exp(-i / SR * 26.0) for i, s in enumerate(clap)], 0.45)
+    return normalize(out, 0.7)
+
+
 def loop_crossfade(samples: list[float], fade: int) -> list[float]:
     """Turn a continuous buffer of length n+fade into a seamless loop of length n.
 
@@ -505,6 +543,7 @@ def main() -> None:
         os.path.join(combat, "tile_volt.wav"): render_tile_volt(rng),
         os.path.join(combat, "end_victory.wav"): render_stinger(True),
         os.path.join(combat, "end_defeat.wav"): render_stinger(False),
+        os.path.join(combat, "aura_beat.wav"): render_aura_beat(random.Random(7)),
         os.path.join(ui, "hover.wav"): render_ui_tick(980, 0.06, 0.18, rng),
         os.path.join(ui, "confirm.wav"): render_ui_tick(520, 0.1, 0.3, rng),
         os.path.join(ui, "cancel.wav"): render_ui_tick(340, 0.1, 0.2, rng),

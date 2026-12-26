@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, depth_draw_opaque;
 
-uniform vec4 shallow : source_color = vec4(0.28, 0.62, 0.72, 0.82);
-uniform vec4 deep : source_color = vec4(0.10, 0.32, 0.48, 0.92);
+uniform vec4 shallow : source_color = vec4(0.16, 0.46, 0.55, 0.88);
+uniform vec4 deep : source_color = vec4(0.05, 0.22, 0.34, 0.95);
 uniform float wave_amp = 0.035;
 uniform float wave_freq = 2.4;
 uniform float flow_speed = 0.55;
@@ -23,12 +23,12 @@ void fragment() {
 	NORMAL = n;
 	float fres = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 2.2);
 	vec3 col = mix(deep.rgb, shallow.rgb, 0.45 + v_wave * 0.2);
-	col = mix(col, vec3(0.78, 0.90, 0.95), fres * 0.45);
+	col = mix(col, vec3(0.70, 0.84, 0.88), fres * 0.35);
 	float sparkle = step(0.985, fract(sin(dot(floor(v_world.xz * 18.0 + TIME), vec2(12.9, 78.2))) * 43758.5));
-	col += sparkle * 0.18;
+	col += sparkle * 0.12;
 	ALBEDO = col;
 	ALPHA = mix(deep.a, 0.95, fres);
-	ROUGHNESS = 0.12;
-	METALLIC = 0.08;
-	SPECULAR = 0.7;
+	ROUGHNESS = 0.4;
+	METALLIC = 0.0;
+	SPECULAR = 0.25;
 }

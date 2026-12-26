@@ -90,9 +90,36 @@ public sealed class ArenaDiorama
 
         AddPipe(new Vector3(-hx + 0.2f, 0.55f, -hz + 0.2f), 1.1f);
         AddPipe(new Vector3(hx - 0.2f, 0.7f, hz - 0.3f), 1.4f);
-        AddRuinSilhouette(new Vector3(-hx - 1.8f, 0f, -hz + 1.2f), 2.4f);
-        AddRuinSilhouette(new Vector3(hx + 2.1f, 0f, hz - 1.6f), 2.8f);
-        AddRuinSilhouette(new Vector3(hx + 1.4f, 0f, -hz - 1.5f), 1.9f);
+        // Old walls along the far side and corners only: nothing tall stands between the camera and the grid.
+        var rng = new Random(2077);
+        for (var x = -hx - 1f; x <= hx + 1f; x += 1.55f)
+        {
+            if (rng.Next(5) == 0) continue;
+            var pillar = rng.Next(4) == 0;
+            AddBackdrop(pillar ? "arenas/ruin_pillar" : "arenas/ruin_wall", new Vector3(x, -0.1f, -hz - 0.9f + (float)rng.NextDouble() * 0.3f), 1f + (float)rng.NextDouble() * 0.25f, 0f);
+        }
+        for (var z = -hz; z <= hz * 0.4f; z += 1.9f)
+        {
+            if (rng.Next(3) > 0) AddBackdrop("arenas/ruin_wall", new Vector3(-hx - 0.9f, -0.1f, z), 0.95f, 90f);
+            if (rng.Next(3) > 0) AddBackdrop("arenas/ruin_wall", new Vector3(hx + 0.9f, -0.1f, z), 0.95f, 90f);
+        }
+        AddBackdrop("props/tree_overgrown", new Vector3(-hx - 2.6f, -0.3f, -hz - 1.6f), 1.5f, 40f);
+        AddBackdrop("props/tree_overgrown", new Vector3(hx + 2.2f, -0.3f, -hz - 2.0f), 1.7f, 160f);
+        AddBackdrop("props/scrap_relic", new Vector3(hx + 1.4f, -0.1f, hz * 0.7f), 1.8f, 70f);
+
+        // Moss-green ground so the arena sits in a landscape instead of floating in the sky.
+        _root.AddChild(new MeshInstance3D
+        {
+            Name = "Surroundings",
+            Mesh = new PlaneMesh { Size = new Vector2(160f, 160f) },
+            MaterialOverride = _mats.Grass,
+            Position = new Vector3(0f, -0.42f, 0f),
+        });
+    }
+
+    void AddBackdrop(string model, Vector3 at, float scale, float turn)
+    {
+        if (TileVisual.Prop(model, at, scale, turn) is { } prop) _root.AddChild(prop);
     }
 
     void AddScrapRail(Vector3 pos, Vector3 size)
@@ -118,22 +145,6 @@ public sealed class ArenaDiorama
             Mesh = new CylinderMesh { TopRadius = 0.13f, BottomRadius = 0.13f, Height = 0.08f },
             MaterialOverride = _mats.Ruin,
             Position = pos + new Vector3(0f, height * 0.5f, 0f),
-        });
-    }
-
-    void AddRuinSilhouette(Vector3 pos, float height)
-    {
-        _root.AddChild(new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(1.1f, height, 0.7f) },
-            MaterialOverride = _mats.Ruin,
-            Position = pos + new Vector3(0f, height * 0.5f - 0.2f, 0f),
-        });
-        _root.AddChild(new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.45f, height * 0.55f, 0.45f) },
-            MaterialOverride = _mats.Ruin,
-            Position = pos + new Vector3(0.7f, height * 0.28f - 0.2f, 0.2f),
         });
     }
 }
@@ -189,12 +200,12 @@ public sealed class TileVisual
             Terrain.Path => mats.Path,
             Terrain.Tall => mats.Tall,
             Terrain.Ash => mats.Ash,
-            Terrain.Water => mats.Path,
+            Terrain.Water => mats.Bed,
             Terrain.Tree => mats.Grass,
             Terrain.Ruin => mats.Path,
             _ => mats.Grass,
         };
-        _ground.Position = new Vector3(0f, tile.Terrain == Terrain.Water ? 0.01f : 0.04f, 0f);
+        _ground.Position = new Vector3(0f, tile.Terrain == Terrain.Water ? -0.06f : 0.04f, 0f);
 
         SetWater(tile.Terrain == Terrain.Water);
         SetTall(tile.Terrain == Terrain.Tall && tile.Fire == 0);
@@ -211,9 +222,9 @@ public sealed class TileVisual
             _water = new MeshInstance3D
             {
                 Name = "Water",
-                Mesh = new PlaneMesh { Size = new Vector2(ArenaLayout.TileSize * 0.96f, ArenaLayout.TileSize * 0.96f) },
+                Mesh = new PlaneMesh { Size = new Vector2(ArenaLayout.TileSize, ArenaLayout.TileSize) },
                 MaterialOverride = _mats.Water,
-                Position = new Vector3(0f, 0.07f, 0f),
+                Position = new Vector3(0f, 0.03f, 0f),
             };
             Root.AddChild(_water);
         }
@@ -226,19 +237,12 @@ public sealed class TileVisual
         {
             _cover = new Node3D { Name = "TallGrass" };
             var rng = new Random(X * 73856093 ^ Y * 19349663);
-            for (var i = 0; i < 11; i++)
+            for (var i = 0; i < 5; i++)
             {
-                var blade = new MeshInstance3D
-                {
-                    Mesh = new BoxMesh { Size = new Vector3(0.07f, 0.48f + (float)rng.NextDouble() * 0.22f, 0.05f) },
-                    MaterialOverride = _mats.Tall,
-                    Position = new Vector3(
-                        ((float)rng.NextDouble() - 0.5f) * 0.8f,
-                        0.28f,
-                        ((float)rng.NextDouble() - 0.5f) * 0.8f),
-                    RotationDegrees = new Vector3(0f, (float)rng.NextDouble() * 180f, ((float)rng.NextDouble() - 0.5f) * 12f),
-                };
-                _cover.AddChild(blade);
+                // Low enough that a unit standing in it still shows its body.
+                var at = new Vector3((i % 2 == 0 ? -0.3f : 0.3f) + Jitter(rng), 0.06f, (i - 2) * 0.24f + Jitter(rng));
+                if (Prop("props/tall_grass_clump", at, 0.72f + (float)rng.NextDouble() * 0.2f, (float)rng.NextDouble() * 360f) is { } clump)
+                    _cover.AddChild(clump);
             }
             Root.AddChild(_cover);
         }
@@ -263,36 +267,27 @@ public sealed class TileVisual
             child.QueueFree();
         _blocker.Visible = true;
 
-        if (terrain == Terrain.Tree)
-        {
-            _blocker.AddChild(new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.12f, Height = 0.7f },
-                MaterialOverride = _mats.TreeBark,
-                Position = new Vector3(0f, 0.42f, 0f),
-            });
-            _blocker.AddChild(new MeshInstance3D
-            {
-                Mesh = new SphereMesh { Radius = 0.38f, Height = 0.62f },
-                MaterialOverride = _mats.TreeLeaf,
-                Position = new Vector3(0f, 0.92f, 0f),
-            });
-        }
-        else
-        {
-            _blocker.AddChild(new MeshInstance3D
-            {
-                Mesh = new BoxMesh { Size = new Vector3(0.85f, 0.72f, 0.7f) },
-                MaterialOverride = _mats.Ruin,
-                Position = new Vector3(0f, 0.42f, 0f),
-            });
-            _blocker.AddChild(new MeshInstance3D
-            {
-                Mesh = new BoxMesh { Size = new Vector3(0.4f, 0.28f, 0.35f) },
-                MaterialOverride = _mats.Scrap,
-                Position = new Vector3(0.22f, 0.86f, -0.1f),
-            });
-        }
+        var rng = new Random(X * 7919 ^ Y * 104729);
+        var turn = (float)rng.NextDouble() * 360f;
+        // Scaled down so cover never hides the tile behind it.
+        var prop = terrain == Terrain.Tree
+            ? Prop("props/tree_overgrown", new Vector3(0f, 0.06f, 0f), 0.60f + (float)rng.NextDouble() * 0.08f, turn)
+            : rng.Next(3) == 0
+                ? Prop("props/scrap_relic", new Vector3(0f, 0.06f, 0f), 0.95f, turn)
+                : Prop("arenas/ruin_wall", new Vector3(0f, 0.06f, 0f), 0.72f, rng.Next(2) * 90f);
+        if (prop is not null) _blocker.AddChild(prop);
+    }
+
+    static float Jitter(Random rng) => ((float)rng.NextDouble() - 0.5f) * 0.16f;
+
+    public static Node3D? Prop(string model, Vector3 at, float scale, float turn)
+    {
+        var node = AssetManifestLoader.TryLoadGlb($"res://assets/models/{model}.glb");
+        if (node is null) return null;
+        node.Position = at;
+        node.Scale = Vector3.One * scale;
+        node.RotationDegrees = new Vector3(0f, turn, 0f);
+        return node;
     }
 
     void SetFire(bool on)
@@ -300,23 +295,31 @@ public sealed class TileVisual
         if (on && _fire is null)
         {
             _fire = new Node3D { Name = "Fire" };
-            for (var i = 0; i < 3; i++)
+            // Flames across the whole tile, so a burning tile reads from the default camera.
+            for (var i = 0; i < 6; i++)
             {
                 _fire.AddChild(new MeshInstance3D
                 {
-                    Mesh = new QuadMesh { Size = new Vector2(0.28f, 0.55f) },
+                    Mesh = new QuadMesh { Size = new Vector2(0.55f, 0.95f) },
                     MaterialOverride = _mats.Fire,
-                    Position = new Vector3((i - 1) * 0.12f, 0.38f, (i % 2) * 0.08f),
-                    RotationDegrees = new Vector3(0f, i * 55f, 0f),
+                    Position = new Vector3((i % 3 - 1) * 0.36f, 0.5f, i < 3 ? -0.24f : 0.28f),
+                    RotationDegrees = new Vector3(-18f, (i % 2) * 40f - 20f, 0f),
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 });
             }
+            _fire.AddChild(new MeshInstance3D
+            {
+                Mesh = new PlaneMesh { Size = new Vector2(ArenaLayout.TileSize * 0.94f, ArenaLayout.TileSize * 0.94f) },
+                MaterialOverride = _mats.Scorch,
+                Position = new Vector3(0f, 0.09f, 0f),
+            });
             Root.AddChild(_fire);
 
             _ember = new OmniLight3D
             {
                 Name = "EmberLight",
                 LightColor = new Color(1f, 0.48f, 0.16f),
-                LightEnergy = 1.6f,
+                LightEnergy = 2.4f,
                 OmniRange = 2.4f,
                 ShadowEnabled = false,
                 Position = new Vector3(0f, 0.45f, 0f),

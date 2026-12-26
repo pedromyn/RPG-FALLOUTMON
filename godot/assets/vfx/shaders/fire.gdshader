@@ -1,26 +1,28 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, blend_add, depth_draw_never, shadows_disabled;
+render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
 
-uniform vec4 core_color : source_color = vec4(1.0, 0.92, 0.45, 1.0);
-uniform vec4 edge_color : source_color = vec4(1.0, 0.32, 0.08, 1.0);
-uniform float flicker = 1.0;
+uniform vec4 core_color : source_color = vec4(1.0, 0.86, 0.32, 1.0);
+uniform vec4 edge_color : source_color = vec4(0.95, 0.24, 0.04, 1.0);
 
-varying vec2 v_uv;
-varying float v_h;
+varying float v_seed;
 
 void vertex() {
-	v_uv = UV;
-	v_h = VERTEX.y;
-	float sway = sin(TIME * 9.0 * flicker + VERTEX.y * 6.0) * 0.04 * VERTEX.y;
-	VERTEX.x += sway;
-	VERTEX.z += cos(TIME * 7.0 * flicker + VERTEX.y * 5.0) * 0.03 * VERTEX.y;
+	vec3 origin = MODEL_MATRIX[3].xyz;
+	v_seed = fract(origin.x * 3.7 + origin.z * 5.3) * 6.28;
+	float up = 1.0 - UV.y;
+	VERTEX.x += sin(TIME * 7.0 + v_seed + up * 4.0) * 0.10 * up;
 }
 
 void fragment() {
-	float body = smoothstep(0.0, 0.18, v_uv.x) * smoothstep(1.0, 0.82, v_uv.x);
-	float rise = smoothstep(0.0, 0.12, v_uv.y) * smoothstep(1.0, 0.55, v_uv.y);
-	float pulse = 0.75 + 0.25 * sin(TIME * 14.0 * flicker + v_h * 8.0);
-	vec3 col = mix(edge_color.rgb, core_color.rgb, rise * pulse);
-	ALBEDO = col;
-	ALPHA = body * rise * pulse;
+	float up = 1.0 - UV.y;
+	// A licking tongue: wide at the base, a point at the top, with a height that flickers.
+	float tall = 0.82 + 0.16 * sin(TIME * 9.0 + v_seed * 3.0);
+	float h = up / tall;
+	float wobble = 0.05 * sin(up * 16.0 - TIME * 11.0 + v_seed);
+	float half_width = 0.46 * sqrt(max(0.0, 1.0 - h)) * smoothstep(-0.15, 0.25, h);
+	float d = abs(UV.x - 0.5 + wobble) / max(half_width, 0.001);
+	// Hard steps instead of a soft glow keep the PS2 look and stay visible on bright grass.
+	if (d > 1.0 || h > 1.0) discard;
+	ALBEDO = mix(core_color.rgb, edge_color.rgb, smoothstep(0.35, 0.75, max(d, h)));
+	ALPHA = 0.94;
 }

@@ -1,97 +1,255 @@
 # Design
 
-A 3-5 hour, turn-based creature RPG set in a world grown over old ruins, where three factions disagree about what creatures are. The starting idea was Pokémon with an older-Fallout grid, many side quests and characters, different alignments and endings.
+A real-time action RPG about catching creatures, set in a world grown over old ruins. You explore on foot, see monsters before they see you, and choose to fight, catch, sneak past or avoid them. One monster fights beside you at a time.
 
-The owner works alone, can code, and also does art or writing. The Godot migration is structured so architecture, rendering, input, UI, audio and QA can proceed in parallel without sharing files.
+The owner works alone, can code, and directs the art. Several coding agents help. `AGENTS.md` says how to work in the repository.
 
-## Decided (21 December 2026)
+Last updated 23 December 2026, together with the soldiers' city as the end of the demo on `action-prototype`.
 
-| Area | Decision |
+Every feature below is in one of four states. Do not treat one as another:
+
+- **Built**: in the code, and can be played or run now.
+- **Decided**: chosen by the owner, not finished yet.
+- **Waiting for approval**: made, but the owner has not said yes.
+- **Open**: nobody has decided. Ask the owner; do not fill the gap yourself.
+
+## How the direction changed
+
+1. **21 December:** a turn-based RPG with action points on a square grid, first in 2D (TypeScript), then in 3D (Godot and C#).
+2. **22 December:** the owner played the 3D grid fight and rejected both its gameplay and its look. They asked for anime-style characters, more charming monsters, and a smaller action RPG with avoidable encounters.
+3. **22 December:** the owner chose real-time action for the next playable test, played it, liked it ("simple and yet effective") and asked for it to grow. That demo is now the game being developed.
+
+The grid versions are still in the repository and still pass their tests. They are parked: keep them working, but add no features to them unless the owner asks.
+
+## The game now (Built)
+
+Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
+
+**Goal of the demo.** Cross the ruins, earn your way into the village, help with its spring, then go down to the drowned seaside town and settle what happens to the crab the soldiers chained there. Guardians replace the old goal of lighting a beacon.
+
+**Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack you at once (three where they are strong, one more if a person is among them), and attacks that hit an area are marked on the ground first. A blow that lands flashes, shakes and pushes the screen (owner, 23 December 2026).
+
+**Everyone against each other.** The owner named the raid on the soldiers' camp as the model for every fight (23 December 2026). So once a fight starts, awake monsters of other kinds close by join in, and everyone goes after whoever is near: you, your monster, or each other. Soldiers and ruined monsters stand together. What they do to each other hurts less and never finishes one; that is up to you. Your own monster can be hit too: when it has taken enough it is dizzy for 7 seconds, and you can swap it for another. People run straight at you, attack in quick pairs and cannot be stopped again and again.
+
+**The camera** is close behind the hero's shoulder, as in a soulslike (owner, 23 December 2026). It swings round behind you by itself when you walk sideways, unless you just turned it.
+
+**Aura** (idea picked by the owner on a card, 23 December 2026; numbers, ranks and sound are the building agent's picks). A meter that fills with style: a perfect dodge or a whole three-hit combo gives 1000, a catch 1000, a sneak attack or a knock-out 500. Being hit costs 500, and falling costs all of it. The screen shouts each change. At 10,000 aura mode starts by itself: for about 12 seconds you glow, your weapon does half as much damage again, and the chance to catch doubles (95% at most), while a beat plays and your monster hops along. Style during it gives half, and makes it last longer. Resting empties the meter, and it is not saved.
+
+**Climbing.** West of the plaza stand the overgrown apartment towers: a yard, stairs, open homes and a bridge lead up to a garden on the roof, with a chest and a view over the whole starting area. A fallen block is the short way up, but brambles close it until an Ember monster burns them away. That stays so for good. Monsters live on every floor, and one on another floor neither sees nor hits you. Walls between you and the camera get a soft round hole.
+
+**Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet and tall grass hides you while you sneak. Running is not a way through: monsters chase about as fast as you sprint, aim ahead of a runner, call others nearby, and only give up after a long chase or when you hide. Sprinting tires you twice as fast in a fight. Hitting one that has not seen you does 2.5 times the damage.
+
+**Catching.** Beat a monster and it lies there for 8 seconds. Press the catch key once: your line holds with the chance you see, or it breaks free and is gone (owner, 23 December 2026). You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. The chance is 70% for most kinds and 40% for the strong ones, 3 points less for each level above the first, 12 more with the sailor's knot and 20 more with sugar lumps, and never below 15% (the building agent's numbers). The guardian of the village always lets itself be caught.
+
+**How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). The road to the sea is 4 among the sunflowers and 5 from the fields on (a level 6 Delfang sleeps on a far bank). The seaside is 5 on the beach, 6 in the town, 7 at the soldiers' posts and the bathhouse, and 8 in the cove. The way up to the mountains is 6 to the tea terraces and 7 in the woods. One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
+
+**Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
+
+| Monster | Type | What it is | Special |
+|---|---|---|---|
+| Atrilebre (you start with it) | Ember | A hare that burns by friction: the more it runs, the more it burns | Hot heels: runs through enemies and stuns them |
+| Lunaleia | Tide | A whale calf with a small sea inside and a moon that pulls it | Small sea: heals you, more when her water is high |
+| Sodger | Bloom | A badger with a lawn on its back | Turf wall: blocks the next hit on you |
+| Reeleon | Scrap | A gecko usher with a film reel | Spotlight: the lit enemy takes 50% more damage for 6 seconds |
+| Filamoth | Volt | A moth with neon-sign wings | Chain spark: strikes up to four enemies |
+| Parcoil | Bloom | A snail with a postbox for a shell | Special delivery: heals a little and refills stamina |
+| Cobblekit | Stone | A mossy statue kitten | Statue drop: lands on an enemy, with a long stun |
+| Candelhart | Volt | A stag with a chandelier for antlers | Candlelight: a ring of flames walks with you for 6 seconds |
+| Delfang (rare) | Ember | A porcelain hound with blue fire | Blue blaze: a wave of fire that no type resists |
+| Lamperon (rare) | Volt | A stained-glass bird that is a street lamp | Floodlight: a beam that hits everything in line |
+| Basinback (the guardian) | Stone | An upright snapping tortoise with a fountain and glazed tiles for a shell, and a hammer made from a piece of it | High fountain: heals and shields you |
+| Beakerbill | Tide | A platypus in a lab coat | Wild brew: bursts among enemies and stuns them |
+| Bellopus | Tide | An octopus in a diving bell | Big hug: holds one enemy still for long |
+| Barbotter | Ember | An otter living in its grill | Fresh skewer: heals you |
+| Boilpup | Scrap | A seal pup that is a boiler | Full steam: rams an enemy |
+| Umisento | Tide | A sea giant that keeps a bathhouse | Big wave: rolls over a line of enemies |
+| Flukejaw (rare) | Tide | A shark with an anchor and a bow | Anchor bite: one very hard bite |
+| Shenmira (rare) | Tide | A clam dragon who makes mirages | Sea mist: shields you, enemies lose their way |
+| Ruined Sodger, Cobblekit, Lamperon | Tide, Volt, Scrap | What the soldiers made of them | Sunken wall, Bad luck, Red light |
+
+**Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
+
+**Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type, except spells, which have the type of their weapon.
+
+| Type | Strong against |
 |---|---|
-| Combat | Square grid on the same map you explore. Each unit has its own action points (AP) to split between moving, attacking and items, and acts in speed order |
-| Your side | You, one companion and 2 creatures on the grid. Up to 4 creatures carried; swapping one in costs AP |
-| Defeat | Creatures faint and recover at rest points. If your own character falls, the fight is lost |
-| Creatures | 20-30, in about 6 original types, with terrain effects such as water conducting and grass burning |
-| Recruiting | Capture by force, or befriend by earning trust. Factions react to which you use |
-| Encounters | Visible on the map and avoidable: sneak, ambush, talk or attack |
-| Your character | About 4 stats, plus a perk every few levels, affecting combat, creature handling and dialogue |
-| Factions | Three: control creatures, free them, or live alongside them. Each tracks your reputation; there is no good/evil meter |
-| World | Post-collapse. A hub town, 3-4 areas open in almost any order, each tied to a faction, then a shared finale |
-| Quests | About 12 side quests, each with 2-3 solutions and later consequences |
-| Characters | 3 recruitable companions, one per faction, plus about 25 locals |
-| Endings | 4: one per faction plus an independent path, with epilogue slides |
-| Look | PS2-era 3D: sunlit overgrown ruins, weathered retro-futurist scrap, bold creature silhouettes, punchy combat framing. See Visual & 3D Art Direction |
-| Technology | Godot 4 (.NET / C#) with 3D graphics. Pure C# combat core. The TypeScript/Phaser prototype stays in `src/` as the rules reference |
-| Platform | Desktop, keyboard and mouse. The TypeScript demo remains a browser reference |
+| Ember | Bloom, Scrap |
+| Tide | Ember, Stone |
+| Bloom | Tide, Volt |
+| Volt | Tide, Scrap |
+| Stone | Ember, Volt |
+| Scrap | Bloom, Stone |
 
-Combat rules proven in the TypeScript prototype stay intact: AP, speed order, six types, tall-grass cover, fire spread, Tide extinguish, and Volt water conduction.
+**Gear.** Eleven weapons (the last five approved by the owner on 23 December 2026): Scrap blade (balanced), Cog maul (slow, goes through armour), Sign axe (quick, short reach), Harpoon (longest reach), Noodle cleaver (fast and hard, very short reach) and Bell on a pole (long stuns); two axes with moves of their own, the Anchor axe (slow and wide, the third swing whirls all around, heavy ones split the ground) and the Fan axe (quick, a heavy swing throws it and it comes back); three magic weapons whose swings are spells that cost stamina, the Lantern staff (Ember: flames, a pillar of fire), the Weathervane (Volt: lightning that jumps, bolts on several) and the Snow globe (Tide: splinters close by, a frost that freezes). Without stamina a magic weapon is a weak stick. Five outfits: Field coat (quiet), Road plates (a third less damage, louder, rolling costs more), Yellow oilskin (cheap rolls), Night quilt (very quiet) and Diver's plates (almost half the damage, loud, expensive rolls). The bag screen has a list each for weapons, outfits, items and finds.
 
-## Visual & 3D Art Direction
+**Food and tonics.** Eight kinds you use up, at most nine of each: honey bun, grilled skewer, noodle broth, mint tea, sugar lumps, shell dust, moss balm and memory candy. G eats the food that wastes the least, also in a fight; everything else is used from the bag, outside fights. About one in three wild monsters leaves something behind when knocked out, and its type decides what. Chests in every area hold some.
 
-The 3D Combat Demo is a stylized diorama arena, not a photoreal wasteland and not a return to flat 2D pixel art.
+**Trainers** (owner's wish, 22 December 2026: battles with trainers and loot in every area, at least two trainers in each). Five characters, fourteen battles: Nilo and Lian in the first ruins, Teru and Goro around the village, Nilo and Teru on the road, Lian and Yara by the sea, Goro and Yara on the way up to the mountains, Lian and Nilo in the railway town, Yara and Teru by the soldiers' city. They send out two or three monsters with more health than wild ones; from level 5 on, the last two come out together. Losing costs nothing. Each gives a prize the first time and a rematch after you have rested. The owner approved their looks on 22 December 2026. The trainers fight beside their monsters with a weapon of their own (owner, 23 December 2026), and a battle ends when all of them are down.
 
-**World and arena.** PS2-era 3D inspired by *Shadow of the Colossus*: atmospheric sunlit ruins overgrown with moss and grass, bloom, distance fog, weathered stone, evocative low-to-mid-poly silhouettes, and dramatic framing. Blend that with *Fallout: New Vegas* and classic Fallout: weathered retro-futuristic wasteland tech, rusted scrap, industrial ruin props, and grounded grit. The arena should read as a tabletop diorama you can orbit: readable tiles, clear height for cover, and props that never hide a unit's feet or the fire/water state of a tile.
+**Swapping monsters.** Every town has a place for it (owner's wish): Tamsin in the village, and one of her dens on the squares of the seaside town and of the railway town.
 
-**Creatures and people.** Original 3D models, rigs and textures. *Shin Megami Tensei III: Nocturne* is the creature-design reference: bold, stylized PS2 silhouettes, sharp-contrast shading, and Kaneko-inspired striking monster forms that stay readable at a glance. Kilnip is a living clay kiln, Filamoth a moth whose body is a bulb, Bottlenewt a newt carrying a bottle pond, Sodger a badger with a lawn on its back, Tinhorn a scrap-metal beast. People wear worn field kit, not copied Fallout or SMT costumes. Names, creatures and art stay original.
+**Side quests** (owner's wish: at least one in each town):
 
-**Camera.** Dramatic, punchy turn-based combat framing in the spirit of Nocturne: the active unit and the target read immediately, attacks land with a clear beat, and the default shot still keeps the grid, fire and water readable.
+| Quest | Town | What to do | What you get |
+|---|---|---|---|
+| A light for the inn | Village | Give Olla a Filamoth. It stays by her door | Night quilt, and a honey bun after each night at the inn |
+| The 6:10 to the sea | Station behind the spring | Once the spring runs, read the note on the tram and ring its bell. Wild monsters and soldiers come for it, and everyone fights everyone. Then ride to the end of the broken bridge | Two memory candies, a broth, and the tram as a shortcut between the station and the end of the bridge |
+| Quiet nights | Village | Beat or catch three Reeleons for Tamsin | Treats: your monster learns a quarter more |
+| The cold grill | Seaside | Leave a Barbotter at the market stall | Noodle cleaver, and a skewer after each rest by the sea |
+| Warm feet | Railway town | Leave a Boilpup with the family in the green carriage | A blue flask and a broth. Resting in the town gives you a broth |
+| Wrong signals | Railway town | Beat or catch four Lamperons or Ramophones | Memory candy, sugar and shell dust |
+| Another tune | Soldiers' city | Leave a Ramophone at the tea room, for the soldier who serves the dummies | Two memory candies and two broths |
+| Let them rest | Seaside | Beat or catch four ruined monsters for Rook | His old name tag: knocking out a monster heals you a little |
 
-**Pipeline.** AI-assisted concept art and texture sheets feed a folder layout under `godot/assets/`. Final in-game assets are `.glb` meshes with painterly, weathered albedo/roughness sheets. Concept art lives beside the models it informs. See `docs/architecture.md` for paths and naming.
+**Finds.** Things that work by themselves once you have them: the driver's bell (each monster you beat or catch brings your monster's special move back 3 seconds sooner; it lies in the last tram at the end of the broken bridge, which you can also reach on foot, without the quest), a blue flask (one more flask, soldiers' camp), sea glass (rolling costs a third less, the cove), a sailor's knot (a better chance to catch, for freeing the crab), a lens (a longer bonus after a perfect dodge, for beating it).
 
-**Lighting and materials.** Directional sun, soft bloom, distance fog, and a disciplined texture filter (crisp unfiltered or lightly filtered, never muddy). Optional subtle vertex snap or dither is allowed if it serves the PS2 read. Avoid modern PBR clutter, heavy chromatic aberration, and noisy film grain that hides the grid.
+**Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), the plaza, and the village behind it with the spring court at its far end. Around the village's hall lie the millside (mill, forge, cottages, a stream) and the monsters' green (dens, a greenhouse, a treehouse you can climb). The monsters that wait with Tamsin walk about on the green. The mill and the stream run only once the spring does. Past the old tram station a road leads to the sea (owner's wish, design approved 22 December 2026): a meadow with sunflowers that hide you when you sneak, flooded fields whose banks you can walk on, a noodle bar in an old tram, a broken viaduct and a sandbar. A chest on a bank east of the road holds sunflower seeds (your monster's special move comes back a fifth sooner). Then the seaside: a beach, houses along a boardwalk, a square, a market, a bathhouse, a way over sunken roofs to the soldiers' wrecked ferry, a hidden cove, and the pier. East of the soldiers' ferry a path climbs to the mountains (design approved by the owner, 22 December 2026): a sandy cove, terraces of tea with a stall and a camp, bamboo, a circle of stone travellers, maples, and a tram tunnel. The tunnel is shut for now; behind it will be the mountain railway town. Seven more chests hold food and tonics, at least one in each area. Six camps and the inn restore you and bring back monsters you knocked out. If you fall, you wake where you last rested and keep everything. The old railway bridge beside the sunflowers can be walked, from the embankment to the last tram.
 
-**Elemental 3D VFX.** Each type needs a readable combat effect that also telegraphs terrain:
+**Rook.** The rival stands before a fence in the village gate, with his Lunaleia, Fizz. You have to duel him. Losing is not a defeat: he helps you up and lets you in either way. Winning, then or in a rematch, gives you the Sign axe.
 
-- **Bloom / grass:** spores, leaf bursts, tall-grass sway, cover shimmer.
-- **Ember / fire:** ignition on tall grass, spreading flame, ash after burnout.
-- **Tide / water:** jets, splash, steam when fire is put out.
-- **Volt / lightning:** arcs that jump through a connected water body, including friendly fire.
-- **Stone** and **Scrap:** chips, dust, metal sparks. Stone has no creature in the demo yet; still reserve the VFX slot.
+**The village.** Olla runs the inn, where a night heals you. Tamsin keeps the monsters you do not carry, and swaps them. Wenna gives the first quest. There is no money and no shop.
 
-VFX must show the same tiles and units the rules just changed. They never invent extra hits.
+**The troubled guardian.** Basinback lies on the spring and is upset because its own basin ran dry. The three ways to end it:
 
-## Sophisticated Tactical UI & Front-End
+| Ending | How | What you get |
+|---|---|---|
+| Calmed | Sneak up, look closer, and have a Tide monster fill its basin | A fourth flask. It stays beside the spring as a friend |
+| Caught | Beat it in a fight, then catch it | Basinback itself |
+| Beaten | Knock it out | A charm that makes heavy swings 25% stronger |
 
-The combat HUD is a tactile industrial/diegetic tactical RPG interface inspired by classic Fallout and New Vegas, with the crisp, high-impact energy of Nocturne's battle UI: sharp layout, readable type, metal-and-paper panels, punchy turn feedback, and no amateur browser-prototype look.
+Wenna, Rook and the others speak about what you did.
 
-Required combat surfaces for Phase 1:
+**The lighthouse in chains.** Soldiers in old uniforms hold the town: conductors, postmen and crossing guards, whom you fight but cannot catch (see `docs/monsters.md`). Rook waits on the beach. He used to be one of them. The soldiers chained Pharnacle, a giant hermit crab living in a lighthouse, so that it holds back the sea for them. The two ways to end it:
 
-- **Turn-order timeline** along one edge, portraits in speed order, current actor marked, fainted units removed.
-- **AP pips and spend preview.** Remaining AP as pips; hovering a walk or a move ghosts the pips that action would spend.
-- **Hover telegraphing.** Hit chance, expected damage, type strength, heal amount, and terrain chains (ignite, spread risk, extinguish, water conduction, fire on the path) come only from the core preview calculator.
-- **Unit cards.** Active unit and inspected unit: name, type, HP, AP, moves, weaknesses.
-- **Diegetic readability.** Grid highlights, path ribbons, range rings and cover marks sit on the 3D arena. HUD panels frame the fight; they do not cover unit feet or burning tiles.
+| Ending | How | What you get |
+|---|---|---|
+| Freed | Sneak along the pier and break the chain at both posts. A ruined monster guards each | A sailor's knot. Pharnacle stays and its light shines again |
+| Beaten | Fight it from the pier | A lens from the lighthouse |
 
-Keyboard and mouse remain first-class: click or arrows to aim, number keys for moves, confirm, cancel, end turn.
+**The last stoker.** Behind the tunnel lies the mountain railway town: a valley platform, a street of carriages people live in, a station square and, at the top, an old engine on its turntable (town and boss approved 23 December 2026). Its people stay behind their doors and write notices. Mapinguard, the railway's last stoker, swallowed the engines' fire to keep them warm; now it burns and is always hungry. The two ways to end it:
 
-## Built so far
+| Ending | How | What you get |
+|---|---|---|
+| Kindled | Gather three loads of coal in the town, sneak past Mapinguard and have an Ember monster light the old engine | Stoker's mitts: flames on the ground no longer hurt you. The cable car runs, the town is warm, and Mapinguard sleeps beside its engine |
+| Beaten | Fight it on the top terrace. The oven in its belly is its weak spot while it breathes fire | A cinder that never cools: your weapon hits a little harder. The town's lamps go out and the air turns cold |
 
-**TypeScript reference (playable).** One fight: you, Kilnip (Ember) and Filamoth (Volt) against a poacher with Bottlenewt (Tide), Sodger (Bloom) and Tinhorn (Scrap). Walking, attacking, healing, speed order and AP, with cost, hit chance and damage shown first. Tall grass gives cover and burns, fire spreads, Tide moves put it out, and Volt moves shock everyone in the same water. Six types, each strong against two others. No Stone creature exists yet. Enemies choose targets, use type advantages and avoid dangerous tiles. In 200 simulated fights, the AI playing your side won 27%.
+The quest's steps, rewards, letters and numbers are the building agent's picks. The town's monsters are approved ones from other places, level 7 to 9. Its side quests are "Warm feet" (give a Boilpup) and "Wrong signals" (four Lamperons or Ramophones); Lian and Nilo battle here; Tamsin has a den on the square.
 
-**Godot 3D Combat Demo (this phase).** Architecture, pure C# combat core, boundary contracts, and adapter stubs under `godot/`. Full 3D rendering, shaders, audio and finished UI scenes come after the seams are in place.
+**The soldiers' city.** A tram on the railway town's platform takes you there at any time, but its gate is shut. Each guardian you settle, helped or beaten, sets one of the gate's three clocks going, and the third opens the doors. Inside, everything stands at ten past six: soldiers walk their rounds among shop dummies, and the Stationmaster waits before the clock hall. You talk to him, and then you fight him. He swings the minute hand of the tower clock, thrusts with it, lets a golden hand sweep round him (roll through it) and makes the hours strike one after another. Twice he turns back his own clock and heals until a heavy swing or a monster's special stops him. When he is beaten, the time goes on, the soldiers stop minding you, and the end card shows. You can keep playing after it.
 
-Not built: exploring, capturing and befriending, swapping creatures, companions, items, stats and perks, levels, dialogue, quests, saving, finished 3D art, and sound.
+The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. After his last words the dome breaks: a scene of about 15 seconds before the hall and at the open gate, with Rook beside you (`godot/action/finale.gd`). The real sky stays over the city afterwards. That the other places keep their old sky, and the timing, are the building agent's picks too.
+
+**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
+
+**Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
+
+**Approved designs.** On 22 December the owner said yes to the hero (a wandering swordsman with a long purple cape; no name yet, people say "stranger"), Rook (silver hair, torn red scarf, battle-worn), the four new monsters, the village and its three people. The names, the quest's rewards, the level numbers and the dialogue were the building agent's picks. The owner has not commented on them, so they are easy to change.
+
+## Waiting for approval
+
+Nothing at the moment.
+
+## The raid on the soldiers' camp (Built)
+
+The owner chose on 22 December 2026 that you first meet the masked raiders when they raid a soldiers' camp by the sea: "they fight the soldiers in front of you, and you help one side or slip past". The raiders' looks are approved (on 23 December the owner replaced the stag and the peacock with six men without anything on their heads, `stag_a` to `stag_c` and `peacock_a` to `peacock_c`; every game shows two of them; `who` = `stag`, `peacock`, `moth` in `person.gd`, branch `raiders`). The rest of this section was the planning agent's proposal. It is built that way in `raid.gd`, is easy to change, and waits for the owner's verdict.
+
+**Where and when.** The camp at the wrecked ferry, the first time you come near it. From a distance you hear the fight and see the maul swing over the crates, so you can stop and watch before anyone minds you.
+
+**Who.** The stag (cog maul), the peacock (sabre) and the moth (glaive) against a conductor, a postman and a crossing guard. The raiders came for the monsters the soldiers keep there and mean to turn into ruined ones.
+
+**You choose by what you do.** No menu asks you. The first side you hit becomes your enemy and the other one fights beside you. Blows pass those who help you, unless you lock on to one of them: then both sides turn on you. If you beat both, neither trusts you and the captured monsters run free. While you only watch, nobody there falls.
+
+| What you do | What happens there | What changes later |
+|---|---|---|
+| Help the raiders | The soldiers fall back and the captured monsters run off into the town | Raiders trust you more, soldiers less. The camp stays empty. The stag tells you why they do not like teams |
+| Help the soldiers | The raiders climb away over the ferry | Soldiers trust you more, raiders less. The soldiers in the camp let you walk through. The captured monsters stay |
+| Slip past | Sneak round along the shore. The fight ends without you and the raiders carry off half of what they came for | Neither side's trust changes, but both mention that you watched |
+
+**If you already settled Pharnacle**, the raiders know it: the moth thanks you for a crab set free, or blames you for one beaten.
+
+**Never a dead end.** Losing puts you back where you last rested, and the raid waits for you. The way up to the mountains opens in all three cases.
+
+## Look
+
+**People** look like anime characters, in the spirit of *Pandora's Tower* and *Shin Megami Tensei*. **Monsters** are charming first: round, readable shapes, expressive faces, and each with its own way of moving.
+
+**The rule for a new monster** (owner, 22 December 2026): an animal grown together with something people left behind, such as a newt and a bottle, on two legs or with clothes or a job where that suits it. No creatures from folklore; Umisento, Shenmira and Boitawake were approved before this rule and stay. The owner has paused new monsters for now.
+
+**The world** is sunlit ruins overgrown with grass and moss, with rusted scrap and old road signs. It should feel warm rather than bleak.
+
+**Shading** is flat anime colour with deep coloured shadows, drifting cloud shadows and ink outlines (approved by the owner, 23 December 2026), from the shaders in `godot/showcase/`. The scenery gets its lines from one ink layer over the picture, people and monsters have a line of their own.
+
+**Originality.** All names, creatures and art are original. Works named here are references for mood only. Never copy characters, names or assets from them, or from Pokémon or Fallout. Outside assets need a licence that allows use in a released game, recorded in `godot/showcase/README.md`.
+
+**Approval.** The owner wants to see designs before they go into the game. For a new character, monster or place, show pictures (front, side, back and close-up) and wait for a yes.
+
+## The plan for the full game
+
+On 22 December the owner asked for the demo to grow into a full game and settled the points below one by one. They replace the numbers of the turn-based plan of 21 December. Rows marked Open need the owner's answer first.
+
+| Area | What the owner chose | State |
+|---|---|---|
+| World | One connected open world. You can settle the guardians in any order | Decided |
+| Finding your way | Danger, with shortcuts to open: you can walk anywhere from the start, far regions hit much harder, and monsters' powers open shortcuts and secrets | Decided. Shortcuts are not built |
+| Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in all three regions |
+| What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
+| Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers and the raiders are built. The soldiers wear their second look: faces, half masks, sand-coloured uniforms with crystals and lit traces |
+| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. The raid already counts what both sides think of you; nothing else uses it yet |
+| Ruined monsters | The soldiers make them. You can catch them | Built |
+| Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
+| Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built |
+| In every town | A place to swap monsters and at least one side quest | Built |
+| In every area | Battles with at least two trainers, and loot | Built |
+| Companions | No human companions | Decided |
+| The finale | The city on the horizon: the grey towers you see from the first ruins are the soldiers' city, and at the end you walk in. Spotless and frozen in time: every window lit, trams running, shop dummies for people | Built. The way there (a tram from the railway town) is the building agent's pick |
+| Other regions after the railway town | None. The regions are the first ruins, the seaside and the railway town, then the city | Decided |
+| Who waits in the clock hall | The Stationmaster, a human leader who keeps every clock at ten past six and once commanded Rook. In the demo you defeat him | Decided; design (long white hair and beard, amber shades, a torn field coat with steel plates; `who` = stationmaster in `person.gd`) approved. Built |
+| What opens the city's gate | Settling all three guardians, by helping or by beating them. Each one sets one of the gate's stopped clocks going again, and the third opens the city | Decided. Built. The look of the clocks and doors (`godot/showcase/gate.gd`) waits for the owner |
+| What the Stationmaster wants | To freeze the world until he finds an answer to what happened | Decided |
+| How the demo ends | You defeat him, the city opens, and the dome around the heroes breaks | Built. The owner approved the dome on 23 December 2026 |
+| How the hero grows | No hero level. Each guardian you settle teaches one move, a different one for helping and for beating it (table below). Gear and the monsters' levels stay as they are | Decided. Built |
+| Number of monsters | | Open |
+
+**Moves the guardians teach.** The owner approved all six on 23 December. They share one new button, and you pick which one is ready. Helping gives moves that protect you, beating gives moves that hit harder. Costs, cooldowns and damage are the building agent's picks (`ALL` in `godot/action/moves.gd`), and so is that catching Basinback counts as helping it.
+
+| Guardian | Help it | Beat it |
+|---|---|---|
+| Basinback | Spring guard: a ring of water blocks a hit and heals you a little | Stone drop: leap up and slam the ground, knocking enemies down |
+| Pharnacle | Lighthouse flash: a burst of light stuns everything around you | Great claw: a spectral claw drags an enemy to you |
+| Mapinguard | Kindled blade: your weapon burns for a while | Coal throw: hurl a burning coal that explodes |
+
+**The end of the demo.** In the owner's words, 23 December: "Stationmaster quer congelar o mundo até que ele encontre uma resposta pro que aconteceu, depois de derrotar ele a cidade se abre e a demo acaba com o domo cercando os protagonistas quebrando". The building agent's reading, not confirmed: the dome covers everything you have walked through, nobody knew it was there, and the evening over the city was painted on it. It cracks from above the clock hall, falls in pieces that still show their bit of evening, and the real sky is behind it. The demo ends before you see what lies outside. The four endings with the factions belong to the full game after the demo.
+
+Replaced by the real-time demo: action points, turn order, the grid, and fielding you, a companion and two creatures at once.
+
+Still wanted from the plan of 21 December: encounters you can see and avoid, and a desktop game for keyboard and mouse. The demo also supports a gamepad.
 
 ## Build order
 
-1. **3D Combat Demo.** Perfect the Godot 4 C# fight: same rules as the TypeScript test, 3D arena, tactical UI, camera, VFX and audio. Do not expand into the hub, regions, quests or factions until this fight is the one the owner wants to keep playing.
-2. The hub and one full region with quests.
-3. The remaining regions, the finale and the endings.
+1. **Real-time demo.** Built.
+2. **First village.** Rook at the gate, the village, the first quest, the new monsters, levels and saving. Built, and the designs are approved.
+3. **Second playable demo.** Harder fights, new monsters, the bigger village, the drowned seaside town, the road to it and the way from it up to the mountains. Built, and the designs are approved. The dialogue, numbers and rewards are the building agent's picks; the owner has not commented on them.
+4. **The mountain railway town.** Built, with Mapinguard. The town and the boss are approved.
+5. **The soldiers' city.** Built as the end of the demo, with the breaking dome.
+6. **What comes after.** What trust changes later (owner, 22 December 2026). Settle the rest with the owner.
 
-## Questions for the combat test
+## Open questions
 
-1. Does the player think about where to stand, or just walk up and attack?
-2. Is protecting your own character tense or annoying?
-3. Do fire and water change the player's plans?
-4. Do the 3D silhouettes, camera and terrain VFX make positions and elemental chains readable at a glance?
-5. Does the tactical HUD (timeline, AP pips, hover telegraph) feel like a finished tactics game rather than a prototype overlay?
-
-## Still open
-
-Names (including the ones used now), final types and stats, story details and music.
+- The hero's name, and the final name of the game.
+- The rows marked Open in the plan for the full game.
+- Whether fire, water and grass should affect each other in real time, as they did on the grid. Today they do not.
+- Music. There is none yet, only sound effects and wind.
 
 ## Risks
 
-- Creature art: 3D models and rigs are slower than code-drawn sprites. If the roster art slips, cut creatures before cutting combat readability.
-- Scope: hub, regions, quests and factions wait until the 3D Combat Demo is solid. If the full game runs long, cut to 3 areas and 20 creatures first.
-- Parallel work: rendering, UI, audio and input must stay behind the documented ports. If a team edits `Falloutmon.Core` to make a scene easier, the rules drift from the TypeScript reference.
+- **Scope.** The owner asked for smaller. Prefer polishing what is there over adding systems.
+- **Characters.** Faces and bodies come from free VRoid samples dressed by script, so other games can use the same base. A unique hero needs VRoid Studio or an artist.
+- **Balance.** On 22 December the owner said enemies were too easy to run through, so the fights were made harder. With `check/play.gd`, a player who never dodges now loses before the plaza, one who dodges two attacks in three gets through on a first try about four times in ten, and sprinting to the gate always fails. Keep that when changing numbers.
+
+## Parked: the grid combat
+
+One turn-based fight, in two versions that share the same rules: TypeScript in `src/`, and Godot with C# in `godot/src/` and `godot/scenes/combat_demo.tscn`. You, Kilnip and Filamoth face a poacher with Bottlenewt, Sodger and Tinhorn.
+
+Each unit splits action points between moving and attacking, in speed order. Tall grass gives cover and burns, fire spreads, Tide moves put it out, and Volt moves shock everyone in the same water. Cost, hit chance and damage are shown before you commit. In 200 simulated fights, the AI playing your side wins about a quarter in the TypeScript version.
+
+Its structure is described in `docs/architecture.md`, and its art direction there (PS2-era 3D) no longer applies to the game.

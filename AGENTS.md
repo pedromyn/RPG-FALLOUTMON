@@ -1,54 +1,139 @@
 # Instructions for coding agents
 
-Read `docs/design.md` and `docs/architecture.md` before adding features. They record decisions the owner has already made; ask before changing one.
+This is a real-time, creature-catching action RPG in Godot 4.3. Several agents work on it at the same time, so read "Working beside other agents" before you edit anything.
 
-The TypeScript prototype in `src/` is the playable rules reference. The Godot 4 C# migration lives under `godot/`. Phase 1 is the 3D Combat Demo only.
+Read `docs/design.md` first. It separates what is built, decided, waiting for approval and open. Do not change a decision or settle an open question yourself; ask the owner.
+
+## Which code is the game
+
+| Path | What it is | Status |
+|---|---|---|
+| `godot/action/` | The real-time demo, in GDScript | **The game. Active** |
+| `godot/showcase/` | Characters, monsters, animation and shaders the demo uses | Active |
+| `tools/sculpt/` | Python scripts that generate the models | Active |
+| `godot/assets/audio/` | Sounds. The demo and the grid fight both use them | Active |
+| `godot/src/`, `godot/scenes/`, `godot/tests/`, rest of `godot/assets/` | Turn-based 3D grid fight, in C# | Parked |
+| `src/`, `index.html` | The same grid fight in 2D, in TypeScript | Parked |
+
+Parked means: keep it working, add nothing unless the owner asks. `docs/architecture.md` describes only the C# grid fight.
+
+**Use the `action-prototype` branch, not `main`.** `main` is older and has no `godot/action/`.
+
+## Working beside other agents
+
+The agent building the demo works on `action-prototype` and is changing most files in the first row below. As of 22 December 2026:
+
+| Area | Can you take it? |
+|---|---|
+| `godot/action/`, `godot/showcase/`, `tools/sculpt/` | **No**, unless the owner gives you that specific task. The next part of the game is built there |
+| `docs/design.md`, `AGENTS.md`, `CLAUDE.md`, `README.md` | Only to correct something your own change made untrue |
+| `godot/assets/audio/`: new sounds and music | Yes. Add new files; wiring them into the demo touches `godot/action/`, so say in your summary what should play when |
+| Written content: quest ideas, dialogue, monster concepts | Yes, as new files in `docs/ideas/`. Mark them as proposals |
+| The parked grid fights | Yes, for bug fixes the owner asked for |
+
+If your task needs a file from a "No" row, stop and tell the owner which file and why. Do not make a second copy of it to work around this.
+
+Steps for every task:
+
+1. Run `git fetch`, then `git status`. If there are changes you did not make, leave them alone and use a separate worktree.
+2. Branch from the latest `origin/action-prototype`. Put your name first: `grok/village-music`.
+3. If another agent uses the same computer, work in your own folder: `git worktree add ../rpg-falloutmon-grok -b grok/village-music origin/action-prototype`. Two agents in one folder will overwrite each other.
+4. Make small commits, limited to your task. Do not reformat, rename or tidy other code.
+5. Before you finish, fetch again and rebase your own branch on `origin/action-prototype`. If a conflict is in code you did not write, stop and ask.
+6. Push your branch and tell the owner what changed, what you ran and what you did not check. Do not push to `action-prototype` or `main`, and never force-push a branch that is not yours.
 
 ## Commands
 
-TypeScript reference:
+Run these from the repository root. `godot` stands for your Godot **4.3 .NET** executable; it may not be on the PATH. Do not commit files that a newer Godot version converted.
 
-- `npm install`, then `npm run dev` to play.
-- `npm test` runs all TypeScript tests. One file: `npx vitest run src/ai.test.ts`.
-- `npm run build` type-checks and bundles. Vitest does not type-check, so run both before you commit TypeScript.
-- The owner is on Windows. Keep npm scripts free of Bash-only syntax.
+The demo:
 
-Godot / C#:
+- `godot --headless --path godot --import` imports the assets. Needed once after cloning and after adding assets. It takes about a minute.
+- `godot --path godot res://action/action.tscn` plays the demo. In the editor, open `action/action.tscn` and press F6. **F5 starts the parked grid fight instead.**
+- `godot --headless --path godot res://action/action.tscn --quit-after 120` is a quick check that the scripts load and run. Look for `SCRIPT ERROR` or `Parse Error`. Repeated `Parameter "m" is null` errors are normal without a screen.
 
-- `dotnet test godot/tests/Falloutmon.Core.Tests/Falloutmon.Core.Tests.csproj` runs the core rules, AI and terrain tests.
-- `dotnet build godot/src/Core/Falloutmon.Core.csproj` builds the pure combat library.
-- Open `godot/project.godot` in Godot 4.3+ (.NET) for the 3D project.
+- `godot --headless --path godot --script action/check/play.gd -- ending=calmed` plays the whole game with a scripted player. The endings are `calmed`, `caught` and `beaten`. `sea=freed` or `sea=beaten` chooses how the seaside ends. `from=gate` skips to the village, `from=tram` plays only the side quest at the station and the ride to the bridge, `from=sea` to the road to the sea, `from=hill` plays only the way up to the mountains, `from=city` only the soldiers' city, and `from=town` only the mountain town (`rail=kindled` or `rail=beaten`); from the start it can take two minutes. Look for `WON`.
+- `godot --headless --path godot --script action/check/save.gd` saves and loads a game for each ending.
 
-## How the code fits together
+- `godot --headless --path godot --script action/check/side.gd` tries every side quest, trainer, den, chest and item, and saves them. It ends with the number of failed checks.
+- `godot --headless --path godot --script action/check/bouts.gd -- only=nilo_ruins runs=3 skill=0.65` lets the scripted player battle the trainers, to balance them. Leave out `only` for all of them, which takes some minutes.
 
-TypeScript reference (keep intact unless fixing the living demo):
+- `godot --path godot --script action/check/look.gd -- out=before` takes the same pictures of five places each time and counts triangles, to compare the look before and after a change. `light=1` shows the light mode. It needs a screen.
+- `godot --path godot --script action/check/strokes.gd -- out=C:/pictures/fight` takes pictures of a fight step by step: a cut, two blades that meet, and the last blow in ink. `only=cut,clash,last` picks a part, `light=1` shows the light mode. It needs a screen.
+- `godot --path godot --script action/check/icons.gd` draws the monsters' small pictures again (`godot/action/icons/`). Run it after a monster's model changed. It needs a screen.
 
-- `src/battle.ts` holds the rules and must stay free of graphics, input and Phaser. `moveTo`, `attack` and `endTurn` change the `Battle` and return a list of events (`Ev[]`).
-- `src/main.ts` plays those events back as animation. While it does, the battle state is already ahead of the screen, so take on-screen HP and positions from `views`, not from `b.units`.
-- `preview()` is the only place hit chance and damage are worked out. The screen, the AI and `attack()` all use it, so what the player is told matches what happens.
-- `src/ai.ts` does one thing per call (`aiStep`) and returns `null` when the unit is done.
-- `src/data.ts` is the content. Map letters are explained above `MAP`.
-- `src/sprites.ts` draws every sprite from shapes. A new creature needs an entry in `SPECIES` and a drawing in `PORTRAITS` under the same key.
+- `godot --headless --path godot --script action/check/aura.gd` tries the aura meter. With a screen, add `-- out=C:/pictures/aura` for pictures.
+- `godot --headless --path godot --script action/check/giant.gd -- skill=0.6 seed=1 runs=2` lets the scripted player fight Ladeira, the first giant; `who=vao` the second. You reach those fights from the title with B and G; nothing of them is saved.
+- `godot --headless --path godot --script action/check/tricks.gd` tries every attack and special of the nine workers and the seventeen city monsters of Act 2. Add `-- only=wild`, `only=help` (the nine), `only=city`, `only=cityhelp` (the seventeen, Atrilebre and Lunaleia) or `only=yard` for a part.
+- `godot --headless --path godot --script action/check/mercy.gd` walks through the city of Mercy (`only=walk`: which places you can reach and how high the steps are) and tries what is in it (`only=rest`).
+- `godot --headless --path godot --script action/check/fellows.gd -- only=cael skill=0.65` lets the scripted player battle a trainer of Act 2. Leave out `only` for all eight. It ends with the number of failed checks.
+- `godot --headless --path godot --script action/check/journey.gd -- only=salvador,castle` walks through places of the journey and tries chests, a fight and going on. Leave out `only` for all of them. With a screen, `out=C:/pictures` takes pictures and counts triangles, `light=1` in the light mode.
+- `godot --headless --path godot --script action/check/arms.gd` tries what each axe, magic weapon and Act 2 weapon does and prints its damage. `-- only=act1`, `only=act2` or `only=tricks` runs a part of it, so that you can run them side by side.
 
-Godot 4 C# (3D Combat Demo):
+These show that the game can be finished, not that it is fun or looks right. Do not claim that you played a change if you only ran them.
 
-- `godot/src/Core` (`Falloutmon.Core`) is pure C# with zero Godot dependency. `CombatEngine.Apply` takes a command and returns an immutable snapshot plus domain events.
-- `CombatQueries.Preview` is the only hit-chance and damage calculator. HUD, AI and `Attack` all use it.
-- `TacticalAi.NextCommand` returns one command or `null` when the unit is done.
-- Presentation adapters live in `godot/src/Godot` and implement `IPixelPort`, `IPulsePort`, `IStagePort`, `ISynthPort`. QA uses `IGlitchPort` and `godot/tests`.
-- Do not edit another module's files. See the ownership table in `docs/architecture.md`.
-- Asset keys match species keys. Models are `.glb` under `godot/assets/models/`.
+The parked fights:
 
-## Conventions
+- `dotnet test godot/tests/Falloutmon.Core.Tests/Falloutmon.Core.Tests.csproj` needs the .NET 8 SDK.
+- `npm install`, then `npm test`, `npm run build` and `npm run dev`. Vitest does not check types, so run the build as well.
 
-- Add a TypeScript test for each reference rule change in `src/battle.test.ts`, and pass a fixed `rng` so it is repeatable.
-- Add a C# test in `godot/tests/Falloutmon.Core.Tests` for each core rule change, with a fixed RNG.
-- `src/data.test.ts` and the C# 200-fight simulation fail if either side wins almost every time. If a balance change breaks them, fix the balance, not the limits.
-- In the TypeScript dev mode the running scene is available in the browser console as `scene`.
-- Keep the TypeScript build a single HTML file. Fonts load from Google Fonts; everything else is bundled.
-- Creatures, names and art are original. Do not copy Pokémon or Fallout characters, names or assets.
-- 3D art follows the PS2-era direction in `docs/design.md`: sunlit overgrown ruins, weathered scrap, bold Nocturne-like creature silhouettes, punchy combat camera, low-to-mid-poly `.glb`, readable tactical HUD.
+The owner is on Windows. Keep npm scripts and instructions free of Bash-only syntax.
 
-## Sharing the repository
+## How the demo fits together
 
-Several agents may work here. Check `git status` before you start, leave changes you did not make alone, use a branch for anything larger than a small fix, and commit in small steps.
+- `game.gd` owns the world and runs everything from one `step(dt)`: input, hero, partner, wild monsters, shots, camera. It also holds the duel, chests, camps and winning or losing.
+- Input becomes an `intent` dictionary once per step. The hero reads the intent, never the keyboard. To play from a script, set `game.bot` to a function that takes the game and returns an intent, set `game.started` to true, turn off its own loop with `set_process(false)`, and call `step(dt)`.
+- `dex.gd` is the content the player reads about: type chart, monsters, specials, weapons, outfits. Wild monsters' health, speed and range are in `KINDS` in `wild.gd`.
+- `quest.gd` holds the village's quest, what everyone says and the goal shown on screen. `guardian.gd` is the quest's monster, a wild monster with its own attacks. `pharnacle.gd` is the crab of the seaside. `soldier.gd` is the body of the soldiers and the masked raiders, who are wild monsters to `wild.gd`. `raid.gd` is the raiders' attack on the soldiers' camp: those in it have a `band`, fight their `foe` or you, and `game.after_you(w)` tells whether one fights you. It also keeps what each side thinks of you (`trust`). `village.gd` places the village, its people and the gate, `outskirts.gd` what lies around it, `towers.gd` the apartment towers by the plaza, `road.gd` the way to the sea, `seaside.gd` the drowned town, `hill.gd` the way up to the mountains, and `railway.gd` the mountain town behind the tunnel. That town lies far from everything (z above 450), is built when you first go there, and has its own `height`; `mapinguard.gd` is its guardian. `game.travel` moves you while the screen is dark.
+- Whom an enemy goes after is `foe` (empty means you); `wild._pick` chooses it and `game.targets(w)` says whom its blows can hit. Your monster is a target too, so it answers `alive`, `knock`, `position` and `velocity`. A beaten monster is in the state `down` until your line holds, breaks, or its time is up. Call `game.impact` when a blow of the player lands.
+- `people.gd` lists the trainers (look, place, team, prize, lines) and `trainer.gd` runs a battle, in which the trainer is a wild one as well (`fighter`); `game.bout` is the trainer you battle now. Their monsters are ordinary wild ones with `trainer` set. `side.gd` holds the side quests and the dens for swapping monsters: a new town adds its den to `DENS` and its quest to `QUESTS`. `station.gd` is the side quest at the tram station behind the spring, with its fight of three sides (its monsters have a `band` that `raid.gd` passes on to it) and what lies at the end of the bridge. `pack.gd` holds food, tonics and what monsters leave behind.
+- `fellows.gd` is the test field of the eight trainers of Act 2 (T on the title; V goes on to the other four). They are `ACT2` in `people.gd`, without a place, because the roads of Act 2 are not built. To put one into the world, give the entry `at` and `turn` and call `game._place_trainer`. Models: `tools/sculpt/act2_trainers.py`.
+- Chests, camps and trainers are saved by number or name. Add new chests and camps at the end of their lists.
+- Saving is at the bottom of `game.gd` (`save`, `_load`). Anything new that must last goes into both, and into `check/save.gd`. Nothing is saved while `bot` is set.
+- `trim.gd` keeps the game light: models of figures far away leave the video memory, and the light mode (F2; by itself on weak graphics and always with OpenGL) draws less. How far you see is `world.sight`; nothing is drawn beyond it, and the fog ends there. The owner's laptop is weak: before adding a place or figures, compare `RenderingServer.get_rendering_info` with what it was. The densest view should stay under 6 million triangles in full and 1 million in the light mode.
+- `aura.gd` is the aura meter and aura mode. Call `game.aura.gain()` or `lose()` for anything stylish or clumsy; `might()` and `luck()` are what it multiplies weapon damage and catching by.
+- `arms.gd` holds what the axes and magic weapons do beyond a plain swing; `hero.gd` asks it at each swing. The numbers are in `Dex.WEAPONS`; one with a `cost` is magic. Models: `tools/sculpt/arms.py`.
+- `styles.gd` holds the ten Act 2 weapons: the swings of each (`ALL`), the way the arms go in them (`PATHS`) and what they do beyond cutting. `arms.gd` passes the hero's questions on to it, so a new weapon of this kind needs an entry there, in `Dex.WEAPONS` and in `Person.ACT2`, and no change in `hero.gd`. `showcase/hands.gd` bends the arms to where a swing wants them, `showcase/held.gd` is the weapon in the hands (string, arrow, chain and ball too) and loads only the one in use. Models: `tools/sculpt/arms_act2.py`. They lie on a rack at the village gate (`village.RACK`) until the towns of Act 2 are built.
+- `tricks.gd` holds how the nine workers of Act 2 fight, against you and beside you, and what their attacks leave behind (poison, puddles, small lobsters, hats, your copy). `wild.gd` and `partner.gd` hand over to it for the species in `Tricks.ALL`. `city_tricks.gd`, its child, does the same for the seventeen monsters of the four Act 2 cities and for the first two of the game, Atrilebre and Lunaleia. `yard.gd` is the field where you try them (V on the title, V again for the next city); it stands in for `game.giant` and answers the same calls.
+- `moves.gd` holds the moves the guardians teach. Which ones you know follows from `quest.ending` and `quest.sea_ending`.
+- `capital.gd` is the soldiers' city, the end of the demo, built when you first ride there. `stationmaster.gd` is who you fight in it, and `finale.gd` the scene after him, in which the dome breaks. `quest.settled()` says which guardians are settled; the gate's clocks and doors follow from it.
+- `afar.gd` makes a town light to draw: beyond some metres all its parts become one mesh for each piece of the town. It needs its parts as MultiMeshes in square cells. The soldiers' city and Mercy use it.
+- `willow.gd` is the city of Mercy as a place in the game (x below -1600), made from the design scene `showcase/willow_town.gd`: several floors above each other, so your height says where you stand. `mercy.gd` is the visit from the title (M), built on `yard.gd`: wild monsters, light drops, chests and the exchange. Nothing of it is saved, and it has no place in the story yet.
+- `hero.gd`, `partner.gd`, `wild.gd` and `rival.gd` are small state machines with a `state` and a `timer`. The rival is in `game.wilds` too, so he must answer the same calls as a wild monster (`alive`, `fighting`, `catchable`, `hurt` and so on).
+- `world.gd` places the scenery from tables and does its own collision through `settle`, `clear` and `on_land`. It does not use Godot physics, so adding a physics body does nothing. `settle` also sets the height: 0 almost everywhere, the land in `road.gd`, boardwalks and rooftops in `seaside.gd`, the treehouse in `outskirts.gd`, the old railway bridge in `road.gd`, the slopes in `hill.gd`, and several floors above each other in `towers.gd`, where your height says which floor you are on (warnings in `fx.gd` and shots follow the ground there).
+- The journey through Acts 2 to 4 (`journey.gd`, C on the title) goes through every place in `places.gd`: the cities and the ways between them. `place.gd` shows the scene from `showcase/` at x 3000, only the one you are in. Where you can walk is worked out from the scene's own triangles by `check/ground.gd` with the small program in `tools/ground`, and kept in `action/ground/`: run it again after a place changed. Progress is in `user://journey.json`, apart from the saved game. Mercy (`willow.gd`, `mercy.gd`) is linked in between.
+- `giant.gd` is the fight with Ladeira, on a field of its own (`field.gd`, x below -450). The parts of it you can hit are `limb.gd`, which are in `game.wilds`; all the rest of it is not solid. `game.giant` is only set during that fight. `vao.gd` is the fight with the second giant and builds on it: its hands go where `hold` says, and `field.torn` gives the field its chasm.
+- `fx.gd` draws warnings, trails and numbers. `hud.gd` and `bag.gd` draw the screen by hand.
+- `strokes.gd` is what a blow looks like beyond numbers: the victim trembles during the pause, faces get a lamp of their own, and the last blow of a fight is drawn in ink (`finish`): black and white, then paper with a red sun. F3 (`trim.calm`) turns the flashes off. After a pause `game.gd` runs a little faster until the lost time (`owed`) is made up. Camera shake is smooth noise (`tremor`).
+- A sword's cut hits only what its blade passes: `hero.gd` follows the edge in small steps (`_sweep`, `_touches`). Swings marked `bare`, whirls, blows on a giant and the anchor's heavy blow do not ask the blade. When your blade meets a fighter's while both strike (`striking()`, `parried()`), they clash and neither is hurt. Animations are eased by setting the player's speed each step, not by moving bones.
+- The country of Act 1 has a low sun (`SUN` and `EVENING` in `world.gd`, `showcase/dusk_sky.gdshader`), and still water mirrors what is on the screen (`showcase/mirror.gdshader`, fewer steps in the light mode). The cities and ways of the journey, the soldiers' city, the mountain town and Mercy keep their own light.
+- Outlines: `Looks.toon` is for scenery and has no line of its own. `ink.gdshader`, on a sheet before the camera (`Looks.lens`), draws the scenery's lines and the shade in corners for the whole picture from its depth. `Looks.figure`, for people and monsters, adds a line around the model, which draws it twice. Read the depth texture only inside `fragment()`, or OpenGL refuses the shader. `shade.gdshaderinc` holds the cloud shadows.
+- `showcase/person.gd` and `showcase/monster.gd` show and animate the models. The game sets values such as `walk`, `wind` and `strike`; it does not move bones.
+
+Things that already went wrong once:
+
+- `bag.gd` draws nothing when closed, so it needs `queue_redraw()` on closing or its last picture stays on screen. Check screens that open and close by looking at them, not only at the game state.
+- Hard armour made from guessed cylinders sank into the clothes. `tools/sculpt/fitted.py` measures the dressed body instead and gives the plates its bone weights; use it for new outfits, and look at them running, rolling and swinging.
+- Moving the camera closer at walls looked bad. Ruins that block the view are hidden instead, in `world.see_through`.
+- Hits pause the game for a moment (`freeze`). Key presses during the pause are kept on purpose; keep that when adding an action.
+
+## Rules for content
+
+- New characters, monsters and places need the owner's yes **before** they go into the game. Show pictures first.
+- A new monster is an animal grown together with something people left behind, not a creature from folklore (owner, 22 December 2026). The owner has paused new monsters for now. See `docs/monsters.md`.
+- Everything is original. Do not copy characters, names or assets from Pokémon, Fallout or other games.
+- Record the source and licence of every outside asset in `godot/showcase/README.md`, or beside the file for audio.
+- The playable copy is built from slim copies of the models, made by `tools/sculpt/slim.py`, with compressed textures. Parts of one material in one mesh are joined there, so do not count on surface numbers. Test on those too.
+- Shaders must also work with OpenGL (the light copy): no depth or normal textures without a branch on `OUTPUT_IS_SRGB`.
+- Models in `godot/showcase/` are generated. Change the script in `tools/sculpt/`, not the `.glb`.
+- This repository is public. Commit no secrets, personal details or paths from the owner's computer.
+
+## Rules for the parked fights
+
+- Rules live in `src/battle.ts` and `godot/src/Core`, both free of graphics and input. Keep the two in agreement.
+- Hit chance and damage are worked out in one place only: `preview()` in TypeScript, `CombatQueries.Preview` in C#.
+- Every rule change needs a test with a fixed random source. If the 200-fight balance test fails, fix the balance, not the limits.
+
+## The owner's playable copy
+
+The owner plays an exported copy kept in a `Falloutmon` folder next to the repository. It is not part of the repository. The agent building the demo updates it, so do not write to it unless the owner asks you to.

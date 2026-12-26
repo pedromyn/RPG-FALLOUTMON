@@ -1,4 +1,6 @@
-# Architecture
+# Architecture of the parked grid fight
+
+> This describes only the turn-based C# fight in `godot/src/`, which is parked. The game is now the real-time demo in `godot/action/`: see `docs/design.md` and `AGENTS.md`. Where this file talks about phases, art direction or what comes next, those two win.
 
 FALLOUTMON is moving from the TypeScript/Phaser prototype in `src/` to Godot 4 (.NET / C#) with 3D graphics. The TypeScript demo stays runnable as the rules reference. New work lives under `godot/`.
 
@@ -16,7 +18,8 @@ Phase 1 is the **3D Combat Demo** only. Hub, regions, quests and factions wait.
 ```
 godot/
   project.godot                 Godot 4.3+ C# project (Forward+)
-  Falloutmon.sln
+  Falloutmon.Godot.sln          Must share the assembly name or Godot will not build or export
+  export_presets.cfg            Windows export
   Falloutmon.Godot.csproj       Editor entry; compiles src/Godot
   src/Core/                     Falloutmon.Core — pure .NET, zero Godot
   src/Godot/                    Godot adapters (pixel, pulse, stage, synth)
@@ -58,7 +61,7 @@ Rules:
 
 1. Only `CombatEngine.Apply` changes combat state.
 2. `CombatQueries.Preview` is the only place hit chance and damage are worked out. The HUD, the AI and `Attack` all use it.
-3. While events play back, the snapshot is already ahead of the screen. On-screen HP and positions come from the view, not from the latest snapshot.
+3. While events play back, the snapshot is already ahead of the screen. On-screen HP and positions come from the view, not from the latest snapshot. `ArenaView` is the playback clock: it raises `EventStarted` for each event, which drives sound and camera, and the HUD and input wait while `Playing` is true.
 4. `TacticalAi.NextCommand` returns one command or `null` when the unit is done, matching `aiStep` in the prototype.
 5. Queries (`Reachable`, `Targets`, `Preview`, `HasLos`) never mutate state.
 
@@ -212,6 +215,7 @@ From `godot/`:
 - `dotnet test tests/Falloutmon.Core.Tests/Falloutmon.Core.Tests.csproj` — core rules, AI and terrain.
 - `dotnet build src/Core/Falloutmon.Core.csproj` — core library only.
 - Open `godot/project.godot` in Godot 4.3+ (.NET) to run the editor project.
+- `godot --headless --path . --export-release Windows` writes `build/windows/Falloutmon.exe` (needs the 4.3 .NET export templates).
 
 The owner is on Windows. Keep npm scripts free of Bash-only syntax. `dotnet` commands above are the same on Windows.
 

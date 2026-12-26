@@ -11,7 +11,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{C2BB9E88
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Falloutmon.Core.Tests", "tests\Falloutmon.Core.Tests\Falloutmon.Core.Tests.csproj", "{6AFF62A4-1E59-49C6-88EA-BA65325535CD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Falloutmon.Godot", "src\Godot\Falloutmon.Godot.csproj", "{8F3639A4-5526-4968-B192-5E150618E964}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Falloutmon.Godot", "Falloutmon.Godot.csproj", "{8F3639A4-5526-4968-B192-5E150618E964}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

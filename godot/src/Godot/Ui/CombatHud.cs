@@ -1,5 +1,7 @@
 using Falloutmon.Core;
 using Falloutmon.Core.Ports;
+using Falloutmon.Godot.Audio;
+using Falloutmon.Godot.Input;
 using Godot;
 
 namespace Falloutmon.Godot.Ui;
@@ -20,10 +22,7 @@ public partial class CombatHud : CanvasLayer, IStagePort
     TurnTimelineView? _timeline;
     UnitCardView? _activeCard;
     UnitCardView? _inspectCard;
-    TelegraphView? _telegraph;
     MovePanelView? _moves;
-    ApPipView? _pips;
-    Label? _apCaption;
     BattleEndView? _end;
 
     public CombatHud()
@@ -39,11 +38,13 @@ public partial class CombatHud : CanvasLayer, IStagePort
 
     public HudSnapshot? LastHud { get; private set; }
 
+    public bool FightEnded => LastHud?.State.Winner is not null;
+
+    /// <summary>True when the HUD on screen is asking the player for a command.</summary>
+    public bool PlayerTurn => LastHud is { State: { Winner: null } state } && state.Active.Side == Falloutmon.Core.Side.Player;
+
     public override void _Ready()
     {
-        DisplayServer.WindowSetMinSize(new Vector2I(1280, 720));
-        if (DisplayServer.WindowGetSize().X < 1500)
-            DisplayServer.WindowSetSize(new Vector2I(1600, 900));
         Build();
         if (_pending is { } hud) Apply(hud);
     }
@@ -53,8 +54,9 @@ public partial class CombatHud : CanvasLayer, IStagePort
         if (_end is not { Visible: true }) return;
         if (@event.IsActionPressed("ui_accept") || IsRestartKey(@event))
         {
-            RestartFight();
+            // Reloading takes this node out of the tree, so mark the key first.
             GetViewport().SetInputAsHandled();
+            RestartFight();
         }
     }
 
@@ -111,6 +113,8 @@ public partial class CombatHud : CanvasLayer, IStagePort
         return null;
     }
 
+    const float DockTop = -186;
+
     void Build()
     {
         if (_built) return;
@@ -121,31 +125,19 @@ public partial class CombatHud : CanvasLayer, IStagePort
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.MouseFilter = Control.MouseFilterEnum.Ignore;
 
+        // Thin timeline on top, one dock at the bottom. Nothing sits over the arena between them.
         _timeline = new TurnTimelineView { Name = "TurnTimeline" };
-        Place(_timeline, 0.5f, 0f, 0.5f, 0f, -420, 12, 420, 132);
+        Place(_timeline, 0.5f, 0f, 0.5f, 0f, -330, 8, 330, 88);
 
-        _activeCard = new UnitCardView("ACTIVE UNIT") { Name = "ActiveUnitCard" };
-        Place(_activeCard, 0f, 0f, 0f, 0f, 16, 144, 328, 430);
-
-        _inspectCard = new UnitCardView("INSPECTED / TARGET") { Name = "InspectUnitCard" };
-        Place(_inspectCard, 1f, 0f, 1f, 0f, -328, 144, -16, 430);
-
-        _telegraph = new TelegraphView { Name = "Telegraph" };
-        Place(_telegraph, 1f, 0f, 1f, 0f, -328, 442, -16, 680);
-
-        var action = HudChrome.MetalPanel();
-        action.Name = "ActionDock";
-        Place(action, 0.5f, 1f, 0.5f, 1f, -200, -92, 200, -16);
-        var actionCol = new VBoxContainer();
-        actionCol.AddThemeConstantOverride("separation", 6);
-        _apCaption = HudChrome.Label("ACTION POINTS", HudFonts.Display, 12, HudPalette.Amber, HorizontalAlignment.Center);
-        _pips = new ApPipView { Alignment = BoxContainer.AlignmentMode.Center };
-        actionCol.AddChild(_apCaption);
-        actionCol.AddChild(_pips);
-        action.AddChild(actionCol);
+        _activeCard = new UnitCardView("ACTIVE") { Name = "ActiveUnitCard" };
+        Place(_activeCard, 0.5f, 1f, 0.5f, 1f, -784, DockTop, -440, -10);
 
         _moves = new MovePanelView { Name = "MovePanel" };
-        Place(_moves, 0f, 1f, 0f, 1f, 16, -336, 348, -16);
+        Place(_moves, 0.5f, 1f, 0.5f, 1f, -432, DockTop, 352, -10);
+
+        _inspectCard = new UnitCardView("TARGET") { Name = "InspectUnitCard" };
+        Place(_inspectCard, 0.5f, 1f, 0.5f, 1f, 360, DockTop, 784, -10);
+
         _moves.MoveHovered += cost =>
         {
             _hoverSpend = cost;
@@ -156,6 +148,8 @@ public partial class CombatHud : CanvasLayer, IStagePort
             _hoverSpend = 0;
             if (LastHud is { } hud) RefreshPips(hud);
         };
+        _moves.MovePressed += OnMovePressed;
+        _moves.EndTurnPressed += OnEndTurn;
 
         _end = new BattleEndView { Name = "BattleEnd" };
         _end.RestartRequested += RestartFight;
@@ -182,26 +176,51 @@ public partial class CombatHud : CanvasLayer, IStagePort
         _timeline?.Bind(hud, _catalog);
         _activeCard?.BindActive(hud, _catalog);
         _inspectCard?.BindInspected(hud, _catalog);
-        _telegraph?.Bind(hud);
         _moves?.Bind(hud);
         RefreshPips(hud);
         _end?.Bind(hud);
-        if (_apCaption is not null)
-            _apCaption.Text = $"ACTION POINTS   {hud.Ap} / {hud.MaxAp}";
     }
 
-    void RefreshPips(HudSnapshot hud)
+    void RefreshPips(HudSnapshot hud) =>
+        _activeCard?.BindAp(hud.Ap, hud.MaxAp, hud.PreviewApCost > 0 ? hud.PreviewApCost : _hoverSpend);
+
+    void OnMovePressed(int index)
     {
-        var preview = hud.PreviewApCost > 0 ? hud.PreviewApCost : hud.Telegraph.ApCost;
-        if (preview <= 0) preview = _hoverSpend;
-        _pips?.SetHoverSpend(_hoverSpend);
-        _pips?.Bind(hud.Ap, hud.MaxAp, preview);
+        FindNode<BattleInput>()?.RequestAimMove(index);
+        FindNode<CombatAudio>()?.PlayConfirm();
+    }
+
+    void OnEndTurn()
+    {
+        FindNode<BattleInput>()?.RequestEndTurn();
+        FindNode<CombatAudio>()?.PlayClick();
     }
 
     void RestartFight()
     {
         var tree = GetTree() ?? Engine.GetMainLoop() as SceneTree;
         tree?.ReloadCurrentScene();
+    }
+
+    T? FindNode<T>() where T : Node
+    {
+        var tree = GetTree() ?? Engine.GetMainLoop() as SceneTree;
+        var scene = tree?.CurrentScene ?? tree?.Root;
+        if (scene is null) return null;
+        if (scene is T self) return self;
+        return FindChildOfType<T>(scene);
+    }
+
+    static T? FindChildOfType<T>(Node node) where T : Node
+    {
+        foreach (var child in node.GetChildren())
+        {
+            if (child is T typed) return typed;
+            var nested = FindChildOfType<T>(child);
+            if (nested is not null) return nested;
+        }
+
+        return null;
     }
 
     static bool IsRestartKey(InputEvent @event) =>

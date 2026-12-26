@@ -73,17 +73,18 @@ public sealed class CombatPlayback
         return _current;
     }
 
-    public void FrameEvent(CombatEvent ev, TacticalCamera camera, ArenaGrid grid)
+    /// <param name="onScreen">Where a unit is drawn now. The snapshot may already be a step ahead.</param>
+    public void FrameEvent(CombatEvent ev, TacticalCamera camera, ArenaGrid grid, Func<int, Vector3?>? onScreen = null)
     {
-        if (_snapshot is null) return;
+        Vector3? Where(int id) => onScreen?.Invoke(id)
+            ?? (_snapshot is { } s ? grid.TileCenter(s.UnitById(id).X, s.UnitById(id).Y) : null);
         switch (ev)
         {
             case AttackEvent attack:
             {
-                var attacker = _snapshot.UnitById(attack.Id);
-                var from = grid.TileCenter(attacker.X, attacker.Y, 0.6f);
+                var from = (Where(attack.Id) ?? Vector3.Zero) with { Y = 0.6f };
                 var to = grid.TileCenter(attack.X, attack.Y, 0.6f);
-                camera.Punch(from, to);
+                camera.PunchAttack(from, to);
                 break;
             }
             case HitEvent hit:
@@ -99,18 +100,18 @@ public sealed class CombatPlayback
                     FaintEvent f => f.Id,
                     _ => -1,
                 };
-                if (id >= 0) camera.FocusUnit(_snapshot, id);
+                if (Where(id) is { } at) camera.FocusPoint(at);
                 break;
             }
             case StepEvent step:
-                camera.FocusUnit(_snapshot, step.Id);
+                if (Where(step.Id) is { } walker) camera.FocusPoint(walker);
                 break;
             case TileEvent tile:
                 camera.PunchTile(grid.TileCenter(tile.X, tile.Y, 0.2f));
                 break;
             case TurnEvent turn:
                 camera.ReleasePunch();
-                camera.FocusUnit(_snapshot, turn.Id);
+                if (Where(turn.Id) is { } next) camera.FocusPoint(next);
                 break;
             case EndEvent:
                 camera.ReleasePunch();

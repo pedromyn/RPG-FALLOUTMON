@@ -229,14 +229,16 @@ public static class CombatQueries
                     notes.Add("Puts the fire out.");
                 if (aiming.Type == ElementType.Volt && tile.Terrain == Terrain.Water)
                     notes.Add("Volt moves conduct through this water.");
-                return new Telegraph(string.Join(" ", notes), aiming.Ap, hits, [], legal, []);
+                return new Telegraph(string.Join(" ", notes), aiming.Ap, hits, [], legal, [], InRange(state, unit, aiming));
             }
             var prompt = legal.Count > 0
                 ? $"{aiming.Name}: choose a {(aiming.Heal ? "green" : "red")} tile."
                 : $"{aiming.Name}: nothing in range. Move closer or pick another move.";
-            return new Telegraph(prompt, aiming.Ap, [], [], legal, []);
+            return new Telegraph(prompt, aiming.Ap, [], [], legal, [], InRange(state, unit, aiming));
         }
 
+        var reach = Reachable(state, unit);
+        var walkable = reach.Values.Where(s => s.Cost > 0).Select(s => s.Position).ToArray();
         if (cursor is { } hover)
         {
             var there = state.UnitAt(hover.X, hover.Y);
@@ -245,12 +247,11 @@ public static class CombatQueries
                 var weak = there.Type is { } type
                     ? $" {type} type, weak to {string.Join(" and ", CombatData.Types.Where(t => CombatData.Strong[t].Contains(type)))}."
                     : "";
-                return new Telegraph($"{there.Name}: {there.Hp}/{there.MaxHp} HP.{weak}", 0, [], [], [], []);
+                return new Telegraph($"{there.Name}: {there.Hp}/{there.MaxHp} HP.{weak}", 0, [], walkable, [], []);
             }
 
             if (state.InBounds(hover.X, hover.Y))
             {
-                var reach = Reachable(state, unit);
                 if (reach.TryGetValue(state.Index(hover.X, hover.Y), out var step) && step.Cost > 0)
                 {
                     var tile = state.TileAt(step.X, step.Y);
@@ -262,7 +263,7 @@ public static class CombatQueries
                         $"Walk here for {step.Cost} AP.{note}",
                         step.Cost,
                         [],
-                        reach.Values.Where(s => s.Cost > 0).Select(s => s.Position).ToArray(),
+                        walkable,
                         [],
                         PathTo(step).Select(s => s.Position).ToArray());
                 }
@@ -270,7 +271,7 @@ public static class CombatQueries
         }
 
         var whoTurn = unit.Leader ? "Your" : $"{unit.Name}'s";
-        return new Telegraph($"{whoTurn} turn. Click a blue tile to walk, or pick a move.", 0, [], [], [], []);
+        return new Telegraph($"{whoTurn} turn. Click a blue tile to walk, or pick a move.", 0, [], walkable, [], []);
     }
 
     public static HudSnapshot Hud(CombatState state, Pos? cursor, Move? aiming)
@@ -279,7 +280,29 @@ public static class CombatQueries
         var unit = state.Winner is null ? state.Active : state.Units[0];
         var order = state.Order.Skip(state.Turn).Concat(state.Order.Take(state.Turn))
             .Where(id => state.UnitById(id).Hp > 0).ToArray();
-        return new HudSnapshot(state.Round, order, unit.Id, unit.Hp, unit.MaxHp, unit.Ap, unit.MaxAp, telegraph.ApCost, telegraph.Text, telegraph);
+        return new HudSnapshot(state.Round, order, unit.Id, unit.Hp, unit.MaxHp, unit.Ap, unit.MaxAp, telegraph.ApCost, telegraph.Text, telegraph,
+            state, aiming, Inspected(state, unit, cursor, telegraph));
+    }
+
+    /// <summary>The unit the player is asking about: the one under the cursor, else the first one a move would hit.</summary>
+    static Unit? Inspected(CombatState state, Unit active, Pos? cursor, Telegraph telegraph)
+    {
+        if (state.Winner is not null) return null;
+        if (cursor is { } c && state.UnitAt(c.X, c.Y) is { } there && there.Id != active.Id) return there;
+        return telegraph.Hits.Count > 0 ? state.UnitById(telegraph.Hits[0].UnitId) : null;
+    }
+
+    /// <summary>Every tile within a move's range, legal target or not. Drawn as the range ring.</summary>
+    static IReadOnlyList<Pos> InRange(CombatState state, Unit unit, Move move)
+    {
+        var tiles = new List<Pos>();
+        for (var y = 0; y < state.Height; y++)
+        for (var x = 0; x < state.Width; x++)
+        {
+            var p = new Pos(x, y);
+            if (Dist(unit.Position, p) <= move.Range) tiles.Add(p);
+        }
+        return tiles;
     }
 }
 
@@ -289,4 +312,5 @@ public sealed record Telegraph(
     IReadOnlyList<HitPreview> Hits,
     IReadOnlyList<Pos> Reachable,
     IReadOnlyList<Pos> Targets,
-    IReadOnlyList<Pos> Path);
+    IReadOnlyList<Pos> Path,
+    IReadOnlyList<Pos>? Range = null);
