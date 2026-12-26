@@ -94,7 +94,7 @@ const ALL := {
 
 # ---- the settings, the pause and the map ----
 "settings": "ajustes", "Settings": "Ajustes", "Map": "Mapa", "Go on playing": "Continuar", "New game": "Novo jogo", "Back to the title": "Voltar ao início",
-"Language": "Idioma", "Volume": "Volume geral", "Effects": "Efeitos", "Ambience": "Som ambiente", "Mouse speed": "Velocidade do mouse", "Gamepad camera speed": "Velocidade da câmera no controle",
+"Language": "Idioma", "Volume": "Volume geral", "Effects": "Efeitos", "Ambience": "Som ambiente", "Music": "Música", "Mouse speed": "Velocidade do mouse", "Gamepad camera speed": "Velocidade da câmera no controle",
 "Turn the camera upside down": "Inverter câmera na vertical", "Full screen": "Tela cheia", "Light graphics": "Gráficos leves", "No flashes on the last blow": "Sem clarões no último golpe",
 "on": "sim", "off": "não",
 "Arrows or mouse to change": "Setas ou mouse para mudar", "Esc to close": "Esc para fechar", "Back to default": "Voltar ao padrão",
@@ -720,6 +720,8 @@ const ALL := {
 "Ride the tram to the soldiers' city, and walk out into the world": "Pegue o bonde para a cidade dos soldados e saia para o mundo",
 "Walk out through the gate into the world, or ride the tram back": "Saia pelo portão para o mundo, ou volte de bonde",
 "C: the cities (test)": "C: as cidades (teste)",
+"%s sleeps. Your monsters learned a great deal.": "%s dorme. Seus monstros aprenderam muito.",
+"Wake %s": "Acordar %s",
 "Rest at the fire": "Descansar na fogueira",
 "Rested. If you fall in this place, you get up here.": "Você descansou. Se cair neste lugar, vai se levantar aqui.",
 "You keep everything you found.": "Você fica com tudo o que encontrou.",

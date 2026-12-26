@@ -67,6 +67,7 @@ func knock(damage: float, push: Vector3) -> void:
 	dash = 0.0
 	game.fx.number(position + Vector3(0, 1.8, 0), "%s is dizzy!" % kind.name, Color("ffd45a"))
 	game.sound("faint", -10.0, 1.4)
+	game.music.voice(species, "down", position, -4.0, 1.15)
 
 ## Wide awake again.
 func revive() -> void:
@@ -185,6 +186,7 @@ func ask() -> void:
 			return
 	big = true
 	aiming = 0.45
+	game.music.voice(species, "call", position, -3.0, 1.1)
 	burst[species] = wait()
 	game.sound("tile_ignite" if species == "atrilebre" else "confirm", -6.0)
 

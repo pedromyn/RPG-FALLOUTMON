@@ -33,7 +33,7 @@ func _ready() -> void:
 	hp = life
 	ghost = life
 	body = Vao.new()
-	game.world.walker(Field.AT)
+	_ground()
 	position = Field.AT + HOME
 	facing = 0.0
 	add_child(body)
@@ -106,6 +106,7 @@ func _cut(s: String) -> void:
 	if both or state in ["wind", "act"] and (side == s or move == "clap"): _clear()
 	if both:
 		stats.falls += 1
+		roar("hurt")
 		_enter("fall")
 	elif state in ["wind", "act"] and (side == s or move == "clap"): _done()
 
@@ -122,6 +123,7 @@ func _split() -> void:
 	game.locked = null
 	game.hero.safe = COME + 0.5
 	_snd("end_defeat", 0.0, 0.5)
+	roar("call")
 	_enter("split")
 
 # ---- the loop ----
@@ -152,7 +154,7 @@ func tick(dt: float) -> void:
 			want = smoothstep(3.6, 4.0, timer) * (1.0 - smoothstep(4.7, 5.2, timer))
 			if timer > 0.7 and timer - dt <= 0.7: for s in hold: _thud(_at(s), 7.0, 0.9)
 			if timer > 1.2 and timer < 4.2: game.shake(0.12)
-			if timer > 3.7 and timer - dt <= 3.7: _snd("faint", 0.0, 0.35)
+			if timer > 3.7 and timer - dt <= 3.7: roar("call")
 			if timer > COME: _enter("walk")
 		"walk":
 			for s in _free():
@@ -238,11 +240,7 @@ func tick(dt: float) -> void:
 			want = 0.5
 			if timer > 1.6 and timer - dt <= 1.6: _thud(Field.AT + Vector3(0, 0, -8), 10.0)
 			if timer > 4.2 and not game.over:
-				game.over = true
-				game.finished = true
-				game.sound("end_victory", -4.0)
-				game._free_mouse()
-				_enter("done")
+				_won()
 		"done":
 			fall = LEAN.core
 			_give(dt)

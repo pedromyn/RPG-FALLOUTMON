@@ -38,7 +38,7 @@ func tick(dt: float) -> void: white = maxf(white - dt * 7.0, 0.0)
 
 func hurt(damage: float, _push: Vector3, how: Dictionary) -> void:
 	if not on: return
-	damage *= game.lit(self)
+	damage *= game.lit(self) / giant.tough
 	var tint := Color("ffe27a") if how.get("crit", false) else Color.WHITE
 	if how.type != "":
 		var m: float = Dex.power(how.type, kind.type)

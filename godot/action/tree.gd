@@ -44,6 +44,7 @@ const DESTROYED := 3         # and for destroying it: its strength stays with yo
 const POWER := 0.03          # and this much more damage for good
 ## What each side calls itself, and who thinks better of you for what.
 const SIDES := {"restorers": "The Restorers", "ascendants": "The Ascendants", "concord": "The Concord", "soldiers": "The soldiers of the dome", "raiders": "The masked raiders"}
+const GIANTS := {"ladeira": "malkuth", "vao": "yesod"}      # whose aspect each giant of the cities is
 const ORDER := ["malkuth", "gevurah", "binah"]      # planted, these bring back the old order
 const SURE := {"soldiers": 1, "raiders": 1}         # how much trust makes a friend, and how little an enemy; 2 for the others
 const ENDINGS := {
@@ -214,6 +215,7 @@ func ask(a: String, then := Callable()) -> void:
 	game.grove.open("fate", a)
 func settle(a: String, how: String) -> void:
 	fates[a] = how
+	if how == "destroyed" and game.giant and GIANTS.find_key(a) and game.giant.has_method("crumble") and game.giant.Arena.about(game.giant.key).get("who") == GIANTS.find_key(a): game.giant.crumble()
 	var c: Color = ASPECTS[a].tint
 	game.fx.ring(game.hero.position + Vector3(0, 0.3, 0), c, 4.0)
 	game.fx.burst(game.hero.position + Vector3(0, 1.2, 0), c, 30, 6.0, 0.14)
@@ -272,6 +274,8 @@ func tick(dt: float) -> void:
 	look = 0.7
 	_sync()
 	if testing(): return
+	if game.abroad and game.giant.species == "journey" and game.dark < 0.05 and not game.in_fight() and game.grove.mode == "" and not game.over:
+		for who in game.giant.settled: if GIANTS.has(who) and not fates.has(GIANTS[who]): return ask(GIANTS[who])
 	for f in SIDES:
 		var now := stands(f)
 		var was: String = stood.get(f, "wary")

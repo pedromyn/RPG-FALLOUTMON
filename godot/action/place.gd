@@ -4,7 +4,8 @@ extends Node3D
 
 const Places := preload("res://action/places.gd")
 const Veil := preload("res://action/veil.gd")
-const AT := Vector3(3000, 0, 0)
+const FAR := Vector3(3000, 0, 0)
+static var AT := FAR             # other than that only during a giant's fight, see arena.gd
 const NEAR := 46.0               # how far the parts of a house stay single
 const SEEN := 60.0               # how far away people move
 const SIGHT := 420.0
@@ -25,6 +26,9 @@ var first := 0                   # how many solid things belong to the rest of t
 var folk: Array = []
 var hidden: Array = []            # the rest of the world
 var kept: Array = []              # places in the scene around which nothing else is put
+var ring := 0.0                  # how far from FAR you can walk, during a giant's fight
+var plates: Array = []           # ground that is only there then: rectangles in the scene, all at plate_y
+var plate_y := 0.0
 var thin = null                   # whether the light mode is on
 
 static func here(p: Vector2) -> bool: return p.x > 2000.0
@@ -154,7 +158,11 @@ func height(p: Vector2) -> float:
 
 ## Moves a round body to where it can stand. The second result says whether something was in the way.
 func settle(p: Vector3, r: float) -> Array:
-	var on: Vector3 = floor_.stand(p - AT)
+	var to := p
+	if ring > 0.0:
+		var out := Vector2(p.x - FAR.x, p.z - FAR.z).limit_length(ring - r)
+		to = Vector3(FAR.x + out.x, p.y, FAR.z + out.y)
+	var on: Vector3 = _plate(to - AT) if not plates.is_empty() else floor_.stand(to - AT)
 	for i in range(first, world.solids.size()):                    # chests, and people who wait for you
 		var s: Dictionary = world.solids[i]
 		if on.y > s.tall or on.y + 1.5 < s.get("low", -99.0): continue
@@ -165,6 +173,18 @@ func settle(p: Vector3, r: float) -> Array:
 		on = floor_.stand(Vector3(s.p.x + d.x - AT.x, on.y, s.p.y + d.y - AT.z))
 	on += AT
 	return [on, Vector2(on.x - p.x, on.z - p.z).length() > 0.001]
+
+## On one of the plates, or on the ground beside them.
+func _plate(p: Vector3) -> Vector3:
+	var on: Vector3 = floor_.stand(p)
+	var best := Vector2(on.x - p.x, on.z - p.z).length()
+	for r: Rect2 in plates:
+		var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.z, r.position.y, r.end.y))
+		var d := q.distance_to(Vector2(p.x, p.z))
+		if d <= best:
+			best = d
+			on = Vector3(q.x, plate_y, q.y)
+	return on
 
 ## How much of the way from a to b is free, 0 to 1.
 func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
