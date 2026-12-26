@@ -16,7 +16,7 @@ from act2_trainers import sizes, off, shirt
 from restorers import worn, bald, keep, skirts, FOLDER
 from concord import robe, mantle, front_stole, flare
 from wild_raiders import Coat, belt_, boots, slacks, stand, strand
-from ascendants import surf
+from ascendants import surf, face_paint
 
 HAIR = {"man": "HairSample_Male.vrm", "woman": "HairSample_Female.vrm"}
 
@@ -65,6 +65,7 @@ def father(s):
     P["tail_hair"] = Part(lambda p: low(*[strand(p, [h + V(x * .3, .055, .088), h + V(x * .6, .0, .135), h + V(x, -.10, .150), h + V(x * 1.3, -.21 - z, .150 + z * .3)], (.012, .020, .021, .0015), (.010, .016, .014, .0015), [(x * 3, .3, 1)] * 2) for x, z in ((-.022, .0), (.0, .05), (.022, .02), (.010, -.03))]), h + V(-.08, -.31, .03), h + V(.08, .10, .23), .0040, "C_Head", .3); P["tie"] = Part(lambda p: ell(p, h + V(0, .028, .118), (.022, .014, .020)), h + V(-.04, -.01, .07), h + V(.04, .06, .16), .0032, "C_Head", .4)
     head = h; F = Body(FOLDER / "Sakurada_Fumiriya.vrm", ("HAIR", "Eye", "FaceMouth", "FaceBrow", "CLOTH", "AccessoryNeck")); F = F.only((np.abs(F.p[:, 0] - head[0]) < .087) & (F.p[:, 2] < head[2] + .03) & (F.p[:, 1] > head[1] - .06)); face = F.skin(head + V(-.12, -.10, -.17), head + V(.12, .20, .06), fill=.02, h=.0035, soft=1.2); fy = head[1]
     P["beard"] = Part(lambda p: both(np.abs(face(p) - .0045 - .0026 * np.abs(sin(X(p) * 330 + Y(p) * 60))) - .0052, Y(p) - fy + .020 - .55 * clip(np.abs(X(p)) - .026, 0, .05), np.abs(X(p)) - .052, fy - .075 - Y(p), .017 - np.hypot(X(p), (Y(p) - fy + .012) * 1.5), Z(p) - head[2] + .02), head + V(-.11, -.10, -.17), head + V(.11, .06, .04), .0030, "C_Head", .4)
+    face_paint(P, h, [l for x in (-1, 1) for l in ([(x * .024, .014), (x * .031, .003), (x * .034, -.008)], [(x * .022, .0315), (x * .034, .0275), (x * .048, .0270)], [(x * .009, .083), (x * .008, .072)])], w=.0010)      # his years
     return P
 
 # ---- the water carrier ---------------------------------------------------------------------------------
