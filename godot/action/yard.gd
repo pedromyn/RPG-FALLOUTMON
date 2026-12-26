@@ -37,17 +37,11 @@ func _ready() -> void:
 	game.tricks.clear()
 	game.spot = {}
 	game.locked = null
-	for w in Dex.WEAPONS: if not w in h.weapons: h.weapons.append(w)
-	for o in Dex.OUTFITS: if not o in h.outfits: h.outfits.append(o)
-	_lead()
+	if not game.abroad: _kit()
 	game.partner.reeling.clear()
 	game.partner.grit.clear()
-	game.pack.count.clear()
-	for i in ["broth", "broth", "tea", "sugar", "sugar", "skewer"]: game.pack.add(i)
 	game.aura.clear()
-	if h.outfit == "coat": h.equip("plates")
-	h.most = 5
-	h.flasks = 5
+	h.flasks = h.most
 	h.hp = 100.0
 	h.stamina = 100.0
 	h.state = "move"
@@ -64,12 +58,23 @@ func _ready() -> void:
 	for m in folk(): _place(m)
 	game.tell("%s. Each minds its own ground, and beaten ones come back. V: the next ones." % town(), 8.0)
 
+## What you get for a try from the title. In your own game you have what you brought.
+func _kit() -> void:
+	var h = game.hero
+	for w in Dex.WEAPONS: if not w in h.weapons: h.weapons.append(w)
+	for o in Dex.OUTFITS: if not o in h.outfits: h.outfits.append(o)
+	_lead()
+	game.pack.count.clear()
+	for i in ["broth", "broth", "tea", "sugar", "sugar", "skewer"]: game.pack.add(i)
+	if h.outfit == "coat": h.equip("plates")
+	h.most = 5
+
 ## Those who stand here are also the ones you carry, as far as there is room.
 func _lead() -> void:
 	var q = game.partner
 	for m in folk():
 		if not q.has(m): q.join(m)
-		q.xp[m] = maxf(q.xp.get(m, 0.0), Dex.xp_for(LEVEL))
+		q.xp[m] = maxf(q.xp.get(m, 0.0), Dex.xp_for(strength()))
 	for m in folk():
 		if m in q.team: continue
 		var other: Array = q.team.filter(func(o): return not o in folk())
@@ -80,13 +85,16 @@ func _lead() -> void:
 	q.swap = 0.0
 	if not q.species in folk(): q.call_out(q.team.filter(func(o): return o in folk())[0])
 
+## How strong the monsters here are.
+func strength() -> int: return LEVEL
+
 func _spot(m: String) -> Vector3: return start() + Vector3.FORWARD.rotated(Vector3.UP, folk().find(m) * TAU / folk().size()) * FAR
 
 func _place(m: String) -> void:
 	var w := Wild.new()
 	w.game = game
 	w.species = m
-	w.lv = LEVEL
+	w.lv = strength()
 	var p := _spot(m)
 	w.route = [p, p + Vector3(2.4, 0, 1.2)]
 	w.position = p
@@ -105,11 +113,14 @@ func tick(dt: float) -> void:
 	for m in places:
 		var w = places[m][0]
 		if not w.out and w.state != "faint": continue
-		if places[m][1] == AGAIN: beaten += 1
-		places[m][1] -= dt
-		if places[m][1] > 0.0: continue
-		_remove(w)
-		_place(m)
+		_again(m, dt)
+
+func _again(m: String, dt: float) -> void:
+	if places[m][1] == AGAIN: beaten += 1
+	places[m][1] -= dt
+	if places[m][1] > 0.0: return
+	_remove(places[m][0])
+	_place(m)
 
 func leave() -> void:
 	for m in places: _remove(places[m][0])

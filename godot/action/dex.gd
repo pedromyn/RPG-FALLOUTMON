@@ -6,7 +6,7 @@ const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color
 const ORDER := ["atrilebre", "lunaleia", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo", "sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"]
 const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil", "kilnip": "atrilebre", "bottlenewt": "lunaleia"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
-const TOP := 10              # the highest level
+const TOP := 35              # the highest level
 ## rest: seconds between its own attacks. wait: seconds before the special is ready again.
 const MONSTERS := {
 	"atrilebre": {"name": "Atrilebre", "type": "Ember", "size": 0.78, "rest": 2.8, "wait": 7.0, "special": "Hot heels", "does": "Runs through enemies and stuns them. The more it ran before, the harder"},
@@ -118,6 +118,9 @@ const ITEMS := {
 	"candy": {"name": "Memory candy", "note": "The monster beside you learns a good deal", "tint": Color("a77ac0")}}
 ## What a beaten monster may leave behind, by its type.
 const LEAVES := {"Ember": ["skewer", "skewer", "bun"], "Tide": ["tea", "bun", "broth"], "Bloom": ["bun", "bun", "moss"], "Volt": ["sugar", "tea", "candy"], "Stone": ["shell", "shell", "bun"], "Scrap": ["candy", "shell", "skewer"], "": ["bun", "skewer", "broth"]}   # "" are the soldiers
+
+## How much more something is at a level: `early` for each up to 10, `late` for each after that, where the hero grows in other ways.
+static func grown(lv: int, early: float, late: float) -> float: return 1.0 + early * (clampi(lv, 1, 10) - 1) + late * maxi(lv - 10, 0)
 
 ## What a level needs, counted from the one before.
 static func step_up(level: int) -> int: return 35 + 25 * level

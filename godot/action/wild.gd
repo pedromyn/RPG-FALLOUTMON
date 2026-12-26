@@ -75,6 +75,16 @@ const KINDS := {
 	"rixa": {"name": "Rixa", "type": "", "hp": 130.0, "speed": 3.9, "run": 7.0, "radius": 0.34, "near": 1.6, "far": 5.8, "rest": 1.3},
 	"bram": {"name": "Bram", "type": "", "hp": 185.0, "speed": 2.5, "run": 5.8, "radius": 0.38, "near": 1.7, "far": 6.5, "rest": 1.7},
 	"lis": {"name": "Lis", "type": "", "hp": 130.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 1.8, "far": 6.5, "rest": 1.5},
+	"asc_common": {"name": "Ascendant fighter", "type": "", "hp": 180.0, "speed": 3.4, "run": 6.8, "radius": 0.36, "near": 1.6, "far": 5.8, "rest": 1.4, "side": "asc"},
+	"asc_seer": {"name": "Ascendant seer", "type": "", "hp": 150.0, "speed": 3.0, "run": 6.4, "radius": 0.36, "near": 3.4, "far": 7.4, "rest": 1.6, "side": "asc"},
+	"asc_brute": {"name": "Ascendant elite", "type": "", "hp": 320.0, "speed": 2.8, "run": 6.6, "radius": 0.45, "near": 1.8, "far": 7.0, "rest": 1.6, "side": "asc", "tall": 2.4},
+	"res_common": {"name": "Restorer soldier", "type": "", "hp": 180.0, "speed": 3.0, "run": 6.4, "radius": 0.34, "near": 1.8, "far": 6.5, "rest": 1.4, "side": "res"},
+	"res_engineer": {"name": "Restorer engineer", "type": "", "hp": 140.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 3.6, "far": 7.5, "rest": 1.7, "side": "res"},
+	"res_elite": {"name": "Restorer elite", "type": "", "hp": 300.0, "speed": 2.5, "run": 6.0, "radius": 0.40, "near": 1.7, "far": 6.8, "rest": 1.6, "side": "res", "tall": 2.1},
+	"ovigia": {"name": "Ovigia", "type": "Volt", "hp": 130.0, "speed": 3.0, "run": 6.4, "radius": 0.50, "near": 2.0, "far": 7.2, "rest": 1.7, "side": "res", "tall": 1.2, "middle": 0.6, "machine": true},
+	"con_common": {"name": "Concord mage", "type": "", "hp": 160.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 2.2, "far": 7.2, "rest": 1.6, "side": "con"},
+	"con_singer": {"name": "Concord singer", "type": "", "hp": 140.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 3.6, "far": 7.6, "rest": 1.8, "side": "con"},
+	"con_veiled": {"name": "Veiled one of the Concord", "type": "", "hp": 280.0, "speed": 2.6, "run": 5.8, "radius": 0.38, "near": 2.0, "far": 7.4, "rest": 1.7, "side": "con", "tall": 2.2},
 	"stationmaster": {"name": "The Stationmaster", "type": "", "hp": 1900.0, "speed": 3.0, "run": 6.4, "radius": 0.42, "near": 1.8, "far": 6.0, "rest": 1.3},
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"mapinguard": {"name": "Mapinguard", "type": "Ember", "hp": 1900.0, "speed": 2.4, "run": 5.2, "radius": 1.25, "near": 2.6, "far": 6.4, "rest": 1.5},
@@ -95,6 +105,7 @@ var might := 1.0
 var leash := 20.0
 var angry := false           # below half its health it attacks twice in a row
 var again := false
+var faction := ""            # "ascendants", "restorers" or "concord", for the guards of a post
 var called := false          # another one woke it, so it does not wake more
 var species := "sodger"
 var base := "sodger"         # a ruined one fights like the healthy one
@@ -135,16 +146,20 @@ var trainer = null           # belongs to the rival
 var band := ""               # soldiers or raiders, for those in the raid on the camp
 var foe = null               # whom it goes after, if not you: your monster, or another wild one
 var choice := 0.0            # until it looks for another
+var temper := ""             # bold: sees you from further off. wary: warns you first, and attacks if you stay or come closer
+var patience := 0.0          # how long a wary one has put up with you
+var feud = null              # another wild one it quarrels with, whether you are there or not
+var row := 0.0              # how much longer they quarrel, and then how long they leave each other alone
 var tricked := false         # out of sight for a trick of its own, see tricks.gd
 var absent := false          # and nowhere to be hit, or inside Postigo
 
 func _ready() -> void:
 	kind = KINDS[species].duplicate()
-	base = STYLE.get(species, species.get_slice("_", 0))
+	base = species if Tricks.Ranks.fights(species) else STYLE.get(species, species.get_slice("_", 0))
 	if lv > 0:
-		kind.hp = roundf(kind.hp * HP * (1.0 + 0.16 * (lv - 1)))
+		kind.hp = roundf(kind.hp * HP * Dex.grown(lv, 0.16, 0.06))
 		kind.lv = lv
-		might = BITE * (1.0 + 0.10 * (lv - 1))
+		might = BITE * Dex.grown(lv, 0.10, 0.035)
 	hp = kind.hp
 	radius = kind.radius
 	home = position
@@ -171,6 +186,7 @@ func prey(): return foe if foe else game.hero
 
 ## Does it fight this other one, once a fight is on? Bosses, trainers' monsters and the raid keep to themselves, and the army stands together.
 func rivals(o) -> bool:
+	if kind.has("side") and o.get("kind") and o.kind.get("side") == kind.side: return false      # those of one faction stand together
 	if o == self or not o.get("lv") or lv <= 0 or trainer or o.trainer or band or o.band or ghost_of or o.ghost_of or base == o.base: return false
 	return not ((soldier or species.ends_with("_ruined")) and (o.soldier or o.species.ends_with("_ruined")))
 
@@ -178,6 +194,12 @@ func rivals(o) -> bool:
 func _pick() -> void:
 	choice = randf_range(1.4, 2.8)
 	foe = null
+	if feud:
+		if row > 0.0 and feud.alive() and feud.fighting() and feud.feud == self and not _disturbed():
+			foe = feud
+			return
+		_make_peace()
+		if state != "chase": return
 	if lv <= 0 or ghost_of or band: return
 	var best: float = position.distance_to(game.hero.position) + randf() * 2.5 if game.hero.state != "down" else 99.0
 	if best > 20.0 and game.hero.state != "down": return
@@ -189,25 +211,58 @@ func _pick() -> void:
 		if s < best and s < 11.0:
 			best = s
 			foe = o
+## Two that quarrel notice you when you come close: then it is everyone against everyone.
+func _disturbed() -> bool:
+	var h = game.hero
+	return h.state != "down" and not h.hidden and h.position.distance_to(position) < (4.5 if h.crouched else 8.0) and absf(h.position.y - position.y) < 2.8
+
+## Goes for another wild one of another kind that crossed its way.
+func quarrel(o, time: float) -> void:
+	for p in [[self, o], [o, self]]:
+		p[0].feud = p[1]
+		p[0].foe = p[1]
+		p[0].row = time
+		p[0].choice = randf_range(1.0, 2.0)
+		p[0].cooldown = randf_range(0.6, 1.6)
+		p[0].last_seen = p[1].position
+		p[0].lost = 0.0
+		p[0].notice = 0.0
+		p[0]._enter("chase")
+
+func _make_peace() -> void:
+	var o = feud
+	feud = null
+	foe = null
+	row = -30.0
+	if _disturbed():
+		notice = 1.0
+		last_seen = game.hero.position
+		game.stats.seen[self] = true
+	else:
+		notice = 0.0
+		_clear_marks()
+		_enter("home")
+	if o and is_instance_valid(o) and o.feud == self and o.state == "chase": o._make_peace()
+
 func minds_you() -> bool: return band == "" or game.raid.minds(band)
 func _bite(who, damage: float, push: Vector3) -> bool:
 	if who == game.hero: return who.hurt(damage, push)
 	who.knock(damage, push)
 	return true
 ## The raid is heard from afar, but not as if it were beside you.
-func _sound(n: String, volume := 0.0, pitch := 1.0) -> void: game.sound(n, volume - (0.0 if band == "" else 0.9 * position.distance_to(game.hero.position)), pitch)
-func _shake(a: float) -> void: if band == "" or position.distance_to(game.hero.position) < 7.0: game.shake(a)
+func _sound(n: String, volume := 0.0, pitch := 1.0) -> void: game.sound(n, volume - (0.0 if band == "" and feud == null else 0.9 * position.distance_to(game.hero.position)), pitch)
+func _shake(a: float) -> void: if band == "" and feud == null or position.distance_to(game.hero.position) < 7.0: game.shake(a)
 
 func alive() -> bool: return not out and not (absent and trainer == null) and not state in ["faint", "down"]
 func napping() -> bool: return body.asleep
 func height() -> float: return kind.tall if kind.has("tall") else {"sodger": 1.5, "cobblekit": 1.4, "lamperon": 2.75, "reeleon": 1.75, "parcoil": 1.5, "candelhart": 2.8, "delfang": 1.9, "beakerbill": 1.6, "bellopus": 1.8, "barbotter": 1.75, "boilpup": 1.6, "flukejaw": 2.6, "umisento": 2.2, "shenmira": 2.35, "boitawake": 2.2, "ramophone": 2.2}.get(base, 1.95 if soldier else 2.05)
 ## Beaten, and lying there for you to catch.
 func catchable() -> bool: return not out and state == "down" and trial <= 0.0
-func may_be_caught() -> bool: return (lv > 0 or self == game.guardian) and not soldier and trainer == null and ghost_of == null and (not game.partner.has(species) or game.giant != null and game.giant.has_method("lends"))
+func may_be_caught() -> bool: return (lv > 0 or self == game.guardian) and not soldier and not kind.has("machine") and trainer == null and ghost_of == null and (not game.partner.has(species) or game.giant != null and game.giant.has_method("lends"))
 ## How likely your line holds, 0 to 1.
 func chance() -> float:
 	var c: float = kind.odds if kind.has("odds") else 0.40 if kind.get("grip", 1.0) < 1.0 else 0.70
-	c -= 0.03 * maxi(lv - 1, 0)
+	c -= 0.03 * clampi(lv - 1, 0, 9)
 	if "knot" in game.hero.finds: c += 0.12
 	if game.pack.on("sugar"): c += 0.20
 	return minf(clampf(c, 0.15, 0.95) * game.aura.luck(), 0.95)
@@ -235,7 +290,7 @@ func _on_the_line(dt: float) -> void:
 func _give_up() -> void:
 	_faint()
 	game.fell(self)
-	game.partner.gain(worth())
+	game.partner.gain(worth() * game.partner.behind(lv))
 
 func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
 func middle() -> float: return kind.middle if kind.has("middle") else 0.95 if base in FLYERS + ["lamperon", "candelhart", "flukejaw", "umisento", "shenmira", "boitawake", "ramophone"] or soldier else 0.65
@@ -268,13 +323,31 @@ func _senses() -> float:
 	if far < hero.noise * (0.7 if naps and state == "calm" else 1.0) and far > 0.0: heard = 2.2 * (1.0 - far / hero.noise) + 0.45
 	heard *= game.mood(self)
 	if body.asleep: return heard * kind.get("deep", 1.0)
-	var sight := 2.0 if hero.hidden else (6.5 if hero.crouched else 10.0)
+	var sight := (2.0 if hero.hidden else (6.5 if hero.crouched else 10.0)) * (1.4 if temper == "bold" else 1.0)
 	if far < sight and absf(forward().angle_to(d)) < 1.05 and game.world.clear(position + Vector3(0, 0.9, 0), hero.position + Vector3(0, 0.9 if hero.crouched else 1.4, 0)) >= 1.0:
 		return maxf(heard, (0.6 + 3.6 * (1.0 - far / sight)) * game.mood(self))
 	return heard
 
+## A wary one that sees you stands its ground and growls. It comes for you when you go on towards it, or stay too long. Go round it, and it leaves you alone.
+func _warn(s: float, far: float, dt: float) -> float:
+	if s <= 0.0 or notice + s * dt < 0.9:
+		patience = maxf(patience - 0.4 * dt, 0.0)
+		return s
+	if far < 4.0 or patience > 5.0: return s
+	var was := patience
+	patience += dt * (1.5 if far < 6.5 else 0.7)
+	if was == 0.0 or floori(was / 1.7) != floori(patience / 1.7):
+		body.hop = 0.35
+		body.strike = 0.5
+		_sound("turn", -7.0, 0.55)
+		game.fx.number(position + Vector3(0, height() + 0.2, 0), "Grrr..." if patience < 3.4 else "GRRR!", Color("ffd45a") if patience < 3.4 else Color("ff8a4a"), 0.9)
+	notice = 0.9
+	return 0.0001
+
 func wake() -> void:
 	notice = 1.0
+	feud = null
+	patience = 0.0
 	body.asleep = false
 	naps = false
 	_enter("chase")
@@ -302,6 +375,9 @@ func reset() -> void:
 	if out and trainer == null: return
 	position = home
 	foe = null
+	feud = null
+	row = 0.0
+	patience = 0.0
 	velocity = Vector3.ZERO
 	hp = kind.hp
 	notice = 0.0
@@ -347,6 +423,11 @@ func tick(dt: float) -> void:
 	timer += dt
 	steady = maxf(steady - dt, 0.0)
 	if foe and not foe.alive(): foe = null
+	if row > 0.0:
+		row = maxf(row - dt, 0.0)
+		if row <= 0.0 and feud: choice = 0.0
+		if feud and row <= 0.0 and state == "chase": _make_peace()
+	elif row < 0.0: row = minf(row + dt, 0.0)
 	if state == "chase" and band == "":
 		choice -= dt
 		if choice <= 0.0: _pick()
@@ -359,6 +440,7 @@ func tick(dt: float) -> void:
 		"calm", "look", "home":
 			var s := _senses()
 			if state == "home": s *= 0.5
+			if temper == "wary" and not body.asleep: s = _warn(s, far, dt)
 			if s > 0.0:
 				notice = minf(notice + s * dt, 1.0)
 				last_seen = hero.position
@@ -375,7 +457,7 @@ func tick(dt: float) -> void:
 					_enter("look")
 					_sound("hover", -8.0, 0.8)
 				_face(last_seen, 3.0, dt)
-				if timer > 1.6 and position.distance_to(last_seen) > 2.5 and notice > 0.6:
+				if timer > 1.6 and position.distance_to(last_seen) > 2.5 and notice > 0.6 and temper != "wary":
 					stop = false
 					_go(last_seen, kind.speed * 0.45, dt)
 			else:
@@ -1060,12 +1142,12 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_faint()
 		if trainer == null: game.fell(self)
 		game.aura.gain(500)
-		game.partner.gain(worth())
+		game.partner.gain(worth() * game.partner.behind(lv))
 		game.freeze(0.12)
 		_sound("faint", -4.0)
 		if game.locked == self: game.locked = null
 		return
-	if not fighting(): wake()
+	if not fighting() or feud: wake()
 	if lv > 0 and not angry and hp < kind.hp * 0.5:
 		angry = true
 		game.fx.number(position + Vector3(0, 2.1, 0), "Angry!", Color("ff6a4a"))
