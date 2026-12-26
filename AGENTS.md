@@ -40,7 +40,7 @@ Steps for every task:
 3. If another agent uses the same computer, work in your own folder: `git worktree add ../rpg-falloutmon-grok -b grok/village-music origin/action-prototype`. Two agents in one folder will overwrite each other.
 4. Make small commits, limited to your task. Do not reformat, rename or tidy other code.
 5. Before you finish, fetch again and rebase your own branch on `origin/action-prototype`. If a conflict is in code you did not write, stop and ask.
-6. Push your branch and tell the owner what changed, what you ran and what you did not check. Do not push to `action-prototype` or `main`, and never force-push a branch that is not yours.
+6. Push your branch and tell the owner what changed, what you ran and what you did not check. Do not push to `main`, and never force-push a branch that is not yours. Only Claude pushes to `action-prototype`: when a task is finished, it merges the newest `action-prototype`, runs the checks and moves the branch forward (owner, 26 December 2026).
 
 ## Commands
 

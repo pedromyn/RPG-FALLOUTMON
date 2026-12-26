@@ -1037,7 +1037,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.keycode == KEY_ESCAPE: _pause()
 		if e.keycode == KEY_F3:
 			Options.put("calm", not trim.calm)
-			tell("The flashes on the last blow are %s. F3 changes it." % ("off" if trim.calm else "on"))
+			tell("No flashes on the last blow now. F3 brings them back." if trim.calm else "The last blow flashes again. F3 turns it off.")
 		if e.keycode == KEY_F2:
 			trim.choose(not trim.light)
 			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)

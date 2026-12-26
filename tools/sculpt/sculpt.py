@@ -24,11 +24,20 @@ def cyl(p, y0, y1, r, rnd=.012):
 sx = lambda p: np.concatenate([np.abs(p[..., :1]), p[..., 1:]], -1)
 
 # ---- surface nets ------------------------------------------------------
-def mesh(f, lo, hi, h):
+def sparse(f, ax, n, b=8):
+    """The distances on a grid, worked out only in blocks that the surface can pass through. The rest gets its sign alone."""
+    m = [-(-k // b) * b for k in n]; h = ax[0][1] - ax[0][0]; ax = [a[0] + h * np.arange(k, dtype=np.float32) for a, k in zip(ax, m)]
+    c = np.stack(np.meshgrid(*[a[::b] + h * (b - 1) / 2 for a in ax], indexing="ij"), -1).reshape(-1, 3); d = np.concatenate([f(c[i:i + 200000]) for i in range(0, len(c), 200000)])
+    D = np.where(d < 0, -1., 1.).astype(np.float32)[:, None] * np.full((1, b ** 3), 9, np.float32); near = np.flatnonzero(np.abs(d) < h * b * 1.6)
+    o = (np.stack(np.meshgrid(*[np.arange(b)] * 3, indexing="ij"), -1).reshape(-1, 3) - (b - 1) / 2) * h
+    for i in range(0, len(near), 400): k = near[i:i + 400]; D[k] = f((c[k][:, None] + o[None]).astype(np.float32))
+    g = [k // b for k in m]; return D.reshape(*g, b, b, b).transpose(0, 3, 1, 4, 2, 5).reshape(m)[:n[0], :n[1], :n[2]]
+def mesh(f, lo, hi, h, quick=False):
     lo, hi = V(*lo), V(*hi); n = np.ceil((hi - lo) / h).astype(int) + 1
     ax = [lo[i] + h * np.arange(n[i], dtype=np.float32) for i in range(3)]
-    P = np.stack(np.meshgrid(*ax, indexing="ij"), -1)
-    D = np.concatenate([f(P[i:i + 16]) for i in range(0, n[0], 16)]).astype(np.float32); S = D < 0
+    if quick: D = sparse(f, ax, n)
+    else: P = np.stack(np.meshgrid(*ax, indexing="ij"), -1); D = np.concatenate([f(P[i:i + 16]) for i in range(0, n[0], 16)]).astype(np.float32)
+    S = D < 0
     cs = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
     cut = lambda A, c: A[c[0]:n[0] - 1 + c[0], c[1]:n[1] - 1 + c[1], c[2]:n[2] - 1 + c[2]]
     acc = np.zeros((*(n - 1), 3), np.float32); cnt = np.zeros(n - 1, np.float32)
