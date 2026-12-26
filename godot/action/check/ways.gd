@@ -28,7 +28,7 @@ func _init() -> void:
 	quit()
 
 ## The shortest way over the cells of the ground. Empty when there is none.
-func _way(f, from: Vector3, to: Vector3) -> Array:
+static func _way(f, from: Vector3, to: Vector3) -> Array:
 	var a: Vector3 = f.stand(from)
 	a.x = f.corner.x + (floorf((a.x - f.corner.x) / f.cell) + 0.5) * f.cell
 	a.z = f.corner.y + (floorf((a.z - f.corner.y) / f.cell) + 0.5) * f.cell

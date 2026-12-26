@@ -28,7 +28,7 @@ func _game():
 	root.add_child(g)
 	await process_frame
 	g.set_process(false)
-	g.begin()
+	g.begin(true)
 	return g
 
 func _pass(g, t: float) -> void: for i in int(t / DT): g.step(DT)
@@ -128,7 +128,7 @@ func _walks(o: Dictionary) -> void:
 		await process_frame
 		g.set_process(false)
 		g.bot = func(x): return x._idle()
-		g.begin()
+		g.begin(true)
 		for s in ["parcoil", "candelhart", "cobblekit", "lunaleia"]: g.partner.join(s, 1000.0)
 		g.give("diver")
 		g.give("cleaver")

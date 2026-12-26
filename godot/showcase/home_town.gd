@@ -34,7 +34,18 @@ func _build() -> void:
 	_things()
 	_crowd()
 	_draw_herd()
-func _crowd() -> void: pass                             # home_night.gd fills it
+## In the game some of them are about by day, and talk to you (opening.gd). home_night.gd has its own.
+const FOLK := {"father": ["home_father", 0.10, 13.5, 0.10, {}], "potter": ["home_potter", 0.17, 40.0, 2.6, {}], "carrier": ["home_carrier", -0.055, 53.6, 2.2, {}],
+	"watcher": ["home_potter", 2.30, 73.0, -1.2, {"mantle": "8f78b8", "coat": "4f7fc0", "scarf": "e58f78"}], "keeper": ["home_carrier", -0.055, 91.0, 0.4, {"mantle": "b79ae0", "tail": "4f7fc0", "gown": "5a4f7e", "scarf": "e58f78"}]}      # model, angle, radius, turn, colours
+var folk := {}
+func _crowd() -> void:
+	if not visited: return
+	for who: String in FOLK: var f: Array = FOLK[who]; var p := at(f[1], f[2]); folk[who] = add_body(f[0], p.x, p.z, f[3]); recolour(folk[who], f[4])
+## Dresses a villager in other colours.
+func recolour(body: Node3D, tints: Dictionary) -> void:
+	for p: Array in body.parts:
+		if not tints.has(p[2]): continue
+		var m: ShaderMaterial = p[3].duplicate(); m.set_shader_parameter("tint", Color(tints[p[2]])); (p[0] as MeshInstance3D).set_surface_override_material(p[1], m)
 
 static func half(way: float) -> float: return 4.2 if way == 0.0 else 3.0
 static func on_way(way: float, x: float, z: float) -> Vector2: return Vector2(x, z).rotated(way)

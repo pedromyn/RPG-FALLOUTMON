@@ -327,7 +327,7 @@ func _you(p: Vector2) -> void:
 func _legend(marks: Array, has_goal: bool) -> void:
 	var p := Vector2(size.x - 256, 116)
 	var a := map.area()
-	if Map.Places.ALL.has(a) or Map.CALLED.has(a):
+	if Map.Places.has(a) or Map.CALLED.has(a):
 		for line in _split(Words.t(Map.called(a)), 250.0, 23):
 			say(p + Vector2(-12, 0), Words.keep(line), 23, GOLD)
 			p.y += 30

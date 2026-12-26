@@ -97,7 +97,7 @@ func _game():
 	root.add_child(g)
 	await process_frame
 	g.set_process(false)
-	g.begin()
+	g.begin(true)
 	return g
 
 func _state(g) -> String:

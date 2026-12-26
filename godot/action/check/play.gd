@@ -76,7 +76,7 @@ func _run(number: int) -> void:
 	await process_frame
 	g.set_process(false)
 	g.bot = _intent
-	g.begin()
+	g.begin(true)
 	if options.from in ["gate", "sea", "hill", "tram"]:
 		for s in ["lunaleia", "cobblekit"]: g.partner.join(s, 80.0)
 		g.partner.xp["atrilebre"] = 250.0

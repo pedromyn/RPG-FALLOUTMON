@@ -3,7 +3,7 @@ shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 uniform vec3 middle = vec3(0.0);
 uniform vec4 bells[5];                          // x, z, radius, kind: 0 rain, 1 flowers, 2 leaves, 3 night, 4 the Seed
-uniform vec2 road[9];
+uniform vec2 road[11];
 uniform vec3 shade : source_color = vec3(0.60, 0.52, 0.66);
 varying vec3 pos;
 varying vec3 pos_n;
@@ -18,7 +18,7 @@ void vertex() { pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; pos_n = normalize(
 void fragment() {
 	vec2 s = pos.xz - middle.xz; float near = smoothstep(120.0, 30.0, length(VERTEX)); float a = n2(s * 0.16), b = n2(s * 0.75), t = n2(s * 2.6); float mossy = a * 0.7 + b * 0.3; vec3 glow = vec3(0.0);
 	vec3 c = mix(vec3(0.36, 0.70, 0.62), vec3(0.54, 0.82, 0.66), smoothstep(0.46, 0.50, mossy)); c = mix(c, vec3(0.74, 0.90, 0.72), smoothstep(0.64, 0.67, mossy)); c = mix(c, vec3(0.80, 0.66, 0.86), smoothstep(0.66, 0.69, n2(s * 0.09 + 9.0))); c *= 0.94 + 0.10 * step(0.55, t) * near;
-	float d = 99.0; for (int i = 0; i < 8; i++) { vec2 u = road[i], v = road[i + 1] - u; d = min(d, length(s - u - v * clamp(dot(s - u, v) / dot(v, v), 0.0, 1.0))); }
+	float d = 99.0; for (int i = 0; i < 10; i++) { vec2 u = road[i], v = road[i + 1] - u; d = min(d, length(s - u - v * clamp(dot(s - u, v) / dot(v, v), 0.0, 1.0))); }
 	d += 1.1 * (n2(s * 0.5) - 0.5); vec2 k = crack(s / 1.7); float way = smoothstep(3.0, 2.9, d) * smoothstep(0.07, 0.10, k.x); vec3 stone = mix(vec3(0.84, 0.80, 0.92), vec3(0.96, 0.92, 0.95), k.y);
 	for (int i = 0; i < 5; i++) {
 		vec2 q = s - bells[i].xy; float r = length(q), R = bells[i].z; if (r > R) continue; float w = bells[i].w; float g = n2(q * 0.35 + w * 7.0) * 0.65 + b * 0.35;

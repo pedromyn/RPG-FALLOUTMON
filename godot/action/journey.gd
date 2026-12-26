@@ -272,48 +272,54 @@ func _hearth() -> void:
 	_lamp(fire, Color("ff9a5a"))
 
 # ---- chests ----
-func _chest(p: Vector3) -> void:
-	var i := chests.size()
-	var is_open: bool = i in opened.get(key, [])
+func _chest(p: Vector3) -> void: chests.append(box_at(self, p, place.start(), chests.size() in opened.get(key, [])))
+## A chest under a node, turned towards a place: where it is, what is solid of it, its lid, and whether it is open.
+static func box_at(under: Node3D, p: Vector3, to: Vector3, is_open: bool) -> Array:
+	var world = under.game.world
 	var shade := Color(0.50, 0.48, 0.70)
 	var paint := func(tint: String) -> Material: return Looks.toon({"tint": Color(tint), "shade": shade})
 	var looks := {"chest": paint.call("8c3a48"), "lid": paint.call("8c3a48"), "bands": paint.call("f2b640"), "lid_bands": paint.call("f2b640"), "lock": paint.call("fff0c0")}
-	var turn := atan2(place.start().x - p.x, place.start().z - p.z)
+	var turn := atan2(to.x - p.x, to.z - p.z)
 	var box := Node3D.new()
-	add_child(box)
+	under.add_child(box)
 	box.position = p
 	box.rotation.y = turn
-	game.world._put(["chest", "bands"], Vector3.ZERO, 0.0, 1.1, looks, box)
+	world._put(["chest", "bands"], Vector3.ZERO, 0.0, 1.1, looks, box)
 	var lid := Node3D.new()
 	lid.position = Vector3(0, 0.48, -0.32) * 1.1
 	lid.scale = Vector3.ONE * 1.1
 	lid.rotation.x = -1.9 if is_open else 0.0
 	box.add_child(lid)
-	game.world._put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
+	world._put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
 	var solid := {"p": Vector2(p.x, p.z), "h": Vector2(0.57, 0.36), "a": -turn, "low": p.y - 0.3, "tall": p.y + 0.8}
-	game.world.solids.append(solid)
-	chests.append([p, solid, lid, is_open])
+	world.solids.append(solid)
+	return [p, solid, lid, is_open]
 
 func _by() -> int:
 	for i in chests.size(): if not chests[i][3] and game.hero.position.distance_to(chests[i][0]) < 1.9: return i
 	return -1
 
 func _open(i: int) -> void:
-	chests[i][3] = true
 	if not opened.has(key): opened[key] = []
 	opened[key].append(i)
+	lift_lid(self, i, GIFTS[(i + key.length()) % GIFTS.size()])
+	_keep()
+## The hero opens one of the chests of a place and takes what is in it.
+static func lift_lid(of: Node3D, i: int, gifts: Array) -> void:
+	var game = of.game
+	var c: Array = of.chests[i]
+	c[3] = true
 	var h = game.hero
-	h.facing = atan2(chests[i][0].x - h.position.x, chests[i][0].z - h.position.z)
+	h.facing = atan2(c[0].x - h.position.x, c[0].z - h.position.z)
 	h.state = "open"
 	h.timer = 0.0
 	h.velocity = Vector3.ZERO
 	h.body.restart("Interact", 0.12, 1.4)
 	game.sound("confirm", -2.0, 0.8)
-	for g in GIFTS[(i + key.length()) % GIFTS.size()]: game.pack.add(g)
-	create_tween().tween_property(chests[i][2], "rotation:x", -1.9, 0.6).set_delay(0.4)
-	game.fx.ring(chests[i][0] + Vector3(0, 0.9, 0), Color("ffe27a"), 1.6)
-	game.tell("Food for the way. %d of %d chests found." % [chests.filter(func(c): return c[3]).size(), chests.size()], 4.0)
-	_keep()
+	for g in gifts: game.pack.add(g)
+	of.create_tween().tween_property(c[2], "rotation:x", -1.9, 0.6).set_delay(0.4)
+	game.fx.ring(c[0] + Vector3(0, 0.9, 0), Color("ffe27a"), 1.6)
+	game.tell("Food for the way. %d of %d chests found." % [of.chests.filter(func(o): return o[3]).size(), of.chests.size()], 4.0)
 
 ## Where you can be carried from here: the place and what it says, or nothing.
 func _link() -> Array:

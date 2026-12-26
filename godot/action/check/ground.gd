@@ -7,15 +7,18 @@ extends SceneTree
 const Places := preload("res://action/places.gd")
 const Ground := preload("res://action/ground.gd")
 ## By the names of their shaders: what you can neither stand on nor bump into, and what is water.
-const AIR := ["sal_pollen", "season_fall", "way_cloud", "globe_glass", "ist_beam", "ist_fall", "ist_sign", "ist_eye", "fun_beam", "fun_light", "sev_beam", "mex_fall", "rail_fall", "rail_mist", "blaze", "flame", "skyline", "wil_strand", "merc_bubble", "sal_bloom", "cai_glass", "way_koi"]
-const WATER := ["sea", "way_water", "hk_water", "wil_water", "ist_abyss", "mex_water", "merc_river", "stream", "kyo_wave"]
+const AIR := ["sal_pollen", "season_fall", "way_cloud", "globe_glass", "ist_beam", "ist_fall", "ist_sign", "ist_eye", "fun_beam", "fun_light", "sev_beam", "mex_fall", "rail_fall", "rail_mist", "blaze", "flame", "skyline", "wil_strand", "merc_bubble", "sal_bloom", "cai_glass", "way_koi", "poc_still"]
+const WATER := ["sea", "way_water", "hk_water", "wil_water", "ist_abyss", "mex_water", "merc_river", "stream", "kyo_wave", "poc_water"]
 ## By the last word of a part's name: leaves and small things you walk through.
 const SOFT := ["leaf", "leaf2", "leaves", "ivy", "bloom", "blooms", "fern", "bush", "bush1", "shrub", "grass", "horn", "in", "throat", "awn", "awn2", "sail", "jib", "cloth", "strand", "mote", "reeds", "lily", "stem", "banana"]
+
+## By the first word: what hangs in the air of the greenhouses, and what grows from their ceilings.
+const THIN := ["drops", "splash", "leaves", "grass", "flame", "shards", "hang", "curtain", "star", "moon", "seed", "nest"]
 
 func _init() -> void:
 	var o := {}
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
-	var about: Dictionary = Places.ALL[o.place]
+	var about: Dictionary = Places.of(o.place)
 	var town = load("res://showcase/%s.gd" % about.scene).new()
 	root.add_child(town)
 	town.set_process(false)
@@ -103,6 +106,7 @@ func _kind(g: GeometryInstance3D) -> int:
 	if from in AIR: return -1
 	if from in WATER: return 1
 	var what := String(g.get_meta("what", ""))
+	if what.get_slice("_", 0) in THIN: return -1
 	return -1 if what.get_slice("_", what.get_slice_count("_") - 1) in SOFT or what.get_slice(":", 1) in SOFT else 0
 
 func _map(g, about: Dictionary, to: String) -> void:

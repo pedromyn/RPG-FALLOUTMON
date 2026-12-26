@@ -23,19 +23,22 @@ def ball(m, part, c, r, flat=.7, n=11, seed=0):      # a mass of leaves: lumpy, 
     with m.at(*c): m.turned(part, [(r * np.sin(a) + .001, -r * flat * np.cos(a)) for a in np.linspace(.02, np.pi - .02, 8)], n * 2, False, wave)
 
 # ---- the bells ------------------------------------------------------------------------------------------
-def cloche(broken=False):
-    m = Facets(); n = 48; P = np.array([[(r * np.sin(a), y, r * np.cos(a)) for a in np.arange(n + 1) * TAU / n] for r, y in BELL]); at_ = lambda a, y: (width(BELL, y) * np.sin(a), y, width(BELL, y) * np.cos(a))
+def cloche(broken=False, out=0):
+    """out: at which twelfth of the ring there is a second door, through which the path goes on. 0: none."""
+    m = Facets(); n = 48; P = np.array([[(r * np.sin(a), y, r * np.cos(a)) for a in np.arange(n + 1) * TAU / n] for r, y in BELL]); at_ = lambda a, y: (width(BELL, y) * np.sin(a), y, width(BELL, y) * np.cos(a)); doors = [0.] + ([out * TAU / 12] if out else [])
     for i in range(len(P) - 1):
         for j in range(n):
-            a = (j + .5) * TAU / n; a = min(a, TAU - a); y = (BELL[i][1] + BELL[i + 1][1]) / 2
-            if a < DOOR + .02 and y < 8.2 or broken and y > 24 and (j * 7 + i * 3) % 48 < 26: continue
+            a = (j + .5) * TAU / n; y = (BELL[i][1] + BELL[i + 1][1]) / 2
+            if y < 8.2 and any(abs((a - d + np.pi) % TAU - np.pi) < DOOR + .02 for d in doors) or broken and y > 24 and (j * 7 + i * 3) % 48 < 26: continue
             m.grid("glass", P[i:i + 2, j:j + 2])
     for k in range(12):
         a = (k + .5) * TAU / 12; m.tube("rib", [at_(a, y) for y in np.r_[np.linspace(-.6, 26, 12), 29, 30.2]], [.34] * 8 + [.30, .27, .24, .22, .20, .18], 7)
     for y, r in ((8.4, .26), (17., .24), (25., .20)): m.tube("rib", [at_(a, y) for a in np.linspace(0, TAU, 61)], r, 6)
-    ring = np.linspace(DOOR + .02, TAU - DOOR - .02, 49); m.grid("foot", [[(q * np.sin(a), y, q * np.cos(a)) for a in ring] for q, y in ((25.6, -.8), (25.6, .9), (25.1, 1.2), (23.6, 1.2), (23.2, .8), (23.2, -.8))])
-    arch = [at_(-DOOR, 0)] + [(np.sin(b) * 0 + 24.7 * np.sin(DOOR * np.sin(b)), 5.2 + 3.4 * np.cos(b), 24.7 * np.cos(DOOR * np.sin(b))) for b in np.linspace(-np.pi / 2, np.pi / 2, 13)] + [at_(DOOR, 0)]
-    m.tube("foot", [(p[0], p[1], p[2] + .1) for p in arch], .62, 9); m.tube("rib", [(p[0] * 1.13, p[1] * 1.05, p[2] + .5) for p in arch], .16, 6)
+    for d, e in zip(doors, doors[1:] + [TAU]): ring = np.linspace(d + DOOR + .02, e - DOOR - .02, 49 if not out else 27); m.grid("foot", [[(q * np.sin(a), y, q * np.cos(a)) for a in ring] for q, y in ((25.6, -.8), (25.6, .9), (25.1, 1.2), (23.6, 1.2), (23.2, .8), (23.2, -.8))])
+    arch = [at_(-DOOR, 0)] + [(24.7 * np.sin(DOOR * np.sin(b)), 5.2 + 3.4 * np.cos(b), 24.7 * np.cos(DOOR * np.sin(b))) for b in np.linspace(-np.pi / 2, np.pi / 2, 13)] + [at_(DOOR, 0)]
+    for d in doors:
+        c, s = np.cos(d), np.sin(d); turn = lambda p: (p[0] * c + p[2] * s, p[1], p[2] * c - p[0] * s)
+        m.tube("foot", [turn((p[0], p[1], p[2] + .1)) for p in arch], .62, 9); m.tube("rib", [turn((p[0] * 1.13, p[1] * 1.05, p[2] + .5)) for p in arch], .16, 6)
     if not broken: m.turned("rib", smooth([(2.6, 29.9), (2.9, 30.5), (1.5, 31.1), (1.0, 32.0), (1.9, 33.2), (2.1, 34.2), (1.3, 35.3), (.05, 35.7)], 3), 20)
     return m
 # ---- what grows downwards -------------------------------------------------------------------------------
@@ -123,7 +126,8 @@ def nest(seed):                                      # reeds pressed flat in a r
     m.turned("", [(10.6, -.1), (9.8, .55), (9.0, .75), (8.2, .5), (7.6, -.1)], 48, False, lambda t, i: 1 + .02 * np.sin(17 * t + i)); return m
 def beam(): m = Facets(); m.box("", -.5, .5, -.5, .5, -.5, .5); return m
 
-BUILT = {"beam": beam, "cloche": cloche, "clochebig": lambda: cloche(True), "hang_a": lambda: hanging(1), "hang_b": lambda: hanging(2, 6.), "hang_c": lambda: hanging(4, 11.), "curtain": lambda: curtain(1), "tree": lambda: tree(1, 14.), "treebig": lambda: tree(2, 30., True), "curl_a": lambda: curl(1, 8.), "curl_b": lambda: curl(2, 4.5),
+OUT_AT = (3, 10, 2, 10)                               # where the four bells on the path have their second door; green_town.gd knows it too
+BUILT = {"beam": beam, "cloche": cloche, **{f"bell{i}": lambda k=k: cloche(False, k) for i, k in enumerate(OUT_AT)}, "clochebig": lambda: cloche(True), "hang_a": lambda: hanging(1), "hang_b": lambda: hanging(2, 6.), "hang_c": lambda: hanging(4, 11.), "curtain": lambda: curtain(1), "tree": lambda: tree(1, 14.), "treebig": lambda: tree(2, 30., True), "curl_a": lambda: curl(1, 8.), "curl_b": lambda: curl(2, 4.5),
          "bush_a": lambda: bush(1), "bush_b": lambda: bush(2), "grass": lambda: grass(1), "shroom": lambda: shroom(1), "drops": lambda: drops(1), "splash": lambda: splash(1), "leaves": lambda: leaves(1), "moon": moon, "seed": seed_, "nest": lambda: nest(1)}
 def one(job): return BUILT[job]().done(job)
 if __name__ == "__main__":
