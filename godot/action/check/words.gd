@@ -13,7 +13,7 @@ func _init() -> void:
 	Words.watch = true
 	var quote := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"|#.*")
 	var bad := 0
-	for f in DirAccess.get_files_at("res://action"):
+	for f: String in Array(DirAccess.get_files_at("res://action")) + Array(DirAccess.get_files_at("res://action/aspects")).map(func(n): return "aspects/" + n):
 		if not f.ends_with(".gd") or f.begins_with("words"): continue
 		var n := 0
 		for line in FileAccess.get_file_as_string("res://action/" + f).split("\n"):

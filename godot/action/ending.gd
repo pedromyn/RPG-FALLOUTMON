@@ -45,6 +45,7 @@ var was := {}                # how the air was before
 var gone := false            # your monster has faded
 var strands: Array = []      # the seeds: ball, when
 var void_: Node3D = null     # what swallows everything
+var vast := false            # it has taken everything
 var hidden: Array = []       # what was put out of sight
 var out := -1.0              # seconds since you left the world, below 0 before that
 var globe: Node3D = null     # the world from outside
@@ -83,6 +84,9 @@ func _ready() -> void:
 		"destroy": _void()
 	_words()
 	for l in game.giant.lamps: l.visible = false          # the way ends here
+	if game.giant.lair and game.giant.lair.visible:       # Vigilia sleeps right where the picture is
+		game.giant.lair.visible = false
+		hidden.append(game.giant.lair)
 	game.sound("round", -4.0, 0.6)
 
 func _ball(at: Vector3, r: float, c: Color, power: float) -> MeshInstance3D:
@@ -235,7 +239,7 @@ func _void() -> void:
 	void_.visible = false
 func _swallow(dt: float) -> void:
 	var t := timer - GROWN - 0.4
-	void_.visible = t > 0.0 and hidden.is_empty()
+	void_.visible = t > 0.0 and not vast
 	if t <= 0.0: return
 	var r := 0.4 + 2.6 * smoothstep(0.0, 1.5, t) + (0.0 if t < 3.0 else pow((t - 3.0) * 1.75, 2.6))
 	void_.scale = Vector3.ONE * r
@@ -248,10 +252,11 @@ func _swallow(dt: float) -> void:
 		i += 1
 	for l in lines: if t > 1.6: l[0].visible = false
 	if t < 6.0: game.shake(0.05)
-	if hidden.is_empty() and r > eye.length() * 0.98:
+	if not vast and r > eye.length() * 0.98:
+		vast = true
 		_vanish()
 		game.sound("end_defeat", -4.0, 0.5)
-	if not hidden.is_empty() and not gone and timer > TURN - 1.0:
+	if vast and not gone and timer > TURN - 1.0:
 		gone = true
 		game.fx.puff(game.partner.position + Vector3(0, 0.6, 0), Color("c8c4d8"), 0.4, 12)
 		game.partner.visible = false

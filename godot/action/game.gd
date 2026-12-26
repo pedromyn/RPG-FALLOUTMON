@@ -35,7 +35,7 @@ const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
 const Opening := preload("res://action/opening.gd")
-const Giants := {"opening": Opening, "ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd"), "court": preload("res://action/court.gd")}
+const Giants := {"opening": Opening, "ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "penumbra": preload("res://action/aspects/penumbra.gd"), "perene": preload("res://action/aspects/perene.gd"), "primor": preload("res://action/aspects/primor.gd"), "sentenca": preload("res://action/aspects/sentenca.gd"), "regaco": preload("res://action/aspects/regaco.gd"), "rascunho": preload("res://action/aspects/rascunho.gd"), "vigilia": preload("res://action/aspects/vigilia.gd"), "trovoada": preload("res://action/aspects/trovoada.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd"), "court": preload("res://action/court.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -858,11 +858,12 @@ func giant_down() -> void:
 		J.beside = J.Arena.near(giant.city)
 		try_giant("journey")
 		return giant.finish(how, true)
-	var who: String = J.Places.ALL[giant.city].giant.who
+	var who: String = J.Arena.about(giant.city).who
 	J.settled.append(who)
-	J.key = giant.city
+	var aside: bool = giant.city == "mercy"
+	if not aside: J.key = giant.city
 	J.beside = J.Arena.near(giant.city)
-	try_giant("journey")
+	try_giant("mercy" if aside else "journey")
 	for m in partner.team: partner.xp[m] = partner.xp.get(m, 0.0) + Dex.step_up(partner.level(m))
 	tell("%s sleeps. Your monsters learned a great deal." % J.NAMED[who], 6.0)
 	save()
@@ -1358,6 +1359,7 @@ func _lock() -> void:
 			locked = w
 
 const TIPS := {"atrilebre": "It runs past you three times, and gets hotter. Then it is out of breath.", "lunaleia": "Look at the water in her. When it is high, a wave comes: roll through it.", "sapatuba": "The notes run along the ground. Roll through each one.", "louvanoiva": "She has tied you to her. Strike her before she draws the ribbon in!", "abeluz": "One cell of the comb stays dark. Stand there.", "leossada": "Its roots run in three lines. Stand between them.", "hipojardim": "It is breathing in. Run the other way!", "coruronda": "The light goes round once. Roll through it.", "morcelata": "It flies past you, and then it comes back.", "jacorte": "It bites where you stand. Keep moving.", "elefenda": "Watch for the holes in the air: the trunk comes out of them.",
+	"matreira": "Three of her run at you. Only the red path is true.", "miragem": "When it is gone, it is behind you. Roll before the circle fills.",
 	"camaleobo": "The crowns fly back to him the way they came.", "abutrono": "When he tells you to kneel, sneak (C).", "medulustre": "When its shadow stops walking, get out from under it.", "morsorvete": "The ice is slippery. Fight him where it is dry.", "naufraguim": "The hook comes back from behind you.", "cabadalo": "First away from the bell, then close to it. And when it is silent, do not move.", "trilobo": "It leaps once, and its past leaps twice more.", "renaufragio": "Let it run past you. It gets stuck.",
 	"tabuleira": "Her oil burns on where it lands. Fight her where the ground is dry.", "varalti": "Step out of the way before the washing line runs out.", "mordogosta": "Each small lobster falls to one swing.", "guaxinistro": "Stay out of the green puddles. The poison lasts.",
 	"acendelume": "The lamps burst in order. Run to where the first one was.", "ratola": "One of the hats trembles. Hit that one!", "raposiris": "There is room between the colours.", "postigo": "Three knocks. Then look behind you.", "fotocorvo": "Turn your back to the camera, or roll. And mind your own picture.",

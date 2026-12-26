@@ -180,20 +180,22 @@ func _walks(o: Dictionary) -> void:
 
 ## The giants in their cities: that both stand on open ground there, that you can walk to them, and that winning brings you back.
 func _giants(o: Dictionary) -> void:
-	for k in ["salvador", "istanbul"]:
+	for k in ["salvador", "istanbul", "castle", "svalbard", "kyoto", "severity", "hongkong", "cairo", "temple", "mercy"]:
 		if o.giants != "all" and o.giants != k: continue
 		var g = await _game()
 		g.partner.join("lunaleia", 1000.0)
 		g.set_out(k)
 		var J = g.giant
-		var spot: Vector3 = J.Arena.near(k) + g.world.place.AT
-		_is(k + ": the way comes by", J.way.any(func(p): return p.distance_to(spot) < 40.0), J.way.map(func(p): return snappedf(p.distance_to(spot), 1.0)).min())
+		var aside: bool = k == "mercy"            # a place of its own kind
+		var town: Vector3 = g.world.Willow.AT if aside else g.world.place.AT
+		var spot: Vector3 = J.Arena.near(k) + town
+		if not aside: _is(k + ": the way comes by", J.way.any(func(p): return p.distance_to(spot) < 40.0), J.way.map(func(p): return snappedf(p.distance_to(spot), 1.0)).min())
 		g.hero.position = g.world.settle(spot + Vector3(3, 0, 3), 0.32)[0]
 		for w in g.wilds: w.reset()
 		_pass(g, 0.05)
 		_is(k + ": you can wake it", g.usable().begins_with("Wake"), g.usable())
 		g.use()
-		_is(k + ": it stands in the city", g.giant.get("city") == k and g.abroad and g.world.place != null)
+		_is(k + ": it stands in the city", g.giant.get("city") == k and g.abroad and (aside or g.world.place != null))
 		_pass(g, 5.5)
 		var F = g.giant.Field
 		var free := 0
@@ -201,7 +203,7 @@ func _giants(o: Dictionary) -> void:
 			var p: Vector3 = F.AT + Vector3(sin(i * TAU / 16), 0, cos(i * TAU / 16)) * [8.0, 16.0, 24.0][i / 16]
 			if g.world.settle(p, 0.32)[0].distance_to(p) < 1.5: free += 1
 		print("  %d of 48 places around it are open ground" % free)
-		_is(k + ": you stand on its ground", absf(g.hero.position.y) < 1.6, g.hero.position)
+		_is(k + ": you stand on its ground", absf(g.hero.position.y - F.AT.y) < 1.6, g.hero.position)
 		g.giant.second = true
 		g.giant.hp = 1.0
 		g.giant._lose(5.0)
@@ -209,10 +211,12 @@ func _giants(o: Dictionary) -> void:
 		await process_frame
 		await process_frame
 		_pass(g, 0.5)
-		_is(k + ": beaten, you are in the city again", g.giant.species == "journey" and g.giant.key == k and g.giant.settled.size() > 0 and g.world.place.AT == g.world.place.FAR)
+		_is(k + ": beaten, you are in the city again", g.giant.species == ("mercy" if aside else "journey") and g.giant.key == k and g.Giants["journey"].settled.size() > 0 and (aside or g.world.place.AT == g.world.place.FAR))
 		_is(k + ": and it sleeps on", not g.usable().begins_with("Wake"), g.usable())
-		for i in 12: if g.grove.mode == "": _pass(g, 0.5)
-		var aspect: String = {"salvador": "malkuth", "istanbul": "yesod"}[k]
+		for i in 12: if g.grove.mode == "":
+			for w in g.wilds: w.reset()                # a monster that found you would make it wait
+			_pass(g, 0.5)
+		var aspect: String = g.tree.GIANTS[g.giant.Arena.about(k).who]
 		_is(k + ": you are asked what becomes of its aspect", g.grove.mode == "fate" and g.grove.aspect == aspect, [g.grove.mode, g.grove.aspect, g.in_fight(), g.dark])
 		var how := "destroyed" if k == "salvador" else "planted"
 		g.grove.held = 1.0
@@ -223,7 +227,7 @@ func _giants(o: Dictionary) -> void:
 		g.queue_free()
 		await process_frame
 		g = await _game()
-		_is(k + ": saved", g.giant.settled.size() > 0 and g.giant._giant() == "" and g.tree.fate(aspect) == how)
+		_is(k + ": saved", g.Giants["journey"].settled.size() > 0 and g.giant._giant() == "" and g.tree.fate(aspect) == how)
 		g.queue_free()
 		await process_frame
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))

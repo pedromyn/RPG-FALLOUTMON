@@ -13,7 +13,7 @@ const PARTS := 3             # that the Restorers miss
 const FLAME := 3             # blows the Concord's light can take
 const HOLES := ["adrift_road", "silk_road", "links_road", "fleet_road", "blank_road"]      # the ways with a hole in the air
 const GOAL := "cairo"        # where the Concord's light is to go
-const BED := Vector3(0, 0, -177)      # in the impossible city, where the seeds are planted
+const BED := Vector3(0, 0, -116)      # in the impossible city, where the seeds are planted: before the square on which Vigilia lies
 const FOLK := {
 	"ascendants": {"who": "asc_seer", "name": "Seer of the Ascendants", "at": "istanbul",
 		"ask": ["You carry the Seed. Don't hide it, all four of my eyes see it.", "Our leader asks who is the strongest. I ask what strength is for. It cannot only be for the next fight.", "There are three small seeds in your big one. Give me one, and I'll show it to those of us who are tired of winning.", "But it must know what it will hold up. Carry it through six fights, and do not rest in between."],

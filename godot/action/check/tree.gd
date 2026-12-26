@@ -394,6 +394,13 @@ func _ends(which: Array) -> void:
 	_run(1.0)
 	g.hero.position = g.world.place.goal()
 	_run(0.3)
+	_is("not while Vigilia is awake", g.usable() != "Stand before the Source", g.usable())
+	t.fates.keter = "planted"
+	J.settled = ["vigilia"]
+	g.try_giant("journey")
+	_run(1.0)
+	g.hero.position = g.world.place.goal()
+	_run(0.3)
 	_is("at the end you stand before the Source", g.usable() == "Stand before the Source", g.usable())
 	for e in which:
 		var i := 0
