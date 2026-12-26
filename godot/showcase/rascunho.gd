@@ -4,7 +4,7 @@ extends "res://showcase/aspect.gd"
 var crawl := 0.0             # 1 on its way
 var dip := 0.0               # 1 its pens on the ground, writing
 var sway := 0.0              # its head to the side
-var hide := 0.0              # 1 drawn in under its shell
+var tuck := 0.0              # 1 drawn in under its shell
 
 func _model() -> String: return "rascunho"
 func _size() -> float: return 10.0
@@ -24,13 +24,13 @@ func _move(t: float, o: float) -> void:
 	_bone("body", Vector3(0.012 * b, 0, 0.012 * sin(t * 0.5)), Vector3(1.0 - 0.02 * g, 1.0 + 0.015 * b, 1.0 + 0.04 * g))
 	_bone("tail0", Vector3(0, 0.08 * sin(t * 0.5), 0))
 	_bone("tail1", Vector3(0.03 * b, 0.12 * sin(t * 0.5 - 0.9), 0))
-	_bone("neck0", Vector3(0.03 * b + 0.18 * dip + 0.25 * hide, 0.22 * sway, 0), Vector3.ONE, Vector3(0, 0, -0.5 * hide))
-	_bone("neck1", Vector3(0.03 * sin(t * 0.8 - 0.6) + 0.22 * dip - 0.12 * rage, 0.22 * sway, 0), Vector3.ONE, Vector3(0, 0, -0.5 * hide))
-	_bone("head", Vector3(0.04 * sin(t * 0.8 - 1.2) - 0.18 * dip, 0.25 * sway + 0.05 * sin(t * 0.37), 0.04 * sin(t * 0.45)), Vector3.ONE, Vector3(0, 0, -0.4 * hide))
+	_bone("neck0", Vector3(0.03 * b + 0.18 * dip + 0.25 * tuck, 0.22 * sway, 0), Vector3.ONE, Vector3(0, 0, -0.5 * tuck))
+	_bone("neck1", Vector3(0.03 * sin(t * 0.8 - 0.6) + 0.22 * dip - 0.12 * rage, 0.22 * sway, 0), Vector3.ONE, Vector3(0, 0, -0.5 * tuck))
+	_bone("head", Vector3(0.04 * sin(t * 0.8 - 1.2) - 0.18 * dip, 0.25 * sway + 0.05 * sin(t * 0.37), 0.04 * sin(t * 0.45)), Vector3.ONE, Vector3(0, 0, -0.4 * tuck))
 	for s in ["l", "r"]:
 		var m := 1.0 if s == "l" else -1.0
 		var ph := t * 0.7 + m * 0.8
-		for i in 3: _bone("stalk%d_%s" % [i, s], Vector3(0.08 * sin(ph - i * 0.7) + 0.35 * hide - 0.10 * rage, 0, m * (0.05 * cos(ph - i * 0.6) - 0.10 * o)))
+		for i in 3: _bone("stalk%d_%s" % [i, s], Vector3(0.08 * sin(ph - i * 0.7) + 0.35 * tuck - 0.10 * rage, 0, m * (0.05 * cos(ph - i * 0.6) - 0.10 * o)))
 		_bone("eye_" + s, Vector3(0.10 * sin(t * 0.6 + m) + 0.25 * dip, 0.16 * sin(t * 0.43 + m * 1.3), 0))
 		_bone("lid_" + s, Vector3(0.8 if asleep or fmod(t + m * 0.05, 5.9) < 0.2 else -0.4 * maxf(rage, o), 0, 0))
 		_bone("rings_" + s, Vector3(0, t * 0.35 * m, 0.2 * sin(t * 0.5)))

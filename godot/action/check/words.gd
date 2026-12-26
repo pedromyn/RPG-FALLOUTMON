@@ -5,7 +5,7 @@ extends SceneTree
 
 const Words := preload("res://action/words.gd")
 const PT := preload("res://action/words_pt.gd")
-const SKIP := ["MultiMeshInstance3D", "MeshInstance3D", "GeometryInstance3D", "WorldEnvironment", "DirectionalLight3D", "Idle", "Walk", "Interact", "Roll", "Sprint", "Push", "Master", "Trough", "Trough*", "Trough%d", "Stream", "Stream*", " MB", "Falloutmon on ", "%s %d", "Go back", "The way ends", "Foot", "Death01", "Give it water", "Light the engine", "%s: %s", "%s. %s", "%s! %s.", "%s here", "-99999 AURA", "+%d AURA", "-%d AURA", " x%d", "! Press I and look under Items.", "Yes, leave ", "%s: tell %s", "Esc", "trainer ", "quest "]
+const SKIP := ["MultiMeshInstance3D", "MeshInstance3D", "GeometryInstance3D", "WorldEnvironment", "DirectionalLight3D", "Idle", "Walk", "Interact", "Roll", "Sprint", "Push", "Master", "Trough", "Trough*", "Trough%d", "Stream", "Stream*", " MB", "Falloutmon on ", "%s %d", "Go back", "The way ends", "Foot", "Death01", "Give it water", "Light the engine", "%s: %s", "%s. %s", "%s! %s.", "%s here", "-99999 AURA", "+%d AURA", "-%d AURA", " x%d", "! Press I and look under Items.", "Yes, leave ", "%s: tell %s", "Esc", "trainer ", "quest ", "Fight ", "Answer the ", "The ", "the "]
 const CODE := ["_", "shader", "void ", "vec3", "render_mode", "MODEL_", "^", "://", "\\\\", ".gd", "user:"]
 
 func _init() -> void:
@@ -13,7 +13,7 @@ func _init() -> void:
 	Words.watch = true
 	var quote := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"|#.*")
 	var bad := 0
-	for f in DirAccess.get_files_at("res://action"):
+	for f: String in Array(DirAccess.get_files_at("res://action")) + Array(DirAccess.get_files_at("res://action/aspects")).map(func(n): return "aspects/" + n):
 		if not f.ends_with(".gd") or f.begins_with("words"): continue
 		var n := 0
 		for line in FileAccess.get_file_as_string("res://action/" + f).split("\n"):

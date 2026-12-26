@@ -242,7 +242,7 @@ func acting(w, dt: float) -> bool:
 				w._sound("attack_bloom", -5.0, 1.1 + 0.12 * w.count)
 				for o in game.wilds:
 					if not o.alive() or not o.get("kind") or o.kind.get("side") != "con" or o.position.distance_to(at) > 10.0 or o.hp >= o.kind.hp: continue
-					var more := roundf(minf(o.kind.hp * 0.05, o.kind.hp - o.hp))
+					var more := roundf(minf(o.kind.hp * (0.05 if o.get("heart") == null else 0.012), o.kind.hp - o.hp))
 					o.hp += more
 					fx.number(o.position + Vector3(0, 2.0, 0), "+%d" % more, Color("a8f0b0"), 0.9)
 			if t > 1.5: w._done(true)

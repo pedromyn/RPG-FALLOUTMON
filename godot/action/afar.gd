@@ -33,6 +33,7 @@ static func bake(town: Node3D, near: float, cell: float, skip := {}, plants := {
 		var far := MeshInstance3D.new()
 		far.mesh = st.commit()
 		far.position = at
+		far.set_meta("afar", true)
 		far.material_override = paint
 		far.custom_aabb = box
 		far.visibility_range_begin = near
