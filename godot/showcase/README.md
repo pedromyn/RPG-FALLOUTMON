@@ -67,6 +67,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `ovigia.glb`, `maoquina.glb`, `vertebrilho.glb`, `pendulume.glb` (the machines of the Restorers; designs, not in the game; colours and movement in `machines.gd`) | Made for this project by `tools/sculpt/machines.py` | Project |
 | `steelcity.glb` (the city of the Ascendants, `steel_town.gd` and `asc_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/steelcity.py` | Project |
 | `whitecity.glb` (the flying city of the Restorers, `white_town.gd` and `res_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/whitecity.py` | Project |
+| `academy.glb` (the Concord's academy in the clouds, `academy_town.gd` and `con_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/academy.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
