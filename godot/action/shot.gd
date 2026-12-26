@@ -31,6 +31,8 @@ func tick(dt: float) -> bool:
 	var was := position
 	position += velocity * dt
 	life -= dt
+	var across: Vector3 = velocity.cross(game.cam.global_position - position).normalized() * size * 1.1      # a tail that always shows its width
+	for k in 2: game.fx.swing(position + across * [1, -1][k], position, tint, self, 0.0, 1 + k)
 	var low := 0.0
 	if game.world.hill.here(Vector2(position.x, position.z)):      # it follows the slope
 		low = game.world.height(Vector2(position.x, position.z))
@@ -40,13 +42,18 @@ func tick(dt: float) -> bool:
 		for who in game.targets(by):
 			if hit or not _touches(who.position, 0.45): continue
 			if who != game.hero: who.knock(damage, velocity.normalized() * 2.5)
-			elif not who.hurt(damage, velocity.normalized() * 2.5): return true
+			else:
+				game.claws.by = by
+				var felt: bool = who.hurt(damage, velocity.normalized() * 2.5)
+				game.claws.by = null
+				if not felt: return true
 			hit = true
 	else:
 		for w in game.wilds:
 			if not hit and w.alive() and _touches(w.position, w.radius):
 				w.hurt(damage, velocity.normalized() * (1.0 + stagger * 3.0), {"type": type, "stagger": stagger, "own_idea": own_idea})
-				if blow > 0.0:
+				if blow <= 0.0: game.claws.helped(w, velocity.normalized(), damage, not own_idea)
+				else:
 					game.impact(position, velocity.normalized(), blow, tint)
 					game.aura.landed()
 				hit = true

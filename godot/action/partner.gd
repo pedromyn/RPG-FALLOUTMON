@@ -277,6 +277,7 @@ func _strike(w, damage: float, stagger: float, type: String, own_idea: bool, bre
 	d.y = 0
 	if game.tree.has("shared") and game.hero.state != "down": game.hero.hp = minf(game.hero.hp + 1.5, 100.0)
 	w.hurt(damage, d.normalized() * (1.0 + stagger * 2.0), {"type": type, "stagger": stagger, "own_idea": own_idea, "breaks": breaks})
+	if w.is_inside_tree() and damage > 0.0: game.claws.helped(w, d.normalized(), damage, not own_idea)
 
 ## The flames of Candlelight walk with you and burn what comes close.
 func _candles(dt: float) -> void:

@@ -6,6 +6,7 @@ const World := preload("res://action/world.gd")
 const Moves := preload("res://action/moves.gd")
 const Arms := preload("res://action/arms.gd")
 const Strokes := preload("res://action/strokes.gd")
+const Claws := preload("res://action/claws.gd")
 const Trim := preload("res://action/trim.gd")
 const Hero := preload("res://action/hero.gd")
 const Partner := preload("res://action/partner.gd")
@@ -122,6 +123,7 @@ var sounds := {}
 var speakers: Array[AudioStreamPlayer] = []
 var trim := Trim.new()
 var strokes := Strokes.new()
+var claws := Claws.new()
 var owed := 0.0             # what a pause on a blow took from the fight, given back right after
 var tremor := FastNoiseLite.new()
 var tricks := Tricks.new()
@@ -280,6 +282,7 @@ func _ready() -> void:
 	cam.add_child(Looks.lens())
 	tremor.frequency = 0.05
 	strokes.game = self
+	claws.game = self
 	strokes.build()
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -791,6 +794,7 @@ func _told() -> void:
 ## After a defeat you wake at the last camp and keep what you found.
 func wake_up() -> void:
 	tricks.clear()
+	claws.clear()
 	if giant: return try_giant()
 	over = false
 	if duel == "on": duel = "asked"
@@ -1091,7 +1095,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.keycode == KEY_ESCAPE: _pause()
 		if e.keycode == KEY_F3:
 			Options.put("calm", not trim.calm)
-			tell("No flashes on the last blow now. F3 brings them back." if trim.calm else "The last blow flashes again. F3 turns it off.")
+			tell("No streaks on heavy blows now. F3 brings them back." if trim.calm else "Heavy blows streak again. F3 turns it off.")
 		if e.keycode == KEY_F2:
 			trim.choose(not trim.light)
 			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)
@@ -1227,6 +1231,7 @@ func step(real: float) -> void:
 		spells.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
+		claws.tick(dt)
 		if giant: giant.tick(dt)
 		raid.tick(dt)
 		tricks.tick(dt)
