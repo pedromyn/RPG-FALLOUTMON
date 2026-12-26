@@ -37,7 +37,7 @@ func _init(k := "") -> void: key = k
 
 func build(in_world) -> void:
 	world = in_world
-	about = Places.ALL[key]
+	about = Places.about(key)
 	first = world.solids.size()
 	position = AT
 	world.add_child(self)
@@ -185,6 +185,9 @@ func _plate(p: Vector3) -> Vector3:
 			best = d
 			on = Vector3(q.x, plate_y, q.y)
 	return on
+
+## The ground nearest to a place in the world, also outside the ring of a fight.
+func settle_free(p: Vector3) -> Vector3: return floor_.stand(p - AT) + AT
 
 ## How much of the way from a to b is free, 0 to 1.
 func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:

@@ -194,7 +194,9 @@ The owner approved the Tree of skills, the choice after each aspect and the four
 | Live together | At least seven aspects are planted |
 | Make something new | Always |
 
-You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. Not built: the leaders' fights before it. An aspect can only be settled once its giant stands in its city: so far Ladeira in Salvador and Vão in Istanbul. A destroyed one sinks into the ground, a planted one sleeps on.
+You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. The leaders' fights are not needed for it (see below). An aspect can only be settled once its giant stands in its city: so far Ladeira in Salvador and Vão in Istanbul. A destroyed one sinks into the ground, a planted one sleeps on.
+
+**The three leaders.** Built since 26 December 2026; the owner has not played them yet. Beating all three belongs to the ending in which everything is destroyed; for every other ending nobody has to fight them. When a faction's post has fallen in Svalbard (Ascendants), Severity (Restorers) or Cairo (Concord), its leader calls you to the faction's own city. The Champion fights with bare hands: he leaps, rushes, throws the floor and dares you to hit him. The General cuts and thrusts, opens doors of light and lets her city fire on the square. The Archmage throws stars, draws a star around you, vanishes and darkens the sky; two singers heal her. At half health each changes. The building agent chose the places, the attacks and the lines. The Champion's giant armour has no approved design, so he fights without it.
 
 ## Look
 

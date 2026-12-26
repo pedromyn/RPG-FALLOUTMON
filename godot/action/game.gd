@@ -33,7 +33,7 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
-const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd")}
+const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd"), "court": preload("res://action/court.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -1254,6 +1254,7 @@ func step(real: float) -> void:
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
 	if speech.who == "You": return true
+	if giant and giant.has_method("hears") and giant.hears(): return true
 	if speech.who == "Stationmaster": return hero.position.distance_to(master.position) < 14.0
 	for t in trainers: if t.about.name == speech.who and hero.position.distance_to(t.position) < 7.0: return true
 	for w in raid.crew: if w.kind.name == speech.who and hero.position.distance_to(w.position) < 9.0: return true

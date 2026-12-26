@@ -15,7 +15,7 @@ const SOFT := ["leaf", "leaf2", "leaves", "ivy", "bloom", "blooms", "fern", "bus
 func _init() -> void:
 	var o := {}
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
-	var about: Dictionary = Places.ALL[o.place]
+	var about: Dictionary = Places.about(o.place)
 	var town = load("res://showcase/%s.gd" % about.scene).new()
 	root.add_child(town)
 	town.set_process(false)

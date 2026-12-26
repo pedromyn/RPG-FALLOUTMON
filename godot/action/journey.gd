@@ -23,6 +23,7 @@ static var far := []         # places you have reached
 static var rested := ""      # the place whose fire you rested at last: there you get up again
 static var settled := []     # the giants you have beaten in their cities
 static var beside = null      # where you stand after that, once
+static var led := []         # the factions whose leaders you have beaten: asc, res, con (court.gd)
 static var won := []         # trainers you have beaten out here
 var place
 var lair: Node3D = null      # the giant that sleeps here
@@ -33,6 +34,7 @@ var spots := {}              # monster: its home
 var rest := 0.0
 var post = null              # what a faction has set up here
 var lamps: Array = []
+var summons := false         # the way to the leader of who holds this city is open
 var way: Array = []          # through this place, from ways.gd, in the world
 var age := 0.0
 var fire := Vector3.ZERO     # halfway, to rest at
@@ -299,6 +301,19 @@ func _lair() -> void:
 	place.add_child(lair)
 	if _giant() != "": _lamp(Arena.near(key) + place.AT, Color("ff5a4a"))
 
+## Where the leader of the faction that held this city calls you: at its last post. In the scene.
+static func summons_at(k: String) -> Vector3: return Garrison.middle(Places.ALL[k].scene)[0]
+## Their post has fallen, and nobody has beaten them yet. For a try from the title the way is open at once.
+func _summoned() -> bool:
+	var c := Places.court_of(key)
+	return c != "" and not Places.COURTS[c].faction in led and (not game.abroad or Places.ALL[key].scene in Garrison.fallen)
+func _call_there() -> Vector3: return game.world.settle(summons_at(key) + place.AT, 0.5)[0]
+func _summon() -> void:
+	if summons or game.in_fight() or not _summoned(): return
+	summons = true
+	_lamp(_call_there(), {"asc": Color("ff3a44"), "res": Color("5cc8ff"), "con": Color("ffd87a")}[Places.COURTS[Places.court_of(key)].faction])
+	game.later(6.5 if game.abroad else 0.0, func(): if is_instance_valid(self): game.tell({"asc": "A voice from above: \"You broke my post. Now come and break me.\"", "res": "A white door of light opens at the post. The General wants to see you.", "con": "A letter folds itself into a boat: the Archmage invites you."}[Places.COURTS[Places.court_of(key)].faction], 7.0))
+
 ## The fire halfway: the same as at the camps inside the dome.
 func _hearth() -> void:
 	embers = game.world.hearth(self, fire)
@@ -363,6 +378,7 @@ func lends() -> String:
 	if t in here: return t.label()
 	if p.distance_to(fire) < 2.0: return "Rest at the fire"
 	if _giant() != "" and p.distance_to(Arena.near(key) + place.AT) < CALL: return "Wake %s" % NAMED[_giant()]
+	if summons and p.distance_to(_call_there()) < 2.6: return game.Giants["court"].CALLS[Places.COURTS[Places.court_of(key)].faction]
 	if _link(): return _link()[1]
 	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "Stand before the Source"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
@@ -373,6 +389,7 @@ func lends() -> String:
 func use() -> bool:
 	var what := lends()
 	if what == "Open the chest": _open(_by())
+	elif what.begins_with("Answer the "): game.try_giant("court", key)
 	elif _link(): game.travel(_link()[0], game.hero.facing)
 	elif what.begins_with("Wake "): game.try_giant(_giant(), key)
 	elif what == "Rest at the fire":
@@ -406,6 +423,7 @@ func tick(dt: float) -> void:
 	age += dt
 	_quarrels(dt)
 	if post: post.tick(dt)
+	_summon()
 	if ending: return ending.tick(dt)
 	for i in lamps.size(): lamps[i].material_override.albedo_color.a = 0.24 + 0.08 * sin(game.clock * 1.6 + i)
 	if game.bout:
@@ -450,7 +468,7 @@ func card(hud) -> void:
 func _keep() -> void: game.save()
 func keep() -> Dictionary: return kept(key)
 ## at: where you are, "" for inside the dome.
-static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won, "settled": settled, "rested": rested}
+static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won, "settled": settled, "led": led, "rested": rested}
 static func load_from(d: Dictionary) -> void:
 	key = d.at if Places.ALL.has(d.get("at", "")) else ""
 	from_end = false
@@ -458,6 +476,7 @@ static func load_from(d: Dictionary) -> void:
 	far = d.get("far", []).duplicate()
 	won = d.get("won", []).duplicate()
 	settled = d.get("settled", []).duplicate()
+	led = d.get("led", []).duplicate()
 	opened = {}
 	for p in d.get("opened", {}): opened[p] = d.opened[p].map(func(i): return int(i))
 	Garrison.fallen = d.get("fallen", []).duplicate()

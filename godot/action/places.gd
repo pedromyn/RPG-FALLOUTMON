@@ -28,3 +28,17 @@ const ALL := {
 	"blank_road": {"name": "The stair of loose pages", "level": 29, "scene": "blank_road", "start": Vector3(0, 0, 224), "goal": Vector3(0, 48, -224), "room": Rect2(-45, -236, 90, 472), "wild": ["postigo", "coruronda", "medulustre", "mordogosta"], "many": 8},
 	"temple": {"name": "The impossible city", "level": 30, "scene": "funeral_town", "start": Vector3(0, 0, 106), "goal": Vector3(0, 0.4, -193), "room": Rect2(-90, -345, 180, 470), "wild": ["medulustre", "renaufragio", "cabadalo", "acendelume"], "many": 10, "people": []},
 }
+
+## Where the leaders of the three factions wait for you (court.gd): the square of each one's home. Not places of the journey; you are carried there from the city `from`.
+## who: the leader. faction: as in garrison.gd. at: the middle of the square, wide: how far you can walk from there.
+const COURTS := {
+	"steel": {"name": "The steel city", "level": 17, "scene": "steel_town", "who": "asc_champion", "faction": "asc", "from": "svalbard", "at": Vector3(0, 3, -22), "wide": 25.0, "start": Vector3(0, 3, 0), "goal": Vector3(0, 3, -22), "room": Rect2(-34, -56, 68, 68), "wild": []},
+	"white": {"name": "The white city", "level": 23, "scene": "white_town", "who": "res_general", "faction": "res", "from": "severity", "at": Vector3(0, 124, -46), "wide": 25.0, "start": Vector3(0, 124, -24), "goal": Vector3(0, 124, -46), "room": Rect2(-34, -80, 68, 68), "wild": []},
+	"academy": {"name": "The academy in the clouds", "level": 29, "scene": "academy_town", "who": "con_archmage", "faction": "con", "from": "cairo", "at": Vector3(0, 100, 0), "wide": 25.0, "start": Vector3(0, 100, 22), "goal": Vector3(0, 100, 0), "room": Rect2(-34, -34, 68, 68), "wild": []},
+}
+
+static func about(key: String) -> Dictionary: return ALL[key] if ALL.has(key) else COURTS[key]
+## The court you are carried to from a city, or "".
+static func court_of(city: String) -> String:
+	for k in COURTS: if COURTS[k].from == city: return k
+	return ""
