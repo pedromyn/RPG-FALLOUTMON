@@ -7,7 +7,7 @@ extends RefCounted
 ## What is the same in every language.
 const NAMES := ["Ovigia", "Grrr...", "GRRR", "NPC", "Falloutmon", "Malkuth", "Yesod", "Hod", "Netzach", "Tiferet", "Gevurah", "Chesed", "Binah", "Chokhmah", "Keter", "Ladeira", "Vão", "Salvador", "Kyoto", "Hong Kong", "Cairo", "Rook", "Olla", "Tamsin", "Wenna", "Nilo", "Lian", "Teru", "Goro", "Yara", "Cael", "Luma", "Fen", "Sela", "Jaz", "Rixa", "Bram", "Lis",
 	"Atrilebre", "Lunaleia", "Sodger", "Reeleon", "Filamoth", "Parcoil", "Cobblekit", "Candelhart", "Lamperon", "Delfang", "Beakerbill", "Bellopus", "Barbotter", "Boilpup", "Flukejaw", "Umisento", "Shenmira", "Ramophone", "Boitawake", "Tabuleira", "Varalti", "Mordogosta", "Guaxinistro", "Acendelume", "Ratola", "Raposiris", "Postigo", "Fotocorvo",
-	"Sapatuba", "Louvanoiva", "Abeluz", "Leossada", "Hipojardim", "Coruronda", "Morcelata", "Jacorte", "Elefenda", "Camaleobo", "Abutrono", "Medulustre", "Morsorvete", "Naufraguim", "Cabadalo", "Trilobo", "Matreira", "Miragem", "Renaufragio", "Basinback", "Pharnacle", "Mapinguard", "Penumbra", "Perene", "Primor", "Sentença", "Regaço", "Rascunho", "Vigília", "Trovoada", "Nimbo"]
+	"Sapatuba", "Louvanoiva", "Abeluz", "Leossada", "Hipojardim", "Coruronda", "Morcelata", "Jacorte", "Elefenda", "Camaleobo", "Abutrono", "Medulustre", "Morsorvete", "Naufraguim", "Cabadalo", "Trilobo", "Matreira", "Miragem", "Renaufragio", "Basinback", "Pharnacle", "Mapinguard", "Penumbra", "Perene", "Primor", "Sentença", "Regaço", "Rascunho", "Vigília", "Trovoada", "Nimbo", "Alvorada", "Alfim", "Pranto", "Ocaso"]
 
 const ALL := {
 # ---- types ----
@@ -154,6 +154,11 @@ const ALL := {
 "Trust me!": "Confie em mim!", "The two that lie": "As duas que mentem",
 "Three of her run at you. Only the red path is true.": "Três dela correm até você. Só o caminho vermelho é verdade.", "When it is gone, it is behind you. Roll before the circle fills.": "Quando some, está atrás de você. Role antes de o círculo encher.",
 "Three howls": "Três uivos", "Freezes up to 3 enemies": "Congela até 3 inimigos",
+"Applause": "Aplauso", "Claps three times on an enemy and stuns it, with all beside it": "Bate palmas três vezes num inimigo e o atordoa, com todos ao lado dele",
+"First light": "Primeira luz", "Heals you by 20 and burns up to 4 enemies near you": "Cura você em 20 e queima até 4 inimigos perto de você",
+"It claps where you stand. Keep walking, and roll through its voices.": "Ele bate palmas onde você está. Continue andando e role através das vozes dele.",
+"The rays go round once. When the eyes on her wings open, turn your back.": "Os raios dão uma volta só. Quando os olhos das asas dela se abrirem, vire as costas.",
+"Look away!": "Não olhe!", "Unissono": "Uníssono", "The two omens": "Os dois presságios",
 "Shipwreck": "Naufrágio", "An icy wave rolls over a line of enemies": "Uma onda gelada passa por uma fila de inimigos",
 "Ruined Sodger": "Sodger arruinado", "Sunken wall": "Muro afundado",
 "Ruined Cobblekit": "Cobblekit arruinado", "Bad luck": "Azar",

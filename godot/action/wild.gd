@@ -53,6 +53,8 @@ const KINDS := {
 	"matreira": {"name": "Matreira", "type": "Ember", "hp": 240.0, "speed": 3.0, "run": 6.8, "radius": 0.50, "near": 2.2, "far": 7.4, "rest": 1.5, "tall": 1.9, "middle": 0.8},
 	"miragem": {"name": "Miragem", "type": "Stone", "hp": 200.0, "speed": 3.4, "run": 7.0, "radius": 0.42, "near": 2.1, "far": 7.4, "rest": 1.5, "tall": 1.4, "middle": 0.6},
 	"trilobo": {"name": "Trilobo", "type": "Tide", "hp": 280.0, "speed": 3.6, "run": 7.2, "radius": 0.65, "near": 2.4, "far": 7.6, "rest": 1.6, "tall": 1.9, "middle": 0.9, "grip": 0.55},
+	"unissono": {"name": "Unissono", "type": "Stone", "hp": 320.0, "speed": 2.4, "run": 5.6, "radius": 0.55, "near": 2.6, "far": 8.0, "rest": 1.7, "tall": 2.5, "middle": 1.3, "grip": 0.55},
+	"alvorada": {"name": "Alvorada", "type": "Ember", "hp": 250.0, "speed": 3.2, "run": 6.6, "radius": 0.55, "near": 2.6, "far": 8.0, "rest": 1.6, "tall": 1.9, "middle": 1.0, "grip": 0.55},
 	"renaufragio": {"name": "Renaufragio", "type": "Tide", "hp": 400.0, "speed": 2.6, "run": 6.6, "radius": 0.90, "near": 2.8, "far": 8.2, "rest": 1.8, "tall": 3.7, "middle": 1.5, "grip": 0.55},
 	"boitawake": {"name": "Boitawake", "type": "Ember", "hp": 220.0, "speed": 2.6, "run": 6.2, "radius": 0.55, "near": 2.2, "far": 5.2, "rest": 1.7, "grip": 0.55},
 	"stag": {"name": "The Stag", "type": "", "hp": 230.0, "speed": 2.6, "run": 6.0, "radius": 0.40, "near": 1.7, "far": 6.5, "rest": 1.6},
@@ -562,7 +564,7 @@ func tick(dt: float) -> void:
 	body.walk = clampf(velocity.length() / 2.2, 0.0, 2.0) if alive() else 0.0
 	tucked = maxf(tucked - dt, 0.0)
 	body.tuck = move_toward(body.tuck, 1.0 if tucked > 0.0 else 0.0, dt * 9.0)
-	body.empty = state == "act" and move == "reel"
+	body.empty = state == "act" and move in ["reel", "applause"]
 	white = maxf(white - dt * 7.0, 0.0)
 	body.flash(white)
 	if soldier:
