@@ -105,6 +105,7 @@ var might := 1.0
 var leash := 20.0
 var angry := false           # below half its health it attacks twice in a row
 var again := false
+var faction := ""            # "ascendants", "restorers" or "concord", for the guards of a post
 var called := false          # another one woke it, so it does not wake more
 var species := "sodger"
 var base := "sodger"         # a ruined one fights like the healthy one
