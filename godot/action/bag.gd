@@ -112,16 +112,19 @@ func _monster(r: Rect2, id: String, on: bool) -> void:
 	say(p + Vector2(x, 32), m.name, 23)
 	say(p + Vector2(x, 58), m.type, 18, Dex.TINT[m.type].lerp(Color.WHITE, 0.3))
 	say(p + Vector2(x + 62, 58), m.special, 18)
-	if tall > 70: say(p + Vector2(x, 86), m.does, 16, Color("d8c9b8"))
+	if tall > 70:
+		var lines := _wrap(m.does, r.size.x - x - 12, 15)
+		for i in mini(lines.size(), 2): say(p + Vector2(x, (86 if lines.size() == 1 else 79) + i * 18), lines[i], 15, Color("d8c9b8"))
 	say(p + Vector2(r.size.x - 12, 58), "Level %d" % game.partner.level(id), 17, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_rect(Rect2(p + Vector2(0, r.size.y - 5), Vector2(r.size.x, 5)), Color("2a1c26"))
 	draw_rect(Rect2(p + Vector2(0, r.size.y - 5), Vector2(r.size.x * Dex.progress(game.partner.xp.get(id, 0.0)), 5)), Color("ffd45a"))
 
-func _wrap(text: String, wide: float) -> Array:
+func _wrap(text: String, wide: float, tall := 16) -> Array:
 	var lines := [""]
-	for word in text.split(" "):
-		if font.get_string_size(lines[-1] + word, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > wide: lines.append("")
+	for word in Words.t(text).split(" "):
+		if font.get_string_size(lines[-1] + word, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x > wide: lines.append("")
 		lines[-1] += word + " "
+	for l in lines: Words.keep(l)
 	return lines
 
 func _draw() -> void:

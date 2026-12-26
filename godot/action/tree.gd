@@ -63,7 +63,6 @@ var seen: Array = []         # the endings you have seen
 var stood := {}              # what each side thought of you when you were last told
 var again := 0.0             # until Once more is ready
 var look := 0.0
-var loaded := false          # what you had on the journey has been read
 var after := Callable()      # what happens once you have chosen what becomes of an aspect
 
 func has(id: String) -> bool: return id in taken
@@ -92,6 +91,7 @@ func spent() -> int:
 	var n := 0
 	for b in SKILLS: for s in SKILLS[b]: if s.id in taken: n += s.cost
 	return n
+static func count(n: int) -> String: return "1 point" if n == 1 else "%d points" % n
 func spare() -> int: return points() - spent()
 
 ## A monster was beaten or caught. The tests from the title teach nothing.
@@ -102,10 +102,10 @@ func shine(amount: float) -> void:
 	if lit() > was: _new_points()
 
 func _new_points() -> void:
-	game.tell("Your magic grows. %d %s for the Tree: press H." % [spare(), "point" if spare() == 1 else "points"], 5.0)
+	game.tell("Your magic grows. %s for the Tree: press H." % count(spare()), 5.0)
 	game.sound("confirm", -6.0, 1.3)
 
-func testing() -> bool: return game.giant != null and game.giant.species in ["yard", "fellows", "ladeira", "vao"] and not game.giant.get("counts")
+func testing() -> bool: return game.giant != null and not game.abroad and not game.giant.get("counts")
 
 ## What you have done is worked out from the game itself, so that older saves have their points as well.
 func _sync() -> void:
@@ -133,7 +133,7 @@ func why_not(branch: String, i: int) -> String:
 	if has(s.id): return "You have this."
 	if not open(branch): return "This branch opens when you have settled the aspect of %s." % ASPECTS[branch].city
 	if branch != "trunk" and i > 0 and not has(SKILLS[branch][i - 1].id): return "Take the one below it first."
-	if spare() < s.cost: return "It costs %d %s. You have %d." % [s.cost, "point" if s.cost == 1 else "points", spare()]
+	if spare() < s.cost: return "It costs %s. You have %d." % [count(s.cost), spare()]
 	return ""
 func take(branch: String, i: int) -> bool:
 	if why_not(branch, i) != "": return false
@@ -218,7 +218,7 @@ func settle(a: String, how: String) -> void:
 	game.fx.ring(game.hero.position + Vector3(0, 0.3, 0), c, 4.0)
 	game.fx.burst(game.hero.position + Vector3(0, 1.2, 0), c, 30, 6.0, 0.14)
 	game.sound("end_victory" if how == "planted" else "end_defeat", -4.0)
-	game.tell("The %s %s. A new branch opens: press H." % [ASPECTS[a].name, "grows in your Seed" if how == "planted" else "is gone, and its strength is yours"], 7.0)
+	game.tell(("%s grows in your Seed. A new branch opens: press H." if how == "planted" else "%s is gone, and its strength is yours. A new branch opens: press H.") % ASPECTS[a].name, 7.0)
 	_store()
 	_go_on()
 func _go_on() -> void:
@@ -227,8 +227,7 @@ func _go_on() -> void:
 	if f.is_valid(): f.call()
 ## Wherever you are now, what you decided must last.
 func _store() -> void:
-	if game.giant and game.giant.has_method("_keep"): game.giant._keep()
-	else: game.save()
+	game.save()
 
 func open_endings() -> Array:
 	var all := fates.values()
@@ -278,13 +277,12 @@ func tick(dt: float) -> void:
 		var was: String = stood.get(f, "wary")
 		if now == was or game.in_fight() or game.toast.get("time", 0.0) > 0.0 or game.speech.get("time", 0.0) > 0.0: continue
 		stood[f] = now
-		game.tell("%s %s" % [SIDES[f], {"friend": "trust you now. Their people let you pass.", "enemy": "see an enemy in you now. Their people notice you sooner.", "wary": "do not know what to think of you."}[now]], 6.0)
+		game.tell({"friend": "%s trust you now. Their people let you pass.", "enemy": "%s see an enemy in you now. Their people notice you sooner.", "wary": "%s do not know what to think of you."}[now] % SIDES[f], 6.0)
 		break
 
 # ---- saving ----
 func keep() -> Dictionary: return {"fates": fates, "taken": taken, "deeds": deeds, "light": light, "hand": hand, "swayed": swayed, "seen": seen, "stood": stood}.duplicate(true)
 func load_from(d: Dictionary) -> void:
-	loaded = true
 	fates = {}
 	for a in d.get("fates", {}): if ASPECTS.has(a) and d.fates[a] in ["planted", "destroyed"]: fates[a] = d.fates[a]
 	deeds = {}

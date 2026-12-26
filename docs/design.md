@@ -139,7 +139,7 @@ The quest's steps, rewards, letters and numbers are the building agent's picks. 
 
 The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. After his last words the dome breaks: a scene of about 15 seconds before the hall and at the open gate, with Rook beside you (`godot/action/finale.gd`). The real sky stays over the city afterwards. That the other places keep their old sky, and the timing, are the building agent's picks too.
 
-**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
+**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, and what the factions think of you is partly worked out from them (see "The Tree, trust and the endings").
 
 **Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
 
@@ -169,6 +169,25 @@ The owner chose on 22 December 2026 that you first meet the masked raiders when 
 
 **Never a dead end.** Losing puts you back where you last rested, and the raid waits for you. The way up to the mountains opens in all three cases.
 
+## The Tree, trust and the endings (Built)
+
+The owner approved the Tree of skills, the choice after each aspect and the four endings, and asked on 26 December 2026 for them to be built. **The skills, the numbers, what opens each ending and what trust does are the agent's proposals**; the owner has not judged them yet.
+
+**Points.** Beaten and caught monsters, guardians, trainers, side quests and settled aspects give points for the Tree (H). The trunk with six simple skills is open from the start. Each of the ten branches opens when you have settled its aspect and holds a skill for 1 point, a spell for 2 and a strong skill for 3. All points can be taken back outside a fight. Up to four spells and guardians' moves fit on the button.
+
+**Plant or destroy.** Planting an aspect gives 1 point and makes it part of the new Tree. Destroying it gives 3 points and 3% more damage for good. It cannot be undone.
+
+**Trust.** The Restorers like the old order (Kingdom, Severity, Understanding) planted, the Ascendants what is destroyed, the Concord what is planted. Breaking a faction's post costs trust. Those who trust you let you pass; those who see an enemy notice you sooner.
+
+| Ending | Open when |
+|---|---|
+| Restore | Kingdom, Severity and Understanding are planted |
+| Rule | At least seven aspects are destroyed |
+| Live together | At least seven aspects are planted |
+| Make something new | Always |
+
+You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. Not built: the leaders' fights before it. An aspect can only be settled once its giant stands in its city.
+
 ## Look
 
 **People** look like anime characters, in the spirit of *Pandora's Tower* and *Shin Megami Tensei*. **Monsters** are charming first: round, readable shapes, expressive faces, and each with its own way of moving.
@@ -194,7 +213,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in all three regions |
 | What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
 | Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers and the raiders are built. The soldiers wear their second look: faces, half masks, sand-coloured uniforms with crystals and lit traces |
-| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. The raid already counts what both sides think of you; nothing else uses it yet |
+| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. Built since 26 December 2026, see "The Tree, trust and the endings" |
 | Ruined monsters | The soldiers make them. You can catch them | Built |
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
 | Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built |

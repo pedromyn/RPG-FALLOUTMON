@@ -120,9 +120,10 @@ func _pick() -> void:
 # ---- drawing ----
 func _lines(text: String, wide: float, tall: int) -> Array:
 	var l := [""]
-	for word in text.split(" "):
+	for word in Words.t(text).split(" "):
 		if font.get_string_size(l[-1] + word, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x > wide: l.append("")
 		l[-1] += word + " "
+	for i in l.size(): l[i] = Words.keep(l[i].strip_edges())
 	return l
 
 func _draw() -> void:
@@ -201,7 +202,7 @@ func _panel() -> void:
 	draw_rect(r, Color(0.20, 0.14, 0.18, 0.98))
 	var p := r.position
 	var free: int = tree.spare()
-	say(p + Vector2(r.size.x - 18, 36), "%d %s to spend" % [free, "point" if free == 1 else "points"], 20, Color("ffd45a") if free > 0 else Color("a08c96"), HORIZONTAL_ALIGNMENT_RIGHT)
+	say(p + Vector2(r.size.x - 18, 36), "1 point to spend" if free == 1 else "%d points to spend" % free, 20, Color("ffd45a") if free > 0 else Color("a08c96"), HORIZONTAL_ALIGNMENT_RIGHT)
 	bar(Rect2(p + Vector2(r.size.x - 178, 48), Vector2(160, 7)), tree.part(), Color("ffd45a"))
 	if branch == "trunk":
 		say(p + Vector2(18, 38), "The trunk", 28, Color("d8a878"))
@@ -227,7 +228,7 @@ func _panel() -> void:
 		var ink := CREAM if mine or could else Color("a08c96")
 		say(row.position + Vector2(14, 25), m.name, 21, ink)
 		if s.has("spell"): say(row.position + Vector2(row.size.x - 14, 50), "Spell, %d s" % roundi(tree.wait(m.wait)), 15, m.tint, HORIZONTAL_ALIGNMENT_RIGHT)
-		say(row.position + Vector2(row.size.x - 14, 25), ("on the button" if s.id in tree.carried() else "off the button") if mine and s.has("spell") else "yours" if mine else "%d %s" % [s.cost, "point" if s.cost == 1 else "points"], 16, Color("a8e07a") if mine else Color("ffd45a") if could else Color("a08c96"), HORIZONTAL_ALIGNMENT_RIGHT)
+		say(row.position + Vector2(row.size.x - 14, 25), ("on the button" if s.id in tree.carried() else "off the button") if mine and s.has("spell") else "yours" if mine else Magic.count(s.cost), 16, Color("a8e07a") if mine else Color("ffd45a") if could else Color("a08c96"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var small := 15 if tall < 80.0 else 18
 		var l := _lines(m.note, row.size.x - (150.0 if s.has("spell") else 28.0), small)
 		for j in l.size(): say(row.position + Vector2(14, (43 if tall < 60.0 else 49 if tall < 80.0 else 56) + j * (small + 5)), l[j], small, Color("d8c9b8") if mine or could else Color("8d7a86"))
@@ -251,7 +252,7 @@ func _fate() -> void:
 	var wide := minf(430.0, size.x * 0.40)
 	var top := size.y * 0.5 - 210.0
 	say(Vector2(size.x * 0.5, top - 46), a.old, 46, a.tint.lerp(Color.WHITE, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
-	say(Vector2(size.x * 0.5, top - 14), "The %s lies open before you. What becomes of it?" % a.name, 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	say(Vector2(size.x * 0.5, top - 14), "%s lies open before you. What becomes of it?" % a.name, 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	for i in 2:
 		var r := Rect2(size.x * 0.5 + (i - 1) * (wide + 24) + 12, top + 14, wide, 400)
 		rows.append(r)
@@ -273,7 +274,7 @@ func _fate() -> void:
 				draw_colored_polygon([c + way * off - side * 0.3, c + way * (off + 14.0) + side, c + way * (off + 34.0), c + way * (off + 14.0) - side], a.tint.lerp(Color("ff5a4a"), 0.35))
 		say(r.position + Vector2(wide * 0.5, 176), ["Plant it in the Seed", "Destroy it"][i], 28, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		var y := 210.0
-		var texts := [a[["planted", "destroyed"][i]], "Its branch of the Tree opens, with %d %s." % [[Magic.PLANTED, Magic.DESTROYED][i], ["point", "points"][i]], ["It becomes part of the new Tree.", "You, your spells and your blows are %d%% stronger for good." % roundi(Magic.POWER * 100.0)][i]]
+		var texts := [a[["planted", "destroyed"][i]], "Its branch of the Tree opens, with %s." % Magic.count([Magic.PLANTED, Magic.DESTROYED][i]), ["It becomes part of the new Tree.", "You, your spells and your blows are %d%% stronger for good." % roundi(Magic.POWER * 100.0)][i]]
 		for j in texts.size():
 			for l in _lines(texts[j], wide - 44, 18):
 				say(r.position + Vector2(22, y), l, 18, CREAM if j == 0 else Color("ffd45a"))
@@ -287,7 +288,7 @@ func _end() -> void:
 	var top := size.y * 0.5 - 270.0
 	say(Vector2(size.x * 0.5, top - 8), "Before the Source", 40, Color("ffd45a"), HORIZONTAL_ALIGNMENT_CENTER)
 	var left: int = Magic.ASPECTS.size() - tree.fates.size()
-	say(Vector2(size.x * 0.5, top + 24), "What do you make of the world?" + ("" if left == 0 else "  %d %s still unsettled." % [left, "aspect is" if left == 1 else "aspects are"]), 20, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	say(Vector2(size.x * 0.5, top + 24), "What do you make of the world?" + ("" if left == 0 else "  One aspect is still unsettled." if left == 1 else "  %d aspects are still unsettled." % left), 20, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	_figure(Vector2(size.x * 0.22, top + 84), Vector2(minf(118.0, size.x * 0.09), 68.0), 19.0)
 	var x := size.x * 0.42
 	var wide := size.x * 0.58 - 48.0

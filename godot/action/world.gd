@@ -390,6 +390,19 @@ func _put(names: Array, at: Vector3, turn: float, size: float, looks: Dictionary
 		made.append(m)
 	return made
 
+## A fire to rest at. What you cannot walk through of it is added to solids and given back.
+func hearth(under: Node3D, p: Vector3) -> Dictionary:
+	_put(["stones", "logs"], p, 0.0, 1.0, {"stones": Looks.toon({"tint": Color("b8aa9a"), "shade": Color(0.54, 0.52, 0.70), "rim": 0.0}, true, 1.6), "logs": Looks.toon({"tint": Color("8a5f42"), "shade": Color(0.56, 0.46, 0.60), "rim": 0.0}, true, 1.6)}, under)
+	_put(["fire"], p, 0.0, 1.0, {"fire": Looks.shader("flame.gdshader")}, under)[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var fire := OmniLight3D.new()
+	fire.light_color = Color("ff9a40")
+	fire.omni_range = 5.0
+	fire.light_energy = 0.7
+	fire.position = p + Vector3(0, 0.9, 0)
+	under.add_child(fire)
+	solids.append({"p": Vector2(p.x, p.z), "r": 0.62, "low": p.y - 0.5, "tall": p.y + 0.3})
+	return solids[-1]
+
 func _props() -> void:
 	var c := func(tint: String, shade: Color, more := {}) -> ShaderMaterial:
 		var p := {"tint": Color(tint), "shade": shade, "rim": 0.0}
@@ -398,8 +411,7 @@ func _props() -> void:
 	var leaf := Color(0.44, 0.58, 0.62)
 	var wood := Color(0.56, 0.46, 0.60)
 	var looks := {"trunk": c.call("8a5f42", wood), "crown": c.call("8cb944", leaf), "bush": c.call("71a43c", leaf), "berries": c.call("f0563a", wood), "car": c.call("7fb8ab", Color(0.48, 0.50, 0.68), {"moss": 0.8, "gloss": 0.2}), "car_glass": c.call("44586a", wood, {"gloss": 0.7}), "car_trim": c.call("8a6a5c", wood),
-		"pipe": c.call("c0ab95", Color(0.54, 0.52, 0.70), {"moss": 0.7}), "crate": c.call("c08a4c", wood), "chest": c.call("3f8f86", Color(0.46, 0.48, 0.68), {"gloss": 0.3}), "lid": c.call("3f8f86", Color(0.46, 0.48, 0.68), {"gloss": 0.3}), "bands": c.call("e8b040", Color(0.62, 0.48, 0.52), {"gloss": 0.5}), "lid_bands": c.call("e8b040", Color(0.62, 0.48, 0.52), {"gloss": 0.5}), "lock": c.call("c9d0d0", wood, {"gloss": 0.5}),
-		"stones": c.call("b8aa9a", Color(0.54, 0.52, 0.70)), "logs": c.call("8a5f42", wood)}
+		"pipe": c.call("c0ab95", Color(0.54, 0.52, 0.70), {"moss": 0.7}), "crate": c.call("c08a4c", wood), "chest": c.call("3f8f86", Color(0.46, 0.48, 0.68), {"gloss": 0.3}), "lid": c.call("3f8f86", Color(0.46, 0.48, 0.68), {"gloss": 0.3}), "bands": c.call("e8b040", Color(0.62, 0.48, 0.52), {"gloss": 0.5}), "lid_bands": c.call("e8b040", Color(0.62, 0.48, 0.52), {"gloss": 0.5}), "lock": c.call("c9d0d0", wood, {"gloss": 0.5})}
 	var place := func(what: String, x: float, z: float, turn: float, size: float) -> void:
 		var at := Vector3(x, 0, z)
 		var s := {"p": Vector2(x, z), "gone": 0.0}
@@ -451,15 +463,7 @@ func _props() -> void:
 		solids.append({"p": Vector2(ch[0].x, ch[0].z), "h": Vector2(0.57, 0.36), "a": -ch[1], "tall": ch[0].y + 0.8})
 		if ch[0].y > 1.0: solids[-1].low = ch[0].y - 0.3
 	for p in CAMPS:
-		_put(["stones", "logs"], p, 0.0, 1.0, looks)
-		_put(["fire"], p, 0.0, 1.0, {"fire": Looks.shader("flame.gdshader")})[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var fire := OmniLight3D.new()
-		fire.light_color = Color("ff9a40")
-		fire.omni_range = 5.0
-		fire.light_energy = 0.7
-		fire.position = p + Vector3(0, 0.9, 0)
-		add_child(fire)
-		solids.append({"p": Vector2(p.x, p.z), "r": 0.62, "tall": 0.3})
+		hearth(self, p)
 
 func _ruins() -> void:
 	_load_parts()

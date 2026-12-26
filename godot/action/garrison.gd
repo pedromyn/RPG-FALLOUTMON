@@ -63,6 +63,7 @@ func _guard(kind: String, p: Vector3, turn: float) -> void:
 	w.route = [w.position]
 	w.facing = turn
 	game.add_child(w)
+	w.might *= 0.55                               # there are four of them at once
 	game.wilds.append(w)
 	guards.append(w)
 

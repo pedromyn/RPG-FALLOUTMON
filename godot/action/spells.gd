@@ -1,6 +1,7 @@
 extends Node3D
 ## What the spells of the Tree do. They sit on the same button as the guardians' moves, so moves.gd starts them and asks here: begin() when one is cast, act() while the hero makes it, tick() for what stays behind.
 
+const Looks := preload("res://showcase/looks.gd")
 const Person := preload("res://showcase/person.gd")
 const Magic := preload("res://action/tree.gd")
 const REACH := 12.0          # how far you throw a spell
@@ -88,6 +89,24 @@ func act(m: String, t: float, was: float) -> bool:
 	if was < 0.24 and t >= 0.24: _work(m)
 	return t > 0.5
 
+## A great sword of light that falls point first, stands a moment and goes out.
+func _sword(at: Vector3, c: Color) -> void:
+	var n := Node3D.new()
+	for part in [[PrismMesh.new(), Vector3(0.62, 0.9, 0.12), 0.45, 0.3], [BoxMesh.new(), Vector3(0.62, 3.6, 0.12), 2.7, 0.3], [BoxMesh.new(), Vector3(0.14, 3.9, 0.17), 2.75, 0.85], [BoxMesh.new(), Vector3(1.7, 0.2, 0.26), 4.6, 0.0], [BoxMesh.new(), Vector3(0.18, 0.95, 0.18), 5.15, 0.1], [BoxMesh.new(), Vector3(0.36, 0.36, 0.3), 5.75, 0.5]]:      # shape, size, height, how white
+		var m := MeshInstance3D.new()
+		m.mesh = part[0]
+		m.mesh.size = part[1]
+		m.position.y = part[2]
+		if part[0] is PrismMesh: m.rotation.z = PI
+		m.material_override = Looks.shader("glow.gdshader", {"tint": c.lerp(Color.WHITE, part[3]), "power": 1.25})
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(m)
+	n.rotation.y = game.yaw                             # its flat side to you
+	game.fx._keep(n, 0.85, func(q, t):
+		q.position = at + Vector3(0, 15.0 * maxf(1.0 - t * 6.0, 0.0) - 0.5, 0)
+		var k := 1.0 - smoothstep(0.7, 1.0, t)
+		q.scale = Vector3(maxf(k, 0.02), 1.0, maxf(k, 0.02)) * 0.62)      # small enough to be seen whole
+
 func _work(m: String) -> void:
 	var h = game.hero
 	var c := tint(m)
@@ -129,9 +148,10 @@ func _work(m: String) -> void:
 			game.fx.ring(ground + up, c, PETALS)
 		"sentence":
 			var w = mark
+			game.later(0.22, func(): if is_instance_valid(w) and w.alive(): _sword(w.position, c))
 			game.later(0.36, func():
 				if not is_instance_valid(w) or not w.alive(): return
-				for k in 3: game.fx.beam(w.position + Vector3((k - 1) * 0.35, 16, 0), w.position + Vector3((k - 1) * 0.35, 0, 0), c, 0.45)
+				game.fx.ring(w.position + up, c, 2.4)
 				game.fx.burst(w.position + Vector3(0, w.middle(), 0), c, 24, 7.0, 0.13)
 				game.sound("hit_super", -1.0, 0.7)
 				game.shake(0.4)

@@ -188,7 +188,7 @@ func _words() -> void:
 	var said: Array = Magic.ASPECTS.keys().filter(func(a): return tree.fates.has(a)).map(func(a): return Magic.ASPECTS[a][tree.fate(a)])
 	for i in range(0, said.size(), 5): pages.append(["What became of the cities", said.slice(i, i + 5)])
 	var left: int = Magic.ASPECTS.size() - said.size()
-	if left > 0: pages[-1][1] = pages[-1][1] + ["%s never settled. %s where the Cataclysm put %s." % (["One aspect was", "It stands", "it"] if left == 1 else ["%d aspects were" % left, "They stand", "them"])]
+	if left > 0: pages[-1][1] = pages[-1][1] + ["One aspect was never settled. It stands where the Cataclysm put it." if left == 1 else "%d aspects were never settled. They stand where the Cataclysm put them." % left]
 	var friends: Array = FRIENDS.keys().filter(func(f): return tree.stands(f) == "friend").map(func(f): return FRIENDS[f])
 	if friends: pages.append(["Those who trusted you", friends])
 
@@ -201,6 +201,9 @@ func tick(dt: float) -> void:
 	timer += dt
 	var h = game.hero
 	h.safe = 2.0
+	for w in game.wilds: if w.get("trainer") == null and w.alive():      # nobody interrupts, or walks through the picture
+		if w.fighting(): w.reset()
+		w.visible = false
 	for l in lines: _stretch(l, smoothstep(0.0, 1.0, (timer - l[3]) / 0.9))
 	var fade := 1.0 - smoothstep(GROWN + 1.0, GROWN + 5.0, timer) if how in ["restore", "rule"] else 1.0
 	var i := 0
@@ -287,6 +290,7 @@ func stop() -> void:
 	var place = game.world.place
 	game.partner.visible = true
 	for l in game.giant.lamps: l.visible = true
+	for w in game.wilds: if w.get("trainer") == null and w.alive(): w.visible = true
 	if place == null: return
 	place.env.background_mode = was.mode
 	place.env.background_color = was.color

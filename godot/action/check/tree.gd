@@ -248,7 +248,8 @@ func _ends(which: Array) -> void:
 	var J = g.Giants["journey"]
 	J.key = "temple"
 	J.far = ["salvador", "temple"]
-	J.mine = ["lunaleia", "atrilebre", "raposiris", "acendelume", "cabadalo"]
+	g.abroad = true
+	g.partner.box = ["lunaleia", "atrilebre", "raposiris", "acendelume", "cabadalo"]
 	g.try_giant("journey")
 	var t = g.tree
 	_run(1.0)
