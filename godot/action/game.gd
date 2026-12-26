@@ -14,6 +14,7 @@ const Fx := preload("res://action/fx.gd")
 const Hud := preload("res://action/hud.gd")
 const Bag := preload("res://action/bag.gd")
 const Desk := preload("res://action/desk.gd")
+const Music := preload("res://action/music.gd")
 const Options := preload("res://action/options.gd")
 const Rival := preload("res://action/rival.gd")
 const Dex := preload("res://action/dex.gd")
@@ -48,6 +49,7 @@ var wilds: Array = []
 var shots: Array = []
 var hud := Hud.new()
 var bag := Bag.new()
+var music := Music.new()     # and the voices of the monsters
 var desk := Desk.new()       # the pause, the settings and the map
 var rival := Rival.new()
 var guardian := Guardian.new()
@@ -275,6 +277,8 @@ func _ready() -> void:
 	layer.add_child(hud)
 	bag.game = self
 	layer.add_child(bag)
+	music.game = self
+	add_child(music)
 	desk.game = self
 	layer.add_child(desk)
 	for i in 10:

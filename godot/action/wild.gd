@@ -221,6 +221,7 @@ func _disturbed() -> bool:
 
 ## Goes for another wild one of another kind that crossed its way.
 func quarrel(o, time: float) -> void:
+	voice("call")
 	for p in [[self, o], [o, self]]:
 		p[0].feud = p[1]
 		p[0].foe = p[1]
@@ -254,6 +255,7 @@ func _bite(who, damage: float, push: Vector3) -> bool:
 	return true
 ## The raid is heard from afar, but not as if it were beside you.
 func _sound(n: String, volume := 0.0, pitch := 1.0) -> void: game.sound(n, volume - (0.0 if band == "" and feud == null else 0.9 * position.distance_to(game.hero.position)), pitch)
+func voice(what: String, volume := 0.0, pitch := 1.0) -> void: game.music.voice(species, what, position, volume, pitch, self)
 func _shake(a: float) -> void: if band == "" and feud == null or position.distance_to(game.hero.position) < 7.0: game.shake(a)
 
 func alive() -> bool: return not out and not (absent and trainer == null) and not state in ["faint", "down"]
@@ -343,6 +345,7 @@ func _warn(s: float, far: float, dt: float) -> float:
 		body.hop = 0.35
 		body.strike = 0.5
 		_sound("turn", -7.0, 0.55)
+		voice("call", 0.0, 0.78)
 		game.fx.number(position + Vector3(0, height() + 0.2, 0), "Grrr..." if patience < 3.4 else "GRRR!", Color("ffd45a") if patience < 3.4 else Color("ff8a4a"), 0.9)
 	notice = 0.9
 	return 0.0001
@@ -359,6 +362,7 @@ func wake() -> void:
 	lost = 0.0
 	game.stats.seen[self] = true
 	_sound("turn", -8.0, 1.2)
+	voice("call", 1.0)
 	if not called and trainer == null and band == "":
 		for w in game.wilds:                      # friends close by come to help
 			if w != self and w != game.rival and w.lv > 0 and w.lv <= lv + 1 and not w.out and w.state in ["calm", "look"] and w.position.distance_to(position) < 6.5:
@@ -465,6 +469,7 @@ func tick(dt: float) -> void:
 					_go(last_seen, kind.speed * 0.45, dt)
 			else:
 				if state == "look" and notice < 0.1: _enter("calm")
+				if far < 18.0 and not body.asleep and randf() < dt / 11.0: voice("call", -9.0, 1.08)
 				if state == "calm" and route.size() > 1:
 					var p: Vector3 = route[leg]
 					if position.distance_to(p) < 0.4:
@@ -556,6 +561,7 @@ func tick(dt: float) -> void:
 # ---- attacks -----------------------------------------------------------
 func _wind_up(far: float) -> void:
 	_enter("wind")
+	if randf() < 0.4: voice("call", -4.0, 1.12)
 	count = 0
 	marks.clear()
 	aim = _ahead()
@@ -1141,6 +1147,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		game.aura.gain(500)
 		game.freeze(0.14)
 		_sound("faint", -6.0, 1.2)
+		voice("down", -2.0, 1.1)
 		if game.locked == self: game.locked = null
 		return
 	if hp <= 0.0:
@@ -1151,8 +1158,10 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		game.partner.gain(worth() * game.partner.behind(lv))
 		game.freeze(0.12)
 		_sound("faint", -4.0)
+		voice("down")
 		if game.locked == self: game.locked = null
 		return
+	if damage > 12.0 and randf() < 0.6: voice("hurt", -3.0)
 	if not fighting() or feud: wake()
 	if lv > 0 and not angry and hp < kind.hp * 0.5:
 		angry = true

@@ -3,7 +3,7 @@ extends RefCounted
 
 const Words := preload("res://action/words.gd")
 const FILE := "user://options.json"
-const FIRST := {"language": "pt", "volume": 1.0, "effects": 1.0, "ambience": 1.0, "mouse": 1.0, "stick": 1.0, "upside": false, "full": false, "calm": false}
+const FIRST := {"language": "pt", "volume": 1.0, "effects": 1.0, "ambience": 1.0, "music": 1.0, "mouse": 1.0, "stick": 1.0, "upside": false, "full": false, "calm": false}
 static var now := FIRST.duplicate()          # "light" is only in here once it was chosen
 static var writes := true                    # the scripts in check/ change nothing on your computer
 
@@ -13,7 +13,7 @@ static func start() -> void:
 		var d = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 		if d is Dictionary:
 			for k in d: if k == "light" and d[k] is bool or FIRST.has(k) and typeof(d[k]) == typeof(FIRST[k]): now[k] = d[k]
-	for bus in ["Effects", "Ambience"]:
+	for bus in ["Effects", "Ambience", "Music"]:
 		if AudioServer.get_bus_index(bus) >= 0: continue
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
@@ -32,6 +32,7 @@ static func apply(key: String) -> void:
 		"volume": _loud("Master", now.volume)
 		"effects": _loud("Effects", now.effects)
 		"ambience": _loud("Ambience", now.ambience)
+		"music": _loud("Music", now.music)
 		"full":
 			if DisplayServer.get_name() == "headless": return
 			var is_full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]

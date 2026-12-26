@@ -70,7 +70,7 @@ func _screens(_o: Dictionary) -> void:
 	_key(KEY_O)
 	_is("O opens the settings on the title", desk.page == "settings" and not game.started)
 	await _shot("settings")
-	desk.at = 4
+	desk.at = 5
 	_key(KEY_RIGHT)
 	_is("the arrows make the mouse faster", is_equal_approx(Options.now.mouse, 1.1))
 	var line: Rect2 = desk._bar(1)

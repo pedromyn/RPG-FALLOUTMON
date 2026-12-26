@@ -41,6 +41,14 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Catching.** Beat a monster and it lies there for 8 seconds. Press the catch key once: your line holds with the chance you see, or it breaks free and is gone (owner, 23 December 2026). You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. The chance is 70% for most kinds and 40% for the strong ones, 3 points less for each level above the first, 12 more with the sailor's knot and 20 more with sugar lumps, and never below 15% (the building agent's numbers). The guardian of the village always lets itself be caught.
 
+**One game** (owner, 26 December 2026: the acts are only for the story, the game is one). When the dome breaks you walk on into Salvador, and from there through all cities and ways, in one saved game. A fire halfway through each place lets you rest, and you get up there after a fall.
+
+**How fights begin outside the dome** (owner, 26 December 2026: not always everyone against everyone, but enemies should come into conflict with you by themselves). Monsters live along the way. Bold kinds attack when they see you; wary ones growl first and leave you alone if you go round them; rivals quarrel with each other, and you are in it if you come close. Which kinds are bold, and all numbers, are the building agent's picks.
+
+**Levels by place** (owner, 26 December 2026). From 10 in Salvador up by about one for each place to 30 in the impossible city; the numbers are the building agent's picks.
+
+**Giants in their cities** (owner, 26 December 2026). Ladeira sleeps in the upper town of Salvador, Vão in the rift of Istanbul. You wake them yourself; the city around is the battlefield. Beaten, they sleep on.
+
 **How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). The road to the sea is 4 among the sunflowers and 5 from the fields on (a level 6 Delfang sleeps on a far bank). The seaside is 5 on the beach, 6 in the town, 7 at the soldiers' posts and the bathhouse, and 8 in the cove. The way up to the mountains is 6 to the tea terraces and 7 in the woods. One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
 
 **Partners.** The one that is out follows you, attacks by itself, and has a special move you trigger:
@@ -67,7 +75,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Shenmira (rare) | Tide | A clam dragon who makes mirages | Sea mist: shields you, enemies lose their way |
 | Ruined Sodger, Cobblekit, Lamperon | Tide, Volt, Scrap | What the soldiers made of them | Sunken wall, Bad luck, Red light |
 
-**Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
+**Levels.** The monster that is out learns from every fight, up to level 35. Each level adds 12% damage up to level 10, and 5% after that. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level. Outside the dome the hero's blows and toughness rise with the strongest monster you carry past level 10, about 2% a level, so that weapons keep up (the building agent's pick, 26 December 2026; not confirmed by the owner). Out there the others you carry learn 40% of what the one that is out learns.
 
 **Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type, except spells, which have the type of their weapon.
 
@@ -238,7 +246,7 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 - The hero's name, and the final name of the game.
 - The rows marked Open in the plan for the full game.
 - Whether fire, water and grass should affect each other in real time, as they did on the grid. Today they do not.
-- Music. There is none yet, only sound effects and wind.
+- Music. Twenty provisional pieces made by a script play now (26 December 2026); the final music is open.
 
 ## Risks
 

@@ -164,6 +164,7 @@ func _clear() -> void:
 	for m in marks: game.fx.cancel(m)
 	marks.clear()
 func _mark(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := Color("ff4a2a")) -> void: marks.append(game.fx.warn(p, size, time, along, tint))
+func roar(what: String) -> void: game.music.voice(species, what, game.hero.position + (position - game.hero.position).limit_length(9.0), 6.0)
 func _snd(n: String, v: float, p: float) -> void: game.sound(n, v, p)
 
 # ---- what it does to others ----
@@ -278,6 +279,7 @@ func _break(l) -> void:
 	game.fx.number(l.position + Vector3(0, 4.4, 0), "The ring breaks!", Color("ffe27a"), 1.5)
 	if game.locked == l: game.locked = null
 	_clear()
+	roar("hurt")
 	_enter("fall")
 
 func _target() -> String: return "core" if second else "head"
@@ -292,6 +294,7 @@ func _end() -> void:
 	game.slow = 1.2
 	game.aura.gain(1000)
 	_snd("faint", 0.0, 0.5)
+	roar("down")
 	_enter("end")
 
 ## In its city the game goes on, see game.giant_down.
@@ -324,6 +327,7 @@ func tick(dt: float) -> void:
 	match state:
 		"come":
 			if timer < 3.4: speed = 2.6
+			if timer > 2.6 and timer - dt <= 2.6: roar("call")
 			if timer > COME: _enter("walk")
 		"walk":
 			var way := atan2(hero.position.x - position.x, hero.position.z - position.z)
@@ -621,6 +625,7 @@ func _split() -> void:
 	game.locked = null
 	game.hero.safe = COME + 0.5
 	_snd("end_defeat", 0.0, 0.5)
+	roar("call")
 	_enter("split")
 
 ## Whoever lives in the field comes out of the walls, and is against everyone.
