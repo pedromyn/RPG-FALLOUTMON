@@ -1,84 +1,115 @@
-"""Sculpts Dobra, the aspect of Understanding (Binah: structure and limitation): a serpent of cubes that folds itself at right angles, like the puzzle its city became.
-Every side of every cube is a small maze. It moves only by turning one joint at a time, a quarter turn each: it knows every shape it can take, and no other. When it opens, each cube parts in two and a smaller one, turned in a way that should not fit, burns inside.
+"""Sculpts Dobra, the aspect of Understanding (Binah: structure and limitation): a long dragon of the classic kind that carries the city's current. It gives the raw power a shape: a line, a circuit, a limit.
+Porcelain insulators stand along its back and copper is wound round it; lightning is its horns and its whiskers, and the pearl before its face is a ball of plasma. When it opens, its scales lift, and the current leaps from coil to coil.
 In units of eight metres, with the ground at 0. Writes godot/showcase/dobra.glb. Usage: python tools/sculpt/dobra.py
 """
 from aspect import *
 
-a = Aspect("dobra"); a.bone("root", None, (0, 0, 0)); rng = np.random.default_rng(11)
-# from the tail to the neck, cube by cube
-PATH = [(3, 0, 1), (3, 0, 0), (3, 0, -1), (2, 0, -1), (2, 0, -2), (1, 0, -2), (0, 0, -2), (-1, 0, -2), (-2, 0, -2), (-2, 0, -1), (-2, 0, 0), (-2, 1, 0), (-2, 1, -1), (-1, 1, -1), (0, 1, -1), (1, 1, -1), (1, 2, -1), (1, 3, -1), (0, 3, -1), (0, 4, -1), (0, 5, -1), (0, 5, 0)]
-G = 1.06; N = len(PATH); size = lambda i: .60 + .40 * ss(0, 9, i); C = [V(*c) * G + V(0, .55, 0) for c in PATH]
-# the chain hangs on the middle of the coil that lies on the ground, so that both ends can move
-MID = 7
-for i in list(range(MID, N)) + list(range(MID - 1, -1, -1)): a.bone(f"cube{i}", "root" if i == MID else f"cube{i - 1 if i > MID else i + 1}", C[i])
-def turn_of(n):                                      # three axes with the third along n
-    n = V(*n); u = V(0, 1, 0) if abs(n[1]) < .5 else V(1, 0, 0); return np.cross(u, n), u, n
-def maze(put, w, k):                                 # square rings with gaps that never lead straight through; put(part, u0, u1, v0, v1, height)
-    t = .032; gaps = [(k * 3 + j * 2) % 4 for j in range(3)]
-    for j, r in enumerate((.74, .50, .26)):
-        r *= w
-        for s in range(4):
-            for lo, hi in (((-1, -.32), (.32, 1)) if s == gaps[j] else ((-1, 1),)):
-                p = [lo * r - (t if lo == -1 else 0), hi * r + (t if hi == 1 else 0)]; q = [r - t, r + t]; q = q if s in (0, 1) else [-q[1], -q[0]]; put("cream" if j != 1 else "gold", *(p + q if s % 2 == 0 else q + p), .026)
-        if j < 2: s = (gaps[j] + 1) % 4; q = sorted([r, r - .24 * w]); q = q if s in (0, 1) else [-q[1], -q[0]]; put("cream", *([-t, t] + q if s % 2 == 0 else q + [-t, t]), .024)
-    put("seal", -.10 * w, .10 * w, -.10 * w, .10 * w, .040)
-for i, c in enumerate(C):
-    h = size(i) / 2; before = C[i] - C[i - 1] if i else C[1] - C[0]; after = C[i + 1] - C[i] if i < N - 1 else V(0, 0, 1); before, after = unit(*before), unit(*after)
-    ax = np.argmax(np.abs(after)); sp = (ax + 1) % 3; e = np.eye(3); a.bone(f"part{i}a", f"cube{i}", c); a.bone(f"part{i}b", f"cube{i}", c); a.bone(f"seed{i}", f"cube{i}", c); jade = ("jade", "jade_b", "wine")[i % 3 if i % 6 != 5 else 2] if True else ""
-    ms = {1: a.faces(f"part{i}a"), -1: a.faces(f"part{i}b")}
-    for s in (1, -1):
-        lo, hi = c - h, c + h; lo, hi = lo.copy(), hi.copy()
-        if s > 0: lo[sp] = c[sp] + .008
-        else: hi[sp] = c[sp] - .008
-        brick(ms[s], jade, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], .07 * h * 2)
-        for u in (-1, 1):                             # gold along the edges and at the corners
-            for w in (-1, 1):
-                q = c + e[sp] * s * (h - .02) + e[(sp + 1) % 3] * u * (h - .02) + e[(sp + 2) % 3] * w * (h - .02); brick(ms[s], "gold", *[x for k in range(3) for x in (q[k] - .105 * h * 2 / 1.0, q[k] + .105 * h * 2 / 1.0)][:6], .03)
-                out = unit(*(e[sp] * s + e[(sp + 1) % 3] * u + e[(sp + 2) % 3] * w)); 
-                if q[1] > c[1]: crystal(ms[s], ("gold", "gold_b"), [q + V(0, .06, 0), q + V(out[0] * .16, .10, out[2] * .16), q + V(out[0] * .30, .30, out[2] * .30)], [.075 * h * 2, .055 * h * 2, 0], 4, .78)
-        for k1, k2 in (((sp + 1) % 3, (sp + 2) % 3), ((sp + 2) % 3, (sp + 1) % 3)):
-            for u in (-1, 1): q = c + e[k1] * u * (h + .005); l_, h_ = q.copy(), q.copy(); l_[sp], h_[sp] = sorted((c[sp] + s * .01, c[sp] + s * (h - .08))); l_[k1] -= .035; h_[k1] += .02; [ms[s].box("gold", *[x for k in range(3) for x in (l_[k] if k != k2 else c[k2] + w * (h - .035) - .035, h_[k] if k != k2 else c[k2] + w * (h - .035) + .035)]) for w in (-1, 1)]
-    for fi, n in enumerate(np.concatenate([e, -e])):
-        if n @ before < -.9 and i or n @ after > .9: continue
-        r_, u_, n_ = turn_of(n); f = c + n * h
-        def put(part, u0, u1, v0, v1, z, f=f, r_=r_, u_=u_, n_=n_, i=i):
-            mid = f + r_ * (u0 + u1) / 2 + u_ * (v0 + v1) / 2; s = 1 if (mid - c)[sp] >= 0 else -1; q = [f + r_ * x + u_ * y + n_ * w for x in (u0, u1) for y in (v0, v1) for w in (-.02, z)]; lo, hi = np.min(q, 0), np.max(q, 0)
-            if lo[sp] < c[sp] - .01 and hi[sp] > c[sp] + .01:       # a line across the seam belongs to both halves
-                for s in (1, -1): l2, h2 = lo.copy(), hi.copy(); (l2 if s > 0 else h2)[sp] = c[sp] + s * .008; ms[s].box(part, l2[0], h2[0], l2[1], h2[1], l2[2], h2[2])
-            else: ms[s].box(part, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
-        maze(put, h * .92, i + fi)
-    if i:                                            # the joint, a disc of gold between two cubes
-        d = before; p = (C[i] + C[i - 1]) / 2; r_, u_, _ = turn_of(d); m = a.faces(f"cube{i}"); m.tube("gold", [p - d * .16, p + d * .16], min(h, .5) * .72, 14); m.tube("seal", [p - d * .05, p + d * .05], min(h, .5) * .80, 14)
-    m = a.faces(f"seed{i}"); k = h * .62             # what burns inside: a cube in the frame of a cube, turned
-    with m.at(*c, turn=.6 + i, lean=.62, roll=.3): m.box("seed", -k * .55, k * .55, -k * .55, k * .55, -k * .55, k * .55); Q = [V(x, y, z) * k * 1.25 for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]; [m.tube("frame", [p, q], .022, 4) for x, p in enumerate(Q) for q in Q[x + 1:] if abs(np.linalg.norm(p - q) - k * 2.5) < 1e-3]; [m.tube("frame", [p, p * .44], .014, 4) for p in Q]
+a = Aspect("dobra"); a.bone("root", None, (0, 0, 0)); rng = np.random.default_rng(12)
+WAY = [(5.6, 5.6, -4.6), (4.4, 4.1, -4.9), (2.6, 2.9, -4.5), (.2, 2.2, -4.2), (-2.4, 1.9, -3.4), (-3.9, 1.7, -1.4), (-3.1, 1.6, .7), (-.8, 1.55, 1.5), (1.7, 1.75, 1.3), (3.5, 2.7, .1), (3.4, 4.1, -1.5), (1.6, 5.0, -2.5), (-.7, 5.5, -2.5), (-2.3, 6.3, -1.6), (-2.1, 7.4, -.3), (-.9, 7.9, .75), (.1, 7.75, 1.7)]
+LINE = np.array(smooth([at(c) for c in WAY], 24), np.float32); cum = np.concatenate([[0], np.cumsum(L(LINE[1:] - LINE[:-1]))]); LEN = cum[-1]
+pos = lambda s: V(*[np.interp(s, cum, LINE[:, i]) for i in range(3)]); tan = lambda s: unit(*(pos(min(s + .12, LEN)) - pos(max(s - .12, 0))))
+SS = np.linspace(0, LEN, 400); fr = []; up = V(0, 1, 0)
+for s in SS:                                         # its back stays as high as the curve lets it
+    t = tan(s); up = up - t * (up @ t); up = unit(*(up + .16 * (V(0, 1, 0) - t * t[1]))); fr.append(up)
+fr = np.array(fr)
+def frame(s): t = tan(s); u = V(*[np.interp(s, SS, fr[:, i]) for i in range(3)]); u = unit(*(u - t * (u @ t))); return pos(s), t, u, np.cross(u, t)      # point, forward, back, left
+rad = lambda s: .78 * np.interp(s / LEN, [0, .10, .30, .62, .86, 1], [.13, .42, .88, 1.0, .86, .72])
+NB = 26; names = [f"spine{i}" for i in range(NB)]; knots = [at(pos(LEN * (1 - i / NB))) for i in range(NB + 1)]; flow = a.limb(names, "root", knots)       # the chain hangs on the neck
+def on(s, ang, out=0.): p, t, u, l = frame(s); r = rad(s) + out; return p + (u * np.cos(ang) + l * np.sin(ang)) * r       # ang 0 on the back
+def bolt(m, part, p, q, n, amp, r, r1=None):         # a crooked line of light
+    p, q = V(*p), V(*q); d = unit(*(q - p)); x = unit(*np.cross(d, V(.3, .9, .2))); y = np.cross(d, x); P = [p + (q - p) * i / n + (x * rng.uniform(.5, 1) * (-1) ** i + y * rng.uniform(-.7, .7)) * amp * (0 < i < n) for i in range(n + 1)]; m.tube(part, P, list(np.linspace(r, r1 if r1 is not None else r, n + 1)), 4); return P
 
-# ---- the head: a mask of flat planes ----------------------------------------------------------------------------------------------------------
-H = C[-1] + V(0, .10, G * .72); a.bone("head", f"cube{N - 1}", C[-1] + V(0, 0, .5)); a.bone("jaw", "head", H + V(0, -.34, .05)); m = a.faces("head")
-def wedge(m, part, z0, z1, a0, a1, both=(1,)):       # between two upright frames (half width, low, high) with cut corners
-    def ring(z, w, lo, hi, k=.24): d = min(w, (hi - lo) / 2) * k * 1.6; return [H + V(x, y, z) for x, y in ((-w, lo + d), (-w + d, lo), (w - d, lo), (w, lo + d), (w, hi - d), (w - d, hi), (-w + d, hi), (-w, hi - d))]
-    A_, B_ = ring(z0, *a0), ring(z1, *a1); mid = (np.mean(A_, 0) + np.mean(B_, 0)) / 2
-    for i in range(8): j = (i + 1) % 8; q = np.mean([A_[i], A_[j], B_[i], B_[j]], 0); m.face(part, A_[i], A_[j], B_[j], B_[i], out=q - mid)
-    m.face(part, *A_, out=(0, 0, z0 - z1)); m.face(part, *B_, out=(0, 0, z1 - z0))
-wedge(m, "jade", -.45, .45, (.62, -.38, .52), (.74, -.30, .66)); wedge(m, "jade", .45, 1.15, (.74, -.30, .66), (.52, -.24, .34)); wedge(m, "jade_b", 1.15, 1.95, (.52, -.24, .34), (.40, -.22, .20)); wedge(m, "gold", 1.95, 2.06, (.36, -.18, .17), (.30, -.14, .12)); wedge(m, "gold", .38, .50, (.77, -.33, .69), (.77, -.33, .69)); wedge(m, "gold", 1.10, 1.20, (.55, -.265, .365), (.545, -.265, .36))
-for s in (-1, 1):
-    m.face("eye", *[H + V(s * x, y, z) for x, y, z in ((.725, .14, .52), (.545, .10, 1.06), (.60, .27, 1.02), (.765, .36, .55))], out=(s, .1, .4)); m.face("pupil", *[H + V(s * x, y, z) for x, y, z in ((.690, .13, .76), (.655, .13, .86), (.70, .31, .84), (.735, .33, .75))], out=(s, .1, .4))
-    with m.at(*(H + V(s * .70, .43, .80)), turn=s * .30, lean=.16, roll=-s * .35): brick(m, "gold", -.20, .20, -.055, .085, -.42, .46, .035)          # a heavy brow
-    m.box("void", *(np.sort([H[0] + s * .16, H[0] + s * .26])), H[1] + .12, H[1] + .205, H[2] + 1.80, H[2] + 1.965)
-    # horns that climb like stairs
-    P = [H + V(s * x, y, z) for x, y, z in ((.40, .55, .10), (.40, 1.00, .10), (.78, 1.00, -.10), (.78, 1.55, -.10), (.78, 1.55, -.62), (.78, 2.10, -.62), (1.18, 2.10, -.62), (1.18, 2.62, -.62))]; R = [.15, .145, .13, .12, .10, .09, .075, .06]
-    for (p, q), r in zip(zip(P, P[1:]), R): lo, hi = np.minimum(p, q) - r, np.maximum(p, q) + r; brick(m, "gold" if r > .11 else "gold_b", lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], r * .35)
-    crystal(m, ("gold", "gold_b"), [P[-1], P[-1] + V(0, .50, -.05)], [.075, 0], 4, .78); p = P[3]; crystal(m, ("gold", "gold_b"), [p, p + V(s * .1, .55, .08)], [.10, 0], 4, .78)
-    for k in range(5): c = H + V(s * (.47 - .022 * k), -.20 + (.012 * k), 1.02 + .20 * k); l = (.40 if k == 4 else .20 + .05 * (k % 2)); crystal(m, ("cream",), [c, c + V(0, -l, .03)], [.066, 0], 4, .78)
-m.box("seal", H[0] - .16, H[0] + .16, H[1] + .60, H[1] + .72, H[2] - .02, H[2] + .30); m.box("gold", H[0] - .06, H[0] + .06, H[1] + .55, H[1] + 1.02, H[2] + .05, H[2] + .20)
-j = a.faces("jaw"); HH = H; H = H + V(0, -.20, 0); wedge(j, "jade", -.10, .95, (.58, -.42, -.18), (.46, -.36, -.12)); wedge(j, "jade_b", .95, 1.80, (.46, -.36, -.12), (.31, -.26, -.08)); wedge(j, "gold", .90, 1.00, (.49, -.385, -.10), (.48, -.38, -.10)); H = HH
-for s in (-1, 1):
-    for k in range(5): c = H + V(s * (.40 - .030 * k), -.31, 1.00 + .175 * k); crystal(j, ("cream",), [c, c + V(0, .17 + .10 * (k == 4), .02)], [.055, 0], 4, .78)
-j.box("tongue", H[0] - .20, H[0] + .20, H[1] - .33, H[1] - .27, H[2] + .1, H[2] + 1.55)
-for i in range(9):                                   # the frill: a folding screen round its neck
-    t = np.radians(-108 + 27 * i); n = f"frill{i}"; b = H + V(.48 * np.sin(t), .12 + .42 * np.cos(t), -.42); a.bone(n, "head", b); mm = a.faces(n); l = 1.35 if i % 2 == 0 else 1.10
-    with mm.at(*b, roll=-t): brick(mm, ("wine", "jade_b")[i % 2], -.23, .23, .05, l, -.045, .045, .025); [mm.box("gold", -.26, .26, y, y + .06, -.06, .06) for y in (.10, l - .12)]; [mm.box("gold", x - .03, x + .03, .10, l - .06, -.06, .06) for x in (-.23, .23)]; [mm.box("cream", *q, -.055, .055) for q in ((-.13, .13, l * .32, l * .36), (-.13, .13, l * .66, l * .70), (-.13, -.09, l * .32, l * .70), (.09, .13, l * .46, l * .70))]; mm.box("seal", -.035, .035, l * .48, l * .55, -.06, .06); crystal(mm, ("gold", "gold_b"), [(0, l - .02, 0), (0, l + .32, 0)], [.10, 0], 4, .78)
-# a tail of lanterns
-m = a.faces("cube0"); c = C[0] - unit(*(C[1] - C[0])) * .30
-for k in range(4): p = c + V(0, .06 * k, .32 * (k + 1)); r = .17 - .025 * k; m.tube("cable", [p - V(0, 0, .32), p], .02, 4); orb(m, "lantern", p, r, 10); m.tube("gold", [p - V(0, 0, r * 1.02), p - V(0, 0, r * .75)], r * .62, 8); m.tube("gold", [p + V(0, 0, r * .75), p + V(0, 0, r * 1.02)], r * .62, 8)
-a.bone("halo", "head", H + V(0, 1.0, -.9)); halo(a.faces("halo"), H + V(0, 1.0, -.9), 2.5, 3)
-a.write()
+# ---- the body: scales in rows, each over the next, plates under the belly ------------------------------------------------------------------------------
+m = a.faces(flow); K = 9; s = .35; row = 0; WIDE = 2.05                                # scales go this far down each side
+while s < LEN - .1:
+    st = .30 * (.45 + .75 * rad(s) / .78)
+    for j in range(-K, K + 1):
+        h = .5 * (row % 2); ang = (j + h) * WIDE / K
+        if abs(ang) > WIDE + .02: continue
+        w = WIDE / K * .60; f = .055 * rad(s) / .78; root = min(s + st * .95, LEN); tip = max(s - st * .62, 0); mid = s + st * .10
+        q = [on(root, ang - w * .8, .0), on(root, ang + w * .8, .0), on(mid, ang + w, f * .8), on(tip, ang, f * 1.7), on(mid, ang - w, f * .8)]; c = np.mean(q, 0); n = c - pos(s); k = (row * 3 + j * 5) % 7
+        part = "gold" if row % 14 == 0 else ("scale_c" if abs(ang) > WIDE * .80 else ("scale_b" if k in (1, 4) else "scale")); m.face(part, *q, out=n)
+        for x, y in ((2, 3), (3, 4)): g = (q[y] - q[x]) * .0; e = c - (c - q[x]) * .84, c - (c - q[y]) * .84; m.face("edge", q[x], q[y], e[1] + n * .02, e[0] + n * .02, out=n)
+    a0 = WIDE - .10; T = np.linspace(a0, 2 * np.pi - a0, 7); nx = min(s + st * 1.5, LEN)
+    for x, y in zip(T, T[1:]): q = [on(nx, x, -.01), on(nx, y, -.01), on(s, y, .05), on(s, x, .05)]; m.face("belly" if row % 2 else "belly_b", *q, out=np.mean(q, 0) - pos(s))
+    s += st; row += 1
+P = [pos(x) for x in np.linspace(.1, LEN, 130)]; m.tube("under", P, [rad(x) * .965 for x in np.linspace(.1, LEN, 130)], 12)
+for sd in (-1, 1): m.tube("neon", [on(x, sd * (WIDE - .16), .075) for x in np.linspace(1.2, LEN - .3, 170)], .036, 4)                 # a line of light along each side
+# crest: tongues of red fire, and between them the insulators
+x = .9; i = 0; TOPS = []
+while x < LEN - .9:
+    p, t, u, l = frame(x); r = rad(x) / .78
+    if i % 7 == 3 and x > 4:
+        b = p + u * rad(x) * .95; m.tube("copper", [b - u * .05, b + u * .22 * r], .20 * r, 10)
+        for k in range(4): c = b + u * (.26 + .17 * k) * r; m.tube("china", [c, c + u * .05 * r, c + u * .10 * r], [(.30 - .045 * k) * r, (.33 - .045 * k) * r, (.16 - .02 * k) * r], 12)
+        c = b + u * 1.00 * r; m.tube("copper", [b + u * .8 * r, c], .06 * r, 6); orb(m, "spark", c + u * .06, .12 * r, 10); TOPS.append((x, c + u * .06))
+    else:
+        h = (.62 + .20 * np.sin(i * 1.9)) * r; b = p + u * rad(x) * .9
+        for sd in (-1, 0, 1): d = unit(*(u - t * .75 + l * sd * .42)); hh = h * (1 if sd == 0 else .62); crystal(m, ("mane", "mane_b"), [b + l * sd * .12 * r, b + d * hh * .45 + t * .06, b + d * hh * 1.05 - t * hh * .30], [.15 * r, .13 * r, 0], 4, .78)
+    x += .40 * (.5 + .5 * r); i += 1
+# copper wound round it, in six places
+for c in np.linspace(.16, .93, 7):
+    c = c * LEN; n = 6; P = [on(c + (v / (2 * np.pi) - n / 2) * .13, v, .085) for v in np.linspace(0, 2 * np.pi * n, n * 18)]; m.tube("copper", P, .058, 5)
+    for e in (-1, 1): z = c + e * (n / 2 * .13 + .07); m.tube("gold", [on(z, v, .07) for v in np.linspace(0, 2 * np.pi, 25)], .075, 5)
+# tail: a fan of fins that ends in light
+p, t, u, l = frame(.3)
+for k in range(7): z = (k - 3) / 3; d = unit(*(-t + u * z * .85)); ln = 2.1 - .7 * abs(z); crystal(m, ("mane", "mane_b") if k % 2 else ("tuft", "tuft_b"), [p, p + d * ln * .5 + u * z * .1, p + d * ln - t * .25 + u * .25], [.13, .19, 0], 4, .78)
+
+# ---- legs: strong arms, four claws, fire at the elbow --------------------------------------------------------------------------------------------------
+def leg(nm, s0, sd, dirs, foot, look):
+    p, t, u, l = frame(s0); A_ = p + l * sd * rad(s0) * .80 - u * .20; B_, C_ = A_ + V(*dirs[0]), A_ + V(*dirs[0]) + V(*dirs[1]); up_ = names[int(np.clip((1 - s0 / LEN) * NB, 0, NB - 1))]; w = a.limb([nm + "0", nm + "1", nm + "2"], up_, [at(A_), at(B_), at(C_), at(C_ + V(*look) * .5)]); f = unit(*look); o = V(*foot); r_ = unit(*np.cross(o, f)); o = np.cross(f, r_)
+    arm = lambda q: smin(cap(q, at(A_), at(B_), .46, .25), cap(q, at(B_), at(C_), .27, .17), .12) - .030 * np.abs(np.sin(L(q - A_) * 13)) ; a.shape("scale", arm, *around([A_, B_, C_], .6), .030, w, .35)
+    m = a.faces(w); m.tube("copper", [C_ + (B_ - C_) * .30, C_ + (B_ - C_) * .12], .235, 12); m.tube("gold", [C_ + (B_ - C_) * .12, C_ + (B_ - C_) * .06], .27, 12)
+    toes = [(f * np.cos(g) + r_ * np.sin(g)) for g in (-.75, -.25, .25, .75)] + [-f * .8]
+    a.shape("scale_b", lambda q: smin(ell(q, at(C_ + f * .10), (.26, .20, .26)), least(*[rope(q, [at(C_ + d * .1), at(C_ + d * .42 + o * .14), at(C_ + d * .72)], [.13, .115, .09], .03, 5) for d in toes]), .06), *around([C_], 1.05), .026, w, .4)
+    for d in toes: b = C_ + d * .70; crystal(m, ("claw",), [b, b + d * .24 + o * .05, b + d * .42 - o * .26], [.095, .075, 0], 5)
+    e = unit(*(B_ - (A_ + C_) / 2))
+    for k in range(5): z = (k - 2) / 2; d = unit(*(e + u * z * .7)); crystal(m, ("mane", "mane_b"), [B_, B_ + d * .42, B_ + d * (.95 - .25 * abs(z)) + V(0, .22, 0)], [.12, .11, 0], 4, .78)
+    return C_, f, o
+leg("hind_l", LEN * .345, 1, ((-.7, .1, -.5), (.1, -1.35, .3)), (0, 1, 0), (-.4, 0, 1)); leg("hind_r", LEN * .41, -1, ((.5, .15, .75), (.5, -1.3, .2)), (0, 1, 0), (.2, 0, 1))
+leg("fore_r", LEN * .80, -1, ((-.9, -.55, .5), (-.35, -.55, 1.15)), (.3, .6, .5), (-.2, -.45, .85)); PALM, PF, PO = leg("fore_l", LEN * .775, 1, ((1.0, -.5, .8), (.75, .45, 1.15)), (0, 1, 0), (.2, .1, 1))
+
+# ---- the pearl: a ball of plasma over its open claw -------------------------------------------------------------------------------------------------------------
+PC = PALM + V(.10, .95, .25); a.bone("pearl", "fore_l2", PC); m = a.faces("pearl"); orb(m, "plasma", PC, .30, 14)
+for i in range(16): y = 1 - 2 * (i + .5) / 16; g = i * 2.39996; r = np.sqrt(1 - y * y); bolt(m, "arc", PC, PC + V(r * np.sin(g), y, r * np.cos(g)) * .78, 4, .09, .030, .010)
+for g in (0., 1.05, 2.1): m.tube("copper", [PC + (V(np.cos(g), 0, np.sin(g)) * np.cos(v) + V(0, 1, 0) * np.sin(v)) * .84 for v in np.linspace(0, 2 * np.pi, 33)], .028, 4)
+
+# ---- the head ---------------------------------------------------------------------------------------------------------------------------------------------------------
+HC, HK = V(.45, 7.85, 2.45), 1.28; a.bone("head", "spine0", at(pos(LEN))); a.bone("jaw", "head", HC + V(0, -.25, .1) * HK); q0 = lambda p: (p - HC) / HK; H = lambda c: at(HC + V(*c) * HK); box = lambda lo, hi: (H(lo), H(hi))
+def put(part, f, lo, hi, h, bone="head", keep=.4): a.shape(part, lambda p: f(q0(p)) * HK, *box(lo, hi), h * HK, bone, keep)
+def face_(q):
+    r = sx(q); z = q[..., 2]; d = ell(q, (0, .05, -.05), (.50, .44, .58)); d = smin(d, cap(q, (0, .02, .30), (0, -.02, 1.35), .36, .235), .15); d = smin(d, ell(q, (0, .03, 1.42), (.30, .185, .22)), .08)
+    d = smin(d, ell(r, (.20, .16, 1.46), (.125, .115, .16)), .05); d = smin(d, cap(r, (.10, .30, .72), (.42, .46, .22), .085, .13), .08); d = smin(d, ell(r, (.42, -.08, .12), (.17, .24, .34)), .10)
+    d = smin(d, cap(q, (0, .33, .50), (0, .22, 1.25), .075, .055), .06) + .014 * np.sin(z * 26) * ss(.55, .8, z) * ss(.10, .22, q[..., 1]); d = smax(d, -ell(r, (.235, .15, 1.60), (.062, .058, .13)), .02)
+    return smax(d, np.where(z > .10, -.115 - q[..., 1] - .05 * np.sin((z - .1) * 3.6), -9), .03)
+A_, B_ = (-.85, -.55, -.75), (.85, .75, 1.85); put("scale", face_, A_, B_, .024)
+put("belly", paint(face_, lambda q: np.maximum(q[..., 1] + .02 - .035 * np.sin(q[..., 2] * 9), .35 - q[..., 2]), .018), A_, B_, .022)
+def eye(q, g=0.): x, y = q[..., 2] - .55, q[..., 1] - .235; c_, s_ = np.cos(-.32), np.sin(-.32); u, v = x * c_ - y * s_, x * s_ + y * c_; return np.maximum(np.hypot(u / (.165 + g), v / (.088 + g)) - 1, 0 * u - 1) * .09
+put("void", lambda q: np.maximum(paint(face_, lambda p: eye(p, .035), .030)(q), .10 - np.abs(q[..., 0])), (-.7, 0, .2), (.7, .6, .9), .014); put("eye", lambda q: np.maximum(paint(face_, eye, .050)(q), .10 - np.abs(q[..., 0])), (-.7, 0, .2), (.7, .6, .9), .012)
+put("void", lambda q: np.maximum(paint(face_, lambda p: np.hypot((p[..., 2] - .58) / .030, (p[..., 1] - .225) / .085) * .03 - .03, .064)(q), .10 - np.abs(q[..., 0])), (-.7, 0, .3), (.7, .5, .9), .010)
+jaw = lambda q: smax(smin(smin(cap(q, (0, -.30, .10), (0, -.36, 1.20), .33, .19), ell(q, (0, -.34, 1.22), (.22, .13, .17)), .08), cap(sx(q), (.36, -.20, .0), (.20, -.34, .8), .12, .08), .06), q[..., 1] + .235, .03)
+put("scale_b", jaw, (-.65, -.85, -.35), (.65, -.15, 1.55), .024, "jaw"); put("belly", paint(jaw, lambda q: q[..., 1] + .44, .016), (-.65, -.85, -.35), (.65, -.3, 1.55), .024, "jaw")
+put("tongue", lambda q: least(rope(q, [(0, -.24, .2), (0, -.19, .8), (0, -.13, 1.25), (0, -.20, 1.62)], [.15, .13, .10, .02], .02, 6)), (-.3, -.45, 0), (.3, .1, 1.8), .020, "jaw"); put("mouth", lambda q: ell(q, (0, -.20, .55), (.26, .06, .62)), (-.4, -.3, -.2), (.4, -.1, 1.3), .024, "jaw")
+hm, jm = a.faces("head"), a.faces("jaw")
+for sd in (-1, 1):
+    for k in range(9): z = 1.50 - .125 * k; x = .20 + .055 * min(k, 4) / 2; l_ = (.34 if k == 1 else .15 + .03 * (k % 2)); b = V(*H((sd * x, -.12, z))); crystal(hm, ("claw",), [b, b - V(0, l_ * .5, -.02) * HK, b - V(0, l_, -.01) * HK], [.052 * HK, .040 * HK, 0], 5); b = V(*H((sd * (x - .03), -.27, z - .07))); l_ = .28 if k == 0 else .13; crystal(jm, ("claw",), [b, b + V(0, l_, .02) * HK], [.046 * HK, 0], 5)
+    # horns of a stag, copper at the root, lightning at the end
+    B = [H((sd * x, y, z)) for x, y, z in ((.24, .38, .02), (.34, .82, -.28), (.62, 1.22, -.62), (.72, 1.72, -.86), (1.00, 2.10, -1.22))]; crystal(hm, ("gold", "gold_b"), B, [.13, .12, .10, .075, .03], 6); hm.tube("copper", [V(*B[0]) - V(0, .04, 0), V(*B[0]) + (V(*B[1]) - V(*B[0])) * .22], .19, 10)
+    for i, d, l_ in ((1, (sd * .35, .75, .55), .62), (2, (sd * .9, .45, .15), .70), (3, (-sd * .35, .9, .2), .60)): c = V(*B[i]); e = c + unit(*d) * l_ * HK; crystal(hm, ("gold", "gold_b"), [c, (c + e) / 2 + V(0, .04, 0), e], [.085, .07, .02], 5); bolt(hm, "arc", e, e + unit(*d) * .60 + V(0, .25, 0), 4, .13, .045, .0)
+    bolt(hm, "arc", B[4], V(*B[4]) + V(sd * .5, .9, -.4), 5, .16, .055, .0)
+    # whiskers of light, longer than its face
+    w = [H((sd * x, y, z)) for x, y, z in ((.27, .05, 1.50), (.95, .10, 1.95), (1.55, -.35, 1.75), (2.15, .10, 1.35), (2.75, -.15, .75))]; n = [f"whisk{k}_{'l' if sd > 0 else 'r'}" for k in range(4)]; W_ = a.limb(n, "head", w); wm = a.faces(W_); Z = [V(*c) for c in smooth(w, 6)]; Z = [c + V(0, .09 * (-1) ** i, .04 * (-1) ** i) * (i > 0) for i, c in enumerate(Z)]; wm.tube("arc", Z, list(np.linspace(.062, .008, len(Z))), 4)
+    # ears and the mane behind the cheek
+    c = V(*H((sd * .46, .26, -.12))); crystal(hm, ("scale_c", "tuft"), [c, c + V(sd * .42, .16, -.22), c + V(sd * .86, .20, -.62)], [.10, .17, 0], 4, .78)
+for i in range(46):                                  # the mane: a wreath of tongues round the back of the head, three rows
+    k = i % 3; g = (i // 3 + .33 * k) / 15.4 * 2 * np.pi; d = V(np.sin(g), np.cos(g), 0)
+    if d[1] < -.86 and k == 0: continue
+    b = V(*H((d[0] * (.46 - .04 * k), .03 + d[1] * .42, -.12 - .22 * k))); l_ = (1.0 + .28 * np.sin(i * 2.7) + .22 * k) * (1.12 if d[1] < 0 else .95); e = unit(d[0] * .85, d[1] * .75 + .12, -.75 - .12 * k); crystal(hm, (("tuft", "tuft_b"), ("mane", "mane_b"), ("tuft", "tuft_b"))[k], [b, b + e * l_ * .45 + d * .10, b + e * l_ * .8 + V(0, .06, 0), b + e * l_ * 1.12 + V(0, .30, 0)], [.13, .15, .09, 0], 4, .78)
+for i in range(7): x = (i - 3) / 3; b = V(*H((x * .20, -.46, 1.15 - .28 * abs(x)))); l_ = 1.05 - .35 * abs(x); crystal(jm, ("tuft", "tuft_b"), [b, b + V(x * .10, -l_ * .5, .10), b + V(x * .16, -l_, -.12)], [.085, .08, 0], 4, .78)
+c = V(*H((0, .50, .42))); crystal(hm, ("spark", "plasma"), [c, c + V(0, .20, .05), c + V(0, .42, .02)], [.11, .12, 0], 4)
+
+# ---- open: arcs from coil to coil, rings, the ten lights -----------------------------------------------------------------------------------------------------------------
+m = a.faces(flow)
+for (x, p), (y, q) in zip(TOPS, TOPS[1:]): bolt(m, "leap", p, q, 9, .30, .055); bolt(m, "leap", p, (p + q) / 2 + V(0, .9, 0), 5, .22, .040, .0)
+for i in range(34): x = rng.uniform(2, LEN - 1); g = rng.uniform(-1.9, 1.9); p = on(x, g, .05); bolt(m, "leap", p, on(min(x + rng.uniform(.6, 1.4), LEN), g + rng.uniform(-.8, .8), .30), 5, .16, .032, .010)
+a.bone("halo", "head", H((0, 1.15, -1.1))); halo(a.faces("halo"), H((0, 1.15, -1.1)), 2.6, 3); a.write()
