@@ -27,6 +27,13 @@ func moves() -> Dictionary: return {
 
 func seal_at(s: String) -> Vector3: return Field.AT + ROOTS[s]
 
+func pillars() -> Array:
+	var all := []
+	if fighting(): for s in ROOTS: if limbs[s].hp > 0.0: all.append([seal_at(s), 2.4])
+	var wide: float = {"grasp": 2.4, "leap": 5.0, "palm": 6.0}.get(move, 0.0) if state in ["wind", "act"] else 0.0
+	if wide > 0.0: for g in goals: if clock - g[1] > 0.9 and clock - g[1] < 2.6: all.append([g[0], wide])
+	return all
+
 func prop(_s: String) -> Node3D:
 	var n := Node3D.new()
 	var bark := Looks.shader("scrawl.gdshader", {"tint": Color("4a3e48"), "much": 0.7, "size": 3.0})
@@ -49,8 +56,10 @@ func prop(_s: String) -> Node3D:
 	return n
 
 func _matter(look: String, p: Vector3, size: float, d: Dictionary) -> void:
-	super._matter(look, p, size, d)
-	if look == "ink": game.fx.burst(p + Vector3(0, 0.4, 0), Color("d8d4dc"), 6, 6.0, 0.14)
+	if look != "ink": return super._matter(look, p, size, d)
+	game.fx.burst(p + Vector3(0, 0.4, 0), Color("1a1622"), 12, 7.0, 0.18)
+	game.fx.puddle(p, 1.6, size * 0.8, Color("1a1622"), Color(0.62, 0.58, 0.72))
+	game.fx.burst(p + Vector3(0, 0.4, 0), Color("d8d4dc"), 6, 6.0, 0.14)
 
 func begin(m: String) -> void:
 	goals = []
@@ -150,7 +159,7 @@ func _to(bone: String, p: Vector3, much: float) -> void: body.aims[bone] = {"cha
 
 ## How far the largest has to slide so that its face, or later its eye, lies before you.
 func _off() -> Vector3:
-	var want := (Field.AT + Vector3(0, SINK, -17) - position) / me.scale
+	var want: Vector3 = (Field.AT + Vector3(0, SINK, -17) - position) / me.scale
 	var at: Vector3 = body.bones.get_bone_global_rest(body.bones.find_bone("tall")).origin
 	var tip: Vector3 = body.bones.get_bone_global_rest(body.bones.find_bone("eye" if second else "f46")).origin + (me.core[1] if second else me.head[1]) - at
 	return want - at - Basis(Vector3.RIGHT, 0.55 * (1.0 if second else 2.1)) * tip

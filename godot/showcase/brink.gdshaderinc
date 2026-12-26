@@ -12,7 +12,7 @@ float b_night(vec3 d, float time) { return smoothstep(-0.05, 0.05, d.x + (b_f(d.
 vec3 b_sky(vec3 d, float time) {
 	float y = max(d.y, 0.0);
 	vec2 q = d.xz / (y + 0.30);
-	float a = atan(d.x, -d.z);
+	float a = atan(abs(d.x) < 0.0001 ? 0.0001 : d.x, -d.z);      // straight up it would have no answer, and OpenGL spreads that over the whole picture
 	if (mood == 0) {
 		float cloud = b_f(q * vec2(1.3, 2.6) + time * 0.006);
 		vec3 dawn = mix(vec3(1.0, 0.78, 0.56), vec3(0.98, 0.66, 0.62), smoothstep(0.0, 0.16, y)); dawn = mix(dawn, vec3(0.72, 0.60, 0.80), smoothstep(0.14, 0.60, y));

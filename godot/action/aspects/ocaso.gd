@@ -27,6 +27,8 @@ func moves() -> Dictionary: return {
 
 func seal_at(s: String) -> Vector3: return Field.AT + COALS[s]
 
+func pillars() -> Array: return COALS.keys().filter(func(s): return limbs[s].hp > 0.0).map(func(s): return [seal_at(s), 3.0]) if fighting() else []
+
 ## A piece of a world: a dark shell, broken open, over an ember.
 func prop(s: String) -> Node3D: return _piece(2.3, hash(s))
 func _piece(size: float, seed_: int) -> Node3D:

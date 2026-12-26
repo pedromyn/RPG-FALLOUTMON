@@ -228,6 +228,12 @@ func walker(p: Vector3) -> void:
 	var afield: bool = field.here(Vector2(p.x, p.z))
 	if afield:
 		field.build(self)
+		field.visible = field.stage == null
+		if field.stage:
+			for n in [seaside, road, hill, village, towers, outskirts, water, capital, railway]: n.visible = false
+			field.stage.visible = true        # building the field hides whatever else is there
+			field.stage.look(self)
+			return
 		for n in [seaside, road, hill, village, towers, outskirts, water, capital, railway]: n.visible = false
 		home.environment = air
 		sun.rotation_degrees = SUN
