@@ -5,10 +5,10 @@ extends Node3D
 const Magic := preload("res://action/tree.gd")
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
-const HERO := Vector3(0, 0.4, -192)
-const FOOT := Vector3(0, 0, -224)
-const STEP := Vector2(10.5, 6.6)
-const LOW := 7.0             # how high the Kingdom hangs
+const HERO := Vector3(0, 0.4, -176)       # on the square, before the steps
+const FOOT := Vector3(0, 0, -190)
+const STEP := Vector2(6.0, 3.7)
+const LOW := 4.5             # how high the Kingdom hangs
 const GROWN := 8.5           # seconds until the Tree stands
 const TURN := 17.5           # and until the words begin
 const PAGE := 9.0            # how long a page stays, if you do not go on yourself
@@ -69,6 +69,7 @@ func _ready() -> void:
 		"live": _friends()
 		"new": _strange()
 	_words()
+	for l in game.giant.lamps: l.visible = false          # the way ends here
 	game.sound("round", -4.0, 0.6)
 
 func _ball(at: Vector3, r: float, c: Color, power: float) -> MeshInstance3D:
@@ -107,18 +108,18 @@ func _stretch(l: Array, k: float) -> void:
 	m.basis = Basis(Quaternion(Vector3.UP, d.normalized())) * Basis.from_scale(Vector3(1, d.length(), 1))
 
 func _grow() -> void:
-	trunk = _rod(FOOT, _at("malkuth"), 0.9, Color("f2dfb0"), 1.0, 0.8)
-	for s in [Vector3(-7, 0, 3), Vector3(7, 0, 2), Vector3(-3, 0, 6), Vector3(4, 0, 6)]: _rod(FOOT + Vector3(0, 1.6, 0), FOOT + s, 0.34, Color("f2dfb0"), 0.9, 1.0)
+	trunk = _rod(FOOT, _at("malkuth"), 0.5, Color("f2dfb0"), 1.0, 0.8)
+	for s in [Vector3(-4, 0, 1.6), Vector3(4, 0, 1.2), Vector3(-1.8, 0, 3.4), Vector3(2.4, 0, 3.4)]: _rod(FOOT + Vector3(0, 1.0, 0), FOOT + s, 0.2, Color("f2dfb0"), 0.9, 1.0)
 	var i := 0
 	for a in Magic.ASPECTS:
 		var f: String = game.tree.fate(a)
 		var c: Color = Magic.ASPECTS[a].tint
-		lights[a] = [_ball(_at(a), 1.9 if f == "planted" else 1.3, c if f == "planted" else Color("4a4252") if f == "destroyed" else c.lerp(Color("8a8794"), 0.75), 1.25 if f == "planted" else 0.8), 1.6 + i * 0.55]
+		lights[a] = [_ball(_at(a), 1.1 if f == "planted" else 0.8, c if f == "planted" else Color("4a4252") if f == "destroyed" else c.lerp(Color("8a8794"), 0.75), 1.25 if f == "planted" else 0.8), 1.6 + i * 0.55]
 		i += 1
 	for p in Magic.PATHS:
 		var both: bool = game.tree.fate(p[0]) == "planted" and game.tree.fate(p[1]) == "planted"
 		if how == "new" and "destroyed" in [game.tree.fate(p[0]), game.tree.fate(p[1])]: continue      # the gaps stay open
-		_rod(_at(p[1]), _at(p[0]), 0.26 if both else 0.13, Color("fff0c0") if both else Color("9a94a6"), 1.2 if both else 0.8, maxf(lights[p[0]][1], lights[p[1]][1]) - 0.4)
+		_rod(_at(p[1]), _at(p[0]), 0.15 if both else 0.08, Color("fff0c0") if both else Color("9a94a6"), 1.2 if both else 0.8, maxf(lights[p[0]][1], lights[p[1]][1]) - 0.4)
 
 ## Those who came with you stand before the Tree, and it puts out leaves.
 func _friends() -> void:
@@ -141,8 +142,8 @@ func _friends() -> void:
 	leaves.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	leaves.multimesh.use_colors = true
 	var leaf := SphereMesh.new()
-	leaf.radius = 0.55
-	leaf.height = 0.34
+	leaf.radius = 0.32
+	leaf.height = 0.2
 	leaf.radial_segments = 6
 	leaf.rings = 2
 	leaves.multimesh.mesh = leaf
@@ -151,7 +152,7 @@ func _friends() -> void:
 	leaves.multimesh.instance_count = 620
 	for i in 620:
 		var path: Array = Magic.PATHS[rng.randi_range(0, Magic.PATHS.size() - 1)]
-		var p := _at(path[0]).lerp(_at(path[1]), rng.randf()) + Vector3(rng.randfn(0, 1.0), rng.randfn(0, 0.8), rng.randfn(0, 1.2))
+		var p := _at(path[0]).lerp(_at(path[1]), rng.randf()) + Vector3(rng.randfn(0, 0.6), rng.randfn(0, 0.5), rng.randfn(0, 0.7))
 		leaves.multimesh.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf() * 1.4, rng.randf() * TAU, rng.randf() * 1.4)) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.6, 1.3)), p))
 		leaves.multimesh.set_instance_color(i, [Color("8fd05a"), Color("b8e07a"), Color("6fb04a"), Color("ffd98a")][rng.randi_range(0, 3)])
 	var mat := StandardMaterial3D.new()
@@ -173,13 +174,13 @@ func _strange() -> void:
 		var b: String = mine[(i * 3 + 1) % mine.size()]
 		var from := _at(a)
 		var side := -1.0 if i % 2 else 1.0
-		var to := from + Vector3(side * rng.randf_range(5.0, 13.0), rng.randf_range(2.0, 9.0), rng.randf_range(-4.0, 5.0))
-		var bend := from.lerp(to, 0.5) + Vector3(0, -rng.randf_range(0.8, 2.4), 0)
+		var to := from + Vector3(side * rng.randf_range(3.0, 7.5), rng.randf_range(1.2, 5.0), rng.randf_range(-2.4, 3.0))
+		var bend := from.lerp(to, 0.5) + Vector3(0, -rng.randf_range(0.5, 1.4), 0)
 		var c: Color = Magic.ASPECTS[a].tint.lerp(Magic.ASPECTS[b].tint, 0.5)
 		var when := GROWN + 0.3 + i * 0.45
-		_rod(from, bend, 0.20, c, 1.1, when)
-		_rod(bend, to, 0.15, c, 1.1, when + 0.6)
-		extra.append([_ball(to, rng.randf_range(0.6, 1.2), c, 1.3), when + 1.1])
+		_rod(from, bend, 0.12, c, 1.1, when)
+		_rod(bend, to, 0.09, c, 1.1, when + 0.6)
+		extra.append([_ball(to, rng.randf_range(0.35, 0.7), c, 1.3), when + 1.1])
 
 func _words() -> void:
 	var tree = game.tree
@@ -276,6 +277,7 @@ func _air(k: float) -> void:
 func _close() -> void:
 	stop()
 	game.hero.safe = 2.0
+	game.hero.position = game.world.place.settle(game.world.place.goal(), 0.32)[0]
 	game.tell("You stand before the Source again, as before your choice.", 6.0)
 	game.giant.ending = null
 	queue_free()
@@ -284,6 +286,7 @@ func _close() -> void:
 func stop() -> void:
 	var place = game.world.place
 	game.partner.visible = true
+	for l in game.giant.lamps: l.visible = true
 	if place == null: return
 	place.env.background_mode = was.mode
 	place.env.background_color = was.color
@@ -295,14 +298,14 @@ func film(cam: Camera3D, jolt: Vector3) -> void:
 	cam.far = 460.0
 	var k := smoothstep(0.0, GROWN, timer)
 	var late := smoothstep(GROWN, TURN, timer)
-	var a := Vector3(2.4, 2.0, -185.5).lerp(Vector3(0.0, 3.2, -168.0), k)
-	var b := Vector3(0, 2.4, -200).lerp(Vector3(0, 21.0, -224), k)
+	var a := Vector3(2.4, 2.0, -169.5).lerp(Vector3(0.0, 3.2, -150.0), k)
+	var b := Vector3(0, 2.4, -184).lerp(Vector3(0, 13.5, -190), k)
 	if how in ["restore", "rule"]:                        # back down to you
-		a = a.lerp(Vector3(-2.6, 1.3, -196.6) if how == "rule" else Vector3(3.4, 1.7, -186.6), late)
-		b = b.lerp(Vector3(0.9, 1.5, -190) if how == "rule" else Vector3(-1.2, 2.6, -200), late)
+		a = a.lerp(Vector3(-2.6, 1.3, -180.6) if how == "rule" else Vector3(3.4, 1.7, -170.6), late)
+		b = b.lerp(Vector3(0.9, 1.5, -174) if how == "rule" else Vector3(-1.2, 2.6, -184), late)
 	else:
-		a = a.lerp(Vector3(4.6, 2.4, -178.0), late)
-		b = b.lerp(Vector3(-1.0, 13.5, -224), late)
+		a = a.lerp(Vector3(4.6, 2.4, -153.0), late)
+		b = b.lerp(Vector3(-0.6, 9.5, -190), late)
 	a.x += 0.35 * sin(timer * 0.12)
 	cam.fov = lerpf(62.0, 58.0, k)
 	cam.position = position + a

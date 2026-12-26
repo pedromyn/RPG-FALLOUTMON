@@ -228,8 +228,9 @@ func _panel() -> void:
 		say(row.position + Vector2(14, 25), m.name, 21, ink)
 		if s.has("spell"): say(row.position + Vector2(row.size.x - 14, 50), "Spell, %d s" % roundi(tree.wait(m.wait)), 15, m.tint, HORIZONTAL_ALIGNMENT_RIGHT)
 		say(row.position + Vector2(row.size.x - 14, 25), ("on the button" if s.id in tree.carried() else "off the button") if mine and s.has("spell") else "yours" if mine else "%d %s" % [s.cost, "point" if s.cost == 1 else "points"], 16, Color("a8e07a") if mine else Color("ffd45a") if could else Color("a08c96"), HORIZONTAL_ALIGNMENT_RIGHT)
-		var l := _lines(m.note, row.size.x - (150.0 if s.has("spell") else 28.0), 15)
-		for j in l.size(): say(row.position + Vector2(14, (43 if tall < 60.0 else 49) + j * 19), l[j], 15, Color("d8c9b8") if mine or could else Color("8d7a86"))
+		var small := 15 if tall < 80.0 else 18
+		var l := _lines(m.note, row.size.x - (150.0 if s.has("spell") else 28.0), small)
+		for j in l.size(): say(row.position + Vector2(14, (43 if tall < 60.0 else 49 if tall < 80.0 else 56) + j * (small + 5)), l[j], small, Color("d8c9b8") if mine or could else Color("8d7a86"))
 	if extra:
 		var y := 78 + list.size() * tall
 		say(p + Vector2(18, y + 18), "From the guardians. Up to %d moves and spells fit on the button, and T goes through them." % Magic.HAND, 15, Color("d8c9b8"))
@@ -243,7 +244,7 @@ func _panel() -> void:
 			say(row.position + Vector2(12, 26), m.name, 18, m.tint)
 			say(row.position + Vector2(12, 49), "on the button" if extra[i] in tree.carried() else "off the button", 15, Color("a8e07a") if extra[i] in tree.carried() else Color("a08c96"))
 	reset = Rect2()
-	if not tree.taken.is_empty(): reset = _button(Vector2(r.end.x - 118, r.end.y - 34), "R: all points back", 204)
+	if not tree.taken.is_empty(): reset = _button(Vector2(r.end.x - 98, r.end.y + 34), "R: all points back", 204)
 
 func _fate() -> void:
 	var a: Dictionary = Magic.ASPECTS[aspect]
