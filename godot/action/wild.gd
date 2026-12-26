@@ -50,6 +50,8 @@ const KINDS := {
 	"morsorvete": {"name": "Morsorvete", "type": "Tide", "hp": 230.0, "speed": 2.2, "run": 5.6, "radius": 0.55, "near": 1.9, "far": 6.8, "rest": 1.7, "tall": 1.5},
 	"naufraguim": {"name": "Naufraguim", "type": "Tide", "hp": 200.0, "speed": 3.0, "run": 6.2, "radius": 0.45, "near": 2.2, "far": 7.2, "rest": 1.5, "tall": 2.15, "middle": 1.0},
 	"cabadalo": {"name": "Cabadalo", "type": "Volt", "hp": 300.0, "speed": 2.4, "run": 5.8, "radius": 0.45, "near": 2.0, "far": 6.6, "rest": 1.4, "tall": 2.35, "middle": 1.1, "odds": 0.20},
+	"matreira": {"name": "Matreira", "type": "Ember", "hp": 240.0, "speed": 3.0, "run": 6.8, "radius": 0.50, "near": 2.2, "far": 7.4, "rest": 1.5, "tall": 1.9, "middle": 0.8},
+	"miragem": {"name": "Miragem", "type": "Stone", "hp": 200.0, "speed": 3.4, "run": 7.0, "radius": 0.42, "near": 2.1, "far": 7.4, "rest": 1.5, "tall": 1.4, "middle": 0.6},
 	"trilobo": {"name": "Trilobo", "type": "Tide", "hp": 280.0, "speed": 3.6, "run": 7.2, "radius": 0.65, "near": 2.4, "far": 7.6, "rest": 1.6, "tall": 1.9, "middle": 0.9, "grip": 0.55},
 	"unissono": {"name": "Unissono", "type": "Stone", "hp": 320.0, "speed": 2.4, "run": 5.6, "radius": 0.55, "near": 2.6, "far": 8.0, "rest": 1.7, "tall": 2.5, "middle": 1.3, "grip": 0.55},
 	"alvorada": {"name": "Alvorada", "type": "Ember", "hp": 250.0, "speed": 3.2, "run": 6.6, "radius": 0.55, "near": 2.6, "far": 8.0, "rest": 1.6, "tall": 1.9, "middle": 1.0, "grip": 0.55},

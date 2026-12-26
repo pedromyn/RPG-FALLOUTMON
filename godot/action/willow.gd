@@ -15,6 +15,8 @@ const NEAR := 46.0               # how far the houses keep all their parts
 const FINE := ["door", "wares"]
 
 var world
+var ring := 0.0               # how far from middle you can walk, during the giant's fight
+var middle := Vector3.ZERO
 var blocks := {}                 # square -> what is solid there
 var built := false
 var pieces: Array = []           # the town as it looks from afar
@@ -103,6 +105,9 @@ func height(p: Vector2) -> float: return ground(p.x - AT.x, p.y - AT.z)
 
 ## Moves a round body to where it can stand. The second result says whether something was in the way.
 func settle(p: Vector3, r: float) -> Array:
+	if ring > 0.0:
+		var out := Vector2(p.x - middle.x, p.z - middle.z).limit_length(ring - r)
+		p = Vector3(middle.x + out.x, p.y, middle.z + out.y)
 	var on := _stand(p - AT)
 	var hit := Vector2(on.x + AT.x - p.x, on.z + AT.z - p.z).length() > 0.001
 	for turn in 2:

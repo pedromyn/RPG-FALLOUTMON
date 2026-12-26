@@ -156,3 +156,12 @@ Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and
 | Name | Type | What it is | Verdict |
 |---|---|---|---|
 | Garredoma | Bloom | Greenhouses: a marsh bird on four legs. A gardener's bell jar fell over its head when it was a chick, and it grew on inside it. It took the Seed for its egg, and the breast that kept it warm is hollow and glows | Waiting for the owner (26 December 2026). Looks only |
+
+## The two omens
+
+First drawn as final bosses. The owner, 26 December 2026: they "servem perfeitamente como novos monstros comuns no jogo". In the game, on the late ways of the journey. Names, types, attacks and numbers are Claude's picks. `tools/sculpt/unissono.py`, `tools/sculpt/alvorada.py`, movement in `godot/showcase/omens.gd`.
+
+| Name | Type | What it is | Attacks | Special |
+|---|---|---|---|---|
+| Unissono | Stone | A sleeping porcelain face in a halo of sleeping children, with six hands and no arms | Closes all its hands on you; two hands clap where you stand, three times; three rings of sound, one after the other | Applause |
+| Alvorada | Ember | A white moth with the last sunrise on her wings | A gust all round her; seven rays, one after the other from one side to the other; the eyes on her wings open and blind whoever looks (turn your back) | First light |

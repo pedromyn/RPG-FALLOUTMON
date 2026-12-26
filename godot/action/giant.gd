@@ -92,8 +92,8 @@ func _ground() -> void:
 		var a := Arena.about(city)
 		Arena.open(game, city)
 		roam = a.get("roam", ROAM)
-		tough = Dex.grown(Arena.Places.ALL[city].level, 0.0, 0.0246)       # as much as you have grown, see hero.hardened
-		fierce = Dex.grown(Arena.Places.ALL[city].level, 0.0, 0.0184)
+		tough = Dex.grown(Arena.town(city).level, 0.0, 0.0246)       # as much as you have grown, see hero.hardened
+		fierce = Dex.grown(Arena.town(city).level, 0.0, 0.0184)
 	game.world.walker(Field.AT)
 
 ## From the title everyone starts with the same gear, so that the fight can be judged. In your own game you have what you brought.
@@ -631,7 +631,7 @@ func _split() -> void:
 ## Whoever lives in the field comes out of the walls, and is against everyone.
 func _call_guests() -> void:
 	for k in [["ramophone", -0.9], ["candelhart", 0.4], ["cobblekit", 2.2]]:
-		game._wild(k[0], 6 if city == "" else maxi(6, Arena.Places.ALL[city].level - 5), [Field.AT + Vector3(sin(k[1]), 0, cos(k[1])) * (46.0 if city == "" else Arena.about(city).wide - 3.0)], 0.0)
+		game._wild(k[0], 6 if city == "" else maxi(6, Arena.town(city).level - 5), [Field.AT + Vector3(sin(k[1]), 0, cos(k[1])) * (46.0 if city == "" else Arena.about(city).wide - 3.0)], 0.0)
 		var w = game.wilds[-1]
 		guests.append(w)
 		w.leash = 400.0

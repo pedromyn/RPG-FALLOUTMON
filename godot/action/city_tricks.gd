@@ -1,20 +1,20 @@
 extends Node3D
-## How the seventeen monsters of the Act 2 cities and the first two of the game (Atrilebre, Lunaleia) and the two omens (Unissono, Alvorada) fight, against you and beside you. tricks.gd hands over to this for everyone in ALL, and lends it its hands.
+## How the seventeen monsters of the Act 2 cities, the first two of the game (Atrilebre, Lunaleia) and the two that lie (Matreira, Miragem) and the two omens (Unissono, Alvorada) fight, against you and beside you. tricks.gd hands over to this for everyone in ALL, and lends it its hands.
 ## The three Aberrations (Louvanoiva, Abutrono, Cabadalo) have one trick more, and each asks something else of you than to roll.
 
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
 const TOWNS := {"City of flowers": ["sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim"], "Torn city": ["coruronda", "morcelata", "jacorte", "elefenda"],
-	"Village under the castle": ["camaleobo", "abutrono", "medulustre"], "Village in the violet ice": ["morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"], "The first two": ["atrilebre", "lunaleia"], "The two omens": ["unissono", "alvorada"]}
-const ALL := ["sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio", "atrilebre", "lunaleia", "unissono", "alvorada"]
+	"Village under the castle": ["camaleobo", "abutrono", "medulustre"], "Village in the violet ice": ["morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"], "The first two": ["atrilebre", "lunaleia"], "The two that lie": ["matreira", "miragem"], "The two omens": ["unissono", "alvorada"]}
+const ALL := ["sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio", "atrilebre", "lunaleia", "matreira", "miragem", "unissono", "alvorada"]
 const HELPERS := ["lunaleia", "alvorada", "sapatuba", "abeluz", "leossada", "hipojardim", "camaleobo", "morsorvete"]      # their special needs no enemy
 ## Seconds between the mark on the ground and the blow.
 const LEAD := {"oompah": 0.75, "march": 0.60, "thorns": 0.65, "bouquet": 0.45, "vow": 0.55, "twirl": 0.70, "comb": 1.15, "pounce": 0.70, "roots": 0.90, "gate": 1.05, "breath": 0.50, "halberd": 0.85, "watch": 0.80, "clap": 0.65, "swoop": 0.75,
 	"snap": 0.80, "pieces": 0.45, "stamp": 0.90, "trunk": 0.45, "tongue": 0.60, "juggle": 0.50, "peck": 0.70, "carpet": 0.85, "kneel": 1.30, "tentacles": 0.75, "ceiling": 0.45, "belly": 0.95, "scoops": 0.50, "sabre": 0.60, "hook": 0.70,
-	"butt": 0.95, "toll": 0.80, "hush": 0.90, "bites": 0.65, "echo": 0.75, "hooves": 1.00, "aground": 1.00, "kick": 0.70, "zigzag": 0.75, "flop": 0.80, "spout": 0.45, "tide": 0.85, "embrace": 0.85, "applause": 0.45, "chord": 0.75, "gust": 0.75, "sunrise": 0.80, "noon": 1.25}
+	"butt": 0.95, "toll": 0.80, "hush": 0.90, "bites": 0.65, "echo": 0.75, "hooves": 1.00, "aground": 1.00, "kick": 0.70, "zigzag": 0.75, "flop": 0.80, "spout": 0.45, "tide": 0.85, "choir": 0.80, "liars": 0.95, "nip": 0.60, "fade": 0.45, "falsemoon": 0.50, "embrace": 0.85, "applause": 0.45, "chord": 0.75, "gust": 0.75, "sunrise": 0.80, "noon": 1.25}
 const NOISE := {"oompah": "step_tall", "march": "turn", "thorns": "attack_bloom", "bouquet": "step_tall", "vow": "hover", "twirl": "hover", "comb": "tile_volt", "pounce": "step_tall", "roots": "attack_bloom", "gate": "attack_stone", "breath": "tile_steam", "halberd": "attack_scrap", "watch": "tile_ignite", "clap": "attack_scrap", "swoop": "tile_steam",
 	"snap": "attack_scrap", "pieces": "hover", "stamp": "attack_stone", "trunk": "hover", "tongue": "step_water", "juggle": "tile_ignite", "peck": "cancel", "carpet": "tile_ignite", "kneel": "confirm", "tentacles": "tile_ignite", "ceiling": "attack_scrap", "belly": "step_water", "scoops": "step_water", "sabre": "hover", "hook": "attack_scrap",
-	"butt": "tile_volt", "toll": "tile_volt", "hush": "cancel", "bites": "step_water", "echo": "hover", "hooves": "attack_stone", "aground": "attack_tide", "kick": "step_tall", "zigzag": "tile_ignite", "flop": "step_water", "spout": "step_water", "tide": "attack_tide", "embrace": "hover", "applause": "hover", "chord": "confirm", "gust": "hover", "sunrise": "tile_ignite", "noon": "tile_ignite"}
+	"butt": "tile_volt", "toll": "tile_volt", "hush": "cancel", "bites": "step_water", "echo": "hover", "hooves": "attack_stone", "aground": "attack_tide", "kick": "step_tall", "zigzag": "tile_ignite", "flop": "step_water", "spout": "step_water", "tide": "attack_tide", "choir": "cancel", "liars": "step_tall", "nip": "step_tall", "fade": "hover", "falsemoon": "tile_volt", "embrace": "hover", "applause": "hover", "chord": "confirm", "gust": "hover", "sunrise": "tile_ignite", "noon": "tile_ignite"}
 const TINT := {"sapatuba": Color("ff9a4a"), "abeluz": Color("ff8fc4"), "morcelata": Color("ffd45e"), "camaleobo": Color("ff9a3a"), "morsorvete": Color("cdb2f4"), "medulustre": Color("ffcf6a"), "renaufragio": Color("9fdcf2"), "atrilebre": Color("ff7a24"), "lunaleia": SEA, "unissono": GOLD, "alvorada": DAWN}
 const VIOLET := Color("a98cf0")
 const GOLD := Color("ffd870")
@@ -41,6 +41,7 @@ var beat := 0.0              # a second heart: you get up once
 var crown := 0.0             # you wear the stolen crown
 var crew := {}               # {left, next, power}: the drowned sailors
 var wolf: Node3D             # a moment of Trilobo's that comes later
+var lies: Array = []         # the two false Matreiras that run beside the real one
 
 static func fights(kind: String) -> bool: return kind in ALL
 
@@ -152,6 +153,21 @@ func wind_up(w, far: float, way: Vector3) -> void:
 				for k in 7:
 					spots[w].append(way.rotated(Vector3.UP, 0.27 * (k - 3) * w.side) * 9.0)
 					w.marks.append(game.fx.warn(at, 0.62, LEAD.sunrise + DAWNS * k, spots[w][k], [Color("8a5ab0"), Color("f47c8e"), Color("ffaf80"), Color("ffd884"), Color("ffaf80"), Color("f47c8e"), Color("8a5ab0")][k]))
+		"matreira":
+			w.move = "choir" if far < 3.0 else "liars"
+			if w.move == "choir": _mark(w, at, 2.5, FIRE)
+			else:                                  # three of her run at you from three sides, and only the red lane is true
+				var to: Vector3 = w.aim
+				to.y = at.y
+				spots[w] = []
+				for k in 3:
+					var a: Vector3 = game.world.settle(to + (at - to).rotated(Vector3.UP, [0.0, 2.1, -2.1][k]), 0.4)[0] if k > 0 else at
+					var along := (to - a).normalized()
+					spots[w].append([a, a + along * tricks._reach(w, along, a.distance_to(to) + 2.5)])
+					w.marks.append(game.fx.warn(a, 0.8, LEAD.liars, spots[w][k][1] - a, Color("ff3a2a") if k == 0 else VIOLET))
+		"miragem":
+			w.move = "nip" if far < 2.8 else ("fade" if randf() < 0.5 else "falsemoon")
+			if w.move == "nip": _mark(w, at + way * 1.3, 1.45, Color("ff4a2a"))
 	w._sound(NOISE[w.move], -8.0, 0.75)
 
 func _mark(w, p: Vector3, size: float, tint: Color) -> void: w.marks.append(game.fx.warn(p, size, LEAD[w.move], Vector3.ZERO, tint))
@@ -621,6 +637,68 @@ func acting(w, dt: float) -> bool:
 				ripple(w, 9.0, 13.0, SEA)
 				w._sound("attack_tide", -3.0, 0.7)
 			if t > 1.1: w._done(true)
+		"choir":                                   # all eight mouths at once, all round her
+			if once:
+				for k in 8: _jaws(w.position + Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0) * 1.7, 0.45)
+				w._sound("attack_scrap", -3.0, 1.2)
+				w._shake(0.12)
+				tricks._struck(w, w.position, 2.5, 17.0, 6.0)
+			if t > 0.8: w._done(true)
+		"liars":
+			if once: for k in 2: _lie(spots[w][k + 1][0], spots[w][k + 1][1], k)
+			if _run(w, t / 0.45, spots[w][0][1], 0.8, 19.0, 6.0):
+				fx.puff(w.position, Color("ffb27a"), 0.3, 6)
+				w._done(true)
+		"nip":
+			if once:
+				var at: Vector3 = w.position + w.forward() * 1.3
+				_jaws(at, 0.7)
+				w._sound("attack_scrap", -5.0, 1.4)
+				tricks._struck(w, at, 1.45, 14.0, 4.0)
+			if t > 0.5: w._done(true)
+		"fade":                                    # it was never there. It is behind you
+			if once:
+				w.absent = true
+				w.body.visible = false
+				w.velocity = Vector3.ZERO
+				if game.locked == w: game.locked = null
+				fx.puff(w.position + Vector3(0, 0.5, 0), Color("ffd9a8"), 0.5, 12)
+				w._sound("hover", -4.0, 1.4)
+			if w.count == 1 and t > 0.35:
+				w.count = 2
+				var away: Vector3 = prey.position - w.position
+				away.y = 0
+				spots[w] = [game.world.settle(prey.position + away.normalized() * 1.1, 0.4)[0], prey.position]
+				w.marks.append(fx.warn(prey.position, 1.6, 0.80, Vector3.ZERO, Color("ff4a2a")))
+			if w.count == 2 and t > 1.15:
+				w.count = 3
+				w.absent = false
+				w.body.visible = true
+				w.position = spots[w][0]
+				w._face(spots[w][1], 100.0, 1.0)
+				w.body.strike = 1.0
+				fx.puff(w.position + Vector3(0, 0.5, 0), Color("ffd9a8"), 0.4, 8)
+				_jaws(spots[w][1], 0.8)
+				w._sound("attack_scrap", -3.0, 1.1)
+				tricks._struck(w, spots[w][1], 1.6, 18.0, 5.0)
+			if t > 1.8: w._done(true)
+		"falsemoon":                               # it bounces after you, three times
+			if once:
+				w.body.empty = true
+				spots[w] = [w.position + Vector3(0, 0.9, 0)]
+			if w.count < 4 and t >= (w.count - 1) * 0.80:
+				var from: Vector3 = spots[w][0]
+				var p: Vector3 = game.world.settle(prey.position + prey.velocity * 0.2, 0.2)[0]
+				spots[w][0] = p
+				w.count += 1
+				w.marks.append(fx.warn(p, 1.35, 0.78, Vector3.ZERO, Color("fff0b0")))
+				w.marks.append(_toss(tricks._ball_of(0.34, "fff3c4"), from, p + Vector3(0, 0.2, 0), 0.78, 2.6))
+				tricks._lands(w, 0.78, func():
+					fx.ring(p + Vector3(0, 0.1, 0), Color("fff0b0"), 1.4)
+					fx.burst(p + Vector3(0, 0.3, 0), Color("ffe9b8"), 9, 4.0)
+					w._sound("tile_volt", -7.0, 1.4)
+					tricks._struck(w, p, 1.35, 11.0, 3.0))
+			if t > 2.7: w._done(true)
 		"embrace":                                 # it wants to hold everybody
 			if once:
 				var at: Vector3 = w.position + w.forward() * 1.4
@@ -803,6 +881,25 @@ func _echo(w, a: Vector3, at: Vector3) -> void:
 		_strip(w, a, b, 0.8, 13.0, way.normalized() * 3.0)
 		for k in 3: game.fx.ice(a.lerp(b, 0.3 + 0.3 * k), 0.5, 4))
 
+## One of Matreira's tails runs at you in her shape. It goes up in smoke, and nobody is hurt.
+func _lie(a: Vector3, b: Vector3, k: int) -> void:
+	while lies.size() <= k:
+		var m := Monster.new()
+		m.species = "matreira"
+		add_child(m)
+		m.find_children("*", "MeshInstance3D", true, false).map(func(x): x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		lies.append(m)
+	var fox: Node3D = lies[k]
+	fox.visible = true
+	fox.rotation.y = atan2(b.x - a.x, b.z - a.z)
+	fox.strike = 0.7
+	game.fx._keep(Node3D.new(), 0.45, func(_n, u):
+		fox.position = a.lerp(b, u)
+		fox.animate(0.016)
+		if u > 0.9 and fox.visible:
+			fox.visible = false
+			game.fx.puff(fox.position + Vector3(0, 0.5, 0), Color("cbb0ff"), 0.4, 9))
+
 ## A ring of sound that runs outwards from w.
 func ripple(w, far: float, damage: float, tint: Color) -> void:
 	var n := Node3D.new()
@@ -969,6 +1066,21 @@ func help(q) -> void:
 			fx.ring(hero.position + Vector3(0, 0.1, 0), SEA, 1.4 + 0.8 * high)
 			game.sound("attack_tide", -8.0, 1.1)
 
+		"matreira":                                # they believe her, all of them
+			fx.number(from + Vector3(0, 0.8, 0), "Trust me!", Color("ffb27a"), 1.0)
+			for w in _around(target, 7.0, 3):
+				_jaws(w.position, 0.6)
+				q._hit(w, 11.0, 2.4)
+			game.sound("confirm", -5.0, 0.7)
+		"miragem":
+			var there: Vector3 = target.position + _towards(q.position, target.position) * (target.radius + 0.8)
+			fx.puff(q.position + Vector3(0, 0.5, 0), Color("ffd9a8"), 0.5, 10)
+			q.position = game.world.settle(there, 0.3)[0]
+			fx.puff(q.position + Vector3(0, 0.5, 0), Color("ffd9a8"), 0.4, 8)
+			_jaws(target.position, 0.9)
+			q._hit(target, 34.0, 1.6)
+			game.sound("attack_scrap", -3.0, 0.8)
+
 		"unissono":                                # the last clap leaves them deaf
 			for k in 3: game.later(0.42 * k, func():
 				if not is_instance_valid(target) or not target.alive(): return
@@ -1005,7 +1117,7 @@ func _own(q, target, from: Vector3, power: float) -> void:
 			fx.bolt(p)
 			q._hit(target, 9.0, 0.0)
 			game.sound("attack_volt", -12.0, 0.8)
-		"jacorte", "elefenda":
+		"jacorte", "elefenda", "matreira", "miragem":
 			_jaws(p, 0.6)
 			q._hit(target, 9.0, 0.0)
 			game.sound("attack_scrap", -11.0, 1.1)
@@ -1148,6 +1260,7 @@ func clear() -> void:
 	beat = 0.0
 	crown = 0.0
 	if wolf: wolf.visible = false
+	for m in lies: m.visible = false
 
 # ---- small models ---------------------------------------------------------
 ## Throws n from a to b. It turns as it flies.
