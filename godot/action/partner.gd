@@ -45,13 +45,14 @@ var crouched := false
 var noise := 0.0
 
 func alive() -> bool: return species != "" and reeling.get(species, 0.0) <= 0.0 and jump <= 0.0
-func toughness() -> float: return GRIT * (1.0 + 0.16 * (level() - 1))
+func toughness() -> float: return GRIT * Dex.grown(level(), 0.16, 0.06)
 func part() -> float: return grit.get(species, toughness()) / toughness()
 
 ## Something hit it.
 func knock(damage: float, push: Vector3) -> void:
 	if not alive() or safe > 0.0 or game.over: return
 	safe = 0.8
+	if game.tree.has("bound"): damage *= 0.6
 	calm = 0.0
 	white = 1.0
 	velocity = push * 1.4
@@ -60,22 +61,33 @@ func knock(damage: float, push: Vector3) -> void:
 	game.fx.number(position + Vector3(0, 1.4, 0), str(roundi(damage * 0.7)), Color("ffb08a"), 0.8)
 	game.sound("hit_normal", -10.0, 1.2)
 	if grit[species] > 0.0: return
-	reeling[species] = DIZZY
+	reeling[species] = DIZZY * (0.5 if game.tree.has("bound") else 1.0)
 	grit[species] = toughness()
 	aiming = 0.0
 	dash = 0.0
 	game.fx.number(position + Vector3(0, 1.8, 0), "%s is dizzy!" % kind.name, Color("ffd45a"))
 	game.sound("faint", -10.0, 1.4)
+	game.music.voice(species, "down", position, -4.0, 1.15)
+
+## Wide awake again.
+func revive() -> void:
+	reeling.erase(species)
+	grit.erase(species)
 
 func has(which: String) -> bool: return which in team or which in box
 func level(which := "") -> int: return Dex.level(xp.get(which if which else species, 0.0))
-func might() -> float: return (1.0 + 0.12 * (level() - 1)) * (1.15 if "whistle" in game.hero.finds else 1.0)
+func might() -> float: return Dex.grown(level(), 0.12, 0.05) * (1.15 if "whistle" in game.hero.finds else 1.0) * game.tree.bond()
 ## Specials come back sooner from level 3 and hit harder from level 5.
 func wait() -> float: return kind.wait * (0.75 if level() >= 3 else 1.0) * (0.8 if "seeds" in game.hero.finds else 1.0)
 func punch() -> float: return (1.4 if level() >= 5 else 1.0)
 
 ## The monster that is out learns from every fight.
-func gain(amount: float) -> void: learn(amount * (1.25 if "treats" in game.hero.finds else 1.0))
+func gain(amount: float) -> void:
+	game.tree.shine(amount)
+	learn(amount * (1.25 if "treats" in game.hero.finds else 1.0) * (1.25 if game.tree.has("student") else 1.0))
+	if game.abroad: for m in team: if m != species: xp[m] = xp.get(m, 0.0) + amount * 0.4      # on the long way outside the dome the others you carry learn a part of it
+## Out there one that is behind learns faster, up to three times.
+func behind(lv: int) -> float: return clampf(1.0 + 0.25 * (lv - level()), 1.0, 3.0) if game.abroad else 1.0
 func learn(amount: float) -> void:
 	var was := level()
 	xp[species] = xp.get(species, 0.0) + amount
@@ -174,6 +186,7 @@ func ask() -> void:
 			return
 	big = true
 	aiming = 0.45
+	game.music.voice(species, "call", position, -3.0, 1.1)
 	burst[species] = wait()
 	game.sound("tile_ignite" if species == "atrilebre" else "confirm", -6.0)
 
@@ -262,6 +275,7 @@ func _line(far: float, wide: float, damage: float, stagger: float, breaks := fal
 func _strike(w, damage: float, stagger: float, type: String, own_idea: bool, breaks := false) -> void:
 	var d: Vector3 = w.position - position
 	d.y = 0
+	if game.tree.has("shared") and game.hero.state != "down": game.hero.hp = minf(game.hero.hp + 1.5, 100.0)
 	w.hurt(damage, d.normalized() * (1.0 + stagger * 2.0), {"type": type, "stagger": stagger, "own_idea": own_idea, "breaks": breaks})
 	if w.is_inside_tree() and damage > 0.0: game.claws.helped(w, d.normalized(), damage, not own_idea)
 

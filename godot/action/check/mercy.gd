@@ -1,6 +1,6 @@
 extends SceneTree
 ## Tries the city of Mercy without a screen: whether you can walk from the bridge to every part of it, and its drops of light, chests and monsters. Run from the repository root:
-##   godot --headless --path godot --script action/check/mercy.gd [-- only=walk|rest]
+##   godot --headless --path godot --script action/check/mercy.gd [-- only=walk|rest|post]
 ## Prints one line for each check and ends with the number that failed.
 
 const Willow := preload("res://action/willow.gd")
@@ -24,6 +24,7 @@ func _init() -> void:
 	_is("you begin on the bridge", g.hero.position.distance_to(Willow.START) < 1.0, g.hero.position)
 	if only in ["", "walk"]: _walk()
 	if only in ["", "rest"]: _rest()
+	if only in ["", "post"]: _post()
 	print("%d failed" % bad)
 	quit(bad)
 
@@ -142,3 +143,29 @@ func _rest() -> void:
 	g.wake_up()
 	_run(0.5)
 	_is("you can start again", g.giant.species == "mercy" and g.hero.position.distance_to(Willow.START) < 2.0, g.hero.position)
+
+## The post of a faction: one can pass it, its guards come together, and beating them brings its flags down for good.
+func _post() -> void:
+	var post = g.giant.post
+	var h = g.hero
+	var many: int = post.guards.size()
+	_is("%d guards of %s stand at the post" % [many, post.who], many >= 4 and post.standing() == many and not post.show.cloths.is_empty())
+	_is("each where it was put", post.guards.all(func(w): return w.position.distance_to(w.home) < 0.5 and post.solids.all(func(s): return w.position.y > s.tall or w.position.y + 1.5 < s.low or Vector2(w.position.x, w.position.z).distance_to(s.p) > s.r)))
+	h.position = g.world.settle(post.guards[0].position + Vector3(sin(post.guards[0].facing), 0, cos(post.guards[0].facing)) * 4.0, 0.32)[0]
+	h.safe = 0.0
+	var hurt := 0.0
+	var up := 0
+	var moves := {}
+	for i in 1500:
+		h.hp = 100.0
+		h.state = "move" if h.state == "down" else h.state
+		g.step(DT)
+		hurt += maxf(100.0 - h.hp, 0.0)
+		up = maxi(up, post.guards.filter(func(w): return w.fighting()).size())
+		for w in post.guards: if w.state == "act": moves[w.move] = true
+	_is("they fight you together: %d of them, %d damage in 25 s, %s" % [up, roundi(hurt), moves.keys()], up >= mini(many, 3) and hurt > 20.0 and moves.size() > 2, [up, hurt, moves])
+	for w in post.guards: w.hurt(9999.0, Vector3.ZERO, {"type": "", "stagger": 0.0})
+	_run(3.0)
+	_is("beaten, the post falls", post.city in post.fallen, post.guards.map(func(w): return w.state))
+	h.hp = 100.0
+	h.state = "move"

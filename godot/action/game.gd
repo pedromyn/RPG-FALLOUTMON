@@ -14,6 +14,9 @@ const Wild := preload("res://action/wild.gd")
 const Fx := preload("res://action/fx.gd")
 const Hud := preload("res://action/hud.gd")
 const Bag := preload("res://action/bag.gd")
+const Desk := preload("res://action/desk.gd")
+const Music := preload("res://action/music.gd")
+const Options := preload("res://action/options.gd")
 const Rival := preload("res://action/rival.gd")
 const Dex := preload("res://action/dex.gd")
 const Guardian := preload("res://action/guardian.gd")
@@ -24,6 +27,9 @@ const Mapinguard := preload("res://action/mapinguard.gd")
 const Quest := preload("res://action/quest.gd")
 const Pack := preload("res://action/pack.gd")
 const Aura := preload("res://action/aura.gd")
+const Magic := preload("res://action/tree.gd")
+const Spells := preload("res://action/spells.gd")
+const Grove := preload("res://action/grove.gd")
 const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
@@ -34,7 +40,7 @@ const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
 const KEYS := {"up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL],
-	"dodge": [KEY_SPACE], "heal": [KEY_Q], "eat": [KEY_G], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "guardian": [KEY_R], "other": [KEY_T], "bag": [KEY_I], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
+	"dodge": [KEY_SPACE], "heal": [KEY_Q], "eat": [KEY_G], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "guardian": [KEY_R], "other": [KEY_T], "bag": [KEY_I], "tree": [KEY_H], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
 const CLICKS := {"attack": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE}
 const PAD := {"attack": JOY_BUTTON_X, "heavy": JOY_BUTTON_Y, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_RIGHT_SHOULDER, "crouch": JOY_BUTTON_LEFT_STICK, "partner": JOY_BUTTON_LEFT_SHOULDER,
 	"heal": JOY_BUTTON_DPAD_UP, "eat": JOY_BUTTON_DPAD_DOWN, "lock": JOY_BUTTON_RIGHT_STICK, "start": JOY_BUTTON_START, "again": JOY_BUTTON_Y, "use": JOY_BUTTON_A, "bag": JOY_BUTTON_BACK, "next": JOY_BUTTON_DPAD_RIGHT, "guardian": JOY_BUTTON_DPAD_LEFT}
@@ -47,6 +53,8 @@ var wilds: Array = []
 var shots: Array = []
 var hud := Hud.new()
 var bag := Bag.new()
+var music := Music.new()     # and the voices of the monsters
+var desk := Desk.new()       # the pause, the settings and the map
 var rival := Rival.new()
 var guardian := Guardian.new()
 var crab := Pharnacle.new()  # the guardian of the seaside
@@ -57,11 +65,15 @@ var quest := Quest.new()
 var pack := Pack.new()       # food, tonics, and what lies on the ground
 var moves := Moves.new()     # what the guardians taught you
 var aura := Aura.new()       # fills with style; see aura.gd
+var tree := Magic.new()       # the hero's magic, what became of the aspects, and who trusts you
+var spells := Spells.new()   # what the magic does
+var grove := Grove.new()     # the screen of the Tree
 var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
 var trainers: Array = []
 var giant = null             # the fight with the giant, which you try from the title
+var abroad := false          # you are outside the dome in your own game: giant is then the place you are in (journey.gd, mercy.gd)
 var bout = null              # the trainer you battle now
 var duel := "none"           # none, asked, on, won, lost
 var speech := {}             # who, text, time, rest: what is still to be said
@@ -116,8 +128,12 @@ var tremor := FastNoiseLite.new()
 var tricks := Tricks.new()
 
 func _ready() -> void:
+	Options.start()
 	quest.game = self
 	moves.game = self
+	tree.game = self
+	spells.game = self
+	add_child(spells)
 	arms.game = self
 	tricks.game = self
 	add_child(tricks)
@@ -273,12 +289,20 @@ func _ready() -> void:
 	layer.add_child(hud)
 	bag.game = self
 	layer.add_child(bag)
+	grove.game = self
+	layer.add_child(grove)
+	music.game = self
+	add_child(music)
+	desk.game = self
+	layer.add_child(desk)
 	for i in 10:
 		speakers.append(AudioStreamPlayer.new())
+		speakers[-1].bus = "Effects"
 		add_child(speakers[-1])
 	var wind := AudioStreamPlayer.new()
 	wind.stream = _stream("ambience/wind")
 	wind.volume_db = -20.0
+	wind.bus = "Ambience"
 	wind.finished.connect(wind.play)
 	add_child(wind)
 	if wind.stream: wind.play()
@@ -362,6 +386,7 @@ func light_up(who, time: float) -> void:
 ## A region remembers what you did to its guardian: its monsters take longer to mind you, or are quicker to.
 func mood(who) -> float:
 	if who.species.ends_with("_ruined"): return 1.0
+	if tree.side_of(who) != "": return 0.0 if world.capital.here(Vector2(who.position.x, who.position.z)) and quest.city_ending != "" else tree.mood(who)
 	if world.capital.here(Vector2(who.position.x, who.position.z)): return 0.0 if quest.city_ending != "" else 1.0      # the soldiers have stopped playing
 	if world.railway.here(Vector2(who.position.x, who.position.z)): return {"kindled": 0.6, "beaten": 1.3}.get(quest.rail_ending, 1.0)
 	return {"calmed": 0.6, "freed": 0.6, "beaten": 1.3}.get(quest.sea_ending if who.position.z < world.Seaside.EDGE else quest.ending, 1.0)
@@ -374,11 +399,11 @@ func in_fight() -> bool: return wilds.any(after_you)
 func targets(w) -> Array:
 	if w == null: return [hero]
 	if w.get("band"): return raid.targets(w)
-	return [hero, partner] + wilds.filter(func(o): return o.alive() and o.fighting() and w.rivals(o))
+	return [hero, partner] + ([spells.double] if spells.double and spells.double.alive() else []) + wilds.filter(func(o): return o.alive() and o.fighting() and w.rivals(o))
 ## Does it fight you, and not somebody else?
-func after_you(w) -> bool: return w.fighting() and (not w.get("band") or raid.minds(w.band))
+func after_you(w) -> bool: return w.fighting() and w.get("feud") == null and (not w.get("band") or raid.minds(w.band))
 ## At most two monsters attack you at the same time, three where they are strong, and people do not wait for them.
-func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0)
+func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (2 if who.get("faction") else (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0))
 
 func speak(who: String, text: String, time := 4.0) -> void: speech = {"who": who, "text": text, "time": time, "rest": []}
 ## Several lines in a row. The use key goes on to the next one.
@@ -388,8 +413,8 @@ func tell(text: String, time := 4.0) -> void: toast = {"text": text, "time": tim
 
 func catch_it(w) -> void:
 	w.caught()
-	if not partner.has(w.species): partner.join(w.species, Dex.xp_for(w.kind.get("lv", 1)))
-	partner.gain(w.worth())
+	if not partner.has(w.species): partner.join(w.species, Dex.xp_for(maxi(w.kind.get("lv", 1), w.lv if w.lv >= 10 else 1)))
+	partner.gain(w.worth() * partner.behind(w.lv))
 	stats.caught += 1
 	aura.gain(1000)
 	side.fell(w)
@@ -485,6 +510,7 @@ func _far_places() -> String:
 	var town = world.railway
 	if world.capital.here(Vector2(hero.position.x, hero.position.z)):
 		if hero.position.distance_to(world.Capital.STOP) < 2.4: return "Ride the tram back"
+		if won and hero.position.distance_to(world.Capital.WAY) < 3.0: return "Walk out into the world"
 		if quest.city_ending == "" and hero.position.distance_to(master.position) < 3.4: return "Fight the Stationmaster" if master.asked else "Talk to the Stationmaster"
 		return ""
 	if hero.position.distance_to(town.TRAM) < 2.0: return "Ride the tram to the soldiers' city"
@@ -584,6 +610,9 @@ func use() -> bool:
 		"Ride the tram to the soldiers' city":
 			travel(world.Capital.START, PI, "The soldiers' city")
 			sound("round", -8.0, 0.8)
+		"Walk out into the world":
+			sound("step_path", -4.0, 0.6)
+			set_out()
 		"Ride the tram back":
 			travel(world.railway.TRAM, PI / 2)
 			sound("round", -8.0, 0.8)
@@ -688,6 +717,7 @@ func rest() -> void:
 	shots.clear()
 	fires.clear()
 	delayed.clear()
+	spells.clear()
 	for t in trainers:
 		t.stop()
 		t.fresh = true
@@ -779,20 +809,61 @@ func wake_up() -> void:
 
 ## A fight with one of the giants (the same one again if none is named), on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
 ## "yard" is the monsters of Act 2 instead, the nine workers or those of one city at a time, "mercy" a visit to the city of Mercy, "fellows" the trainers of Act 2, and "journey" the cities of Acts 2 to 4 with the ways between them.
-func try_giant(which := "") -> void:
-	file = ""
+## city: the place of places.gd whose giant it is; then it is fought there, with what you have.
+func try_giant(which := "", city := "") -> void:
+	if which == "" and giant:
+		which = giant.species
+		if giant.get("city"): city = giant.city
+	if not (abroad and (which in ["journey", "mercy"] or city != "")):
+		file = ""
+		abroad = false
 	over = false
 	finished = false
 	started = true
 	paused = false
 	if which == "": which = giant.species if giant else "ladeira"
+	spells.clear()
 	if giant: giant.leave()
 	world.field.torn = which == "vao"
 	giant = Giants[which].new()
 	giant.game = self
+	if city != "": giant.city = city
 	add_child(giant)
 	if bot == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	sound("confirm", -6.0)
+
+## Out of the dome, or on from where you were outside it: into a place of the journey, with all you have.
+func set_out(to := "", again := false) -> void:
+	var J = Giants["journey"]
+	abroad = true
+	if to == "": to = J.Places.ALL.keys()[0]
+	if to != "mercy": J.key = to
+	if not again: J.rested = ""
+	J.from_end = false
+	try_giant("mercy" if to == "mercy" else "journey")
+
+## A giant has been beaten in its city. You stand there again, and it sleeps.
+func giant_down() -> void:
+	var J = Giants["journey"]
+	var who: String = J.Places.ALL[giant.city].giant.who
+	J.settled.append(who)
+	J.key = giant.city
+	J.beside = J.Arena.near(giant.city)
+	try_giant("journey")
+	for m in partner.team: partner.xp[m] = partner.xp.get(m, 0.0) + Dex.step_up(partner.level(m))
+	tell("%s sleeps. Your monsters learned a great deal." % J.NAMED[who], 6.0)
+	save()
+	# what becomes of its aspect: tree.gd asks as soon as you can see the city again
+
+## Back through the gate into the soldiers' city.
+func come_home() -> void:
+	if giant == null or not abroad: return
+	giant.leave()
+	giant = null
+	abroad = false
+	dark = 1.0
+	travel(world.Capital.WAY + Vector3(0, 0, -3), PI)
+	save()
 
 func open_bag(on: bool, with_keeper := false) -> void:
 	if on and (not started or over or paused): return
@@ -840,7 +911,7 @@ func save() -> void:
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "dome": true, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
-		"move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
+		"journey": giant.keep() if abroad and giant else Giants["journey"].kept(""), "move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "tree": tree.keep(), "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -909,6 +980,7 @@ func _load(d: Dictionary) -> void:
 	elif quest.rail_ending == "beaten":
 		stoker.out = true
 		stoker.visible = false
+	tree.load_from(d.get("tree", {}))
 	quest.city = d.get("city", "none")
 	quest.city_ending = d.get("city_ending", "")
 	if not d.has("dome"): won = false          # a save from before the end with the dome
@@ -960,30 +1032,39 @@ func _read() -> Dictionary:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= e.relative.x * 0.0030
-		pitch = clampf(pitch + e.relative.y * 0.0024, -0.15, 1.1)
+		yaw -= e.relative.x * 0.0030 * Options.now.mouse
+		pitch = clampf(pitch + e.relative.y * 0.0024 * Options.now.mouse * (-1.0 if Options.now.upside else 1.0), -0.15, 1.1)
 		resting = 0.0
+	elif grove.mode != "": grove.input(e)
 	elif sure: _answer(e)
+	elif desk.takes(e): pass
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant("ladeira")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial_two.has_point(e.position)): try_giant("vao")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant("yard")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_M or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.town.has_point(e.position)): try_giant("mercy")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.eight.has_point(e.position)): try_giant("fellows")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_C or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.journey.has_point(e.position)): try_giant("journey")
-	elif giant and giant.species in ["yard", "fellows", "journey", "mercy"] and not looking and not paused and not over and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: giant.onward()
-	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
+	elif giant and giant.species in ["yard", "fellows", "journey", "mercy"] and not abroad and not looking and not paused and not over and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: giant.onward()
+	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B:
+		save()
+		get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
 	elif looking:
-		if e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
+		if e.is_action_pressed("tree") or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_Y:
+			open_bag(false)
+			grove.open("tree")
+		elif e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
 		else: bag.input(e)
 	elif e.is_action_pressed("bag"): open_bag(true)
+	elif e.is_action_pressed("tree"): grove.open("tree")
 	elif e is InputEventMouseButton and e.pressed and not over:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: zoom = maxf(zoom - 0.25, 2.0)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom = minf(zoom + 0.25, 5.0)
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			paused = false
+			desk.queue_redraw()
 			begin()
 	elif e.is_action_pressed("start") and not started:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1000,15 +1081,14 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_ESCAPE: _pause()
 		if e.keycode == KEY_F3:
-			trim.calm = not trim.calm
-			trim.keep()
-			tell("The flashes on the last blow are %s. F3 changes it." % ("off" if trim.calm else "on"))
+			Options.put("calm", not trim.calm)
+			tell("No flashes on heavy blows now. F3 brings them back." if trim.calm else "Heavy blows flash again. F3 turns it off.")
 		if e.keycode == KEY_F2:
 			trim.choose(not trim.light)
 			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)
 
 ## A new game can be asked for on the title, in the pause, in the bag and after a fall.
-func can_restart() -> bool: return giant == null and (paused or looking or over and not falling) if started else not saved.is_empty()
+func can_restart() -> bool: return (giant == null or abroad) and (paused or looking or over and not falling) if started else not saved.is_empty()
 
 func ask_new() -> void:
 	if looking: open_bag(false)
@@ -1036,18 +1116,26 @@ func begin() -> void:
 	moves.start(saved.get("move", ""))
 	started = true
 	sound("confirm", -6.0)
+	var j: Dictionary = saved.get("journey", {})
+	if bot == null or file != "": Giants["journey"].load_from(j)
+	if j.get("at", "") != "": set_out(j.at, true)
 
 # ---- the loop ----------------------------------------------------------
 func _process(dt: float) -> void:
-	if paused: hud.queue_redraw()
+	if desk.page != "": desk.tick(dt)
+	elif paused:
+		hud.queue_redraw()
+		desk.queue_redraw()
+	elif grove.mode != "": grove.wait(minf(dt, 0.05))
 	elif looking: _browse(minf(dt, 0.05))
 	else: step(minf(dt, 0.05))
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and started and not over and not looking: _pause()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and started and not over and not looking and grove.mode == "": _pause()
 
 func _pause() -> void:
 	paused = started and not over
+	desk.at = 0
 	_free_mouse()
 
 ## The bag is open: everything waits while the camera looks at the two of you.
@@ -1094,7 +1182,7 @@ func step(real: float) -> void:
 	strokes.tick(real)
 	var i := _idle()
 	if started and not over and going.is_empty() and dark < 0.5 and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
-	if giant and giant.filming(): i = _idle()
+	if giant and giant.filming(): i = giant.acts(_idle()) if giant.has_method("acts") else _idle()
 	if finale.on: i = finale.intent(_idle())
 	# a press during a freeze must not be lost
 	if dt == 0.0:
@@ -1118,6 +1206,8 @@ func step(real: float) -> void:
 		moves.tick(dt)
 		aura.tick(dt)
 		arms.tick(dt)
+		tree.tick(dt)
+		spells.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
 		claws.tick(dt)
@@ -1235,6 +1325,7 @@ const TIPS := {"atrilebre": "It runs past you three times, and gets hotter. Then
 	"camaleobo": "The crowns fly back to him the way they came.", "abutrono": "When he tells you to kneel, sneak (C).", "medulustre": "When its shadow stops walking, get out from under it.", "morsorvete": "The ice is slippery. Fight him where it is dry.", "naufraguim": "The hook comes back from behind you.", "cabadalo": "First away from the bell, then close to it. And when it is silent, do not move.", "trilobo": "It leaps once, and its past leaps twice more.", "renaufragio": "Let it run past you. It gets stuck.",
 	"tabuleira": "Her oil burns on where it lands. Fight her where the ground is dry.", "varalti": "Step out of the way before the washing line runs out.", "mordogosta": "Each small lobster falls to one swing.", "guaxinistro": "Stay out of the green puddles. The poison lasts.",
 	"acendelume": "The lamps burst in order. Run to where the first one was.", "ratola": "One of the hats trembles. Hit that one!", "raposiris": "There is room between the colours.", "postigo": "Three knocks. Then look behind you.", "fotocorvo": "Turn your back to the camera, or roll. And mind your own picture.",
+	"asc_common": "His arm drags him straight at you. Step aside, and strike when he lands.", "asc_seer": "Her eyes burn in order, from one side to the other. Go the other way.", "asc_brute": "Let it charge into a wall. After the stomp, roll through the ring.", "res_common": "The lance reaches far, but only straight ahead.", "res_engineer": "Three doors shut, one after the other. Do not stop between them.", "res_elite": "Stand still between the two lights, then leave before the third.", "ovigia": "It looks twice. Move after the first beam.", "con_common": "The second stars fly through the gaps of the first.", "con_singer": "Her song heals the others. Silence her first!", "con_veiled": "When it calls you closer, do go closer.",
 	"stag": "The maul is slow. Step aside, and strike before it comes up again.", "peacock": "Two quick cuts, or one long dash. Roll through it.", "moth": "The glaive reaches all the way round. Stay well away until it has passed.",
 	"conductor": "The punch snaps shut in front. Step to the side, then strike.", "postman": "Three postmarks, one after the other, straight ahead. Stand beside them.", "guard": "The sign stops blows from the front. Go around it, or let it run into a wall.",
 	"parcoil": "Its shell blocks the front. Go around it, or hit it while it throws.", "reeleon": "Its reel comes back. Look out for it twice.", "candelhart": "It leaves burning candles behind. Let it charge into a wall.", "delfang": "Its flames stay where it lands. Roll well away.",
@@ -1272,9 +1363,9 @@ func _tips() -> void:
 func _follow(dt: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if look.length() > 0.2 and started and bot == null:
-		yaw -= look.x * 2.8 * dt
+		yaw -= look.x * 2.8 * dt * Options.now.stick
 		resting = 0.0
-		pitch = clampf(pitch + look.y * 1.8 * dt, -0.15, 1.1)
+		pitch = clampf(pitch + look.y * 1.8 * dt * Options.now.stick * (-1.0 if Options.now.upside else 1.0), -0.15, 1.1)
 	if locked:
 		if not locked.alive() or locked.position.distance_to(hero.position) > (18.0 if giant == null else 30.0): locked = null
 		else:

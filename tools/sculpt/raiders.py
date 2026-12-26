@@ -94,13 +94,14 @@ def blade_(p): x, z = X(p) - BX, -Z(p) - .72; r = np.hypot(x + .10, (z - .10) * 
 glaive = lambda p: (lambda f, x, z: least(np.maximum(f, np.abs(Y(p) - HY) - np.clip(-f * .22, .0012, .0085)), np.maximum(np.maximum(np.hypot(x + .045, z - .045) - .062, .040 - np.hypot(x + .075, z - .070)), np.abs(Y(p) - HY) - .006)))(*blade_(p))
 glaive_mark = lambda p: (lambda f, x, z: np.maximum(np.maximum(np.maximum(f + .018, -f - .027), np.abs(Y(p) - HY) - .0098), .02 - z))(*blade_(p)); glaive_wrap = lambda p: least(*[np.maximum(np.hypot(X(p) - BX, Y(p) - HY) - .0180 - .002 * np.sin(Z(p) * 240), np.abs(Z(p) - c) - h) for c, h in ((0, .10), (-.56, .045), (.36, .04))])
 
-def hair(sample, onto, skip):                        # another sample's hair, moved to this head; its picture places come along
+def hair(sample, onto, skip, only=None):                        # another sample's hair, moved to this head; its picture places come along
     j, blob, _ = read_vrm(sample); head = V(*skeleton(j)[2][2]); vs, ns, ts, uv, n = [], [], [], [], 0
     for m in j["meshes"]:
-        for q in m["primitives"]:
+        for k, q in enumerate(m["primitives"]):
             name = j["materials"][q["material"]]["name"]
             if "HAIR" not in name or name.endswith(skip): continue
             i = accessor(j, blob, q["indices"]).ravel().astype(int); keep, i = np.unique(i, return_inverse=True); a = q["attributes"]
+            if only and not only(k, accessor(j, blob, a["POSITION"])[keep]): continue
             vs.append(accessor(j, blob, a["POSITION"])[keep]); ns.append(accessor(j, blob, a["NORMAL"])[keep]); uv.append(accessor(j, blob, a["TEXCOORD_0"])[keep]); ts.append(i.reshape(-1, 3) + n); n += len(keep)
     return lambda s, d: (((np.concatenate(vs) - head) * V(*s) + onto + V(*d)).astype(np.float32), np.concatenate(ns), np.concatenate(ts), np.concatenate(uv))
 CHEST = ("fur", "clasp", "yoke", "cape", "cape_band", "strap", "studs", "ruff", "wing", "wing_rim", "veins", "spot", "spot_in", "spot_dot")

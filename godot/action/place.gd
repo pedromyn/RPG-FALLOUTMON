@@ -4,7 +4,8 @@ extends Node3D
 
 const Places := preload("res://action/places.gd")
 const Veil := preload("res://action/veil.gd")
-const AT := Vector3(3000, 0, 0)
+const FAR := Vector3(3000, 0, 0)
+static var AT := FAR             # other than that only during a giant's fight, see arena.gd
 const NEAR := 46.0               # how far the parts of a house stay single
 const SEEN := 60.0               # how far away people move
 const SIGHT := 420.0
@@ -24,6 +25,10 @@ var ends := Vector2.ZERO         # where the scene lets its fog begin and end
 var first := 0                   # how many solid things belong to the rest of the world
 var folk: Array = []
 var hidden: Array = []            # the rest of the world
+var kept: Array = []              # places in the scene around which nothing else is put
+var ring := 0.0                  # how far from FAR you can walk, during a giant's fight
+var plates: Array = []           # ground that is only there then: rectangles in the scene, all at plate_y
+var plate_y := 0.0
 var thin = null                   # whether the light mode is on
 
 static func here(p: Vector2) -> bool: return p.x > 2000.0
@@ -153,7 +158,11 @@ func height(p: Vector2) -> float:
 
 ## Moves a round body to where it can stand. The second result says whether something was in the way.
 func settle(p: Vector3, r: float) -> Array:
-	var on: Vector3 = floor_.stand(p - AT)
+	var to := p
+	if ring > 0.0:
+		var out := Vector2(p.x - FAR.x, p.z - FAR.z).limit_length(ring - r)
+		to = Vector3(FAR.x + out.x, p.y, FAR.z + out.y)
+	var on: Vector3 = _plate(to - AT) if not plates.is_empty() else floor_.stand(to - AT)
 	for i in range(first, world.solids.size()):                    # chests, and people who wait for you
 		var s: Dictionary = world.solids[i]
 		if on.y > s.tall or on.y + 1.5 < s.get("low", -99.0): continue
@@ -165,11 +174,28 @@ func settle(p: Vector3, r: float) -> Array:
 	on += AT
 	return [on, Vector2(on.x - p.x, on.z - p.z).length() > 0.001]
 
+## On one of the plates, or on the ground beside them.
+func _plate(p: Vector3) -> Vector3:
+	var on: Vector3 = floor_.stand(p)
+	var best := Vector2(on.x - p.x, on.z - p.z).length()
+	for r: Rect2 in plates:
+		var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.z, r.position.y, r.end.y))
+		var d := q.distance_to(Vector2(p.x, p.z))
+		if d <= best:
+			best = d
+			on = Vector3(q.x, plate_y, q.y)
+	return on
+
 ## How much of the way from a to b is free, 0 to 1.
 func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
 	var n := maxi(2, int(a.distance_to(b) / 0.25))
 	for i in range(1, n + 1): if floor_.solid(a.lerp(b, float(i) / n) - AT, margin): return float(i - 1) / n
 	return 1.0
+
+## Is there ground all around a place of the scene, so far away?
+func open(p: Vector3, room: float) -> bool:
+	for a in 8: if is_nan(floor_.level(floor_._at(p + Vector3(sin(a * TAU / 8.0), 0, cos(a * TAU / 8.0)) * room), p.y, 1.6)): return false
+	return true
 
 ## Open places to put something: each at least `apart` from the others and from where you come in and leave, and not far from the way between those. The same ones each time.
 func spots(count: int, apart: float, aside: float, seed_ := 1, room := 2.4) -> Array:
@@ -188,10 +214,8 @@ func spots(count: int, apart: float, aside: float, seed_ := 1, room := 2.4) -> A
 		var p := Vector3(g.corner.x + (x + 0.5) * g.cell, g.floors[g.first[k + 1] - 1], g.corner.y + (z + 0.5) * g.cell)
 		var q := Vector2(p.x, p.z)
 		if q.distance_to(Geometry2D.get_closest_point_to_segment(q, from, to)) > aside or q.distance_to(from) < 20.0 or q.distance_to(to) < 12.0: continue
-		if all.any(func(o): return o.distance_to(p) < apart): continue
-		var open := true
-		for a in 8: if is_nan(g.level(g._at(p + Vector3(sin(a * TAU / 8.0), 0, cos(a * TAU / 8.0)) * room), p.y, 1.6)): open = false
-		if open: all.append(p)
+		if all.any(func(o): return o.distance_to(p) < apart) or kept.any(func(o): return o.distance_to(p) < 10.0): continue
+		if open(p, room): all.append(p)
 	if all.size() < count and apart > 7.0: return spots(count, apart * 0.75, aside, seed_, room)
 	if all.size() < count and room > 1.5: return spots(count, 14.0, aside, seed_, room * 0.8)      # a narrow way; what stands there must still let you pass
 	return all.map(func(p): return p + AT)

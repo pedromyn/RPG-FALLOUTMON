@@ -11,8 +11,8 @@ const NEAR := 3.4             # a mark further off than this is not hit with cla
 const GRAVE := 22.0           # from this damage on, a blow is one picture in black and white
 const PEOPLE := Color("ff5a4a")
 ## Blows that come down instead of across, and those that go all the way round. The rest cut.
-const DOWN := ["maul", "slam", "tub", "stamp", "butt", "clip", "peck", "trunk", "belly", "flop", "kneel", "clap", "oompah", "kick", "hands", "knock", "claws", "stomp"]
-const ACROSS := ["swipe", "sweep", "cuts", "flash", "claw", "coat", "mitt", "legs", "tray", "halberd", "sabre", "gate", "snap", "hooves"]      # close by, like the other two
+const DOWN := ["maul", "slam", "tub", "stamp", "butt", "clip", "peck", "trunk", "belly", "flop", "kneel", "clap", "oompah", "kick", "hands", "knock", "claws", "stomp", "bash", "halves"]
+const ACROSS := ["swipe", "sweep", "cuts", "flash", "claw", "coat", "mitt", "legs", "tray", "halberd", "sabre", "gate", "snap", "hooves", "rake", "stab"]      # close by, like the other two
 const ROUND := ["whirl", "twirl", "scarf", "tentacles", "vow"]
 const CLAWED := ["delfang", "cobblekit", "leossada", "camaleobo", "trilobo", "raposiris", "guaxinistro", "mordogosta", "ratola", "mapinguard", "atrilebre"]
 
@@ -30,14 +30,14 @@ func tint(w) -> Color: return Dex.TINT.get(w.kind.get("type", ""), PEOPLE)
 func strike(w, p: Vector3, size: float, hit: Callable) -> void:
 	var d: Vector3 = p - w.position
 	d.y = 0
-	var how := "at once"
+	var how := "now"
 	if w.state == "act" and d.length() < NEAR:
 		if w.move in ROUND: how = "round"
 		elif d.length() < 0.4: how = "shock"                  # it lands there itself
 		elif w.move in DOWN: how = "down"
 		else: how = "cut"
-	if w.radius > 2.0: how = "at once"                      # the crab brings its own claw down
-	if how == "at once":
+	if w.radius > 2.0: how = "now"                      # the crab brings its own claw down
+	if how == "now":
 		for who in _within(w, p, size): hit.call(who)
 		return
 	turn = -turn
@@ -138,9 +138,15 @@ func comet(w, was: Vector3, dt: float) -> void:
 ## Light runs together where the blow will come from, and flashes once just before it does.
 func gather(w, time: float) -> void:
 	if w.position.distance_to(game.hero.position) > 15.0 or not w.visible: return
-	var at := func() -> Vector3: return w.position + w.forward() * (w.radius + 0.15) + Vector3(0, w.middle() * 1.15, 0)
-	game.fx.gather(at, tint(w), time)
-	game.later(maxf(time - 0.13, 0.05), func(): if is_instance_valid(w) and w.state == "wind": game.fx.star(at.call(), tint(w).lerp(Color.WHITE, 0.35), 0.75))
+	var id: int = w.get_instance_id()                         # it may be gone before the light is
+	var at := func() -> Vector3:
+		var o = instance_from_id(id)
+		return o.position + o.forward() * (o.radius + 0.15) + Vector3(0, o.middle() * 1.15, 0) if o else Vector3.DOWN * 50.0
+	var c := tint(w)
+	game.fx.gather(at, c, time)
+	game.later(maxf(time - 0.13, 0.05), func():
+		var o = instance_from_id(id)
+		if o and o.state == "wind": game.fx.star(at.call(), c.lerp(Color.WHITE, 0.35), 0.75))
 
 ## You were hit. The heavier the blow, the longer everything holds.
 func land(who, damage: float, push: Vector3) -> void:

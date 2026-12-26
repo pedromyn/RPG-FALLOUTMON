@@ -6,6 +6,9 @@ const Looks := preload("res://showcase/looks.gd")
 const Trainers := preload("res://showcase/trainers.gd")
 const WildRaiders := preload("res://showcase/wild_raiders.gd")
 const Act2 := preload("res://showcase/act2_trainers.gd")
+const Ascendants := preload("res://showcase/ascendants.gd")
+const Restorers := preload("res://showcase/restorers.gd")
+const Concord := preload("res://showcase/concord.gd")
 const Hands := preload("res://showcase/hands.gd")
 const Held := preload("res://showcase/held.gd")
 const DIR := "res://showcase/"
@@ -51,6 +54,7 @@ var face: MeshInstance3D
 var shut := 10     # numbers of the face shapes: closed eyes and a light smile; the villagers' body has them in another order
 var smile := 0
 var hand := -1
+var mood := {}             # face shapes worn instead of the smile
 var links: Array = []
 var hips_ratio := 1.0
 var held = null            # the Act 2 weapon in hand
@@ -74,16 +78,21 @@ func _ready() -> void:
 	if soldier: body.scale = Vector3.ONE * SOLDIERS[who][1]
 	var wild: bool = WildRaiders.WHO.has(who)      # one of the six male raiders
 	var act2: bool = Act2.WHO.has(who)
-	var trainer: bool = wild or act2 or Trainers.WHO.has(who)
-	var cast: Dictionary = WildRaiders.one(who) if wild else Act2.one(who) if act2 else Trainers.one(who) if trainer else {}
+	var ascendant: bool = Ascendants.WHO.has(who)
+	var restorer: bool = Restorers.WHO.has(who)
+	var concord: bool = Concord.WHO.has(who)
+	var trainer: bool = wild or act2 or ascendant or restorer or concord or Trainers.WHO.has(who)
+	var cast: Dictionary = WildRaiders.one(who) if wild else Act2.one(who) if act2 else Ascendants.one(who) if ascendant else Restorers.one(who) if restorer else Concord.one(who) if concord else Trainers.one(who) if trainer else {}
 	if trainer:
 		body.scale = Vector3.ONE * cast["size"]
 		body.position.y = cast["lift"]
+	mood = cast.get("mood", {})
 	if wild: weapon = cast["weapon"]
 	if raider:
 		body.scale = Vector3.ONE * RAIDERS[who][1]
 		weapon = RAIDERS[who][0]
 	hero = body.find_child("Skeleton3D", true, false)
+	for b: String in cast.get("bones", {}): hero.set_bone_pose_scale(hero.find_bone("J_Bip_" + b), Vector3.ONE * cast["bones"][b])
 	var skin := Color(1, 0.97, 0.95)
 	var skin_shade := Color(0.80, 0.56, 0.55)
 	for m: MeshInstance3D in hero.find_children("*", "MeshInstance3D", true, false):
@@ -131,7 +140,7 @@ func _ready() -> void:
 	if local or who == "moth" or (trainer and not cast["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
-	var looks := WildRaiders.materials(who) if wild else Act2.materials(who) if act2 else Trainers.materials(who) if trainer else _materials()
+	var looks := WildRaiders.materials(who) if wild else Act2.materials(who) if act2 else Ascendants.materials(who) if ascendant else Restorers.materials(who) if restorer else Concord.materials(who) if concord else Trainers.materials(who) if trainer else _materials()
 	if arms:
 		weapon = arms
 		looks.merge(_materials())
@@ -349,10 +358,11 @@ func _pose() -> void:
 	hero.set_bone_pose_position(links[0][1], hero.get_bone_rest(links[0][1]).origin + FACING * d * hips_ratio)
 	for i in hair.size():
 		hero.set_bone_pose_rotation(hair[i], Quaternion(Vector3.RIGHT, sin(clock * 2.1 + i) * 0.035) * Quaternion(Vector3.BACK, sin(clock * 1.6 + i * 0.7) * 0.035))
-	if face.mesh == null: return      # far away: see action/trim.gd
+	if face == null or face.mesh == null: return      # far away: see action/trim.gd
 	var blink := 1.0 if fmod(clock + 1.0, 3.7) < 0.13 else 0.0
 	face.set_blend_shape_value(shut, blink)
-	face.set_blend_shape_value(smile, 0.35)
+	for i: int in mood: face.set_blend_shape_value(i, mood[i])
+	if mood.is_empty(): face.set_blend_shape_value(smile, 0.35)
 
 ## Plays a move from the library, blending from the current one. Asking for the move already playing changes nothing but its speed.
 func play(move: String, blend := 0.18, speed := 1.0) -> void:

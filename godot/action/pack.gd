@@ -42,7 +42,7 @@ func take(what: String) -> String:
 	count[what] -= 1
 	if count[what] <= 0: count.erase(what)
 	if item.has("heal"): hero.heal(item.heal)
-	if item.has("for"): works[what] = item["for"]
+	if item.has("for"): works[what] = item["for"] * (1.5 if game.tree.has("longer") else 1.0)
 	match what:
 		"tea": hero.stamina = 100.0
 		"shell": hero.shield = maxf(hero.shield, 30.0)
