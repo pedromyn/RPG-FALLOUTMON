@@ -7,7 +7,7 @@ extends RefCounted
 ## What is the same in every language.
 const NAMES := ["Ovigia", "Grrr...", "GRRR", "NPC", "Falloutmon", "Malkuth", "Yesod", "Hod", "Netzach", "Tiferet", "Gevurah", "Chesed", "Binah", "Chokhmah", "Keter", "Ladeira", "Vão", "Salvador", "Kyoto", "Hong Kong", "Cairo", "Rook", "Olla", "Tamsin", "Wenna", "Nilo", "Lian", "Teru", "Goro", "Yara", "Cael", "Luma", "Fen", "Sela", "Jaz", "Rixa", "Bram", "Lis",
 	"Atrilebre", "Lunaleia", "Sodger", "Reeleon", "Filamoth", "Parcoil", "Cobblekit", "Candelhart", "Lamperon", "Delfang", "Beakerbill", "Bellopus", "Barbotter", "Boilpup", "Flukejaw", "Umisento", "Shenmira", "Ramophone", "Boitawake", "Tabuleira", "Varalti", "Mordogosta", "Guaxinistro", "Acendelume", "Ratola", "Raposiris", "Postigo", "Fotocorvo",
-	"Sapatuba", "Louvanoiva", "Abeluz", "Leossada", "Hipojardim", "Coruronda", "Morcelata", "Jacorte", "Elefenda", "Camaleobo", "Abutrono", "Medulustre", "Morsorvete", "Naufraguim", "Cabadalo", "Trilobo", "Renaufragio", "Basinback", "Pharnacle", "Mapinguard"]
+	"Sapatuba", "Louvanoiva", "Abeluz", "Leossada", "Hipojardim", "Coruronda", "Morcelata", "Jacorte", "Elefenda", "Camaleobo", "Abutrono", "Medulustre", "Morsorvete", "Naufraguim", "Cabadalo", "Trilobo", "Matreira", "Miragem", "Renaufragio", "Basinback", "Pharnacle", "Mapinguard"]
 
 const ALL := {
 # ---- types ----
@@ -150,6 +150,9 @@ const ALL := {
 "Ice lolly": "Picolé", "Heals you by 20 and freezes the nearest enemy": "Cura 20 e congela o inimigo mais próximo",
 "All hands": "Todos a postos", "Drowned sailors strike your enemies for 6 seconds": "Marinheiros afogados atacam seus inimigos por 6 segundos",
 "Funeral bell": "Sino fúnebre", "Three tolls on one enemy, each harder": "Três badaladas num inimigo, cada uma mais forte",
+"Eight stories": "Oito histórias", "Bites up to 3 enemies and stuns them": "Morde até 3 inimigos e os atordoa", "Never there": "Nunca esteve ali", "Appears behind an enemy, bites hard and stuns it": "Aparece atrás de um inimigo, morde forte e o atordoa",
+"Trust me!": "Confie em mim!", "The two that lie": "As duas que mentem",
+"Three of her run at you. Only the red path is true.": "Três dela correm até você. Só o caminho vermelho é verdade.", "When it is gone, it is behind you. Roll before the circle fills.": "Quando some, está atrás de você. Role antes de o círculo encher.",
 "Three howls": "Três uivos", "Freezes up to 3 enemies": "Congela até 3 inimigos",
 "Shipwreck": "Naufrágio", "An icy wave rolls over a line of enemies": "Uma onda gelada passa por uma fila de inimigos",
 "Ruined Sodger": "Sodger arruinado", "Sunken wall": "Muro afundado",
