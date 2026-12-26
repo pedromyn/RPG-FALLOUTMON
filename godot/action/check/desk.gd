@@ -84,7 +84,7 @@ func _screens(_o: Dictionary) -> void:
 	_is("everything back", Options.now.language == "pt" and Options.now.volume == 1.0 and Options.now.mouse == 1.0)
 	_key(KEY_ESCAPE)
 	_is("Esc closes them, and the game has not begun", desk.page == "" and not game.started)
-	game.begin()
+	game.begin(true)
 	_run(30)
 	await _shot("play")
 	_key(KEY_ESCAPE)
@@ -115,7 +115,7 @@ func _screens(_o: Dictionary) -> void:
 	game.speech = {}
 
 func _maps(_o: Dictionary) -> void:
-	game.begin()
+	game.begin(true)
 	for a in [["ruins", Vector3(0, 0, 4)], ["village", Vector3(0, 0, -84)], ["sea", Vector3(4, 0, -360)], ["railway", game.world.Railway.START], ["capital", game.world.Capital.START]]:
 		game.hero.position = a[1]
 		game.world.walker(a[1])

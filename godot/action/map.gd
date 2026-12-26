@@ -17,7 +17,7 @@ const MOST := 110000          # so many points of a place of the journey are dra
 ## What the parts of the land outside are called, and where the name stands.
 const NAMES := {"outside": [["The ruins", Vector2(0, -8)], ["The village", Vector2(0, -84)], ["The road to the sea", Vector2(4, -226)], ["The drowned town", Vector2(-20, -372)], ["The mountain path", Vector2(170, -392)]]}
 ## Every place in the order in which you come to it.
-const WAY := ["ruins", "village", "road", "sea", "hill", "railway", "capital"]
+const WAY := ["home", "greens", "ruins", "village", "road", "sea", "hill", "railway", "capital"]
 const CALLED := {"ruins": "The ruins", "village": "The village", "road": "The road to the sea", "sea": "The drowned town", "hill": "The mountain path", "railway": "The railway town", "capital": "The soldiers' city", "mercy": "The city of Mercy"}
 
 var game
@@ -29,19 +29,20 @@ var room := Rect2()          # which part of the world it shows
 func area() -> String:
 	if game.giant:
 		if game.giant.species == "journey": return Journey.key
+		if game.giant.species == "opening": return game.giant.key
 		return "mercy" if game.giant.species == "mercy" else ""
 	var p := Vector2(game.hero.position.x, game.hero.position.z)
 	return "railway" if game.world.railway.here(p) else "capital" if game.world.capital.here(p) else "outside"
 
 func open() -> void:
 	var a := area()
-	var floor_y := snappedf(game.hero.position.y, 4.0) if Places.ALL.has(a) else 0.0
+	var floor_y := snappedf(game.hero.position.y, 4.0) if Places.has(a) else 0.0
 	var k := "%s %d" % [a, floor_y]
 	if k == key: return
 	key = k
 	tex = null
 	if a == "": return
-	if Places.ALL.has(a): _from_ground(game.world.place, floor_y)
+	if Places.has(a): _from_ground(game.world.place, floor_y)
 	else:
 		room = AREAS[a].room
 		var path := "res://action/ground/map_%s.res" % a
@@ -99,7 +100,8 @@ func marks() -> Array:
 	var w = game.world
 	var near := func(p: Vector3) -> bool: return room.has_point(at(p))
 	if game.giant:
-		if Places.ALL.has(a):
+		if Places.FIRST.has(a): l.append_array(game.giant.marks())
+		elif Places.ALL.has(a):
 			var town = w.place
 			if Journey._next(1) != "": l.append(["on", town.goal(), Journey._name(1)])
 			if Journey._next(-1) != "": l.append(["on", town.start(), Journey._name(-1)])
@@ -128,7 +130,7 @@ func marks() -> Array:
 
 ## Where the quest leads, if it is on this map.
 func goal() -> Vector3:
-	if game.giant: return Vector3.INF
+	if game.giant: return game.giant.goal()[1] if Places.FIRST.has(area()) else Vector3.INF
 	var g: Vector3 = game.quest.goal()[1]
 	return g if g != game.hero.position and room.has_point(at(g)) else Vector3.INF
 
@@ -142,12 +144,14 @@ static func way() -> Array:
 	var all: Array = WAY + Places.ALL.keys()
 	all.insert(all.find("backs_road"), "mercy")
 	return all
-static func called(k: String) -> String: return CALLED[k] if CALLED.has(k) else Places.ALL[k].name
+static func called(k: String) -> String: return CALLED[k] if CALLED.has(k) else Places.of(k).name
 
 ## Which of them you have reached. What you did before the journey is in the saved game, also while you are on the journey.
 func reached() -> Array:
-	var l := ["ruins"]
 	var d: Dictionary = game.saved
+	var chapter: String = game.Opening.chapter if game.started else d.get("opening", {}).get("chapter", "done")
+	if chapter != "done": return ["home"] + (["greens"] if chapter in ["greens", "night", "judged"] else [])
+	var l := ["home", "greens", "ruins"]
 	var q = game.quest
 	var live: bool = game.started and (game.giant == null or game.abroad)
 	var has := func(k: String, now) -> bool: return now if live else d.get(k, false) not in [false, "none", ""]
@@ -167,6 +171,7 @@ func reached() -> Array:
 ## The place of the way you are in.
 func now_at() -> String:
 	var a := area()
+	if a == "home_night": return "home"
 	if a != "outside": return a
 	var p := at(game.hero.position)
 	if not game.started: return ""
