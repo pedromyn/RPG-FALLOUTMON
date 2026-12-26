@@ -160,7 +160,7 @@ func _draw() -> void:
 		if game.sure: _sure()
 		elif game.paused:
 			_card("Paused", ["", ""], "Click to go on" if game.giant == null else "Click to go on      B: back to the title")
-			if game.giant == null: anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
+			if game.giant == null or game.abroad: anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
@@ -170,7 +170,7 @@ func _draw() -> void:
 		trial_two = _button(size * 0.5 + Vector2(-165, 374), "G: fight Vão (test)", 310)
 		nine = _button(size * 0.5 + Vector2(165, 374), "V: monsters of Act 2 (test)", 310)
 		town = _button(size * 0.5 + Vector2(495, 374), "M: the city of Mercy (test)", 310)
-		journey = _button(size * 0.5 + Vector2(-495, 312), "C: the journey, Acts 2 to 4", 310)
+		journey = _button(size * 0.5 + Vector2(-495, 312), "C: the cities (test)", 310)
 		eight = _button(size * 0.5 + Vector2(495, 312), "T: trainers of Act 2 (test)", 310)
 	elif game.giant: game.giant.card(self)
 	elif not game.falling:
@@ -315,7 +315,7 @@ func _monsters() -> void:
 			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master] or w.get("part") in ["head", "core"]: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
 			if not w in [game.rival, game.master] and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-			if w.state == "chase" and w.timer < 0.9 and w.lost == 0.0 and w.hp == w.kind.hp: say(p + Vector2(0, -18), "!", 44, Color("ff5a3a"), HORIZONTAL_ALIGNMENT_CENTER)
+			if w.state == "chase" and w.timer < 0.9 and w.lost == 0.0 and w.hp == w.kind.hp and game.after_you(w): say(p + Vector2(0, -18), "!", 44, Color("ff5a3a"), HORIZONTAL_ALIGNMENT_CENTER)
 		elif w.notice > 0.05:
 			draw_circle(p, 17, INK)
 			draw_arc(p, 11, -PI / 2, -PI / 2 + TAU * w.notice, 28, Color("ffd45a"), 7)

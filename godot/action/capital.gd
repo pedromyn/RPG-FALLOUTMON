@@ -9,6 +9,7 @@ const Dome := preload("res://showcase/dome.gd")
 const AT := Vector3(600, 0, 0)
 const START := AT + Vector3(-1.0, 0, 62)
 const STOP := AT + Vector3(10.0, 0, 64.4)         # where the tram back waits
+const WAY := AT + Vector3(-1.0, 0, 70.0)          # where you walk out, once the dome is gone
 const SHADE := 45.0          # how far shadows reach
 ## Flat parts of the houses. The plain blocks behind them throw nearly the same shadow for far less work.
 const FLAT := ["twin", "bow", "plain", "shop", "entry", "corner", "cornerg", "cornercap", "mans", "stack", "cakes", "sets", "hats", "buckets", "timers", "dummylady", "dummyman", "dummywave", "dummysit", "cseat", "ctable", "planter", "bike", "pup"]
@@ -36,6 +37,7 @@ var doors := {"p": Vector2(AT.x, AT.z + 43.6), "h": Vector2(8.0, 0.9), "a": 0.0,
 var goal := 0.0              # how far the doors should be open
 var broken := -1.0           # how far the dome has come down: -1 nobody knows of it, 1 it is gone for good
 var dome: Node3D
+var out: Node3D              # the light where the way leads out
 var halted := false          # the trams stand still while you fight before the hall
 
 func _init() -> void:
@@ -83,6 +85,7 @@ func shatter(v: float) -> void:
 	if broken < 0.0: evening.sky = Dome.sky()
 	broken = v
 	evening.fog_light_color = Dome.fog(v)
+	if v >= 1.0 and out == null: out = load("res://action/journey.gd").lamp(self, WAY - AT, Color("ffe2a0"))
 	if v >= 1.0:
 		if dome: dome.queue_free()
 		dome = null

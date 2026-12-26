@@ -6,6 +6,7 @@ const Willow := preload("res://action/willow.gd")
 const SIGN := Willow.AT + Vector3(-15.0, 3, 34.5)       # here monsters are exchanged
 ## Who roams where: direction from the trunk, how far from it, and how high the ground is there.
 const HOMES := {"tabuleira": [-0.30, 189.0, 3.0], "varalti": [0.45, 189.5, 3.0], "acendelume": [0.95, 189.0, 3.0], "guaxinistro": [-0.95, 189.0, 3.0], "mordogosta": [0.30, 117.5, 11.0], "ratola": [-0.34, 117.5, 11.0], "raposiris": [0.32, 82.0, 20.0], "postigo": [-0.34, 82.0, 20.0], "fotocorvo": [0.0, 48.0, 29.0]}
+const LV := 24              # between the places before and after it in places.gd
 const EVERY := 4.5           # seconds between two drops
 const FALL := 5.0            # how long one falls
 const MOST := 6              # animals that go with you
@@ -29,21 +30,27 @@ func _ready() -> void:
 	_chests()
 	add_child(post)
 	var w = game.world.willow
-	post.build(game, "willow_town", Willow.AT, func(p): return w._stand(p), w.block)
+	post.build(game, "willow_town", Willow.AT, func(p): return w._stand(p), w.block, strength())
+	if not "mercy" in Journey.far: Journey.far.append("mercy")
 	Journey.lamp(self, start_south(), Color("5a9ab8"))
 	Journey.lamp(self, _shore(), Color("ffe2a0"))
 	from_end = false
+	game.save()
 	game.tell("The city of Mercy. Catch the drops of light that fall from the willow.", 8.0)
 
 func start() -> Vector3: return _shore() if from_end else Willow.START
 func start_south() -> Vector3: return game.world.settle(Willow.START + Vector3(0, 0, 8), 0.4)[0]
 func _shore() -> Vector3: return game.world.settle(SHORE, 0.5)[0]
+## Where your saved game goes on.
+func keep() -> Dictionary: return Journey.kept("mercy")
+func _keep() -> void: game.save()
 func onward() -> void: _go("backs_road", false)
 func _go(to: String, back: bool) -> void:
 	Journey.key = to
 	Journey.from_end = back
 	game.try_giant("journey")
 func folk() -> Array: return Tricks.WORKERS
+func strength() -> int: return LV
 
 func _spot(m: String) -> Vector3:
 	var o: Array = HOMES[m]
@@ -130,7 +137,8 @@ func _chests() -> void:
 		game.world._put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
 		var solid := {"p": Vector2(p.x, p.z), "h": Vector2(0.57, 0.36), "a": -turn, "low": p.y - 0.3, "tall": p.y + 0.8}
 		game.world.willow.block(solid)
-		chests.append([p, solid, lid, false])
+		chests.append([p, solid, lid, chests.size() in Journey.opened.get("mercy", [])])
+		if chests[-1][3]: lid.rotation.x = -1.9
 
 func _by() -> int:
 	for i in chests.size(): if not chests[i][3] and game.hero.position.distance_to(chests[i][0]) < 1.9: return i
@@ -154,6 +162,8 @@ func use() -> bool:
 	var i := _by() if lends() == "Open the chest" else -1
 	if i < 0: return false
 	chests[i][3] = true
+	if not Journey.opened.has("mercy"): Journey.opened["mercy"] = []
+	Journey.opened["mercy"].append(i)
 	var h = game.hero
 	h.facing = atan2(chests[i][0].x - h.position.x, chests[i][0].z - h.position.z)
 	h.state = "open"
@@ -166,6 +176,7 @@ func use() -> bool:
 	create_tween().tween_property(lid, "rotation:x", -1.9, 0.6).set_delay(0.4)
 	game.fx.ring(chests[i][0] + Vector3(0, 0.9, 0), Color("ffe27a"), 1.6)
 	game.tell("Food for the way. %d of %d chests found." % [chests.filter(func(c): return c[3]).size(), chests.size()], 4.0)
+	game.save()
 	return true
 
 func leave() -> void:
@@ -181,4 +192,4 @@ func tip() -> String:
 	return "The stairs lead up to the willow. A stair winds round its trunk." if game.stats.time < 60.0 else ""
 
 func card(hud) -> void:
-	hud._card("You were knocked out", ["Drops of light caught: %d" % caught, "", "This was a visit. Your own game is just as you left it."], "R: try again      B: back to the title")
+	hud._card("You were knocked out", ["Drops of light caught: %d" % caught, "", "You keep everything you found." if game.abroad else "This was a visit. Your own game is just as you left it."], "R: get up again      B: back to the title")

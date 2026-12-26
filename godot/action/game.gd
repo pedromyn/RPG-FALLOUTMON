@@ -60,6 +60,7 @@ var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
 var trainers: Array = []
 var giant = null             # the fight with the giant, which you try from the title
+var abroad := false          # you are outside the dome in your own game: giant is then the place you are in (journey.gd, mercy.gd)
 var bout = null              # the trainer you battle now
 var duel := "none"           # none, asked, on, won, lost
 var speech := {}             # who, text, time, rest: what is still to be said
@@ -366,7 +367,7 @@ func targets(w) -> Array:
 	if w.get("band"): return raid.targets(w)
 	return [hero, partner] + wilds.filter(func(o): return o.alive() and o.fighting() and w.rivals(o))
 ## Does it fight you, and not somebody else?
-func after_you(w) -> bool: return w.fighting() and (not w.get("band") or raid.minds(w.band))
+func after_you(w) -> bool: return w.fighting() and w.get("feud") == null and (not w.get("band") or raid.minds(w.band))
 ## At most two monsters attack you at the same time, three where they are strong, and people do not wait for them.
 func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0)
 
@@ -475,6 +476,7 @@ func _far_places() -> String:
 	var town = world.railway
 	if world.capital.here(Vector2(hero.position.x, hero.position.z)):
 		if hero.position.distance_to(world.Capital.STOP) < 2.4: return "Ride the tram back"
+		if won and hero.position.distance_to(world.Capital.WAY) < 3.0: return "Walk out into the world"
 		if quest.city_ending == "" and hero.position.distance_to(master.position) < 3.4: return "Fight the Stationmaster" if master.asked else "Talk to the Stationmaster"
 		return ""
 	if hero.position.distance_to(town.TRAM) < 2.0: return "Ride the tram to the soldiers' city"
@@ -574,6 +576,9 @@ func use() -> bool:
 		"Ride the tram to the soldiers' city":
 			travel(world.Capital.START, PI, "The soldiers' city")
 			sound("round", -8.0, 0.8)
+		"Walk out into the world":
+			sound("step_path", -4.0, 0.6)
+			set_out()
 		"Ride the tram back":
 			travel(world.railway.TRAM, PI / 2)
 			sound("round", -8.0, 0.8)
@@ -769,7 +774,10 @@ func wake_up() -> void:
 ## A fight with one of the giants (the same one again if none is named), on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
 ## "yard" is the monsters of Act 2 instead, the nine workers or those of one city at a time, "mercy" a visit to the city of Mercy, "fellows" the trainers of Act 2, and "journey" the cities of Acts 2 to 4 with the ways between them.
 func try_giant(which := "") -> void:
-	file = ""
+	if which == "" and giant: which = giant.species
+	if not (abroad and which in ["journey", "mercy"]):
+		file = ""
+		abroad = false
 	over = false
 	finished = false
 	started = true
@@ -782,6 +790,25 @@ func try_giant(which := "") -> void:
 	add_child(giant)
 	if bot == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	sound("confirm", -6.0)
+
+## Out of the dome, or on from where you were outside it: into a place of the journey, with all you have.
+func set_out(to := "") -> void:
+	var J = Giants["journey"]
+	abroad = true
+	if to == "": to = J.Places.ALL.keys()[0]
+	if to != "mercy": J.key = to
+	J.from_end = false
+	try_giant("mercy" if to == "mercy" else "journey")
+
+## Back through the gate into the soldiers' city.
+func come_home() -> void:
+	if giant == null or not abroad: return
+	giant.leave()
+	giant = null
+	abroad = false
+	dark = 1.0
+	travel(world.Capital.WAY + Vector3(0, 0, -3), PI)
+	save()
 
 func open_bag(on: bool, with_keeper := false) -> void:
 	if on and (not started or over or paused): return
@@ -829,7 +856,7 @@ func save() -> void:
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "dome": true, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
-		"move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
+		"journey": giant.keep() if abroad and giant else Giants["journey"].kept(""), "move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -959,8 +986,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_M or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.town.has_point(e.position)): try_giant("mercy")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.eight.has_point(e.position)): try_giant("fellows")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_C or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.journey.has_point(e.position)): try_giant("journey")
-	elif giant and giant.species in ["yard", "fellows", "journey", "mercy"] and not looking and not paused and not over and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: giant.onward()
-	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
+	elif giant and giant.species in ["yard", "fellows", "journey", "mercy"] and not abroad and not looking and not paused and not over and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: giant.onward()
+	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B:
+		save()
+		get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
 	elif looking:
@@ -993,7 +1022,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)
 
 ## A new game can be asked for on the title, in the pause, in the bag and after a fall.
-func can_restart() -> bool: return giant == null and (paused or looking or over and not falling) if started else not saved.is_empty()
+func can_restart() -> bool: return (giant == null or abroad) and (paused or looking or over and not falling) if started else not saved.is_empty()
 
 func ask_new() -> void:
 	if looking: open_bag(false)
@@ -1021,6 +1050,9 @@ func begin() -> void:
 	moves.start(saved.get("move", ""))
 	started = true
 	sound("confirm", -6.0)
+	var j: Dictionary = saved.get("journey", {})
+	if bot == null or file != "": Giants["journey"].load_from(j)
+	if j.get("at", "") != "": set_out(j.at)
 
 # ---- the loop ----------------------------------------------------------
 func _process(dt: float) -> void:

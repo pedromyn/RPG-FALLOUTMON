@@ -1,12 +1,14 @@
 extends "res://action/yard.gd"
-## The journey through Acts 2 to 4: the cities and the ways between them, one after the other, from the title. In each you fight, catch and swap monsters, open chests and battle the trainers who wait there.
-## Where the way goes on stands a column of light. Which place you are in is kept in a file of its own; your own game stays as it was.
+## The world outside the dome: the cities and the ways between them, one after the other. You walk out of the soldiers' city into the first (game.set_out), with your own monsters and gear, and it is all in the one saved game. From the title you can also try it without a game (C); nothing of that is saved. In each you fight, catch and swap monsters, open chests and battle the trainers who wait there.
+## Where the way goes on stands a column of light. Which place you are in is kept in the saved game: see kept() and load_from().
 
 const Places := preload("res://action/places.gd")
 const People := preload("res://action/people.gd")
 const Looks := preload("res://showcase/looks.gd")
 const Garrison := preload("res://action/garrison.gd")
-const KEPT := "user://journey.json"
+const Ways := preload("res://action/ways.gd")
+const BOLD := ["atrilebre", "leossada", "trilobo", "jacorte", "morcelata", "cabadalo", "abutrono", "fotocorvo", "raposiris", "renaufragio", "ratola"]      # the others warn you first
+const BACK := 150.0          # seconds until a beaten one is replaced, and only while you are far away
 const REACH := 3.6           # how near you must be to the end of a place to go on
 const GIFTS := [["broth", "sugar"], ["skewer", "tea"], ["broth", "broth"], ["candy", "sugar"], ["bun", "tea"]]
 const REST := 4.0            # seconds after a battle until the trainer is ready again
@@ -14,7 +16,7 @@ static var key := ""         # the place you are in
 static var from_end := false # you came back into it
 static var opened := {}      # place: which of its chests are open
 static var far := []         # places you have reached
-static var mine := []        # the monsters you had with you last time: first those you carry, then the others
+static var won := []         # trainers you have beaten out here
 var place
 var chests: Array = []       # place, solid, lid, open
 var here: Array = []         # the trainers of this place
@@ -22,19 +24,23 @@ var spots := {}              # monster: its home
 var rest := 0.0
 var post = null              # what a faction has set up here
 var lamps: Array = []
+var way: Array = []          # through this place, from ways.gd, in the world
+var age := 0.0
+var look := 0.0              # until it looks again who quarrels
 
 func _ready() -> void:
 	species = "journey"
-	if key == "": _recall()
+	if key == "": key = Places.ALL.keys()[0]
 	game.dark = 1.0
 	game.world.enter(key)
 	place = game.world.place
 	if not key in far: far.append(key)
 	var scene: String = Places.ALL[key].scene
 	place.kept = Garrison.middle(scene)
+	way = Ways.ALL[key].map(func(p): return p + place.AT)
 	var all: Array = _wild()
-	var homes: Array = place.spots(all.size() + 4 + Places.ALL[key].get("people", []).size(), 15.0, 60.0)
-	for i in all.size(): spots[all[i]] = homes[i % homes.size()] if homes else start()
+	_homes(all)
+	var homes: Array = place.spots(4 + Places.ALL[key].get("people", []).size(), 15.0, 60.0)
 	super()
 	game.dark = 1.0
 	from_end = false
@@ -43,16 +49,17 @@ func _ready() -> void:
 		add_child(post)
 		post.build(game, scene, place.AT, func(p): return place.floor_.stand(p), func(s): game.world.solids.append(s), Places.ALL[key].get("level", LEVEL))
 	for i in range(folk().size(), all.size()): _place(all[i])
-	homes = homes.slice(all.size())
 	for id: String in Places.ALL[key].get("people", []):
 		if homes.is_empty(): break
 		var p: Dictionary = People.ACT2[id].duplicate()
 		p.at = homes.pop_front()
 		p.turn = atan2(start().x - p.at.x, start().z - p.at.z)
+		p.lv = strength() + 1
 		here.append(game._place_trainer(id, p))
+		here[-1].beaten = id in won
 	for p in homes: _chest(p)
 	_lamp(place.goal(), Color("ffe2a0"))
-	if _next(-1) != "": _lamp(place.start(), Color("5a9ab8"))
+	if _next(-1) != "" or game.abroad: _lamp(place.start(), Color("5a9ab8"))
 	for l in Places.ALL[key].get("links", []): for i in 2: _lamp(place.floor_.stand(l[i]) + place.AT, Color("e08cc0"))
 	game.hero.facing = _ahead()
 	game.yaw = game.hero.facing + PI
@@ -83,39 +90,120 @@ func _ahead() -> float:
 	return best
 
 # ---- who lives here ----
-## Every monster of this place, as many times as it lives here: "sapatuba", "sapatuba.2".
+## How strong the monsters here are.
+func strength() -> int: return Places.ALL[key].level
+
+## Every monster of this place, as many times as it lives here: "sapatuba", "sapatuba.2". The longer the way, the more of them.
 func _wild() -> Array:
 	var kinds: Array = Places.ALL[key].wild
 	var all := kinds.duplicate()
 	var i := 0
-	while all.size() < Places.ALL[key].get("many", 8):
+	while all.size() < clampi(way.size() * 5 / 32, Places.ALL[key].get("many", 8), 14):
 		all.append("%s.%d" % [kinds[i % kinds.size()], 2 + i / kinds.size()])
 		i += 1
 	return all
 func folk() -> Array: return Places.ALL[key].wild
 func town() -> String: return Places.ALL[key].name
 func _spot(m: String) -> Vector3: return spots[m]
+## Gives everyone a home beside the way, so that you meet: two of different kinds within sight of each other, one that roams across the way, two of a kind that stay together, and one asleep a little apart.
+var roles := {}              # monster: roam, pack, asleep
+func _homes(all: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = key.hash()
+	var groups := []
+	var left := all.duplicate()
+	var k := 0
+	while not left.is_empty():
+		var a: String = left.pop_front()
+		var part := [a]
+		var same: bool = k % 4 == 2
+		if k % 4 in [0, 2]:
+			var b := left.filter(func(m): return (m.get_slice(".", 0) == a.get_slice(".", 0)) == same)
+			if b:
+				part.append(b[0])
+				left.erase(b[0])
+		for m in part: roles[m] = "asleep" if k % 4 == 3 else "pack" if same and part.size() > 1 else "roam"
+		groups.append(part)
+		k += 1
+	var from := 4                                 # not at once where you come in, nor right at the end
+	var to := maxi(way.size() - 3, from + 1)
+	for i in groups.size():
+		var n := from + int((to - from) * (i + 0.5) / groups.size())
+		var middle: Vector3 = _beside(way[clampi(n, 0, way.size() - 1)], rng, 9.0 if roles[groups[i][0]] == "asleep" else 4.0, 13.0)
+		for j in groups[i].size():
+			spots[groups[i][j]] = middle if j == 0 else _beside(middle, rng, 2.5 if roles[groups[i][j]] == "pack" else 6.0, 5.0 if roles[groups[i][j]] == "pack" else 9.5)
+
+## Somewhere open around p that can be reached from there in a straight line, between near and far away from it, and not at a post.
+func _beside(p: Vector3, rng: RandomNumberGenerator, near: float, far_: float) -> Vector3:
+	for tries in 60:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU) * rng.randf_range(near, lerpf(far_, near, tries / 90.0))
+		var q := _reach(p, p + d)
+		if Vector2(q.x - p.x - d.x, q.z - p.z - d.z).length() > 0.6: continue
+		if place.kept.any(func(o): return (o + place.AT).distance_to(q) < 14.0) or q.distance_to(start()) < 14.0 or q.distance_to(place.start()) < 14.0: continue
+		if place.open(q - place.AT, 0.9): return q
+	return p
+
+## How far somebody gets who walks from a straight towards b.
+func _reach(a: Vector3, b: Vector3) -> Vector3:
+	var p := a
+	var n := int(Vector2(b.x - a.x, b.z - a.z).length() / 0.35) + 1
+	for i in n:
+		var to := a.lerp(b, float(i + 1) / n)
+		var q: Vector3 = place.floor_.stand(Vector3(to.x, p.y, to.z) - place.AT) + place.AT
+		if Vector2(q.x - to.x, q.z - to.z).length() > 0.05 or absf(q.y - p.y) > 0.62: return p
+		p = q
+	return p
+
 func _place(m: String) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (key + m).hash()
 	var w := Wild.new()
 	w.game = game
 	w.species = m.get_slice(".", 0)
-	w.lv = LEVEL
+	w.lv = strength() + (1 if m.hash() % 5 == 0 else 0)
+	w.temper = "bold" if w.species in BOLD else "wary"
 	var p: Vector3 = game.world.settle(_spot(m), 0.5)[0]
-	w.route = [p, game.world.settle(p + Vector3(2.4, 0, 1.2), 0.5)[0]]
+	w.route = [p]
 	w.position = p
-	w.facing = m.hash() % 6
+	w.facing = rng.randf() * TAU
+	if roles.get(m) == "asleep": w.naps = true
+	else:                                             # its rounds: here and there, and across the way
+		var wide := 5.0 if roles.get(m) == "pack" else 10.0
+		for i in 3:
+			var q := _beside(w.route[-1], rng, 3.0, wide)
+			if q.distance_to(p) < 14.0 and q != w.route[-1]: w.route.append(q)
+		var back := w.route.slice(1, -1)              # and home by the same places
+		back.reverse()
+		w.route.append_array(back)
+		w.leg = mini(1, w.route.size() - 1)
 	game.add_child(w)
 	game.wilds.append(w)
-	places[m] = [w, AGAIN * 3.0]
+	places[m] = [w, BACK]
 
-## In the first place five of its monsters come along with you. After that you keep what you catch.
+## Monsters of different kinds that come upon each other quarrel, where you can see it. Come close and you are in it.
+func _quarrels(dt: float) -> void:
+	look -= dt
+	if look > 0.0 or game.bout: return
+	look = 1.0
+	var h: Vector3 = game.hero.position
+	if game.wilds.any(func(w): return w.get("feud") != null): return
+	var idle: Array = places.values().map(func(o): return o[0]).filter(func(w): return w.alive() and w.state == "calm" and w.notice <= 0.0 and w.row == 0.0 and not w.napping() and w.position.distance_to(h) < 27.0 and w.position.distance_to(h) > 9.0)
+	for a in idle: for b in idle:
+		if a.rivals(b) and a.position.distance_to(b.position) < 11.0 and absf(a.position.y - b.position.y) < 2.0 and randf() < 0.35: return a.quarrel(b, randf_range(11.0, 17.0))
+
+## A beaten one is gone for a good while.
+func _again(m: String, dt: float) -> void:
+	var w = places[m][0]
+	if places[m][1] == BACK: beaten += 1
+	places[m][1] -= dt
+	if places[m][1] > 0.0 or game.hero.position.distance_to(_spot(m)) < 45.0: return
+	_remove(w)
+	_place(m)
+
+## For a try from the title: five of its monsters come along with you.
 func _lead() -> void:
-	if far.size() < 2 and mine.is_empty() and key == Places.ALL.keys()[0]: return super()
-	var q = game.partner
-	for m: String in mine:
-		if not Dex.MONSTERS.has(m): continue
-		if not q.has(m): q.join(m)
-		q.xp[m] = maxf(q.xp.get(m, 0.0), Dex.xp_for(LEVEL))
+	if far.size() < 2: super()
+	for m in game.partner.team: game.partner.xp[m] = maxf(game.partner.xp.get(m, 0.0), Dex.xp_for(strength()))
 
 # ---- from place to place ----
 static func _next(by: int) -> String:
@@ -130,7 +218,6 @@ static func _name(by: int) -> String: return "the city of Mercy" if _mercy(by) e
 func go(by: int) -> void:
 	var to := _next(by)
 	if to == "": return
-	_keep()
 	if _mercy(by):
 		game.Giants["mercy"].from_end = by < 0
 		game.try_giant("mercy")
@@ -231,6 +318,7 @@ func lends() -> String:
 	if _link(): return _link()[1]
 	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "The way ends here for now"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
+	if p.distance_to(place.start()) < REACH and game.abroad: return "Go back to the soldiers' city"
 	return "Swap your monsters"
 
 ## Says whether it did something.
@@ -239,6 +327,7 @@ func use() -> bool:
 	if what == "Open the chest": _open(_by())
 	elif _link(): game.travel(_link()[0], game.hero.facing)
 	elif what.begins_with("Go on to"): go(1)
+	elif what == "Go back to the soldiers' city": game.come_home()
 	elif what.begins_with("Go back to"): go(-1)
 	elif what in ["", "Swap your monsters"]: return false
 	elif not what.begins_with("The way ends"): game._trainer().talk()
@@ -246,6 +335,8 @@ func use() -> bool:
 
 func tick(dt: float) -> void:
 	super(dt)
+	age += dt
+	_quarrels(dt)
 	if post: post.tick(dt)
 	for i in lamps.size(): lamps[i].material_override.albedo_color.a = 0.24 + 0.08 * sin(game.clock * 1.6 + i)
 	if game.bout:
@@ -254,7 +345,9 @@ func tick(dt: float) -> void:
 	if rest <= 0.0: return
 	rest -= dt
 	if rest > 0.0: return
-	for t in here: t.fresh = true
+	for t in here: t.fresh = not game.abroad or not t.beaten      # in your own game, a rematch when you come by again
+	for t in here: if t.beaten and not t.id in won: won.append(t.id)
+	_keep()
 	game.partner.reeling.clear()
 	game.partner.grit.clear()
 
@@ -276,25 +369,22 @@ func leave() -> void:
 func tip() -> String:
 	var t: String = super()
 	if t != "Walk up to one of them to begin. E: your monster's special.": return t
-	var way: Vector3 = place.goal() - game.hero.position
-	return "The way goes on at the column of light, %d m from here." % way.length() if way.length() > 12.0 and game.stats.time < 90.0 else ""
+	var to_go: Vector3 = place.goal() - game.hero.position
+	return "The way goes on at the column of light, %d m from here." % to_go.length() if to_go.length() > 12.0 and age < 25.0 else ""
 
 func card(hud) -> void:
-	hud._card("You were knocked out", ["%s. Monsters beaten or caught: %d" % [town(), beaten], "", "Every attack is drawn on the ground first: roll through it.", "Your own game is just as you left it."], "R: try again      B: back to the title")
+	hud._card("You were knocked out", ["%s. Monsters beaten or caught: %d" % [town(), beaten], "", "Every attack is drawn on the ground first: roll through it.", "You keep everything you found." if game.abroad else "This was a try. Nothing of it is saved."], "R: get up where you came in      B: back to the title")
 
-# ---- which place you are in is remembered ----
-func _keep() -> void:
-	mine = game.partner.team + game.partner.box
-	if game.bot: return
-	var f := FileAccess.open(KEPT, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"at": key, "far": far, "opened": opened, "mine": mine, "fallen": Garrison.fallen}))
-func _recall() -> void:
-	key = Places.ALL.keys()[0]
-	if game.bot or not FileAccess.file_exists(KEPT): return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(KEPT))
-	if not d is Dictionary: return
-	if Places.ALL.has(d.get("at")): key = d.at
-	if d.get("far") is Array: far = d.far.filter(func(p): return Places.ALL.has(p))
-	if d.get("mine") is Array: mine = d.mine
-	if d.get("fallen") is Array: Garrison.fallen = d.fallen
-	if d.get("opened") is Dictionary: for p in d.opened: opened[p] = d.opened[p].map(func(i): return int(i))
+# ---- what is remembered ----
+func _keep() -> void: game.save()
+func keep() -> Dictionary: return kept(key)
+## at: where you are, "" for inside the dome.
+static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won}
+static func load_from(d: Dictionary) -> void:
+	key = d.at if Places.ALL.has(d.get("at", "")) else ""
+	from_end = false
+	far = d.get("far", []).duplicate()
+	won = d.get("won", []).duplicate()
+	opened = {}
+	for p in d.get("opened", {}): opened[p] = d.opened[p].map(func(i): return int(i))
+	Garrison.fallen = d.get("fallen", []).duplicate()

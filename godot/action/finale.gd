@@ -1,6 +1,6 @@
 extends Node3D
 ## The end of the demo, after the Stationmaster's last words: the dome breaks over the clock hall, then the hero and Rook walk towards the open gate under the real sky.
-## Two shots with a moment of dark before each. The hero walks by the game's own rules, only the keys are not yours meanwhile. Then the card at the end shows.
+## Two shots with a moment of dark before each. The hero walks by the game's own rules, only the keys are not yours meanwhile. Then you walk on into the world outside: game.set_out.
 ## The sky stays open for good: see shatter() in capital.gd.
 
 const Person := preload("res://showcase/person.gd")
@@ -51,6 +51,7 @@ func tick(real: float) -> void:
 		game.world.capital.shatter(1.0)
 		game.won = true
 		game.win()
+		if game.bot == null: game.set_out()      # they walk on, out of the gate and into the first city
 
 ## The hero's keys during the scene.
 func intent(idle: Dictionary) -> Dictionary:
