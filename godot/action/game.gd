@@ -12,6 +12,8 @@ const Wild := preload("res://action/wild.gd")
 const Fx := preload("res://action/fx.gd")
 const Hud := preload("res://action/hud.gd")
 const Bag := preload("res://action/bag.gd")
+const Desk := preload("res://action/desk.gd")
+const Options := preload("res://action/options.gd")
 const Rival := preload("res://action/rival.gd")
 const Dex := preload("res://action/dex.gd")
 const Guardian := preload("res://action/guardian.gd")
@@ -45,6 +47,7 @@ var wilds: Array = []
 var shots: Array = []
 var hud := Hud.new()
 var bag := Bag.new()
+var desk := Desk.new()       # the pause, the settings and the map
 var rival := Rival.new()
 var guardian := Guardian.new()
 var crab := Pharnacle.new()  # the guardian of the seaside
@@ -111,6 +114,7 @@ var trim := Trim.new()
 var tricks := Tricks.new()
 
 func _ready() -> void:
+	Options.start()
 	quest.game = self
 	moves.game = self
 	arms.game = self
@@ -264,12 +268,16 @@ func _ready() -> void:
 	layer.add_child(hud)
 	bag.game = self
 	layer.add_child(bag)
+	desk.game = self
+	layer.add_child(desk)
 	for i in 10:
 		speakers.append(AudioStreamPlayer.new())
+		speakers[-1].bus = "Effects"
 		add_child(speakers[-1])
 	var wind := AudioStreamPlayer.new()
 	wind.stream = _stream("ambience/wind")
 	wind.volume_db = -20.0
+	wind.bus = "Ambience"
 	wind.finished.connect(wind.play)
 	add_child(wind)
 	if wind.stream: wind.play()
@@ -977,10 +985,11 @@ func _read() -> Dictionary:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= e.relative.x * 0.0030
-		pitch = clampf(pitch + e.relative.y * 0.0024, -0.15, 1.1)
+		yaw -= e.relative.x * 0.0030 * Options.now.mouse
+		pitch = clampf(pitch + e.relative.y * 0.0024 * Options.now.mouse * (-1.0 if Options.now.upside else 1.0), -0.15, 1.1)
 		resting = 0.0
 	elif sure: _answer(e)
+	elif desk.takes(e): pass
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial.has_point(e.position)): try_giant("ladeira")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.trial_two.has_point(e.position)): try_giant("vao")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant("yard")
@@ -1003,6 +1012,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			paused = false
+			desk.queue_redraw()
 			begin()
 	elif e.is_action_pressed("start") and not started:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1057,7 +1067,10 @@ func begin() -> void:
 
 # ---- the loop ----------------------------------------------------------
 func _process(dt: float) -> void:
-	if paused: hud.queue_redraw()
+	if desk.page != "": desk.tick(dt)
+	elif paused:
+		hud.queue_redraw()
+		desk.queue_redraw()
 	elif looking: _browse(minf(dt, 0.05))
 	else: step(minf(dt, 0.05))
 
@@ -1066,6 +1079,7 @@ func _notification(what: int) -> void:
 
 func _pause() -> void:
 	paused = started and not over
+	desk.at = 0
 	_free_mouse()
 
 ## The bag is open: everything waits while the camera looks at the two of you.
@@ -1285,9 +1299,9 @@ func _tips() -> void:
 func _follow(dt: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if look.length() > 0.2 and started and bot == null:
-		yaw -= look.x * 2.8 * dt
+		yaw -= look.x * 2.8 * dt * Options.now.stick
 		resting = 0.0
-		pitch = clampf(pitch + look.y * 1.8 * dt, -0.15, 1.1)
+		pitch = clampf(pitch + look.y * 1.8 * dt * Options.now.stick * (-1.0 if Options.now.upside else 1.0), -0.15, 1.1)
 	if locked:
 		if not locked.alive() or locked.position.distance_to(hero.position) > (18.0 if giant == null else 30.0): locked = null
 		else:

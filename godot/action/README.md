@@ -26,7 +26,8 @@ Catching: beat a monster, then press F once before it gets away. The number says
 | Drink a flask | Q | D-pad up |
 | Eat | G | D-pad down |
 | Lock on | Tab or middle click | press right stick |
-| Pause, light graphics, wake at camp | Esc, F2, R | -, -, Start |
+| Pause, map, settings | Esc, M, O | Start, then choose |
+| Light graphics, wake at camp | F2, R | in the settings, Y |
 
 - `game.gd` runs everything in one `step(dt)`. Set `bot` to a function that returns an `intent` to play it from a script.
 - `hero.gd` moves, dodges and swings. `partner.gd` is your team and the one that is out. `wild.gd` has the wild monsters: numbers in `KINDS`, senses in `_senses`, attacks at the bottom.

@@ -4,6 +4,7 @@ extends Control
 const INK := Color("2a1c26")
 const CREAM := Color("fff1d2")
 const Dex := preload("res://action/dex.gd")
+const Words := preload("res://action/words.gd")
 var game
 var font: Font
 var shown := 100.0
@@ -14,6 +15,7 @@ var nine := Rect2()        # and the one for the monsters of Act 2
 var town := Rect2()        # the visit to the city of Mercy
 var journey := Rect2()     # the cities of Acts 2 to 4
 var eight := Rect2()       # the trainers of Act 2
+var tools := Rect2()       # the settings, on the title
 var trial := Rect2()       # the button for the fight with the giant
 var trial_two := Rect2()   # and with the second
 
@@ -23,6 +25,7 @@ func _ready() -> void:
 	font = get_theme_default_font()
 
 func say(p: Vector2, s: String, size := 20, tint := CREAM, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	s = Words.t(s)
 	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	if align == HORIZONTAL_ALIGNMENT_CENTER: p.x -= w * 0.5
 	if align == HORIZONTAL_ALIGNMENT_RIGHT: p.x -= w
@@ -115,7 +118,7 @@ func _draw() -> void:
 		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.master.on or game.giant != null or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
 		if not big: say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
-		say(Vector2(size.x - 34, 104), "I  bag", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		say(Vector2(size.x - 34, 104), "I  bag   M  map", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		var small: Array = game.side.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.bout:
@@ -145,6 +148,7 @@ func _draw() -> void:
 		var prize = hero.in_reach()
 		if prize: use = "Catch %s: %d%%" % [prize.kind.name, roundi(prize.chance() * 100.0)]
 		if use != "":
+			use = Words.t(use)
 			var w := font.get_string_size(use, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			var r := Rect2(size.x * 0.5 - w * 0.5 - 40, size.y - 150, w + 72, 42)
 			draw_rect(r.grow(3), CREAM)
@@ -158,14 +162,12 @@ func _draw() -> void:
 		if hero.crouched and not (game.crab.alive() and game.crab._there(hero.position)): say(Vector2(size.x * 0.5, size.y - 44), "Hidden in the grass" if hero.hidden else "Sneaking", 22, Color("a8e07a") if hero.hidden else CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		elif game.tip != "": say(Vector2(size.x * 0.5, size.y - 44), game.tip, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 		if game.sure: _sure()
-		elif game.paused:
-			_card("Paused", ["", ""], "Click to go on" if game.giant == null else "Click to go on      B: back to the title")
-			if game.giant == null or game.abroad: anew = _button(size * 0.5 + Vector2(0, 8), "N: new game", 260)
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
-		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   Esc  pause   F2  light graphics"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
+		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
+		tools = _button(Vector2(size.x - 130, 44), "O: settings", 200)
 		trial = _button(size * 0.5 + Vector2(-495, 374), "B: fight Ladeira (test)", 310)
 		trial_two = _button(size * 0.5 + Vector2(-165, 374), "G: fight Vão (test)", 310)
 		nine = _button(size * 0.5 + Vector2(165, 374), "V: monsters of Act 2 (test)", 310)
@@ -197,11 +199,12 @@ func _shouts() -> void:
 		var pop: float = 1.0 + 0.7 * maxf(1.0 - p.age / 0.14, 0.0)
 		var left: float = clampf(((1.6 if p.big else 1.1) - p.age) * 3.0, 0.0, 1.0)
 		var at := Vector2(size.x * 0.5, size.y * 0.27) if p.big else Vector2(size.x * 0.72, size.y * 0.40 - k * 62.0)
+		var text := Words.t(p.text)
 		draw_set_transform(at + Vector2(0, -30.0 * p.age), -0.03 if p.big else -0.10, Vector2.ONE * pop)
 		var tall := 84 if p.big else 46
-		var w := font.get_string_size(p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x
-		draw_string_outline(font, Vector2(-w * 0.5, 0), p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, 20, Color(INK, left))
-		draw_string(font, Vector2(-w * 0.5, 0), p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, Color(p.tint, left))
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x
+		draw_string_outline(font, Vector2(-w * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, 20, Color(INK, left))
+		draw_string(font, Vector2(-w * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, Color(p.tint, left))
 		if not p.big: k += 1
 	draw_set_transform(Vector2.ZERO)
 
@@ -228,9 +231,12 @@ func _sure() -> void:
 func _button(middle: Vector2, text: String, wide: float) -> Rect2:
 	var r := Rect2(middle - Vector2(wide * 0.5, 22), Vector2(wide, 44))
 	var on := r.has_point(get_local_mouse_position())
+	text = Words.t(text)
+	var tall := 22
+	while tall > 14 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x > wide - 14.0: tall -= 1
 	draw_rect(r.grow(3), Color("ffd45a") if on else CREAM)
 	draw_rect(r, Color("6a4a5c") if on else Color("443039"))
-	say(middle + Vector2(0, 8), text, 22, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	say(middle + Vector2(0, 8), text, tall, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	return r
 
 ## A small picture of something you carry.
@@ -266,6 +272,7 @@ func thing(r: Rect2, id: String) -> void:
 			dot.call(Vector2(-3, -3), 3.0, t.lerp(Color.WHITE, 0.6))
 
 func _strip(text: String) -> void:
+	text = Words.t(text)
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 	var r := Rect2(size.x * 0.5 - w * 0.5 - 24, 98, w + 48, 46)
 	draw_rect(r.grow(3), Color("ffd45a"))
@@ -274,13 +281,13 @@ func _strip(text: String) -> void:
 
 func _speech() -> void:
 	var lines: PackedStringArray = [""]
-	for word in game.speech.text.split(" "):
+	for word in Words.t(game.speech.text).split(" "):
 		if font.get_string_size(lines[-1] + word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x > 640: lines.append("")
 		lines[-1] += word + " "
 	var r := Rect2(size.x * 0.5 - 350, size.y - 236 - lines.size() * 30, 700, 30 + lines.size() * 30)
 	draw_rect(r.grow(4), INK)
 	draw_rect(r, CREAM)
-	var tag := Rect2(r.position + Vector2(18, -24), Vector2(maxf(104.0, font.get_string_size(game.speech.who, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 24.0), 34))
+	var tag := Rect2(r.position + Vector2(18, -24), Vector2(maxf(104.0, font.get_string_size(Words.t(game.speech.who), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 24.0), 34))
 	draw_rect(tag.grow(3), INK)
 	draw_rect(tag, Color("7a3b63"))
 	say(tag.position + Vector2(tag.size.x * 0.5, 25), game.speech.who, 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
@@ -330,10 +337,12 @@ func _monsters() -> void:
 
 func _card(title: String, lines: Array, last: String) -> void:
 	var tall := 150.0 + lines.size() * 30.0
-	var r := Rect2(size * 0.5 - Vector2(390, tall * 0.5), Vector2(780, tall))
+	var wide := 780.0
+	for l in lines: wide = maxf(wide, font.get_string_size(Words.t(l), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 60.0)
+	var r := Rect2(size * 0.5 - Vector2(wide, tall) * 0.5, Vector2(wide, tall))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.10, 0.07, 0.12, 0.35))
 	draw_rect(r.grow(5), CREAM)
 	draw_rect(r, Color("3a2834"))
-	say(r.position + Vector2(390, 56), title, 36, Color("ffd45a"), HORIZONTAL_ALIGNMENT_CENTER)
-	for i in lines.size(): say(r.position + Vector2(390, 100 + i * 30), lines[i], 19, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	say(r.position + Vector2(wide * 0.5, 56), title, 36, Color("ffd45a"), HORIZONTAL_ALIGNMENT_CENTER)
+	for i in lines.size(): say(r.position + Vector2(wide * 0.5, 100 + i * 30), lines[i], 19, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	say(Vector2(r.get_center().x, r.end.y - 22), last, 22, Color("ff9a4a"), HORIZONTAL_ALIGNMENT_CENTER)
