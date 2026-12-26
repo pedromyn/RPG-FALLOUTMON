@@ -33,8 +33,13 @@ def snug(f, lo, hi, h):
     """A box close around the shape. The given one may cut a little off it, so the search goes 4 cm further."""
     lo, hi, g = V(*lo) - .04, V(*hi) + .04, max(h * 2.5, .011); ax = [np.arange(lo[i], hi[i] + g, g, dtype=np.float32) for i in range(3)]; p = np.stack(np.meshgrid(*ax, indexing="ij"), -1); near = np.argwhere(np.concatenate([f(p[i:i + 16]) for i in range(0, len(p), 16)]) < g * 1.3)
     return lo + g * (near.min(0) - 1), lo + g * (near.max(0) + 1)
+class Ready:
+    """A mesh that is made already, with its own picture places."""
+    def __init__(self, mesh, on): self.mesh, self.on = mesh, on
 def work(i):
-    a = JOBS[i]; m = thin(a.f, sculpt.mesh(a.f, *snug(a.f, a.lo, a.hi, a.h), a.h), a.keep); assert len(m[2]), i
+    a = JOBS[i]
+    if isinstance(a, Ready): return a.mesh
+    m = thin(a.f, sculpt.mesh(a.f, *snug(a.f, a.lo, a.hi, a.h), a.h), a.keep); assert len(m[2]), i
     if a.flip: m = mirror(m)
     if a.hang is not None: m = (*m, np.column_stack([m[0][:, 0], np.maximum(a.hang - m[0][:, 1], 0)]).astype(np.float32))      # how far each point hangs, for the wind
     return m
@@ -420,10 +425,20 @@ CAST = {      # name: sample, skin picture from, shapes, what to keep of the bod
     "goro": ("Sakurada_Fumiriya", "HairSample_Male", goro, rule(("Tops", "Bottoms", "AccessoryNeck")), ((40, 22, 14), (200, 130, 80)), ("Tops", "Bottoms", "Shoes", "AccessoryNeck")),
     "yara": ("Victoria_Rubin", "HairSample_Female", yara, rule(("Tops", "HAIR_03"), legs=anything), ((10, 70, 60), (120, 255, 200)), ("Tops", "Shoes")),
 }
+GLOVES = {}      # who has white gloves painted on the hands: how far from the middle they begin, in the T-pose
+def gloved(j, blob, im, x):
+    from PIL import ImageDraw
+    im = im.convert("RGB"); d = ImageDraw.Draw(im); w, h = im.size
+    for m in j["meshes"]:
+        for q in m["primitives"]:
+            if "Body" not in j["materials"][q["material"]]["name"]: continue
+            t = accessor(j, blob, q["indices"]).reshape(-1, 3).astype(int); v = accessor(j, blob, q["attributes"]["POSITION"]); uv = accessor(j, blob, q["attributes"]["TEXCOORD_0"])
+            for a in t[np.abs(v[t][:, :, 0]).min(1) > x]: c = [(float(u * w), float(y * h)) for u, y in uv[a]]; d.polygon(c, (252, 253, 255), (252, 253, 255)); d.line([*c, c[0]], (252, 253, 255), 3)
+    return im
 def png(im): b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
 def body(folder, who):
     sample, skin, _, keep, eyes, _ = CAST[who]; j, blob, img = read_vrm(folder / f"{sample}.vrm"); blob = cut_mesh(j, blob, keep); donor = read_vrm(folder / f"{skin}.vrm")[2]; one = lambda pics, end: next(v for k, v in pics.items() if k.endswith(end)); key = lambda end: next(k for k in img if k.endswith(end)); painted = {}
-    painted[key("Body_00")] = png(one(donor, "Body_00").resize((1024, 1024), Image.LANCZOS))
+    skin_ = one(donor, "Body_00").resize((1024, 1024), Image.LANCZOS); painted[key("Body_00")] = png(gloved(j, blob, skin_, GLOVES[who]) if who in GLOVES else skin_)
     face = one(read_vrm(folder / "HairSample_Female.vrm")[2], "Face_00") if who == "teru" else one(img, "Face_00"); painted[key("Face_00")] = png(face.resize((1024, 1024), Image.LANCZOS))
     for n in [n for n in img if "_Hair" in n and not n.endswith(("nml", "spe"))]:     # hair keeps its strands and loses its colour, so that the game can tint it
         a = np.asarray(img[n].convert("RGBA")).astype(np.float32); g = a[..., :3] @ V(.35, .4, .25); on = a[..., 3] > 9; lo_, hi_ = np.percentile(g[on], (3, 97)) if on.any() else (0, 255); a[..., :3] = (120 + 135 * clip((g - lo_) / max(hi_ - lo_, 1), 0, 1))[..., None]; painted[n] = png(Image.fromarray(a.astype(np.uint8)))

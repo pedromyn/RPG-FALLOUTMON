@@ -24,6 +24,7 @@ var ends := Vector2.ZERO         # where the scene lets its fog begin and end
 var first := 0                   # how many solid things belong to the rest of the world
 var folk: Array = []
 var hidden: Array = []            # the rest of the world
+var kept: Array = []              # places in the scene around which nothing else is put
 var thin = null                   # whether the light mode is on
 
 static func here(p: Vector2) -> bool: return p.x > 2000.0
@@ -171,6 +172,11 @@ func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
 	for i in range(1, n + 1): if floor_.solid(a.lerp(b, float(i) / n) - AT, margin): return float(i - 1) / n
 	return 1.0
 
+## Is there ground all around a place of the scene, so far away?
+func open(p: Vector3, room: float) -> bool:
+	for a in 8: if is_nan(floor_.level(floor_._at(p + Vector3(sin(a * TAU / 8.0), 0, cos(a * TAU / 8.0)) * room), p.y, 1.6)): return false
+	return true
+
 ## Open places to put something: each at least `apart` from the others and from where you come in and leave, and not far from the way between those. The same ones each time.
 func spots(count: int, apart: float, aside: float, seed_ := 1, room := 2.4) -> Array:
 	var rng := RandomNumberGenerator.new()
@@ -188,10 +194,8 @@ func spots(count: int, apart: float, aside: float, seed_ := 1, room := 2.4) -> A
 		var p := Vector3(g.corner.x + (x + 0.5) * g.cell, g.floors[g.first[k + 1] - 1], g.corner.y + (z + 0.5) * g.cell)
 		var q := Vector2(p.x, p.z)
 		if q.distance_to(Geometry2D.get_closest_point_to_segment(q, from, to)) > aside or q.distance_to(from) < 20.0 or q.distance_to(to) < 12.0: continue
-		if all.any(func(o): return o.distance_to(p) < apart): continue
-		var open := true
-		for a in 8: if is_nan(g.level(g._at(p + Vector3(sin(a * TAU / 8.0), 0, cos(a * TAU / 8.0)) * room), p.y, 1.6)): open = false
-		if open: all.append(p)
+		if all.any(func(o): return o.distance_to(p) < apart) or kept.any(func(o): return o.distance_to(p) < 10.0): continue
+		if open(p, room): all.append(p)
 	if all.size() < count and apart > 7.0: return spots(count, apart * 0.75, aside, seed_, room)
 	if all.size() < count and room > 1.5: return spots(count, 14.0, aside, seed_, room * 0.8)      # a narrow way; what stands there must still let you pass
 	return all.map(func(p): return p + AT)

@@ -68,7 +68,10 @@ func equip(what: String) -> void:
 func tool() -> Dictionary: return Dex.WEAPONS[weapon]
 
 ## What all your blows on this one are multiplied by. Without one: a spell on its way.
-func might(w) -> float: return (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * (game.moves.burning(w) if w else 1.0) * game.aura.might()
+func might(w) -> float: return (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * (game.moves.burning(w) if w else 1.0) * game.aura.might() * hardened()
+
+## Past level 10 you grow with the strongest monster you carry, in what your blows do and in what you can take, just as much as the wild ones gain with each level.
+func hardened(each := 0.06 / 2.44) -> float: return Dex.grown(game.partner.team.map(func(m): return game.partner.level(m)).max() if game.partner.team else 1, 0.0, each)
 
 func heal(amount: float) -> void:
 	hp = minf(hp + amount, 100.0)
@@ -419,7 +422,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 		game.fx.number(position + Vector3(0, 2.0, 0), "Blocked!", Color("b8f07a"), 0.9)
 		game.sound("hit_resist", -3.0)
 		return true
-	damage *= Dex.OUTFITS[outfit].guard
+	damage *= Dex.OUTFITS[outfit].guard / hardened(0.035 / 1.9)
 	hp = maxf(hp - damage, 0.0)
 	game.stats.hurt += damage
 	game.aura.lose(500)

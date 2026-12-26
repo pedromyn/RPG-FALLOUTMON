@@ -47,7 +47,9 @@ var way := Vector3.ZERO
 var was := Vector3.INF
 var seen := {}          # attacks it has decided about: dodge or not
 
-func _init() -> void:
+func _init() -> void: _main()
+
+func _main() -> void:
 	for a in OS.get_cmdline_user_args(): options[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	if options.sea == "": options.sea = "freed" if options.ending == "calmed" else "beaten"
 	legs = LEGS + (FREE if options.sea == "freed" else FIGHT) + BACK
