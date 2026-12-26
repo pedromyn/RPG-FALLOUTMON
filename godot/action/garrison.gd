@@ -6,6 +6,7 @@ const Outposts := preload("res://showcase/outposts.gd")
 const Wild := preload("res://action/wild.gd")
 const Veil := preload("res://action/veil.gd")
 const NAMES := {"asc": "The Ascendants", "res": "The Restorers", "con": "The Concord"}
+const FACTION := {"asc": "ascendants", "res": "restorers", "con": "concord"}
 const PRIZE := ["broth", "candy", "tea"]
 const LEASH := 15.0
 const NOTICE := 27.0          # so near you are told whose post it is
@@ -56,6 +57,7 @@ func _guard(kind: String, p: Vector3, turn: float) -> void:
 	w.game = game
 	w.species = kind
 	w.lv = level
+	w.faction = FACTION[who]
 	w.leash = LEASH
 	w.position = game.world.settle(p, 0.5)[0]
 	w.route = [w.position]
