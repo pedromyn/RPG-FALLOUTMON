@@ -12,7 +12,7 @@ const Model := {"ladeira": "res://showcase/ladeira.gd", "vao": "res://showcase/v
 ## Mercy is a place of its own kind (willow.gd) and not in places.gd.
 const ASIDE := {"mercy": {"level": 24, "wild": ["mordogosta", "acendelume"], "giant": {"who": "regaco", "at": Vector3(0, 3, 56), "wide": 32.0, "roam": 20.0, "near": Vector3(0, 3, 80)}}}
 
-static func town(key: String) -> Dictionary: return ASIDE[key] if ASIDE.has(key) else Places.ALL.get(key, {})
+static func town(key: String) -> Dictionary: return ASIDE[key] if ASIDE.has(key) else Places.of(key)
 static func about(key: String) -> Dictionary: return town(key).get("giant", {})
 static func near(key: String) -> Vector3: return about(key).get("near", about(key).at)
 
@@ -154,15 +154,16 @@ static func asleep(key: String) -> Node3D:
 	return b
 
 ## The giants of colossus.gd lie the way they do when they are beaten.
-static func _laid(a: Dictionary) -> Node3D:
-	var g = load("res://action/aspects/%s.gd" % a.who).new()
+static func _laid(a: Dictionary) -> Node3D: return laid(a.who, a.at)
+static func laid(who: String, at: Vector3) -> Node3D:
+	var g = load("res://action/aspects/%s.gd" % who).new()
 	var me: Dictionary = g.who()
 	g.free()
 	var under := Node3D.new()
 	var b: Node3D = load("res://showcase/%s.gd" % me.body).new()
 	b.asleep = true
 	under.add_child(b)
-	under.position = a.at + me.home
+	under.position = at + me.home
 	b.ready.connect(func():
 		b.scale = Vector3.ONE * me.scale
 		load("res://action/colossus.gd").lay(b, me, "head", 1.0))
