@@ -40,7 +40,7 @@ const ALL := {
 "E  your monster's special move": "E  especial do seu monstro", "Tab  lock on": "Tab  travar a mira",
 "F  talk and use, and throw your line at a beaten monster": "F  falar, usar e lançar a linha num monstro derrotado",
 "1 to 5  switch monster": "1 a 5  trocar de monstro", "G  eat": "G  comer", "I  bag: monsters, gear and items": "I  mochila: monstros e itens",
-"Gamepad works too.": "Controle também funciona.", "Esc  pause": "Esc  pausa", "F2  light graphics": "F2  gráficos leves", "O  settings": "O  ajustes",
+"Gamepad works too.": "Controle também funciona.", "Esc  pause": "Esc  pausa", "F2  light graphics": "F2  gráficos leves", "O  settings": "O  ajustes", "F3  flashes": "F3  clarões",
 "Click or press Enter to start": "Clique ou aperte Enter para começar",
 "Click or press Enter to go on with your game": "Clique ou aperte Enter para continuar seu jogo",
 "fight Ladeira (test)": "lutar com Ladeira (teste)",
