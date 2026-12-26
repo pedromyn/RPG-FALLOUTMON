@@ -33,7 +33,7 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
-const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd")}
+const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "penumbra": preload("res://action/aspects/penumbra.gd"), "perene": preload("res://action/aspects/perene.gd"), "primor": preload("res://action/aspects/primor.gd"), "sentenca": preload("res://action/aspects/sentenca.gd"), "regaco": preload("res://action/aspects/regaco.gd"), "rascunho": preload("res://action/aspects/rascunho.gd"), "vigilia": preload("res://action/aspects/vigilia.gd"), "trovoada": preload("res://action/aspects/trovoada.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -841,11 +841,12 @@ func set_out(to := "", again := false) -> void:
 ## A giant has been beaten in its city. You stand there again, and it sleeps.
 func giant_down() -> void:
 	var J = Giants["journey"]
-	var who: String = J.Places.ALL[giant.city].giant.who
+	var who: String = J.Arena.about(giant.city).who
 	J.settled.append(who)
-	J.key = giant.city
+	var aside: bool = giant.city == "mercy"
+	if not aside: J.key = giant.city
 	J.beside = J.Arena.near(giant.city)
-	try_giant("journey")
+	try_giant("mercy" if aside else "journey")
 	for m in partner.team: partner.xp[m] = partner.xp.get(m, 0.0) + Dex.step_up(partner.level(m))
 	tell("%s sleeps. Your monsters learned a great deal." % J.NAMED[who], 6.0)
 	save()

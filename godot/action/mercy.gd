@@ -14,6 +14,10 @@ const GIFTS := [["broth", "sugar"], ["broth", "tea"], ["skewer", "sugar"], ["bro
 ## Mercy lies on the journey (journey.gd): over the south bridge you came from the field of swords, from the west shore the koi leave.
 const Journey := preload("res://action/journey.gd")
 const SHORE := Willow.AT + Willow.TREE + Vector3(-0.932 * 187.0, 3, 0.362 * 187.0)
+const Arena := Journey.Arena
+const KEY := "mercy"
+var key := KEY
+var lair: Node3D = null      # the giant that sleeps on the square
 static var from_end := false # you came back over the koi
 var drops: Array = []        # node, where it lands, seconds
 var school: Array = []       # the animals that follow you
@@ -35,11 +39,31 @@ func _ready() -> void:
 	Journey.lamp(self, start_south(), Color("5a9ab8"))
 	Journey.lamp(self, _shore(), Color("ffe2a0"))
 	from_end = false
+	_lair()
+	Journey.beside = null
 	Journey.rested = ""
 	game.save()
 	game.tell("The city of Mercy. Catch the drops of light that fall from the willow.", 8.0)
 
-func start() -> Vector3: return _shore() if from_end else Willow.START
+func _giant() -> String: return "" if Arena.about(KEY).who in Journey.settled else Arena.about(KEY).who
+func _lair() -> void:
+	if game.tree.fate(game.tree.GIANTS[Arena.about(KEY).who]) == "destroyed": return
+	lair = Arena.asleep(KEY)
+	add_child(lair)
+	lair.position += Willow.AT
+	if _giant() != "": Journey.lamp(self, Arena.near(KEY) + Willow.AT, Color("ff5a4a"))
+func crumble() -> void:
+	if lair == null: return
+	var t := create_tween()
+	t.tween_property(lair, "position:y", lair.position.y - 30.0, 4.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_callback(lair.queue_free)
+	lair = null
+	game.shake(0.5)
+	game.sound("attack_stone", -2.0, 0.5)
+
+func start() -> Vector3:
+	if Journey.beside != null: return game.world.settle(Journey.beside + Willow.AT, 0.32)[0]
+	return _shore() if from_end else Willow.START
 func start_south() -> Vector3: return game.world.settle(Willow.START + Vector3(0, 0, 8), 0.4)[0]
 func _shore() -> Vector3: return game.world.settle(SHORE, 0.5)[0]
 ## Where your saved game goes on.
@@ -148,12 +172,16 @@ func _by() -> int:
 func lends() -> String:
 	if game.in_fight(): return ""
 	if _by() >= 0: return "Open the chest"
+	if _giant() != "" and game.hero.position.distance_to(Arena.near(KEY) + Willow.AT) < Journey.CALL: return "Wake %s" % Journey.NAMED[_giant()]
 	if game.hero.position.distance_to(_shore()) < 3.6: return "Go on to The backs of the koi"
 	if game.hero.position.distance_to(start_south()) < 3.6: return "Go back to The field of swords"
 	return "Swap your monsters" if game.hero.position.distance_to(SIGN) < 4.5 else ""
 
 ## The use key. Says whether it did something.
 func use() -> bool:
+	if lends().begins_with("Wake "):
+		game.try_giant(_giant(), KEY)
+		return true
 	if lends().begins_with("Go on"):
 		_go("backs_road", false)
 		return true
