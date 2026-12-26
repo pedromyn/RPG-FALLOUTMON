@@ -1,6 +1,8 @@
 extends Control
 ## The first thing on the screen. The world takes a while to build, so this says that it is coming.
 
+const Options := preload("res://action/options.gd")
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var back := ColorRect.new()
@@ -8,7 +10,8 @@ func _ready() -> void:
 	back.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(back)
 	var words := Label.new()
-	words.text = "Falloutmon\nLoading the world..."
+	Options.start()
+	words.text = "Falloutmon\n" + Options.Words.t("Loading the world...")
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.set_anchors_and_offsets_preset(PRESET_FULL_RECT)

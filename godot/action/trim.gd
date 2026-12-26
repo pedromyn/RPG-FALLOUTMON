@@ -1,7 +1,7 @@
 extends RefCounted
 ## Keeps the game light. Figures far away leave the video memory, and on a weak graphics card the light mode draws less.
 
-const FILE := "user://options.json"
+const Options := preload("res://action/options.gd")
 const Looks := preload("res://showcase/looks.gd")
 const NEAR := 1.15           # a figure comes back this many times further away than you can see
 const FAR := 1.35            # and leaves again beyond this
@@ -9,7 +9,8 @@ const FAR := 1.35            # and leaves again beyond this
 var game
 var light := false
 var chosen := false          # you picked it yourself, with F2
-var calm := false            # no black and white pictures on the last blow, with F3
+var calm: bool:              # no black and white pictures on the last blow, with F3 or in the settings
+	get: return Options.now.calm
 var away := {}               # figure: what it wore
 var slow := 0.0              # seconds of too few pictures
 
@@ -17,11 +18,8 @@ var slow := 0.0              # seconds of too few pictures
 func ready(g) -> void:
 	game = g
 	light = weak()
-	if game.file == "" or not FileAccess.file_exists(FILE): return
-	var o = JSON.parse_string(FileAccess.get_file_as_string(FILE))
-	if o is Dictionary: calm = o.get("calm", false)
-	if o is Dictionary and o.has("light"):
-		light = o.light
+	if game.file != "" and Options.now.has("light"):
+		light = Options.now.light
 		chosen = true
 
 ## Graphics built into the processor, or no graphics card at all.
@@ -33,14 +31,7 @@ static func compatible() -> bool: return RenderingServer.get_rendering_device() 
 func choose(on: bool) -> void:
 	chosen = true
 	set_light(on)
-	keep()
-
-func keep() -> void:
-	if game.file == "": return
-	var o := {"calm": calm}
-	if chosen: o.light = light
-	var f := FileAccess.open(FILE, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(o))
+	Options.put("light", on)
 
 func set_light(on: bool) -> void:
 	light = on

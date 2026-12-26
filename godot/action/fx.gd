@@ -1,6 +1,7 @@
 extends Node3D
 ## Short-lived effects: ground warnings, sparks, puffs, numbers, shots and the blade's trail.
 
+const Words := preload("res://action/words.gd")
 const Looks := preload("res://showcase/looks.gd")
 var world                    # to lay marks on a slope
 var live: Array = []          # {node, age, life, step}
@@ -155,7 +156,7 @@ func cancel(e) -> void:
 
 func number(p: Vector3, text: String, tint := Color.WHITE, size := 1.0) -> void:
 	var l := Label3D.new()
-	l.text = text
+	l.text = Words.t(text)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.fixed_size = true

@@ -3,7 +3,8 @@ extends "res://showcase/monster.gd"
 
 const Person := preload("res://showcase/person.gd")
 const RANKS := ["conductor", "postman", "guard", "stag", "peacock", "moth", "stationmaster", "nilo", "lian", "teru", "goro", "yara",
-	"cael", "luma", "fen", "sela", "jaz", "rixa", "bram", "lis"]      # three soldiers, three masked raiders, the soldiers' leader, and the trainers
+	"cael", "luma", "fen", "sela", "jaz", "rixa", "bram", "lis",
+	"asc_common", "asc_seer", "asc_brute", "res_common", "res_engineer", "res_elite", "con_common", "con_singer", "con_veiled"]      # three soldiers, three masked raiders, the soldiers' leader, the trainers, and the grunts of the three factions
 ## What the trainers fight with, from the hero's own weapons.
 const ARMS := {"nilo": "blade", "lian": "axe", "teru": "harpoon", "goro": "cleaver", "yara": "bell",
 	"cael": "leaf", "luma": "bell", "fen": "fire", "sela": "scythe", "jaz": "volt", "rixa": "knife", "bram": "rock", "lis": "ice"}
@@ -12,7 +13,10 @@ const LOOKS := {"stag": ["stag_a", "stag_b", "stag_c"], "peacock": ["peacock_a",
 ## The blow of each attack: animation, how fast, and where in it the blow begins.
 const BLOWS := {"maul": ["Sword_Attack", 1.0, 0.42], "quake": ["Sword_Attack", 1.0, 0.42], "cuts": ["Sword_Attack", 1.7, 0.42], "dash": ["Push", 1.4, 0.0], "whirl": ["Sword_Attack", 1.1, 0.42], "swoop": ["Sword_Attack", 1.3, 0.42],
 	"clip": ["Sword_Attack", 1.25, 0.42], "tickets": ["Spell_Simple_Shoot", 1.2, 0.0], "stamp": ["Sword_Attack", 1.2, 0.42], "letters": ["Spell_Simple_Shoot", 1.0, 0.0], "halt": ["Push", 1.6, 0.0], "swipe": ["Sword_Attack", 1.1, 0.42],
-	"song": ["Spell_Simple_Shoot", 1.0, 0.0], "cleave": ["Sword_Attack", 1.25, 0.42], "thrust": ["Push", 1.3, 0.0], "dial": ["Spell_Simple_Shoot", 0.8, 0.0], "hours": ["Spell_Simple_Shoot", 1.0, 0.0]}
+	"song": ["Spell_Simple_Shoot", 1.0, 0.0], "cleave": ["Sword_Attack", 1.25, 0.42], "thrust": ["Push", 1.3, 0.0], "dial": ["Spell_Simple_Shoot", 0.8, 0.0], "hours": ["Spell_Simple_Shoot", 1.0, 0.0],
+	"rake": ["Sword_Attack", 1.6, 0.42], "haul": ["Push", 1.4, 0.0], "stalks": ["Sword_Attack", 1.2, 0.42], "gaze": ["Spell_Simple_Shoot", 1.0, 0.0], "gore": ["Push", 1.4, 0.0], "stomp": ["Sword_Attack", 1.0, 0.42], "lance": ["Sword_Attack", 1.3, 0.42], "pierce": ["Push", 1.3, 0.0],
+	"pulse": ["Spell_Simple_Shoot", 1.0, 0.0], "doors": ["Spell_Simple_Shoot", 1.0, 0.0], "bash": ["Push", 1.6, 0.0], "halves": ["Sword_Attack", 1.1, 0.42], "tome": ["Sword_Attack", 1.2, 0.42], "sparks": ["Spell_Simple_Shoot", 1.2, 0.0], "chorus": ["Spell_Simple_Shoot", 1.0, 0.0],
+	"hymn": ["Spell_Simple_Shoot", 0.8, 0.0], "eclipse": ["Spell_Simple_Shoot", 0.8, 0.0], "starfall": ["Spell_Simple_Shoot", 1.0, 0.0]}
 
 var person := Person.new()
 var move := ""               # the attack being made, set by wild.gd
@@ -39,9 +43,9 @@ func animate(dt: float) -> void:
 		person.restart(BLOWS[move][0], 0.05, BLOWS[move][1], BLOWS[move][2])
 		if BLOWS[move][0] == "Sword_Attack": person.pace = "cut"
 	elif strike > 0.0: pass
-	elif wind > 0.0 and move in ["clip", "stamp", "swipe", "maul", "quake", "cuts", "whirl", "cleave"]:
+	elif wind > 0.0 and move in ["clip", "stamp", "swipe", "maul", "quake", "cuts", "whirl", "cleave", "rake", "stalks", "stomp", "lance", "halves", "tome"]:
 		if not struck: person.play("Sword_Attack", 0.18, 0.42)
-	elif wind > 0.0: person.play("Spell_Simple_Idle" if move in ["tickets", "letters", "song", "hours", "dial", "rewind"] else "Sword_Idle", 0.2)
+	elif wind > 0.0: person.play("Spell_Simple_Idle" if move in ["tickets", "letters", "song", "hours", "dial", "rewind", "gaze", "pulse", "doors", "sparks", "chorus", "hymn", "eclipse", "starfall"] else "Sword_Idle", 0.2)
 	elif walk > 1.6: person.play("Jog_Fwd", 0.2, clampf(walk * 0.55, 0.9, 1.3))
 	elif walk > 0.12: person.play("Walk_Formal", 0.25, clampf(walk * 1.1, 0.7, 1.7))
 	else: person.play("Sword_Idle" if awake else "Idle", 0.3)

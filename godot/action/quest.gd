@@ -55,13 +55,13 @@ func _goal() -> Array:
 	if rail == "none": return ["Take the path past the soldiers' camp up to the mountains", _tunnel()]
 	if rail != "done": return _rail_goal()
 	if city_ending == "": return ["Ride the tram from the mountain town to the soldiers' city", game.world.railway.TRAM]
-	return ["Explore the ruins, the sea, the mountains and the city", game.hero.position]
+	return ["Ride the tram to the soldiers' city, and walk out into the world", game.world.railway.TRAM]
 
 ## Which guardians you have settled, in the order of the clocks on the city's gate.
 func settled() -> Array: return [ending != "", sea_ending != "", rail_ending != ""]
 
 func _city_goal() -> Array:
-	if city_ending != "": return ["Look round the city, or ride the tram back", game.world.Capital.STOP]
+	if city_ending != "": return ["Walk out through the gate into the world, or ride the tram back", game.world.Capital.WAY]
 	if false in settled(): return ["Settle all three guardians to open the gate, %d of 3" % settled().count(true), game.world.Capital.STOP]
 	return ["Find who keeps the clocks, before the clock hall", game.master.home]
 
