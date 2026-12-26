@@ -42,7 +42,7 @@ func pick() -> String:
 	if not game.started: return "title"
 	var g = game.giant
 	if g and g.get("limbs") != null: return "giant"
-	if hot: return "giant" if game.guardian.fighting() or game.crab.fighting() or game.stoker.fighting() or game.master.on else "battle"
+	if hot: return "giant" if game.guardian.fighting() or game.crab.fighting() or game.stoker.fighting() or game.master.on or g and g.get("keeper") and g.keeper.fighting() else "battle"
 	if g:
 		var k: String = g.key if g.species in ["journey", "opening"] else g.species
 		return k if ResourceLoader.exists(piece(k)) else "road"

@@ -435,7 +435,7 @@ func fell(w) -> void:
 	stats.beaten += 1
 	side.fell(w)
 	if "tags" in hero.finds: hero.heal(8.0)
-	if not w in [guardian, crab, stoker, master]: pack.leave(w)
+	if not w in [guardian, crab, stoker, master] and not w.get("boss"): pack.leave(w)
 
 ## Someone you can battle, with their monsters beside them. p is an entry of People, with a place.
 func _place_trainer(id: String, p: Dictionary) -> Node3D:

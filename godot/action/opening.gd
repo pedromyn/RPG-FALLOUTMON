@@ -4,6 +4,7 @@ extends "res://action/yard.gd"
 ## Its three places are Places.FIRST. It is part of your own game (`game.abroad` is set meanwhile) and answers the same calls as journey.gd. When it is over, game.leave_home puts you into the ruins.
 
 const Places := preload("res://action/places.gd")
+const Garredoma := preload("res://action/garredoma.gd")
 const Journey := preload("res://action/journey.gd")
 const Home := preload("res://showcase/home_town.gd")
 const Green := preload("res://showcase/green_town.gd")
@@ -13,6 +14,7 @@ const REACH := 3.6
 static var chapter := "done"
 static var bell := -1                    # the last of the five bells you came to: there you get up again
 static var opened := []                  # chests
+static var quiet := false               # Garredoma has let you pass
 static var back := false                 # you came back out of the hollow
 
 ## Who lives in the hollow: where, how strong, and whether it sleeps.
@@ -53,8 +55,10 @@ var t := 0.0
 var line := 0                            # of the verdict
 var cut := -1
 var said := {}                           # who has told you all of it
+var seen_it := false
 var last := Vector3.ZERO                 # where you stood before the ropes
 var lamps: Array = []
+var keeper = null                        # Garredoma, in the hollow
 
 func _ready() -> void:
 	species = "opening"
@@ -72,7 +76,8 @@ func _ready() -> void:
 		if chapter == "home": game.speak("You", "The bucket came up half empty again. Father should see this.", 6.0)
 	elif key == "greens":
 		for i in CHESTS.size(): chests.append(Journey.box_at(self, _stand(CHESTS[i]), place.start(), i in opened))
-		_lamp(place.goal())
+		_guard()
+		if quiet: _lamp(place.goal())
 		_lamp(place.start(), Color("5a9ab8"))
 	else:
 		_person("father", Vector3(0, 0, 92))
@@ -129,6 +134,24 @@ func _again(m: String, dt: float) -> void:
 	_remove(places[m][0])
 	_place(m)
 
+# ---- who sits under the Seed ----
+func _guard() -> void:
+	keeper = Garredoma.new()
+	keeper.game = game
+	keeper.nest = _stand(Vector3(Green.SEED.x, 0, Green.SEED.z))
+	keeper.aside = _stand(Vector3(-17.5, 0, -91.0))
+	game.add_child(keeper)
+	game.wilds.append(keeper)
+	if quiet: keeper.lie_down()
+
+## It is beaten and goes aside.
+func yielded() -> void:
+	quiet = true
+	_lamp(place.goal())
+	game.speak("You", "It thought the Seed was its egg. All this time it only kept it warm.", 6.0)
+	game.tell("Garredoma goes aside. The way to the Seed is free.", 6.0)
+	game.save()
+
 # ---- what goes on ----
 func tick(dt: float) -> void:
 	super(dt)
@@ -150,7 +173,12 @@ func tick(dt: float) -> void:
 				bell = i
 				game.tell(["Under this bell the rain has hung in the air for years.", "Here the meadow hangs from the sky.", "The leaves fall upwards, back to their tree.", "Under this one it has never been day.", "The well's water climbs up to the last tree. At its tip hangs the Seed."][i], 6.0)
 				game.save()
-	elif chapter == "judged" and h.position.distance_to(place.goal()) < REACH: _leave_home()
+	if keeper and film_ == "":
+		place.town.sunk = -keeper.lifted
+		if not seen_it and not quiet and h.position.distance_to(keeper.nest) < 17.0:
+			seen_it = true
+			game.speak("You", "Something sleeps right under the Seed, as if it sat on an egg.", 4.5)
+	if chapter == "judged" and h.position.distance_to(place.goal()) < REACH: _leave_home()
 	if key == "home_night" and fmod(game.clock, 0.16) < dt: game.fx.burst(h.position + Basis(Vector3.UP, h.facing) * Vector3(-0.32, 0.86, 0.05), Color("ffd27a"), 1, 0.5, 0.05)
 
 func _leave_home() -> void:
@@ -247,7 +275,7 @@ func lends() -> String:
 	if _by() >= 0: return "Open the chest"
 	if _near() != "" and chapter != "judged": return LABEL[_near()]
 	if key == "home" and chapter == "told" and p.distance_to(place.goal()) < REACH: return "Walk to the hollow of the greenhouses"
-	if key == "greens" and p.distance_to(place.goal()) < REACH: return "Touch the Seed"
+	if key == "greens" and quiet and p.distance_to(place.goal()) < REACH: return "Touch the Seed"
 	if key == "greens" and p.distance_to(place.start()) < REACH: return "Go back to the village"
 	return ""
 
@@ -295,7 +323,9 @@ func goal() -> Array:
 	match chapter:
 		"home": return ["Talk to your father, down by the water", here.father]
 		"told": return ["Leave the village through the gate at the top", place.goal()]
-		"greens": return ["Follow the path through the glass bells to the Seed", place.goal()]
+		"greens":
+			if keeper and keeper.fighting(): return ["Calm Garredoma", place.goal()]
+			return ["Touch the Seed", place.goal()] if quiet else ["Follow the path through the glass bells to the Seed", place.goal()]
 		"night": return ["Go home, to your father", here.father]
 	return ["Leave the village", place.goal()]
 func marks() -> Array:
@@ -305,6 +335,9 @@ func marks() -> Array:
 	return l
 
 func bars(hud) -> void:
+	if keeper and keeper.fighting():
+		hud.say(Vector2(hud.size.x * 0.5, 42), "Garredoma, who broods on the Seed", 24, hud.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+		hud.bar(Rect2(hud.size.x * 0.5 - 260, 54, 520, 16), keeper.hp / keeper.kind.hp, Color("ffd45a") if keeper.open() else Color("e8543c"))
 	var g := goal()
 	hud.say(Vector2(hud.size.x - 34, 48), g[0], 22, hud.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 	hud.say(Vector2(hud.size.x - 34, 76), "%d m" % roundi(game.hero.position.distance_to(g[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
@@ -316,7 +349,10 @@ func tip() -> String:
 		if w.napping(): near = "It's asleep. Sneak (C) past it, or up to it for a sneak attack."
 		elif game.after_you(w): return "Left click swings, Space rolls out of the way. E: Atrilebre's special." if beaten < 2 else game.TIPS.get(w.species, "")
 		elif w.state == "down": near = "When a monster lies beaten, go up to it and throw your line (F)."
+	if keeper and keeper.fighting(): near = "After its last peck the beak is stuck in the ground. Strike its head!"
 	return near
+
+func room() -> float: return 5.0 if keeper and keeper.fighting() else 0.0
 
 func card(hud) -> void: hud._card("You were knocked out", [town(), "", "Every attack is drawn on the ground first: roll through it.", "You keep everything you found."], "R: get up again      B: back to the title")
 
@@ -364,15 +400,19 @@ func film(cam: Camera3D, jolt: Vector3) -> void:
 	cam.look_at(to + AT + jolt * 0.2)
 
 func leave() -> void:
+	if keeper:
+		_remove(keeper.head)
+		_remove(keeper)
 	game.world.place.leave()
 	super()
 
 # ---- what is remembered ----
 func keep() -> Dictionary: return Journey.kept("")
-static func kept() -> Dictionary: return {"chapter": chapter, "bell": bell, "opened": opened}
+static func kept() -> Dictionary: return {"chapter": chapter, "bell": bell, "opened": opened, "quiet": quiet}
 ## A new game has nothing yet and begins here. A game from before there was an opening has it behind it.
 static func load_from(d: Dictionary) -> void:
 	chapter = d.get("chapter", "home")
 	bell = int(d.get("bell", -1))
+	quiet = d.get("quiet", false)
 	opened = d.get("opened", []).map(func(i): return int(i))
 	back = false

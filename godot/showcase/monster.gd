@@ -19,7 +19,8 @@ var skins: Array[ShaderMaterial] = []
 # set by whoever drives the monster; all zero in the look test
 var walk := 0.0      # 0 standing, 1 walking, more for running
 var wind := 0.0      # 0 relaxed, 1 fully wound up for an attack
-var heat := 0.0      # Atrilebre: 1 after a good run
+var heat := 0.0      # Atrilebre: 1 after a good run. Garredoma: how far its wings open when it winds up
+var rest := -1.0     # Garredoma: 1 lying down
 var strike := 0.0    # 1 at the moment of the attack, falling to 0
 var throw := 0.0     # how far the whole body is thrown forward: it follows wind and strike like a spring, shoots past and swings back
 var thrown := 0.0    # and how fast
@@ -1268,16 +1269,18 @@ func animate(dt: float) -> void:
 		"garredoma":
 			q *= 0.25
 			h *= 0.4
-			var rest := 1.0 if asleep else 0.0
-			_bone("neck", Vector3(0.04 * sin(t * 0.7) - 0.35 * wind + 1.25 * strike + 0.75 * rest, 0.06 * sin(t * 0.4) + 0.5 * rest, 0))
-			_bone("neck_2", Vector3(0.05 * sin(t * 0.7 - 0.7) + 0.30 * wind + 0.75 * strike + 0.70 * rest, 0.05 * sin(t * 0.5) + 0.4 * rest, 0))
+			rest = move_toward(rest, 1.0 if asleep else 0.0, dt * 1.1) if rest >= 0.0 and dt > 0.0 else float(asleep)
+			var wide := wind * lerpf(0.35, 1.0, heat) if wind > 0.0 else 0.9 * maxf(heat - 0.3, 0.0)
+			var down := smoothstep(0.0, 1.0, rest)
+			_bone("neck", Vector3(0.04 * sin(t * 0.7) - 0.35 * wind + 1.25 * strike + 0.75 * down, 0.06 * sin(t * 0.4) + 0.5 * down, 0))
+			_bone("neck_2", Vector3(0.05 * sin(t * 0.7 - 0.7) + 0.30 * wind + 0.75 * strike + 0.70 * down, 0.05 * sin(t * 0.5) + 0.4 * down, 0))
 			nod = Vector3(0.05 * sin(t * 0.7 - 1.4) + 0.45 * wind - 1.35 * strike, 0.12 * sin(t * 0.45), 0.10 * sin(t * 0.6))
-			_pair("wing", Vector3(0.04 * sin(t * 1.1) + 0.10 * wind, -1.05 * wind - 0.30 * rest, 0.05 * sin(t * 1.1) + 0.75 * wind - 0.15 * strike + 0.30 * rest))
+			_pair("wing", Vector3(0.04 * sin(t * 1.1) + 0.10 * wide, -1.05 * wide - 0.30 * down, 0.05 * sin(t * 1.1) + 0.75 * wide - 0.15 * strike + 0.30 * down))
 			_bone("tail_1", Vector3(0.05 * sin(t * 0.9) + 0.25 * wind, 0.10 * sin(t * 0.6), 0))
 			for i in 4:
 				var gait := sin(steps + (PI if i == 0 or i == 3 else 0.0)) * minf(walk, 1.0)
-				_bone("limb_%d" % i, Vector3(0.45 * gait - (0.45 * strike if i < 2 else -0.15 * strike), 0, 0), Vector3(1, 1.0 - 0.75 * rest, 1))
-			h -= 2.15 * rest      # it sits down on its legs
+				_bone("limb_%d" % i, Vector3(0.45 * gait - (0.45 * strike if i < 2 else -0.15 * strike), 0, 0), Vector3(1, 1.0 - 0.75 * down, 1))
+			h -= 2.15 * down + 0.35 * strike      # it sits down on its legs, and bends them to reach the ground
 			sway *= 0.3
 			arms = 0.0
 		"cavaluto":

@@ -800,6 +800,12 @@ const ALL := {
 "Left click swings, Space rolls out of the way. E: Atrilebre's special.": "Botão esquerdo golpeia, Espaço rola para desviar. E: especial de Atrilebre.",
 "When a monster lies beaten, go up to it and throw your line (F).": "Quando um monstro cair, chegue perto e lance sua linha (F).",
 "Clash!": "Choque!",
+"Garredoma": "Garredoma", "Garredoma, who broods on the Seed": "Garredoma, a que choca a Semente",
+"It thought the Seed was its egg. All this time it only kept it warm.": "Ela achava que a Semente era o ovo dela. Esse tempo todo, só a manteve aquecida.",
+"Garredoma goes aside. The way to the Seed is free.": "Garredoma se afasta. O caminho até a Semente está livre.",
+"Something sleeps right under the Seed, as if it sat on an egg.": "Tem alguma coisa dormindo bem embaixo da Semente, como se chocasse um ovo.",
+"Calm Garredoma": "Acalme Garredoma",
+"After its last peck the beak is stuck in the ground. Strike its head!": "Depois da última bicada, o bico fica preso no chão. Acerte a cabeça!",
 
 # ---- the Tree of skills, the choice after an aspect, and the endings ----
 "H  Tree": "H  Árvore",
