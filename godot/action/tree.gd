@@ -63,6 +63,7 @@ var seen: Array = []         # the endings you have seen
 var stood := {}              # what each side thought of you when you were last told
 var again := 0.0             # until Once more is ready
 var look := 0.0
+var loaded := false          # what you had on the journey has been read
 var after := Callable()      # what happens once you have chosen what becomes of an aspect
 
 func has(id: String) -> bool: return id in taken
@@ -283,6 +284,7 @@ func tick(dt: float) -> void:
 # ---- saving ----
 func keep() -> Dictionary: return {"fates": fates, "taken": taken, "deeds": deeds, "light": light, "hand": hand, "swayed": swayed, "seen": seen, "stood": stood}.duplicate(true)
 func load_from(d: Dictionary) -> void:
+	loaded = true
 	fates = {}
 	for a in d.get("fates", {}): if ASPECTS.has(a) and d.fates[a] in ["planted", "destroyed"]: fates[a] = d.fates[a]
 	deeds = {}

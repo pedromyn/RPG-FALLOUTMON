@@ -1,6 +1,6 @@
 extends SceneTree
 ## Tries every attack and special of the nine workers of Act 2 and of the seventeen monsters of its cities, without a screen. Run from the repository root:
-##   godot --headless --path godot --script action/check/tricks.gd [-- only=wild|help|city|cityhelp|yard]
+##   godot --headless --path godot --script action/check/tricks.gd [-- only=wild|help|city|cityhelp|yard|ranks]
 ## Prints one line for each check and ends with the number that failed.
 
 const Wild := preload("res://action/wild.gd")
@@ -13,6 +13,8 @@ const MOVES := {"tabuleira": {"tray": 1.8, "oil": 5.5}, "varalti": {"whip": 2.4,
 const CITY := {"sapatuba": {"oompah": 2.0, "march": 5.0}, "louvanoiva": {"thorns": 2.0, "bouquet": 5.5, "vow": 5.5}, "abeluz": {"twirl": 1.8, "comb": 5.5}, "leossada": {"pounce": 3.5, "roots": 6.0}, "hipojardim": {"gate": 2.4, "breath": 5.0},
 	"coruronda": {"halberd": 2.2, "watch": 5.5}, "morcelata": {"clap": 2.0, "swoop": 5.5}, "jacorte": {"snap": 2.8, "pieces": 5.5}, "elefenda": {"stamp": 2.4, "trunk": 5.5}, "camaleobo": {"tongue": 3.5, "juggle": 6.0}, "abutrono": {"peck": 3.5, "carpet": 5.5, "kneel": 5.6},
 	"medulustre": {"tentacles": 2.0, "ceiling": 5.5}, "morsorvete": {"belly": 2.2, "scoops": 5.5}, "naufraguim": {"sabre": 2.2, "hook": 5.5}, "cabadalo": {"butt": 2.2, "toll": 5.0, "hush": 5.5}, "trilobo": {"bites": 2.4, "echo": 5.5}, "renaufragio": {"hooves": 3.0, "aground": 6.5}, "atrilebre": {"kick": 1.8, "zigzag": 5.5}, "lunaleia": {"flop": 2.0, "spout": 5.5, "tide": 5.5}}
+const RANKS := {"asc_common": {"rake": 2.0, "haul": 5.0}, "asc_seer": {"stalks": 2.0, "gaze": 5.5}, "asc_brute": {"stomp": 2.2, "gore": 5.5}, "res_common": {"lance": 2.2, "pierce": 5.5}, "res_engineer": {"pulse": 2.0, "doors": 5.5}, "res_elite": {"bash": 2.0, "halves": 5.0},
+	"ovigia": {"stab": 1.7, "scan": 5.5}, "con_common": {"tome": 2.0, "sparks": 5.0}, "con_singer": {"chorus": 2.0, "hymn": 5.5}, "con_veiled": {"eclipse": 3.5, "starfall": 5.6}}
 var bad := 0
 var g
 var hold := {}
@@ -36,6 +38,7 @@ func _init() -> void:
 	if only in ["", "city"]: _cities()
 	if only in ["", "cityhelp"]: _city_helps()
 	if only in ["", "yard"]: _yard()
+	if only in ["", "ranks"]: _ranks()
 	print("%d failed" % bad)
 	quit(bad)
 
@@ -355,3 +358,30 @@ func _city_helps() -> void:
 	g.hero.safe = 0.0
 	g.hero.hurt(500.0, Vector3.ZERO)
 	_is("   once", g.over)
+
+## The grunts of the three factions.
+func _ranks() -> void:
+	g.partner.call_out("raposiris")
+	_try(RANKS)
+	var w = _foe("con_veiled", 1.4)
+	_begin(w, "eclipse", 1.4)
+	_run(2.2)
+	_is("close to the veiled one the eclipse spares you", g.hero.hp == 100.0, g.hero.hp)
+	w = _foe("con_singer", 5.5)
+	var other = _add("con_common", Field.AT + Vector3(2.0, 0, -6.0))
+	other.hp = 50.0
+	other.cooldown = 99.0
+	_begin(w, "hymn", 5.5)
+	_run(2.0)
+	_is("her song heals the others", other.hp > 55.0, other.hp)
+	w = _foe("asc_seer", 5.5)
+	_begin(w, "gaze", 5.5)
+	g.hero.position += Vector3(-6, 0, 3)
+	_run(2.0)
+	_is("beside her gaze you are safe", g.hero.hp == 100.0, g.hero.hp)
+	for m in Tricks.Ranks.ALL:
+		w = _foe(m, 3.0, 2)
+		other = _add("asc_common" if m.begins_with("asc") else "res_common" if not m.begins_with("con") else "con_common", Field.AT + Vector3(2.0, 0, -3.0), 2)
+		_is("%s stands by its own" % m, not w.rivals(other) and not other.rivals(w))
+		w.hurt(9999.0, Vector3.ZERO, {"type": "", "stagger": 0.0})
+		_is("%s cannot be caught" % m, w.state == "faint" and not w.catchable(), w.state)

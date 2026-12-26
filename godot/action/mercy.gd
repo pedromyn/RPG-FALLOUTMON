@@ -20,12 +20,17 @@ var next := 2.0
 var caught := 0
 var chests: Array = []       # place, turn, lid, open
 var clock := 0.0
+var post := Journey.Garrison.new()      # the Restorers have one here too
 
 func _ready() -> void:
 	species = "mercy"
+	if Journey.key != "": Journey.learn(game)
 	super()
 	game.hero.safe = 2.0
 	_chests()
+	add_child(post)
+	var w = game.world.willow
+	post.build(game, "willow_town", Willow.AT, func(p): return w._stand(p), w.block)
 	Journey.lamp(self, start_south(), Color("5a9ab8"))
 	Journey.lamp(self, _shore(), Color("ffe2a0"))
 	from_end = false
@@ -47,6 +52,7 @@ func _spot(m: String) -> Vector3:
 
 func tick(dt: float) -> void:
 	super(dt)
+	post.tick(dt)
 	clock += dt
 	next -= dt
 	var h = game.hero
@@ -163,8 +169,17 @@ func use() -> bool:
 	game.tell("Food for the way. %d of %d chests found." % [chests.filter(func(c): return c[3]).size(), chests.size()], 4.0)
 	return true
 
+## On the journey, what you learn and decide here lasts.
+func _keep() -> void:
+	if Journey.key == "": return
+	Journey.grown = game.tree.keep()
+	if not game.bot: Journey.write()
+
 func leave() -> void:
+	_keep()
 	for c in chests: game.world.willow.unblock(c[1])
+	for s in post.solids: game.world.willow.unblock(s)
+	for w in post.guards: _remove(w)
 	super()
 
 func tip() -> String:
