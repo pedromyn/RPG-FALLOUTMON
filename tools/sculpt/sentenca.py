@@ -39,9 +39,9 @@ a.shape("slab", lambda p: smax(shield(p) - .045 * (np.abs(every_(np.arctan2(p[..
 hood = lambda p: smin(ell(p, (0, 1.95, 1.75), (.98, .95, .95)), cap(p, (0, 2.72, 1.55), (0, 3.05, 2.35), .34, .08), .30)
 MO = lambda p: ell(p, (0, 1.78, 2.55), (.66, .72, .82))
 a.shape("slab", lambda p: smax(smax(hood(p) - rough(p, .006, .4), -MO(p), .05), .95 - p[..., 1], .05), (-1.2, .8, .6), (1.2, 3.3, 3.0), .024, "head", .4)
-a.shape("void", lambda p: np.maximum(np.abs(MO(p) - .015) - .02, hood(p) + .03), (-1.2, .8, .6), (1.2, 3.3, 3.0), .030, "head")
-a.shape("rim", lambda p: np.maximum(np.abs(hood(p) - .01) - .035, np.abs(MO(p)) - .045), (-1.2, .8, .6), (1.2, 3.3, 3.2), .020, "head", .35)
-m = a.faces("head"); SL = [V(x, 1.92 + .10 * abs(x) ** 1.5 * 2, 2.12 - .28 * x * x) for x in np.linspace(-.47, .47, 13)]
+a.shape("void", lambda p: np.maximum(np.abs(MO(p) + .075) - .02, hood(p) + .03), (-1.2, .8, .6), (1.2, 3.3, 3.0), .030, "head")
+a.shape("rim", lambda p: most(np.abs(hood(p) - .01) - .035, np.abs(MO(p)) - .045, 1.25 - p[..., 1]), (-1.2, .8, .6), (1.2, 3.3, 3.2), .020, "head", .35)
+m = a.faces("head"); SL = [V(x, 1.92 + .10 * abs(x) ** 1.5 * 2, 2.22 - .28 * x * x) for x in np.linspace(-.47, .47, 13)]
 for p, q in zip(SL, SL[1:]): w0, w1 = (.075 * (1 - (abs(c[0]) / .50) ** 3) for c in (p, q)); m.face("slit", p - V(0, w0, 0), q - V(0, w1, 0), q + V(0, w1, 0), p + V(0, w0, 0), out=(0, 0, 1))
 crystal(m, IRON, [(0, 3.0, 2.2), (0, 3.45, 2.75), (0, 4.15, 2.72)], [.20, .15, 0], 4, .78)
 for s in (-1, 1):

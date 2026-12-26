@@ -24,7 +24,8 @@ func _move(t: float, o: float) -> void:
 	_bone("body", Vector3(0.18 * strike + 0.05 * bow, 0, 0.012 * sin(t * 0.5)), Vector3.ONE, Vector3(0, 0.025 * b + 0.5 * o, 0))
 	for k in 14:
 		var out: Vector3 = (bones.get_bone_rest(bones.find_bone("piece%d" % k)).origin - Vector3(0, 0.1, 0))
-		_bone("piece%d" % k, Vector3(0.12 * sin(t * 0.6 + k), 0.12 * cos(t * 0.5 + k * 2.0), 0) * o, Vector3.ONE, out * 0.48 * o + Vector3(0, 0.05 * sin(t + k) * o, 0))
+		if k == 11: out = Vector3(0, -2.6, 1.0)          # the piece of its breast drops, so that the light can be seen
+		_bone("piece%d" % k, Vector3(0.12 * sin(t * 0.6 + k), 0.12 * cos(t * 0.5 + k * 2.0), 0) * o, Vector3.ONE, out * 0.60 * o + Vector3(0, 0.05 * sin(t + k) * o, 0))
 	_bone("filling", Vector3.ZERO, Vector3.ONE * (1.0 - 0.45 * o))
 	for s in ["l", "r"]:
 		var m := 1.0 if s == "l" else -1.0

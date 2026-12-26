@@ -79,6 +79,15 @@ def crystal(m, parts, pts, r, n=5, off=0.):
         for j in range(n):
             q = [rows[i][j], rows[i][(j + 1) % n], rows[i + 1][(j + 1) % n], rows[i + 1][j]]; c = np.mean(q, 0) - (pts[i] + pts[i + 1]) / 2
             m.face(parts[(j * 2 + i) % len(parts)], *(q if r[i + 1] > .004 else q[:2] + [pts[i + 1]]), out=c)
+def brick(m, part, x0, x1, y0, y1, z0, z1, b=.05):
+    """A box with cut edges."""
+    lo, hi = V(x0, y0, z0), V(x1, y1, z1); c = (lo + hi) / 2; h = (hi - lo) / 2; e = np.eye(3)
+    for i in range(3):
+        j, k = (i + 1) % 3, (i + 2) % 3
+        for s in (-1, 1):
+            q = [c + e[i] * s * h[i] + e[j] * u * (h[j] - b) + e[k] * w * (h[k] - b) for u, w in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; m.face(part, *q, out=e[i] * s)
+            for t in (-1, 1): p = lambda w, f: c + e[k] * w * (h[k] - b) + (e[i] * s * h[i] + e[j] * t * (h[j] - b) if f else e[i] * s * (h[i] - b) + e[j] * t * h[j]); m.face(part, p(-1, 1), p(1, 1), p(1, 0), p(-1, 0), out=e[i] * s + e[j] * t)
+    for s in np.ndindex(2, 2, 2): s = np.array(s) * 2 - 1; m.face(part, *[c + s * (h - b) + e[i] * s[i] * b for i in range(3)], out=s)
 def cells(seeds):
     """Breaks space into pieces, one round each seed. Returns for a piece and a gap the distance to its edge."""
     S = np.array(seeds, np.float32)
