@@ -5,6 +5,7 @@ const Looks := preload("res://showcase/looks.gd")
 const World := preload("res://action/world.gd")
 const Moves := preload("res://action/moves.gd")
 const Arms := preload("res://action/arms.gd")
+const Strokes := preload("res://action/strokes.gd")
 const Trim := preload("res://action/trim.gd")
 const Hero := preload("res://action/hero.gd")
 const Partner := preload("res://action/partner.gd")
@@ -111,6 +112,9 @@ var delayed: Array = []
 var sounds := {}
 var speakers: Array[AudioStreamPlayer] = []
 var trim := Trim.new()
+var strokes := Strokes.new()
+var owed := 0.0             # what a pause on a blow took from the fight, given back right after
+var tremor := FastNoiseLite.new()
 var tricks := Tricks.new()
 
 func _ready() -> void:
@@ -262,6 +266,9 @@ func _ready() -> void:
 	add_child(cam)
 	cam.fov = VIEW
 	cam.add_child(Looks.lens())
+	tremor.frequency = 0.05
+	strokes.game = self
+	strokes.build()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud.game = self
@@ -1028,6 +1035,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		else: wake_up()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_ESCAPE: _pause()
+		if e.keycode == KEY_F3:
+			Options.put("calm", not trim.calm)
+			tell("The flashes on the last blow are %s. F3 changes it." % ("off" if trim.calm else "on"))
 		if e.keycode == KEY_F2:
 			trim.choose(not trim.light)
 			tell("Light mode: draws less, runs faster." if trim.light else "Full graphics.", 3.0)
@@ -1119,6 +1129,11 @@ func step(real: float) -> void:
 	if going and dark >= 1.0: _arrive()
 	finale.tick(real)
 	var dt := 0.0 if still > 0.0 else real * (0.3 if slow > 0.0 else 1.0)
+	if still > 0.0: owed = minf(owed + real, 0.12)
+	elif owed > 0.0 and slow <= 0.0:      # the fight catches up, so that the pause does not cost the combo its beat
+		dt += minf(real * 0.5, owed)
+		owed = maxf(owed - real * 0.5, 0.0)
+	strokes.tick(real)
 	var i := _idle()
 	if started and not over and going.is_empty() and dark < 0.5 and (bot or stats.time > 0.15): i = bot.call(self) if bot else _read()
 	if giant and giant.filming(): i = _idle()
@@ -1329,10 +1344,11 @@ func _follow(dt: float) -> void:
 	cam.far = world.sight + 3.0
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)
 	guardian.veil(p, hero.position + Vector3(0, 1.0, 0), dt)
-	var jolt := cam.basis * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * wobble * 0.30
+	var t := clock * 460.0      # smooth noise: it sways hard, and does not flicker
+	var jolt := cam.basis * Vector3(tremor.get_noise_2d(t, 0.0), tremor.get_noise_2d(t, 90.0), 0) * wobble * 0.62
 	cam.position = p + jolt + kick
 	cam.look_at(at + jolt * 0.4 + kick * 0.5 + (Vector3(0, giant.lift() * w, 0) if giant else Vector3.ZERO))
-	cam.rotate_object_local(Vector3.BACK, randf_range(-1, 1) * wobble * 0.05)
+	cam.rotate_object_local(Vector3.BACK, tremor.get_noise_2d(t, 180.0) * wobble * 0.11)
 	cam.fov = VIEW - 4.0 * punch
 	if giant:
 		if giant.room() > 0.0: cam.fov += 8.0 * w

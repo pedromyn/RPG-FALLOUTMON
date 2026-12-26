@@ -628,8 +628,8 @@ func _goal() -> Dictionary:
 func _phase() -> float:
 	var s: Dictionary = _hero().swing
 	var t: float = _hero().timer
-	if t < s.hit: return t / s.hit
-	if t < s.stop: return 1.0 + (t - s.hit) / (s.stop - s.hit)
+	if t < s.hit: return (_hero().draw(t / s.hit) if not s.has("bare") else t / s.hit)
+	if t < s.stop: return 1.0 + (_hero().snap((t - s.hit) / (s.stop - s.hit)) if not s.has("bare") else (t - s.hit) / (s.stop - s.hit))
 	return minf(2.0 + (t - s.stop) / (s.end - s.stop), 3.0)
 
 func _on_path(path: String, t: float) -> Array:
