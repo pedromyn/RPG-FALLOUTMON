@@ -1,4 +1,4 @@
-// What the white city walks over: dust in ochre and violet, cracked, with the lines of old streets.
+// What the white city flies over: dust in ochre and violet, cracked, with the lines of old streets.
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 varying vec3 w;

@@ -1,22 +1,19 @@
 extends "res://showcase/townkit.gd"
-## The home of the Restorers, a design: a white city that walks. Six round pieces of a perfect old-world town go one behind the other like a procession, more than a hundred metres up on giant legs, and arched bridges join them.
-## Below are the ruins of the real old world, which they tread flat; where a foot has stood the ground is clean again. Every house is the same as its neighbour. The only colours are those of one house under glass: the general's own, as it was on the day her children left.
-## It walks towards +Z. You come in through the gate at the front, by a lift of light. The square in the middle is open for a fight.
+## The home of the Restorers, a design: a white city that flies. Six round pieces of a perfect old-world town float more than a hundred metres up, one behind the other like a procession, and arched bridges join them.
+## Below there is nothing but the ruins of the real old world. Every house is the same as its neighbour. The only colours are those of one house under glass: the general's own, as it was on the day her children left.
+## You come up in a lift of light, through the gate at the front (+Z). The square in the middle is open for a fight. (It walked on legs at first and left lawns behind; the owner wanted neither.)
 
-const PLATES := {                                     # middle, radius, what is on it (see res_deck.gdshader), where its legs are (degrees, 0 is the front)
-	"heart": [Vector3(0, 124, -66), 66.0, 0, [34, -34, 102, -102]],
-	"avenue": [Vector3(0, 118, 66), 50.0, 1, [40, -40, 112, -112]],
-	"garden": [Vector3(-118, 132, -20), 44.0, 2, [-5, -80, -155]],
-	"villas": [Vector3(120, 110, -20), 46.0, 3, [5, 80, 155]],
-	"spires": [Vector3(-86, 150, -152), 36.0, 4, [-55, -135, 140]],
-	"spires2": [Vector3(94, 138, -152), 38.0, 4, [55, 135, -140]]}
+const PLATES := {                                     # middle, radius, what is on it (see res_deck.gdshader)
+	"heart": [Vector3(0, 124, -66), 66.0, 0],
+	"avenue": [Vector3(0, 118, 66), 50.0, 1],
+	"garden": [Vector3(-118, 132, -20), 44.0, 2],
+	"villas": [Vector3(120, 110, -20), 46.0, 3],
+	"spires": [Vector3(-86, 150, -152), 36.0, 4],
+	"spires2": [Vector3(94, 138, -152), 38.0, 4]}
 const SQUARE := Vector3(0, 124, -46)                  # open for a fight, 28 m to each side
 const HOUSE := Vector3(0, 126, -108)                  # the general's
-const STRIDE := 118.0
-const FAT := 1.4                                      # how much thicker the legs are than their model
 var white := Color(0.70, 0.70, 0.92)
 var tall_grass := Color(0.46, 0.60, 0.72)
-var feet := []                                        # where each one stands, and how high it is lifted
 
 func ground(x: float, z: float) -> float:
 	if Vector2(x - HOUSE.x, z - HOUSE.z).length() < 20.0: return HOUSE.y
@@ -101,20 +98,17 @@ func _looks() -> void:
 		elif bits[1] in ["ruin", "rubble"]: look[n] = worn.get(part, worn[""])
 		else: look[n] = kind.get(part, kind[""])
 
-# ---- what walks
+# ---- what flies
 func _slab(at: Transform3D, low: Vector3, high: Vector3, mat: Material) -> void:
 	if not parts.has("cube"): parts["cube"] = BoxMesh.new()
 	_hold("cube", mat, at * Transform3D(Basis.from_scale(high - low), (low + high) / 2.0))
 func _along(a: Vector3, b: Vector3, length: float, out: Vector3, thick := 1.0) -> Transform3D:      # something drawn upwards and length long, laid from a to b
 	var y := (b - a) / length; var x := y.normalized().cross(out).normalized(); return Transform3D(Basis(x * thick, y, x.cross(y.normalized()) * thick), a)
 func _plate(k: String) -> void:
-	var c: Vector3 = PLATES[k][0]; var r: float = PLATES[k][1]; var s := r / 50.0; var legs: Array = PLATES[k][3]; var paving := Looks.shader("res_deck.gdshader", {"middle": Vector4(c.x, c.y, c.z, r), "kind": PLATES[k][2]})
+	var c: Vector3 = PLATES[k][0]; var r: float = PLATES[k][1]; var s := r / 50.0; var paving := Looks.shader("res_deck.gdshader", {"middle": Vector4(c.x, c.y, c.z, r), "kind": PLATES[k][2]})
 	for n: String in parts: if n.begins_with("res_deck"): _hold(n, paving if n == "res_deck_deck" else look[n], _at(0, c.x, c.y, c.z, s))
-	for i in legs.size():                                 # some stand, some swing forward: [how high the foot is, how far ahead]
-		var a := deg_to_rad(legs[i]); var out := Vector3(sin(a), 0, cos(a)); var step: Array = [[0.0, -26.0], [40.0, 24.0], [0.0, 20.0], [16.0, -14.0], [0.0, 4.0]][(i * 2 + PLATES.keys().find(k)) % 5]; var lift: float = step[0]
-		var hip := c + out * (r + 1.5) + Vector3(0, -4.5, 0); var stand := c + out * (r * 1.25 + 26.0) + Vector3(0, 0, step[1]); stand.y = lift
-		var knee := c + out * (r + 22.0) + Vector3(0, 30.0 + lift * 0.3, step[1] * 0.35 + lift * 0.25); var ankle := stand + Basis(Vector3.RIGHT, 0.010 * lift) * Vector3(0, 20.0 * FAT, 0)
-		_hold_all("res_thigh", _along(hip, knee, 60.0, out, FAT)); _hold_all("res_shin", _along(knee, ankle, 132.0, out, FAT)); _hold_all("res_foot", Transform3D(Basis(Vector3.RIGHT, 0.010 * lift) * Basis(Vector3.UP, a) * Basis.from_scale(Vector3.ONE * FAT), stand)); feet.append([stand, lift])
+	for i in 3:                                           # what holds it up: rings of light that sink from the eye below it and fade
+		var m := MeshInstance3D.new(); m.mesh = TorusMesh.new(); m.mesh.outer_radius = r * (0.46 - 0.11 * i); m.mesh.inner_radius = m.mesh.outer_radius - (1.3 - 0.3 * i); m.mesh.rings = 48; m.mesh.ring_segments = 8; m.position = c - Vector3(0, 28.0 * s + 5.0 + 6.0 * i, 0); m.material_override = _glow("7fdcff", 1.15); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); moving.append([m, "hover", m.position, 1.2 + 0.4 * i])
 ## An arched bridge between two plates.
 func _bridges() -> void:
 	for pair in [["avenue", "heart"], ["garden", "heart"], ["villas", "heart"], ["spires", "heart"], ["spires2", "heart"]]:
@@ -182,23 +176,14 @@ func _spires() -> void:
 		for i in 34: var a := i * TAU / 34.0; if _apart(a, to) > 0.22: _on_plate("hedge", k, a, PLATES[k][1] - 2.6, 0.0, 1.4)
 		for s: float in [-1.0, 1.0]: _on_plate("topiary_b", k, to + s * 0.5, 20.0, 0.0, 1.1); _on_plate("lamp", k, to + s * 0.24, 24.0)
 
-# ---- what it treads on
+# ---- what it flies over
 func _h(i: int, k: int) -> float: return fposmod(sin(i * 127.1 + k * 311.7) * 43758.5453, 1.0)
 func _below() -> void:
 	var sand := MeshInstance3D.new(); sand.mesh = PlaneMesh.new(); sand.mesh.size = Vector2(7000, 7000); sand.position = Vector3(0, -0.1, 0); sand.material_override = Looks.shader("res_waste.gdshader"); add_child(sand)
-	var clean := []
-	for f in feet:
-		var p: Vector3 = f[0]
-		if f[1] < 1.0: for k in 3: _hold_all("res_rubble", _at(k * 2.1 + p.x, p.x + 12.0 * sin(k * 2.1), -0.4, p.z + 12.0 * cos(k * 2.1), 0.7 + 0.2 * k))
-		for k in 7:
-			var q := Vector3(p.x + 3.0 * sin(k * 3.0 + p.x), 0, p.z - STRIDE * (k + 1) + 6.0 * sin(k * 1.7 + p.z)); if clean.any(func(o: Vector3) -> bool: return o.distance_to(q) < 38.0): continue
-			clean.append(q); _hold_all("res_patch", _at(k * 1.3 + p.x, q.x, 0.1, q.z, 1.7))
 	var kinds := ["ruin_a", "ruin_b", "ruin_c", "ruin_b"]; var n := 0
 	for gx in range(-13, 14):                             # the old streets, still in rows
 		for gz in range(-20, 17):
 			n += 1; var x := gx * 38.0 + 8.0 * (_h(n, 1) - 0.5); var z := gz * 40.0 + 10.0 * (_h(n, 2) - 0.5); var free := _h(n, 3) > 0.22
-			for q: Vector3 in clean: free = free and Vector2(q.x - x, q.z - z).length() > 34.0
-			for f in feet: free = free and Vector2(f[0].x - x, f[0].z - z).length() > 34.0
 			if absf(x) < 30.0 and z > 60.0: free = false      # the way to the lift
-			var trod := absf(x) < 190.0 and z < 40.0 and _h(n, 4) > 0.35      # the city has been here
-			if free: _hold_all("res_rubble" if trod else "res_" + kinds[int(_h(n, 5) * 4.0)], _at(roundf(_h(n, 6) * 4.0) * PI / 2 + 0.2 * (_h(n, 7) - 0.5), x, 0, z, 0.95 + 0.35 * _h(n, 8)))
+			var fallen := _h(n, 4) > 0.86
+			if free: _hold_all("res_rubble" if fallen else "res_" + kinds[int(_h(n, 5) * 4.0)], _at(roundf(_h(n, 6) * 4.0) * PI / 2 + 0.2 * (_h(n, 7) - 0.5), x, 0, z, 0.95 + 0.35 * _h(n, 8)))

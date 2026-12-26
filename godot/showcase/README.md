@@ -65,7 +65,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `res_common`, `res_engineer`, `res_elite`, `res_general` (`_body.glb`, `_gear.glb`, `*.png`: the Restorers, a faction; designs, not in the game; made by `tools/sculpt/restorers.py`, colours in `restorers.gd`) | Bodies: VRoid samples "Sakurada Fumiriya", "Sendagaya Shibu" and "Sendagaya Shino", with skin from "HairSample_Male" and hair from "Vita" and "HairSample_Female", by pixiv, from [madjin/vrm-samples](https://github.com/madjin/vrm-samples); the rest made for this project | CC0; project |
 | `ovigia.glb`, `maoquina.glb`, `vertebrilho.glb`, `pendulume.glb` (the machines of the Restorers; designs, not in the game; colours and movement in `machines.gd`) | Made for this project by `tools/sculpt/machines.py` | Project |
 | `steelcity.glb` (the city of the Ascendants, `steel_town.gd` and `asc_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/steelcity.py` | Project |
-| `whitecity.glb` (the walking city of the Restorers, `white_town.gd` and `res_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/whitecity.py` | Project |
+| `whitecity.glb` (the flying city of the Restorers, `white_town.gd` and `res_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/whitecity.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |

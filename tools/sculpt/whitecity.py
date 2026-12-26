@@ -1,6 +1,6 @@
-"""Sculpts the Restorers' city into godot/showcase/whitecity.glb: neighbourhoods of the old world, spotless, on round plates that walk on giant legs; and the ruins they tread on.
+"""Sculpts the Restorers' city into godot/showcase/whitecity.glb: neighbourhoods of the old world, spotless, on round plates that float; and the ruins below them.
 
-Everything faces +Z and stands on y = 0. The owner asked on 24 December 2026 for "a white city that walks": perfect streets and gardens on legs that crush what lies below. The rest is Claude's, open to change.
+Everything faces +Z and stands on y = 0. The owner asked for a perfect white neighbourhood as a fortress: first on giant legs, since 25 December 2026 flying, with only ruins below. The rest is Claude's, open to change.
 Usage: python tools/sculpt/whitecity.py [name ...]      (names of whole things; the others are kept as they are in the file)
 """
 import sys, multiprocessing as mp
@@ -32,24 +32,6 @@ def deck(r, n=48):
         if i % 2 == 0:
             with m.at(turn=(i + .5) * TAU / 24): m.grid("line", [[(x, y, z) for x in (-r * .006, r * .006)] for y, z in ((-r * .303, r * .61), (-r * .213, r * .81), (-9.0, r * .935))])
     m.turned("dark", [(0, -r * .47), (r * .12, -r * .47), (r * .20, -r * .44)], n); m.turned("glow", [(0, -r * .53), (r * .06, -r * .51), (r * .10, -r * .47)], 24); return m
-def spindle(m, l, r0, r1, r2, part="", n=10):
-    q = np.linspace(0, 1, 9); w = np.interp(q, (0, .28, 1), (r0, r1, r2)); m.turned(part, [(0, l * .02)] + [(a, l * (.02 + .96 * t)) for a, t in zip(w, q)] + [(0, l * .98)], n)
-def thigh():                                         # 60 m from the hip up to the knee
-    m = Facets(); spindle(m, 60, 3.0, 4.4, 2.8); m.turned("metal", [(1.6, -2), (1.6, 62)], 8); ball(m, "metal", 0, 0, 0, 4.6, 14); [ring(m, "line", 2, r, y, y + .7, 10) for y, r in ((8, 4.15), (50, 3.55))]; [m.box("glow", *sorted((s * 3.4, s * 4.5)), 12, 28, -.4, .4) for s in (-1, 1)]; return m
-def shin():                                          # 150 m from the knee down to the foot, drawn upwards
-    m = Facets(); ball(m, "metal", 0, 0, 0, 4.8, 14)
-    with m.at(0, 3, 0): spindle(m, 72, 2.4, 5.6, 2.6)
-    with m.at(0, 82, 0): spindle(m, 50, 2.2, 3.7, 2.0)
-    m.turned("metal", [(1.5, 0), (1.5, 132)], 8); m.turned("glow", [(1.7, 75), (1.7, 82)], 8); [ring(m, "line", 1.5, r, y, y + .9, 10) for y, r in ((12, 4.6), (66, 3.5), (88, 3.3), (124, 2.7))]; [m.box("glow", *sorted((s * 4.2, s * 5.7)), 16, 36, -.5, .5) for s in (-1, 1)]
-    m.tube("", [(0, -2, 0), (0, -14, 1.5), (0, -34, 6)], [3.6, 2.8, .1], 8); return m
-def foot():                                          # a round shoe; its sole is y = 0
-    m = Facets(); m.turned("", [(10.5, 0), (10.8, 1.8), (9.6, 2.4), (8.4, 6.5), (5.0, 11.5), (3.4, 13), (2.6, 20)], 20); m.turned("glow", [(9.5, 2.45), (9.2, 3.1)], 20); ball(m, "metal", 0, 20, 0, 3.6, 14)
-    m.turned("metal", [(0, .5), (7.4, .5), (8.2, .02), (10.5, .02)], 20); m.turned("glow", [(0, .3), (3.0, .3), (3.0, .5)], 20)      # the sole
-    for i in range(12):                                # toes, like the keys of a piano
-        with m.at(turn=i * TAU / 12): m.box("metal" if i % 3 else "glow", -.9, .9, .5, 2.9, 9.7, 11.6 if i % 3 else 11.2)
-    ring(m, "line", 3, 7.0, 8.6, 9.3, 20); ring(m, "line", 2, 4.4, 12.6, 13.2, 20)
-    return m
-
 # ---- the streets: every house the same, every hedge cut
 def front(m, w, y, h, z, n, seed=0, box=True, arch=False):
     for i in range(n):
@@ -172,14 +154,8 @@ def rubble(seed):
         with m.at(q * np.sin(a), g.uniform(-.4, 1.4), q * np.cos(a), g.uniform(0, 6), g.uniform(-.9, .9), g.uniform(-.9, .9)): m.box("" if g.random() < .7 else "floor", -g.uniform(.6, 3.2), g.uniform(.6, 3.2), -.4, .4, -g.uniform(.5, 2.2), g.uniform(.5, 2.2))
     for _ in range(7): a, q = g.uniform(0, 6.28), g.uniform(3, 10); m.tube("rust", [(q * np.sin(a), 0, q * np.cos(a)), (q * np.sin(a) + g.uniform(-2, 2), g.uniform(2, 5), q * np.cos(a) + g.uniform(-2, 2))], .12, 4)
     return m
-def patch():                                         # where a foot stood, the ground is as it was: white stone, lawn, a lamp, a bench
-    m = Facets(); m.turned("", [(11.0, -.5), (11.0, .35), (10.2, .45)], 28, True); m.turned("deck", [(10.2, .40), (0, .42)], 28); m.turned("lawn", [(8.6, .42), (8.6, .60), (3.6, .62)], 28)
-    m.box("deck", -1.2, 1.2, .5, .68, -9, 9, "d"); tree(m, -5.6, 0, .9); tree(m, 5.6, 0, .9)
-    for k, (part, v, n, t) in enumerate((p[8:] if p != "lampost" else p, *q) for p, q in lamp().done("lampost").items()): m.add(["metal", "trim", "glow"][k], v + A(2.4, .6, 2.4), n, t)
-    return m
-
-BUILT = {"deck": lambda: deck(50), "thigh": thigh, "shin": shin, "foot": foot, "house_a": lambda: house(0), "house_b": lambda: house(1, 4.2, 5, 4), "house_c": lambda: house(2, 4.2, 5, 3, "gable"), "villa": villa, "topiary_a": lambda: topiary("a"), "topiary_b": lambda: topiary("b"), "topiary_c": lambda: topiary("c"), "hedge": hedge, "lamp": lamp, "bench": bench, "fountain": fountain, "tram": tram,
-         "arcade": arcade, "spire_a": lambda: spire(74, 7.5, 1), "spire_b": lambda: spire(52, 6.0, 2), "spire_c": lambda: spire(96, 8.5, 5), "gate": gate, "halo": halo, "home": home, "dome": dome, "ruin_a": lambda: ruin(1, 9, 7, 34), "ruin_b": lambda: ruin(2, 13, 6, 22), "ruin_c": lambda: ruin(3, 7, 7, 52), "rubble": lambda: rubble(4), "patch": patch}
+BUILT = {"deck": lambda: deck(50), "house_a": lambda: house(0), "house_b": lambda: house(1, 4.2, 5, 4), "house_c": lambda: house(2, 4.2, 5, 3, "gable"), "villa": villa, "topiary_a": lambda: topiary("a"), "topiary_b": lambda: topiary("b"), "topiary_c": lambda: topiary("c"), "hedge": hedge, "lamp": lamp, "bench": bench, "fountain": fountain, "tram": tram,
+         "arcade": arcade, "spire_a": lambda: spire(74, 7.5, 1), "spire_b": lambda: spire(52, 6.0, 2), "spire_c": lambda: spire(96, 8.5, 5), "gate": gate, "halo": halo, "home": home, "dome": dome, "ruin_a": lambda: ruin(1, 9, 7, 34), "ruin_b": lambda: ruin(2, 13, 6, 22), "ruin_c": lambda: ruin(3, 7, 7, 52), "rubble": lambda: rubble(4)}
 def one(job): return BUILT[job]().done("res_" + job)
 if __name__ == "__main__":
     path = OUT / "whitecity.glb"; only = sys.argv[1:]; jobs = [n for n in BUILT if not only or n in only]
