@@ -79,7 +79,7 @@ func _screens(_o: Dictionary) -> void:
 	_click(desk.spots[0].get_center())
 	_is("a click changes the language", Options.now.language == "en" and t.call("The ruins") == "The ruins")
 	await _shot("settings-en")
-	desk.at = 9
+	desk.at = desk.ROWS.size() - 1
 	_key(KEY_ENTER)
 	_is("everything back", Options.now.language == "pt" and Options.now.volume == 1.0 and Options.now.mouse == 1.0)
 	_key(KEY_ESCAPE)

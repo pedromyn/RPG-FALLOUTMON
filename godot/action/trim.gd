@@ -9,7 +9,7 @@ const FAR := 1.35            # and leaves again beyond this
 var game
 var light := false
 var chosen := false          # you picked it yourself, with F2
-var calm: bool:              # no black and white pictures on the last blow, with F3
+var calm: bool:              # no black and white pictures on the last blow, with F3 or in the settings
 	get: return Options.now.calm
 var away := {}               # figure: what it wore
 var slow := 0.0              # seconds of too few pictures
