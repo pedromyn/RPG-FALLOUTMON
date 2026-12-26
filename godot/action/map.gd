@@ -108,6 +108,9 @@ func marks() -> Array:
 			elif game.abroad: l.append(["on", town.start(), "The soldiers' city"])
 			l.append(["camp", game.giant.fire, "Camp"])
 			for k in Places.ALL[a].get("links", []): for i in 2: l.append(["lift", town.floor_.stand(k[i]) + Place.AT, "Lift"])
+		elif Places.APART.has(a):
+			l.append(["on", w.place.start(), Places.of(Places.APART[a].from).name])
+			l.append(["camp", game.giant.fire, "Camp"])
 		elif a == "mercy":
 			l.append(["on", game.giant._shore(), Places.ALL.backs_road.name])
 			l.append(["on", game.giant.start_south(), Places.ALL.blades_road.name])
@@ -130,6 +133,7 @@ func marks() -> Array:
 
 ## Where the quest leads, if it is on this map.
 func goal() -> Vector3:
+	if game.giant and game.giant.get("lost"): return game.giant.lost.goal()
 	if game.giant: return game.giant.goal()[1] if Places.FIRST.has(area()) else Vector3.INF
 	var g: Vector3 = game.quest.goal()[1]
 	return g if g != game.hero.position and room.has_point(at(g)) else Vector3.INF

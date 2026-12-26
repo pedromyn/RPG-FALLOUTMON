@@ -8,8 +8,8 @@ const EVERY := 5.0
 
 func _init() -> void:
 	var out := "extends RefCounted\n## The way through each place of the journey, made by check/ways.gd. Do not change it by hand.\n\nconst ALL := {\n"
-	for key: String in Places.ALL:
-		var about: Dictionary = Places.ALL[key]
+	for key: String in Places.ALL.keys() + Places.APART.keys():
+		var about: Dictionary = Places.of(key)
 		var f = load("res://action/ground/%s.res" % key)
 		var at: Vector3 = about.start
 		var w := []

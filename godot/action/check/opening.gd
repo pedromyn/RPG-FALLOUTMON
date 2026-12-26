@@ -1,7 +1,7 @@
 extends "res://action/check/play.gd"
 ## A scripted player plays the opening: from the bottom of the well to the greenhouses, the Seed, the night, and out into the ruins. In between the game is closed and loaded again. Run from the repository root:
 ##   godot --headless --path godot --script action/check/opening.gd -- [skill=0.65] [seed=1]
-## part=day goes only as far as the hollow, part=night begins at the Seed; both can run side by side.
+## part=day goes only as far as the hollow, part=guard fights Garredoma (runs=3 skill=0.65 to balance it), part=night begins at the Seed; they can run side by side.
 ## With a screen, out=C:/pictures takes pictures on the way and counts triangles; light=1 in the light mode. It ends with the number of failed checks.
 
 var FILE := "user://check_opening.json"
@@ -22,8 +22,10 @@ func _main() -> void:
 	FILE = "user://check_opening%s.json" % options.get("part", "")
 	RenderingServer.render_loop_enabled = not options.has("out")
 	if FileAccess.file_exists(FILE): DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
-	if options.get("part") != "night": await _day()
-	if options.get("part") != "day": await _night()
+	var part: String = options.get("part", "")
+	if part in ["", "day"]: await _day()
+	if part in ["", "guard"]: await _guard()
+	if part in ["", "night"]: await _night()
 	if FileAccess.file_exists(FILE): DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 	if not done: bad += 1
 	print("%d failed" % bad)
@@ -143,11 +145,60 @@ func _day() -> void:
 	g.save()
 	done = true
 
+func _guard() -> void:
+	done = false
+	var won := 0
+	for run in int(options.get("runs", 1)):
+		seed(int(options.seed) + run)
+		await _open()
+		g.Opening.load_from({"chapter": "greens", "bell": 4, "opened": [0]})
+		g.try_giant("opening")
+		var o = g.giant
+		var k = o.keeper
+		g.save()
+		_pass(0.5)
+		_is("it sleeps under the Seed", k.napping() and k.state == "calm" and not k.fighting())
+		if run == 0: await _look("g1-asleep")
+		g.hero.position = g.world.place.goal()
+		_is("the Seed is out of reach while it is there", not o.lends().begins_with("Touch"), o.lends())
+		g.hero.position = o._stand(Vector3(0, 0, -73))
+		var t := 0.0
+		var did := {}
+		var last := ""
+		var kept := {}
+		g.bot = func(x): return _fight(x) if x.in_fight() else x._idle().merged({"move": ((k.position - x.hero.position) * Vector3(1, 0, 1)).normalized()}, true)
+		while not k.friend and not g.over and t < 240.0:
+			g.step(DT)
+			t += DT
+			if k.state == "wind" and last != "wind": did[k.move] = did.get(k.move, 0) + 1
+			last = k.state
+			if run == 0 and options.has("out"):
+				for s in [["peck", "wind", 0.7], ["peck", "act", 0.05], ["peck", "act", 1.2], ["gust", "wind", 0.8], ["gust", "act", 0.5], ["rain", "act", 1.1], ["stamp", "wind", 0.8]]:
+					var n := "g2-%s-%s-%s" % s
+					if not kept.has(n) and k.move == s[0] and k.state == s[1] and k.timer >= s[2]:
+						kept[n] = true
+						await _look(n)
+		g.bot = null
+		print("      %s after %d s, %d health, %d flasks, it has %d of %d, %s" % ["won" if k.friend else "lost", t, g.hero.hp, g.hero.flasks, k.hp, k.kind.hp, did])
+		if not k.friend: continue
+		won += 1
+		if run == 0: await _look("g3-beaten")
+		_pass(12.0)
+		_is("it lies down out of the way", k.body.asleep and k.position.distance_to(k.aside) < 1.5 and not g.in_fight(), k.position - o.AT)
+		g.hero.position = g.world.place.goal()
+		_is("now the Seed can be touched", o.lends() == "Touch the Seed", o.lends())
+		if run == 0: await _look("g4-free")
+		g.save()
+		await _open()
+		_is("and it is still so when you come back", g.giant.keeper.friend and g.giant.quiet and not g.in_fight())
+	_is("won %d of %d" % [won, int(options.get("runs", 1))], won > 0)
+	done = true
+
 func _night() -> void:
 	done = false
 	if options.get("part") == "night":
 		await _open()
-		g.Opening.load_from({"chapter": "greens", "bell": 4, "opened": [0]})
+		g.Opening.load_from({"chapter": "greens", "bell": 4, "opened": [0], "quiet": true})
 		g.try_giant("opening")
 	await _open()
 	var t := 0.0

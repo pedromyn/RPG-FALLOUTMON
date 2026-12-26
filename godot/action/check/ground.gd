@@ -13,7 +13,7 @@ const WATER := ["sea", "way_water", "hk_water", "wil_water", "ist_abyss", "mex_w
 const SOFT := ["leaf", "leaf2", "leaves", "ivy", "bloom", "blooms", "fern", "bush", "bush1", "shrub", "grass", "horn", "in", "throat", "awn", "awn2", "sail", "jib", "cloth", "strand", "mote", "reeds", "lily", "stem", "banana"]
 
 ## By the first word: what hangs in the air of the greenhouses, and what grows from their ceilings.
-const THIN := ["drops", "splash", "leaves", "grass", "flame", "shards", "hang", "curtain", "star", "moon", "seed", "nest"]
+const THIN := ["drops", "splash", "leaves", "grass", "flame", "shards", "hang", "curtain", "star", "moon", "seed", "nest", "kite", "string"]
 
 func _init() -> void:
 	var o := {}

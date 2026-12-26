@@ -29,6 +29,7 @@ PIECES = {
     "home_night": dict(bpm=60, root=50, mode="minor", a=[1, 6, 3, 7, 4, 6, 5, 5], b=[6, 3, 4, 1, 6, 7, 1, 1], lead="strings", pluck="harp", pad=1.0, drums=""),
     "mercy":     dict(bpm=66, root=54, mode="major", a=[1, 4, 1, 5, 6, 4, 2, 5], b=[4, 3, 6, 2, 4, 5, 1, 1], lead="choir", pluck="harp", pad=1.0, drums=""),
     "hongkong":  dict(bpm=108, root=49, mode="dorian", a=[1, 4, 7, 3, 1, 4, 5, 5], b=[6, 7, 3, 4, 6, 7, 1, 1], lead="glass", pluck="ice", pad=0.6, drums="club"),
+    "nest":      dict(bpm=72, root=49, mode="dorian", a=[1, 4, 1, 7, 3, 4, 1, 1], b=[6, 3, 4, 1, 6, 7, 5, 5], lead="whistle", pluck="ice", pad=1.0, drums="", meter=3),
     "cairo":     dict(bpm=82, root=47, mode="phrygian", a=[1, 2, 3, 2, 1, 7, 2, 1], b=[4, 3, 2, 1, 6, 7, 2, 2], lead="reed", pluck="guitar", pad=0.8, drums="hands"),
     "temple":    dict(bpm=58, root=48, mode="lydian", a=[1, 2, 7, 6, 1, 2, 3, 3], b=[6, 4, 2, 7, 6, 4, 5, 5], lead="choir", pluck="ice", pad=1.0, drums="", meter=5),
     "battle":    dict(bpm=138, root=50, mode="minor", a=[1, 1, 6, 7, 1, 1, 4, 5], b=[6, 7, 1, 3, 6, 7, 5, 5], lead="strings", pluck="low", pad=0.5, drums="fight"),

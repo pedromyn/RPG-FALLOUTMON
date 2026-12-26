@@ -48,5 +48,10 @@ const FIRST := {
 	"greens": {"name": "The hollow of the greenhouses", "level": 1, "scene": "green_town", "start": Vector3(6, 0, 128), "goal": Vector3(-6, 0, -79), "room": Rect2(-75, -130, 150, 270), "wild": ["lunaleia", "parcoil", "filamoth", "sodger"]},
 	"home_night": {"name": "Deepwell", "level": 1, "scene": "home_night", "start": Vector3(0, 0, 122), "goal": Vector3(0, 0, 136), "room": Rect2(-22, 89, 44, 56), "wild": []},
 }
-static func of(key: String) -> Dictionary: return FIRST[key] if FIRST.has(key) else COURTS[key] if COURTS.has(key) else ALL.get(key, {})
-static func has(key: String) -> bool: return FIRST.has(key) or COURTS.has(key) or ALL.has(key)
+## Places beside the journey that a side quest opens (lost.gd), and the city you come from and go back to.
+const APART := {
+	"nest": {"name": "The nest of lost clouds", "level": 27, "scene": "nest_town", "from": "hongkong", "start": Vector3(1, 0, 106), "goal": Vector3(0, 14, -70), "room": Rect2(-62, -164, 124, 292), "wild": ["filamoth", "lunaleia", "atrilebre", "morcelata"], "many": 6, "people": [], "giant": {"who": "nimbo", "at": Vector3(0, 14, -102), "wide": 40.0, "near": Vector3(0, 14, -72)}},
+}
+
+static func of(key: String) -> Dictionary: return FIRST[key] if FIRST.has(key) else COURTS[key] if COURTS.has(key) else APART[key] if APART.has(key) else ALL.get(key, {})
+static func has(key: String) -> bool: return FIRST.has(key) or COURTS.has(key) or APART.has(key) or ALL.has(key)

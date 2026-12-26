@@ -176,7 +176,7 @@ func _show(d: Dictionary) -> void:
 	for p in spots: _matter(d.look, p, minf(size, 5.0) * (0.55 if spots.size() > 1 else 0.8), d)
 	var close := clampf(1.4 - flat(d.p - game.hero.position).length() / 40.0, 0.25, 1.0) if d.kind != "lane" and d.kind != "flood" else 0.8
 	game.shake(0.55 * grand * close)
-	var noise: Array = {"stone": ["attack_stone", 0.45], "ice": ["attack_tide", 0.6], "gold": ["attack_volt", 0.7], "water": ["attack_tide", 0.45], "ink": ["attack_tide", 0.35], "light": ["tile_ignite", 0.9], "cloth": ["attack_neutral", 0.35], "shade": ["attack_neutral", 0.5], "bolt": ["attack_volt", 0.8]}[d.look]
+	var noise: Array = {"stone": ["attack_stone", 0.45], "ice": ["attack_tide", 0.6], "gold": ["attack_volt", 0.7], "water": ["attack_tide", 0.45], "ink": ["attack_tide", 0.35], "light": ["tile_ignite", 0.9], "cloth": ["attack_neutral", 0.35], "mist": ["attack_neutral", 0.45], "rain": ["attack_tide", 0.5], "shade": ["attack_neutral", 0.5], "bolt": ["attack_volt", 0.8]}[d.look]
 	_snd(noise[0], -4.0 - 6.0 * (1.0 - grand * close), noise[1] * randf_range(0.92, 1.1))
 
 func _matter(look: String, p: Vector3, size: float, _d: Dictionary) -> void:
