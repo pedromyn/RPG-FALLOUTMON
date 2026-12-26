@@ -1061,11 +1061,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif looking:
 		if e.is_action_pressed("tree") or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_Y:
 			open_bag(false)
-			grove.open("tree")
+			if not tree.before_seed(): grove.open("tree")
 		elif e.is_action_pressed("bag") or e.is_action_pressed("ui_cancel"): open_bag(false)
 		else: bag.input(e)
 	elif e.is_action_pressed("bag"): open_bag(true)
-	elif e.is_action_pressed("tree"): grove.open("tree")
+	elif e.is_action_pressed("tree"):
+		if not tree.before_seed(): grove.open("tree")
 	elif e is InputEventMouseButton and e.pressed and not over:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: zoom = maxf(zoom - 0.25, 2.0)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom = minf(zoom + 0.25, 5.0)

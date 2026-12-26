@@ -15,7 +15,7 @@ func _init() -> void:
 	g.music.set_process(false)
 	_hear(2.0)
 	_is("the title", "title")
-	g.begin()
+	g.begin(true)
 	_hear(3.0)
 	_is("the ruins", "ruins")
 	_say("only one plays", g.music.decks.filter(func(p): return p.playing).size() == 1 and g.music.decks[g.music.on].volume_db > -13.0)
@@ -48,7 +48,7 @@ func _init() -> void:
 		if g.Wild.KINDS[s].type == "": continue
 		for what in ["call", "hurt", "down"]: if not ResourceLoader.exists("res://assets/audio/voice/%s_%s.wav" % [s.trim_suffix("_ruined"), what]): none.append(s + " " + what)
 	_say("every monster has its voices", none.is_empty(), none)
-	for f in ["title", "ruins", "village", "sea", "railway", "capital", "road", "battle", "giant", "mercy"] + g.Giants.journey.Places.ALL.keys().filter(func(k): return not k.ends_with("_road")): _say("music for " + f, ResourceLoader.exists(g.music.piece(f)))
+	for f in ["title", "ruins", "village", "sea", "railway", "capital", "road", "battle", "giant", "mercy", "home", "greens", "home_night"] + g.Giants.journey.Places.ALL.keys().filter(func(k): return not k.ends_with("_road")): _say("music for " + f, ResourceLoader.exists(g.music.piece(f)))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file))
 	print("%d failed" % bad)
 	quit(bad)

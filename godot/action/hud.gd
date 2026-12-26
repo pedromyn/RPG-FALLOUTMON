@@ -120,7 +120,7 @@ func _draw() -> void:
 		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag   M  map", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		var points: int = game.tree.spare()
-		say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
+		if not game.tree.before_seed(): say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var small: Array = game.side.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.bout:

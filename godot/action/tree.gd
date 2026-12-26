@@ -106,7 +106,9 @@ func _new_points() -> void:
 	game.tell("Your magic grows. %s for the Tree: press H." % count(spare()), 5.0)
 	game.sound("confirm", -6.0, 1.3)
 
-func testing() -> bool: return game.giant != null and not game.abroad and not game.giant.get("counts")
+func testing() -> bool: return game.giant != null and not game.abroad and not game.giant.get("counts") or before_seed()
+## In the opening the hero has no magic yet: no points, and no Tree on the screen.
+func before_seed() -> bool: return game.giant != null and game.giant.species == "opening"
 
 ## What you have done is worked out from the game itself, so that older saves have their points as well.
 func _sync() -> void:

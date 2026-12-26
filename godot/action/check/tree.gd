@@ -39,7 +39,7 @@ func _init() -> void:
 	await process_frame
 	g.set_process(false)
 	g.bot = func(_g): return g._idle().merged(hold, true)
-	g.begin()
+	g.begin(true)
 	if o.has("light"): g.trim.set_light(o.light == "1")
 	var only: Array = o.get("only", "skills,spells,screen,ends").split(",")
 	if "skills" in only: _skills()
