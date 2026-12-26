@@ -98,6 +98,7 @@ func _wind_up(far: float) -> void:
 			marks = [game.fx.warn(position + ahead.normalized() * 2.3, 2.7, 0.95)]
 		"breath": for k in 3: marks.append(game.fx.warn(_way(k), [1.3, 1.9, 2.5][k], 1.15, Vector3.ZERO, Color("ff9a2a")))
 	game.sound({"claws": "attack_scrap", "breath": "tile_ignite", "coal": "attack_stone"}[move], -5.0, 0.55)
+	game.claws.gather(self, {"claws": 0.95, "breath": 1.15, "coal": 0.65}[move])
 
 ## Where the breath will reach, from near to far.
 func _way(k: int) -> Vector3:

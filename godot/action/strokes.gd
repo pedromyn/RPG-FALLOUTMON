@@ -1,18 +1,17 @@
 extends RefCounted
-## What makes a blow feel like one in an anime: the one who is hit trembles while the picture holds, the light on the fighters' faces, and the last blow of a fight in ink on paper.
+## What makes a blow feel like one in an anime: the one who is hit trembles while the picture holds, the light on the fighters' faces, and two pictures in black and white for the heaviest blows.
 
 const Looks := preload("res://showcase/looks.gd")
-const APART := 6.0           # seconds between two pictures of the last blow
-## The pictures of the last blow: until when, black paper, ink figures, lines, and how long the paper with the red sun stays. Three changes at most: more in a second can harm people who react to flashes.
-const FRAMES := [[0.055, 0.0], [0.115, 1.0]]
+const APART := 4.0           # seconds between two such pairs of pictures. More flashes than three in a second can harm people who react to them
+const TURN := 0.05           # black figures on white until then
+const LONG := 0.10           # and white ones on black until then
 
 var game
 var sheet := MeshInstance3D.new()
 var paint: ShaderMaterial
 var lamp := SpotLight3D.new()
 var shaken := {}             # who trembles: how hard
-var age := -1.0              # seconds since the last blow; below 0 there is none
-var long := 0.0
+var age := -1.0              # seconds since the blow; below 0 there is none
 var rest := 0.0
 var at := Vector3.ZERO
 var stained: Array = []      # [material, its next pass before]
@@ -41,54 +40,47 @@ func build() -> void:
 	game.cam.add_child(lamp)
 
 func tremble(w, power: float) -> void:
-	if w.get("body") and not w.get("giant"): shaken[w] = maxf(shaken.get(w, 0.0), power)
+	if w.get("body") and not w.get("giant"): shaken[w] = [maxf(shaken[w][0] if shaken.has(w) else 0.0, power), 0.06]
 
-## Someone was beaten by you. grand: a trainer, a soldier or a strong one, for whom the picture stays longer.
-func finish(w, grand: bool) -> void:
-	if rest > 0.0 or game.trim.calm or game.giant and not game.giant.has_method("room"): return
-	if game.wilds.any(func(o): return o != w and game.after_you(o) and o.alive()): return      # only the last one
+## A heavy blow lands at p: two pictures of nothing but it and those in it.
+func frame(p: Vector3, who: Array) -> void:
+	if rest > 0.0 or game.trim.calm: return
 	age = 0.0
-	long = 0.62 if grand else 0.34
 	rest = APART
-	at = w.position + Vector3(0, w.middle(), 0)
-	game.freeze(long)
-	_stain([game.hero.body, game.partner.body, w.body])
+	at = p
+	game.freeze(0.15)
+	_stain(who.map(func(w): return w.body if w and w.get("body") and not w.get("giant") else null))
+	tick(0.0)            # with the paper behind them from the first picture on
 
 func tick(real: float) -> void:
 	rest = maxf(rest - real, 0.0)
 	lamp.light_energy = lerpf(0.22, 0.50, game.wide)
 	for w in shaken.keys():
 		var gone: bool = not is_instance_valid(w)
-		if gone or game.still <= 0.0:
+		if gone or shaken[w][1] <= 0.0 and game.still <= 0.0:
 			if not gone:
 				w.body.position.x = 0.0
 				w.body.position.z = 0.0
 			shaken.erase(w)
 			continue
-		var far: float = 0.05 * shaken[w] * (1.0 if fmod(game.clock, 0.05) < 0.025 else -1.0)
+		shaken[w][1] -= real
+		var far: float = 0.05 * shaken[w][0] * (1.0 if fmod(game.clock, 0.05) < 0.025 else -1.0)
 		w.body.position.x = far
 		w.body.position.z = far * 0.4
 	if age < 0.0: return
 	age += real
-	if age >= long + 0.10:
+	if age >= LONG:
 		age = -1.0
 		sheet.visible = false
 		_clean()
 		game.hud.modulate.a = 1.0
 		return
-	var k := FRAMES.filter(func(f): return age >= f[0]).size()
-	var black: float = FRAMES[k][1] if k < FRAMES.size() else 0.0
-	var on := age - FRAMES[-1][0]                       # since the paper lies there
-	var show := 1.0 - smoothstep(long, long + 0.10, age)
+	var dark := age >= TURN
 	sheet.visible = true
-	game.hud.modulate.a = 1.0 - show
-	paint.set_shader_parameter("dark", black)
-	paint.set_shader_parameter("rays", 1.0 if on < 0.0 else 0.0)
-	paint.set_shader_parameter("red", 0.0 if on < 0.0 else 1.0 - pow(1.0 - minf(on / 0.10, 1.0), 3.0))
-	paint.set_shader_parameter("cut", clampf(on / 0.09, 0.0, 1.0))
-	paint.set_shader_parameter("show", show)
+	game.hud.modulate.a = 0.0
+	paint.set_shader_parameter("dark", 1.0 if dark else 0.0)
 	if not game.cam.is_position_behind(at): paint.set_shader_parameter("at", game.cam.unproject_position(at) / Vector2(game.get_viewport().get_visible_rect().size))
-	for t in tones: t.set_shader_parameter("tone", Color(0.93, 0.91, 0.86, show) if black > 0.5 else Color(0.02, 0.015, 0.03, show))
+	for t in tones: t.set_shader_parameter("tone", Color(0.93, 0.91, 0.86) if dark else Color(0.02, 0.015, 0.03))
 
 ## Gives every part of the fighters one more pass, in ink.
 func _stain(who: Array) -> void:

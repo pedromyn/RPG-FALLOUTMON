@@ -93,6 +93,7 @@ func _wind_up(far: float) -> void:
 		"stomp": marks = [game.fx.warn(position, 3.5, 1.0)]
 		"roll": marks = [game.fx.warn(position, 1.45, 1.1, (aim - position).normalized() * 12.0)]
 	game.sound("attack_stone", -8.0, 0.6)
+	game.claws.gather(self, {"stomp": 1.0, "roll": 1.1, "rocks": 0.6}[move])
 
 func _winding(dt: float) -> void:
 	if move != "stomp": _face(aim, 5.0, dt)

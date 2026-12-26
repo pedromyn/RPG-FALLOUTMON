@@ -20,6 +20,8 @@ var walk := 0.0      # 0 standing, 1 walking, more for running
 var wind := 0.0      # 0 relaxed, 1 fully wound up for an attack
 var heat := 0.0      # Atrilebre: 1 after a good run
 var strike := 0.0    # 1 at the moment of the attack, falling to 0
+var throw := 0.0     # how far the whole body is thrown forward: it follows wind and strike like a spring, shoots past and swings back
+var thrown := 0.0    # and how fast
 var asleep := false
 var dizzy := false
 var tuck := 0.0      # Parcoil: 1 inside its shell
@@ -1429,11 +1431,16 @@ func animate(dt: float) -> void:
 	var stride := sin(steps) * minf(walk, 1.0)
 	h += absf(stride) * 0.05
 	sway += stride * 0.09
-	q += -0.12 * wind + 0.16 * strike
+	var want := strike - 0.45 * wind
+	for i in 2:
+		thrown += ((want - throw) * 520.0 - 24.0 * thrown) * minf(dt, 0.034) * 0.5
+		throw += thrown * minf(dt, 0.034) * 0.5
+	q += -0.12 * wind + 0.16 * strike + 0.05 * throw
+	var tense := 0.012 * sin(t * 70.0) * smoothstep(0.85, 1.0, wind)      # it shakes just before it lets go
 	arms += (1.5 * wind - 0.5 * strike) * (0.2 if kind in LADEN else 1.0)
 	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
-	_bone("root", Vector3(0, spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
+	_bone("root", Vector3(0.13 * throw * (1.0 - spin), spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(tense, h, 0.20 * throw * (1.0 - spin)))
 	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3, "cavabreu": -0.3, "cavaluto": -0.3, "salguelote": 0.4, "salguelote_willow": 0.4, "lumeboi": 0.4, "atrilebre": -0.3, "estalamar": -0.1, "lunaleia": 0.35, "heleao": -0.3, "fissenguia": 0.3, "cacotouro": -0.3, "tubalanca": 0.3}.get(kind, 1.0)
 	_bone("body", Vector3((-0.22 * wind + 0.40 * strike) * lean, 0, sway))
 	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
