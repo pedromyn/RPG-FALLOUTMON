@@ -99,6 +99,7 @@ func _hit(w, base: float, push: float, stagger: float, from: Vector3, breaks := 
 	_felt(w, d.normalized(), 0.8 if stagger >= 0.5 else 0.4)
 
 func _felt(w, way: Vector3, power: float) -> void:
+	game.strokes.tremble(w, power)
 	game.impact(w.position + Vector3(0, minf(w.middle(), 1.2), 0), way, power, trail(Color("ffe0a0")))
 
 func _near(p: Vector3, far: float) -> Array:
@@ -191,7 +192,7 @@ func _fly(dt: float) -> void:
 	if was < WAY_OUT and fan.time >= WAY_OUT: fan.struck.clear()      # it strikes again on its way back
 	fan.spin.rotation.y += 26.0 * dt
 	var side: Vector3 = Basis(Vector3.UP, fan.spin.rotation.y) * Vector3(0.36, 0, 0)
-	game.fx.swing(n.position - side, n.position + side, Color("bff5dc"))
+	game.fx.swing(n.position - side, n.position + side, Color("4fe0b0"), n)
 	for w in _near(n.position - Vector3(0, 1.0, 0), 0.55):
 		if w in fan.struck: continue
 		fan.struck.append(w)

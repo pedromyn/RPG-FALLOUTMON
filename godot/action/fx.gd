@@ -8,7 +8,8 @@ var live: Array = []          # {node, age, life, step}
 var trail := MeshInstance3D.new()
 var cord := MeshInstance3D.new()
 var held := 0.0
-var ribbon: Array = []        # [base, tip, age]
+var ribbons := {}             # who swings: [base, tip, age, tint]
+const LINGER := 0.25          # seconds
 var glow: StandardMaterial3D
 
 func _ready() -> void:
@@ -19,7 +20,9 @@ func _ready() -> void:
 	glow.cull_mode = BaseMaterial3D.CULL_DISABLED
 	glow.disable_fog = true
 	trail.mesh = ImmediateMesh.new()
-	trail.material_override = glow
+	trail.material_override = ShaderMaterial.new()
+	trail.material_override.shader = preload("res://action/slash.gdshader")
+	trail.material_override.render_priority = 3
 	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(trail)
 	cord.mesh = ImmediateMesh.new()
@@ -43,19 +46,13 @@ func tick(dt: float) -> void:
 			e.node.queue_free()
 			live.erase(e)
 		else: e.step.call(e.node, e.age / e.life)
-	for r in ribbon: r[2] += dt
-	ribbon = ribbon.filter(func(r): return r[2] < 0.22)
 	var im: ImmediateMesh = trail.mesh
 	im.clear_surfaces()
-	if ribbon.size() > 1:
-		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-		for r in ribbon:
-			var a: float = 1.0 - r[2] / 0.22
-			im.surface_set_color(Color(r[3], a * 0.18))
-			im.surface_add_vertex(r[0])
-			im.surface_set_color(Color(r[3], a * 0.95))
-			im.surface_add_vertex(r[1])
-		im.surface_end()
+	for who in ribbons.keys():
+		for r in ribbons[who]: r[2] += dt
+		ribbons[who] = ribbons[who].filter(func(r): return r[2] < LINGER)
+		if ribbons[who].is_empty(): ribbons.erase(who)
+		elif ribbons[who].size() > 1: _crescent(im, ribbons[who])
 
 ## A glowing cord from the hand to a monster. Call it every step while it holds.
 func rope(a: Vector3, b: Vector3, tint: Color) -> void:
@@ -77,8 +74,49 @@ func rope(a: Vector3, b: Vector3, tint: Color) -> void:
 			im.surface_add_vertex(p + across * w)
 		im.surface_end()
 
-func swing(base: Vector3, tip: Vector3, tint := Color(1.0, 0.97, 0.85)) -> void:
-	ribbon.append([base, tip, 0.0, tint])
+## The light behind a blade, from hilt to tip. Call it every step of the cut; `who` keeps the blades of two fighters apart.
+func swing(base: Vector3, tip: Vector3, tint := Color("2f8cff"), who = null, age := 0.0) -> void:
+	var id: int = who.get_instance_id() if who else 0
+	if ribbons.has(id) and ribbons[id][-1][2] > 0.08: ribbons.erase(id)      # the next swing begins its own
+	if not ribbons.has(id): ribbons[id] = []
+	ribbons[id].append([base, tip, age, tint])
+
+## A moon of light: widest just behind the blade, and drawn to a point where the cut began.
+func _crescent(im: ImmediateMesh, r: Array) -> void:
+	const FINE := 6
+	var last := (r.size() - 1) * FINE
+	var ways := [0.0]                                         # how far the tip had come at each step
+	for k in range(1, r.size()): ways.append(ways[-1] + r[k][1].distance_to(r[k - 1][1]))
+	if ways[-1] < 0.05: return
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in last + 1:
+		var k := mini(i / FINE, r.size() - 2)
+		var t := float(i - k * FINE) / FINE
+		var a: Array = r[maxi(k - 1, 0)]
+		var b: Array = r[k]
+		var c: Array = r[k + 1]
+		var d: Array = r[mini(k + 2, r.size() - 1)]
+		var tip: Vector3 = b[1].cubic_interpolate(c[1], a[1], d[1], t)
+		var hilt: Vector3 = b[0].cubic_interpolate(c[0], a[0], d[0], t)
+		var along: float = lerpf(ways[k], ways[k + 1], t) / ways[-1]      # 0 where the cut began, 1 at the blade
+		var wide := 0.95 * sin(PI * pow(along, 1.35) * 0.80)
+		var left := 1.0 - lerpf(b[2], c[2], t) / LINGER
+		for side in 2:
+			im.surface_set_color(Color(b[3], left))
+			im.surface_set_uv(Vector2(along, side))
+			im.surface_add_vertex(tip.lerp(hilt, wide) if side == 0 else tip)
+	im.surface_end()
+
+## Two blades meet: a flash, streaks to both sides and a ring that stands upright.
+func clash(p: Vector3, way: Vector3) -> void:
+	star(p, Color("fff0c0"), 2.6)
+	star(p, Color("6fb8ff"), 1.7)
+	burst(p, Color("ffc24a"), 22, 9.0, 0.045)
+	var side := way.cross(Vector3.UP).normalized()
+	for i in 14:
+		var to := (side * randf_range(-1, 1) + Vector3.UP * randf_range(-0.5, 1.0)).normalized()
+		var from := p + to * 0.25
+		beam(from, from + to * randf_range(0.7, 1.9), Color("ffe9b0"), 0.07)
 
 ## Fills up over `time` seconds, on the ground. A lane starts at p and runs along `along`.
 func warn(p: Vector3, size: float, time: float, along := Vector3.ZERO, tint := Color("ff4a2a"), hole := 0.0) -> Dictionary:

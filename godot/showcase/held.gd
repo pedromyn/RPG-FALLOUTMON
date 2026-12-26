@@ -1,6 +1,7 @@
 extends Node3D
 ## One of the Act 2 weapons in a character's hands: both hands' parts, the bow's string and arrow, and the chain with its spiked ball.
 
+const Looks := preload("res://showcase/looks.gd")
 const Arms := preload("res://showcase/arms_act2.gd")
 const Hands := preload("res://showcase/hands.gd")
 const LONG := 1.15           # how long the chain hangs
@@ -22,7 +23,9 @@ var drive = null             # where it is made to be; without it, it hangs
 func take(what: String, body: Skeleton3D) -> void:
 	weapon = what
 	hero = body
-	if looks.is_empty(): looks = Arms.materials()
+	if looks.is_empty():
+		looks = Arms.materials()
+		Looks.stuff(looks.values())
 	var gear: Node = load("res://showcase/arms_%s.glb" % what).instantiate()
 	var whole: Mesh = gear.find_children("*", "MeshInstance3D", true, false)[0].mesh
 	gear.free()

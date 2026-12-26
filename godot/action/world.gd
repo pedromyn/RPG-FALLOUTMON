@@ -15,7 +15,8 @@ const Place := preload("res://action/place.gd")
 const Field := preload("res://action/field.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
-const SUN := Vector3(-40, 48, 0)
+const SUN := Vector3(-27, 157, 0)      # low, and ahead of you: it stands behind the village, see dusk.gdshaderinc
+const EVENING := Color("ffcfa0")
 const LAND := [Rect2(-12.5, -24.5, 25, 46), Rect2(-17.5, -4.6, 6, 4.2), Rect2(-35, -17, 19, 22), Rect2(12, -7.4, 5.5, 3.6), Rect2(16, -23, 19, 21), Rect2(-3.6, -29, 7.4, 6), Rect2(-15, -61, 30, 33)]
 const GROVE := Rect2(-35, -17, 19, 22)
 const YARD := Rect2(16, -23, 19, 21)
@@ -23,6 +24,7 @@ const PLAZA := Rect2(-15, -61, 30, 33)
 const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3.2), Vector3(-6.8, -4.6, 2.4), Vector3(8.0, 2.6, 3.0), Vector3(9.0, -3.2, 3.0), Vector3(8.8, -9.2, 3.2), Vector3(8.0, -15.5, 3.0), Vector3(-8.0, -12.0, 3.0),
 	Vector3(-20.5, -8.5, 3.0), Vector3(-25.5, -13.5, 3.2), Vector3(-31.5, -5.5, 2.8), Vector3(-21, 2, 2.6), Vector3(20.5, -13.5, 2.8), Vector3(25.5, -19.5, 2.8), Vector3(-10.5, -51, 3.4), Vector3(11, -42, 3.2), Vector3(10, -54, 3.0)]
 const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
+const DUEL := Vector3(0.4, -54.6, 7.4)      # a sheet of rain water before the gate, where Rook waits
 const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
 const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4), Railway.AT + Vector3(-9.4, 0, 14.2), Railway.AT + Vector3(-1.0, 15, -33.4), Capital.AT + Vector3(-6.0, 0, 62.4), Capital.AT + Vector3(-13.4, 0, 8.6)]
 const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(90.2, 0, -386.2), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"],
@@ -73,8 +75,10 @@ var water: Node3D             # the sea, from the end of the fields on
 var land: Array = LAND + Village.LAND + Outskirts.LAND + WAYS
 var tall: Array = TALL.duplicate()
 var air: Environment
-var skies := [Looks.shader("sky.gdshader"), Looks.shader("rail_sky.gdshader")]      # the mountain has its own
+var skies := [Looks.shader("dusk_sky.gdshader"), Looks.shader("rail_sky.gdshader")]      # the mountain has its own
 var sun := DirectionalLight3D.new()
+var fill := DirectionalLight3D.new()     # the evening sky behind you, which lifts what the low sun leaves dark
+var mirrors: Array[ShaderMaterial] = []
 var lids: Array = []          # one for each chest
 var parts := {}
 
@@ -205,6 +209,7 @@ func enter(key: String) -> void:
 	place.build(self)
 
 func walker(p: Vector3) -> void:
+	fill.visible = place == null and not willow.here(Vector2(p.x, p.z)) and not capital.here(Vector2(p.x, p.z)) and not railway.here(Vector2(p.x, p.z))
 	if place:
 		place.look(p)
 		return
@@ -228,10 +233,10 @@ func walker(p: Vector3) -> void:
 		for n in [seaside, road, hill, village, towers, outskirts, water, capital, railway]: n.visible = false
 		home.environment = air
 		sun.rotation_degrees = SUN
-		sun.light_color = Color("fff1d6")
+		sun.light_color = EVENING
 		sun.directional_shadow_max_distance = 55.0 if trim.light else 90.0
 		sight = trim.sight(170.0)
-		air.fog_light_color = Color("d9dfe0")
+		air.fog_light_color = Color("e3a596")
 		air.fog_depth_begin = sight * 0.30
 		air.fog_depth_end = sight
 		_mist(air)
@@ -279,15 +284,23 @@ func walker(p: Vector3) -> void:
 	outskirts.visible = p.z < -54.0 and p.z > -178.0
 	water.visible = p.z < -112.0
 	var t := smoothstep(-146.0, -176.0, p.z)      # the air is clearer out here
-	air.fog_light_color = Color("e9d5bd").lerp(Color("cfe6ea"), smoothstep(-160.0, -270.0, p.z)).lerp(Color("eadccd"), up)
+	air.fog_light_color = Color("eaa58c").lerp(Color("e8a99c"), smoothstep(-160.0, -270.0, p.z)).lerp(Color("eadccd"), up)
 	sight = trim.sight(lerpf(lerpf(48.0, 72.0, t), 56.0, up))
 	air.fog_depth_begin = sight * lerpf(0.22, 0.12, up)
 	air.fog_depth_end = sight
 	_mist(air)
 	air.sky.sky_material = skies[1 if up > 0.5 else 0]
-	sun.light_color = Color("fff1d6").lerp(Color("ffe6c4"), up)
+	sun.light_color = EVENING.lerp(Color("ffe6c4"), up)
 	sun.directional_shadow_max_distance = 20.0 if trim.light else lerpf(34.0, 42.0, t)
 	for g in grasses: g.set_shader_parameter("walker", p)
+
+## Film colours: blue in the darks, warm in the lights.
+func _film() -> GradientTexture1D:
+	var t := GradientTexture1D.new()
+	t.gradient = Gradient.new()
+	t.gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	t.gradient.colors = PackedColorArray([Color(0.018, 0.008, 0.035), Color(0.515, 0.497, 0.488), Color(1.0, 0.985, 0.94)])
+	return t
 
 func light_beacon() -> void:
 	lamp.set_shader_parameter("tint", Color("ffd84a"))
@@ -302,13 +315,13 @@ func _ready() -> void:
 	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35, "side_a": SIDE_PATHS[0], "side_b": SIDE_PATHS[1], "plaza": Vector4(PLAZA.position.x, PLAZA.position.y, PLAZA.end.x, PLAZA.end.y), "hall": Vector4(Village.HALL.position.x, Village.HALL.position.y, Village.HALL.end.x, Village.HALL.end.y)})
 	ground.position = Vector3(0, 0, -22)
 	add_child(ground)
-	for w in PONDS:
+	for w in PONDS + [DUEL]:
 		var pond := MeshInstance3D.new()
 		pond.mesh = PlaneMesh.new()
 		pond.mesh.size = Vector2(w.z, w.z) * 2.3
 		pond.position = Vector3(w.x, 0.02, w.y)
-		pond.material_override = ShaderMaterial.new()
-		pond.material_override.shader = load("res://action/water.gdshader")
+		pond.material_override = Looks.shader("mirror.gdshader", {"shore": 0.22 if w != DUEL else 0.45, "thin": 0.0 if w != DUEL else 0.6})
+		mirrors.append(pond.material_override)
 		add_child(pond)
 	_ruins()
 	_props()
@@ -334,15 +347,17 @@ func _sky() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.04
+	env.glow_intensity = 0.55      # only what is brighter than white: the sun, sparks and the edge of a cut
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.25
 	env.adjustment_enabled = RenderingServer.get_rendering_device() != null      # OpenGL applies it once for every light
 	env.adjustment_brightness = 0.88
 	env.adjustment_contrast = 1.22
 	env.adjustment_saturation = 1.12
+	env.adjustment_color_correction = _film()
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color("e9d5bd")
+	env.fog_light_color = Color("eaa58c")
 	env.fog_depth_begin = 14.0
 	env.fog_depth_end = 80.0
 	env.fog_density = 1.0
@@ -350,11 +365,15 @@ func _sky() -> void:
 	home.environment = env
 	add_child(home)
 	sun.rotation_degrees = SUN
-	sun.light_color = Color("fff1d6")
+	sun.light_color = EVENING
 	sun.shadow_enabled = true
 	sun.shadow_blur = 0.6
 	sun.directional_shadow_max_distance = 34.0
 	add_child(sun)
+	fill.rotation_degrees = Vector3(-38, 18, 0)
+	fill.light_color = Color("e8b4c4")
+	fill.light_energy = 0.34
+	add_child(fill)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	for i in 40:                                  # the drowned city, all round
@@ -363,7 +382,7 @@ func _sky() -> void:
 		var tall := rng.randf_range(8, 30)
 		box.size = Vector3(rng.randf_range(4, 9), tall, 4)
 		far.mesh = box
-		far.material_override = Looks.shader("skyline.gdshader", {"haze": Color("9fb6c6").lerp(Color("e6cfb8"), rng.randf_range(0.2, 0.7)), "seed": rng.randf() * 50.0, "size": Vector2(box.size.x, tall)})
+		far.material_override = Looks.shader("skyline.gdshader", {"haze": Color("a87896").lerp(Color("e8a08c"), rng.randf_range(0.2, 0.7)), "seed": rng.randf() * 50.0, "size": Vector2(box.size.x, tall)})
 		var a := i * TAU / 40.0 + rng.randf_range(-0.06, 0.06)
 		far.position = Vector3(sin(a), 0, cos(a) * 1.35) * rng.randf_range(84, 100) + Vector3(0, tall * 0.42, -52)
 		far.rotation = Vector3(0, a, rng.randf_range(-0.08, 0.08))
