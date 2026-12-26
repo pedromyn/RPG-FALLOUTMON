@@ -369,7 +369,7 @@ func targets(w) -> Array:
 ## Does it fight you, and not somebody else?
 func after_you(w) -> bool: return w.fighting() and w.get("feud") == null and (not w.get("band") or raid.minds(w.band))
 ## At most two monsters attack you at the same time, three where they are strong, and people do not wait for them.
-func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0)
+func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (2 if who.get("faction") else (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0))
 
 func speak(who: String, text: String, time := 4.0) -> void: speech = {"who": who, "text": text, "time": time, "rest": []}
 ## Several lines in a row. The use key goes on to the next one.
@@ -379,8 +379,8 @@ func tell(text: String, time := 4.0) -> void: toast = {"text": text, "time": tim
 
 func catch_it(w) -> void:
 	w.caught()
-	if not partner.has(w.species): partner.join(w.species, Dex.xp_for(w.kind.get("lv", 1)))
-	partner.gain(w.worth())
+	if not partner.has(w.species): partner.join(w.species, Dex.xp_for(maxi(w.kind.get("lv", 1), w.lv if w.lv >= 10 else 1)))
+	partner.gain(w.worth() * partner.behind(w.lv))
 	stats.caught += 1
 	aura.gain(1000)
 	side.fell(w)
@@ -792,11 +792,12 @@ func try_giant(which := "") -> void:
 	sound("confirm", -6.0)
 
 ## Out of the dome, or on from where you were outside it: into a place of the journey, with all you have.
-func set_out(to := "") -> void:
+func set_out(to := "", again := false) -> void:
 	var J = Giants["journey"]
 	abroad = true
 	if to == "": to = J.Places.ALL.keys()[0]
 	if to != "mercy": J.key = to
+	if not again: J.rested = ""
 	J.from_end = false
 	try_giant("mercy" if to == "mercy" else "journey")
 
@@ -1052,7 +1053,7 @@ func begin() -> void:
 	sound("confirm", -6.0)
 	var j: Dictionary = saved.get("journey", {})
 	if bot == null or file != "": Giants["journey"].load_from(j)
-	if j.get("at", "") != "": set_out(j.at)
+	if j.get("at", "") != "": set_out(j.at, true)
 
 # ---- the loop ----------------------------------------------------------
 func _process(dt: float) -> void:

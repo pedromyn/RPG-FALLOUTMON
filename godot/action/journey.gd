@@ -16,6 +16,7 @@ static var key := ""         # the place you are in
 static var from_end := false # you came back into it
 static var opened := {}      # place: which of its chests are open
 static var far := []         # places you have reached
+static var rested := ""      # the place whose fire you rested at last: there you get up again
 static var won := []         # trainers you have beaten out here
 var place
 var chests: Array = []       # place, solid, lid, open
@@ -26,6 +27,8 @@ var post = null              # what a faction has set up here
 var lamps: Array = []
 var way: Array = []          # through this place, from ways.gd, in the world
 var age := 0.0
+var fire := Vector3.ZERO     # halfway, to rest at
+var embers := {}
 var look := 0.0              # until it looks again who quarrels
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func _ready() -> void:
 	way = Ways.ALL[key].map(func(p): return p + place.AT)
 	var all: Array = _wild()
 	_homes(all)
+	fire = _beside(way[way.size() / 2], RandomNumberGenerator.new(), 1.5, 5.0)
 	var homes: Array = place.spots(4 + Places.ALL[key].get("people", []).size(), 15.0, 60.0)
 	super()
 	game.dark = 1.0
@@ -58,6 +62,7 @@ func _ready() -> void:
 		here.append(game._place_trainer(id, p))
 		here[-1].beaten = id in won
 	for p in homes: _chest(p)
+	_hearth()
 	_lamp(place.goal(), Color("ffe2a0"))
 	if _next(-1) != "" or game.abroad: _lamp(place.start(), Color("5a9ab8"))
 	for l in Places.ALL[key].get("links", []): for i in 2: _lamp(place.floor_.stand(l[i]) + place.AT, Color("e08cc0"))
@@ -68,6 +73,7 @@ func _ready() -> void:
 	game.tell("%s. %s" % [Places.ALL[key].name, "The column of light shows where the way goes on." if far.size() < 3 else ""], 6.0)
 
 func start() -> Vector3:
+	if rested == key and fire != Vector3.ZERO: return game.world.settle(fire + Vector3(0.9, 0, 0.9), 0.32)[0]
 	if from_end: return place.goal() + (place.start() - place.goal()).normalized() * 0.01
 	return place.start()
 
@@ -177,6 +183,7 @@ func _place(m: String) -> void:
 		w.route.append_array(back)
 		w.leg = mini(1, w.route.size() - 1)
 	game.add_child(w)
+	w.might *= 0.8                                # you meet them two and three at a time here
 	game.wilds.append(w)
 	places[m] = [w, BACK]
 
@@ -223,6 +230,7 @@ func go(by: int) -> void:
 		game.try_giant("mercy")
 		return
 	key = to
+	rested = ""
 	from_end = by < 0
 	game.try_giant("journey")
 ## The test key: on to the next place without walking there, and from the last to the first.
@@ -257,6 +265,11 @@ static func lamp(under: Node3D, at: Vector3, tint: Color) -> MeshInstance3D:
 	m.position = at + Vector3(0, 30, 0)
 	under.add_child(m)
 	return m
+
+## The fire halfway: the same as at the camps inside the dome.
+func _hearth() -> void:
+	embers = game.world.hearth(self, fire)
+	_lamp(fire, Color("ff9a5a"))
 
 # ---- chests ----
 func _chest(p: Vector3) -> void:
@@ -315,6 +328,7 @@ func lends() -> String:
 	if _by() >= 0: return "Open the chest"
 	var t = game._trainer()
 	if t in here: return t.label()
+	if p.distance_to(fire) < 2.0: return "Rest at the fire"
 	if _link(): return _link()[1]
 	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "The way ends here for now"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
@@ -326,6 +340,13 @@ func use() -> bool:
 	var what := lends()
 	if what == "Open the chest": _open(_by())
 	elif _link(): game.travel(_link()[0], game.hero.facing)
+	elif what == "Rest at the fire":
+		rested = key
+		game.rest()
+		game.partner.reeling.clear()
+		game.partner.grit.clear()
+		game.tell("Rested. If you fall in this place, you get up here.", 4.0)
+		_keep()
 	elif what.begins_with("Go on to"): go(1)
 	elif what == "Go back to the soldiers' city": game.come_home()
 	elif what.begins_with("Go back to"): go(-1)
@@ -360,6 +381,7 @@ func leave() -> void:
 		game.trainers.erase(t)
 		t.queue_free()
 	for c in chests: game.world.solids.erase(c[1])
+	game.world.solids.erase(embers)
 	if post:
 		for w in post.guards: _remove(w)
 		post.leave()
@@ -379,10 +401,11 @@ func card(hud) -> void:
 func _keep() -> void: game.save()
 func keep() -> Dictionary: return kept(key)
 ## at: where you are, "" for inside the dome.
-static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won}
+static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won, "rested": rested}
 static func load_from(d: Dictionary) -> void:
 	key = d.at if Places.ALL.has(d.get("at", "")) else ""
 	from_end = false
+	rested = d.get("rested", "")
 	far = d.get("far", []).duplicate()
 	won = d.get("won", []).duplicate()
 	opened = {}

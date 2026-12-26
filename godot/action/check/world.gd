@@ -94,6 +94,15 @@ func _whole() -> void:
 	_pass(g, 0.5)
 	g.wake_up()
 	_is("after a fall you get up in the same place", g.giant.key == "blades_road" and g.hero.hp == 100.0 and g.abroad and g.file != "")
+	g.hero.position = g.giant.fire + Vector3(1, 0, 0)
+	for w in g.wilds: w.reset()
+	_pass(g, 0.05)
+	_is("the fire halfway", g.usable() == "Rest at the fire", g.usable())
+	g.use()
+	g.queue_free()
+	await process_frame
+	g = await _game()
+	_is("where you go on", g.hero.position.distance_to(g.giant.fire) < 3.0, g.hero.position)
 	g.set_out("salvador")
 	_pass(g, 0.5)
 	g.hero.position = g.world.place.start()
@@ -123,6 +132,7 @@ func _walks(o: Dictionary) -> void:
 		for s in ["parcoil", "candelhart", "cobblekit", "lunaleia"]: g.partner.join(s, 1000.0)
 		g.give("diver")
 		g.give("cleaver")
+		g._take_arms()
 		for f in ["knot", "laces", "glass"]: g.hero.finds.append(f)
 		g.hero.most = 5
 		var J = g.Giants["journey"]
@@ -143,11 +153,14 @@ func _walks(o: Dictionary) -> void:
 				if x.usable() in ["Ride the lift up to the castle"]: j.use = true
 				return j
 			var t := 0.0
+			var hp := 100.0
 			var last := 0
 			var since := 0.0
 			while not g.over and t < 900.0 and i[0] < at.size() - 1:
 				g.step(DT)
 				t += DT
+				if g.hero.hp < hp - 0.5 and options.has("tell"): print("  %.1f s  %d -> %d  near %s" % [t, hp, g.hero.hp, g.wilds.filter(func(w): return w.alive() and w.position.distance_to(g.hero.position) < 9.0).map(func(w): return "%s %d %s" % [w.species, w.lv, w.state])])
+				hp = g.hero.hp
 				if i[0] != last or g.in_fight():
 					last = i[0]
 					since = t

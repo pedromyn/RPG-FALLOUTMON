@@ -290,7 +290,7 @@ func _on_the_line(dt: float) -> void:
 func _give_up() -> void:
 	_faint()
 	game.fell(self)
-	game.partner.gain(worth())
+	game.partner.gain(worth() * game.partner.behind(lv))
 
 func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
 func middle() -> float: return kind.middle if kind.has("middle") else 0.95 if base in FLYERS + ["lamperon", "candelhart", "flukejaw", "umisento", "shenmira", "boitawake", "ramophone"] or soldier else 0.65
@@ -1142,7 +1142,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_faint()
 		if trainer == null: game.fell(self)
 		game.aura.gain(500)
-		game.partner.gain(worth())
+		game.partner.gain(worth() * game.partner.behind(lv))
 		game.freeze(0.12)
 		_sound("faint", -4.0)
 		if game.locked == self: game.locked = null

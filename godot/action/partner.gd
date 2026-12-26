@@ -75,7 +75,11 @@ func wait() -> float: return kind.wait * (0.75 if level() >= 3 else 1.0) * (0.8 
 func punch() -> float: return (1.4 if level() >= 5 else 1.0)
 
 ## The monster that is out learns from every fight.
-func gain(amount: float) -> void: learn(amount * (1.25 if "treats" in game.hero.finds else 1.0))
+func gain(amount: float) -> void:
+	learn(amount * (1.25 if "treats" in game.hero.finds else 1.0))
+	if game.abroad: for m in team: if m != species: xp[m] = xp.get(m, 0.0) + amount * 0.4      # on the long way outside the dome the others you carry learn a part of it
+## Out there one that is behind learns faster, up to three times.
+func behind(lv: int) -> float: return clampf(1.0 + 0.25 * (lv - level()), 1.0, 3.0) if game.abroad else 1.0
 func learn(amount: float) -> void:
 	var was := level()
 	xp[species] = xp.get(species, 0.0) + amount

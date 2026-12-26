@@ -35,6 +35,7 @@ func _ready() -> void:
 	Journey.lamp(self, start_south(), Color("5a9ab8"))
 	Journey.lamp(self, _shore(), Color("ffe2a0"))
 	from_end = false
+	Journey.rested = ""
 	game.save()
 	game.tell("The city of Mercy. Catch the drops of light that fall from the willow.", 8.0)
 
