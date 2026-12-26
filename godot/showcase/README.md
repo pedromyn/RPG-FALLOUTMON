@@ -68,6 +68,7 @@ Open `showcase.tscn` in Godot and press F6.
 | `steelcity.glb` (the city of the Ascendants, `steel_town.gd` and `asc_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/steelcity.py` | Project |
 | `whitecity.glb` (the flying city of the Restorers, `white_town.gd` and `res_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/whitecity.py` | Project |
 | `academy.glb` (the Concord's academy in the clouds, `academy_town.gd` and `con_*.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/academy.py` | Project |
+| `outposts.glb` (flags, guard huts, barriers and lights of the three factions, `outposts.gd` and `flag.gdshader`; a design, not in the game) | Made for this project by `tools/sculpt/outposts.py` | Project |
 | `weapons.glb`, `plates.glb` | Made for this project by `tools/sculpt/wardrobe.py` and `tools/sculpt/plates.py` | Project |
 | `props.glb` (scenery, chest, camp) | Made for this project by `tools/sculpt/props.py` | Project |
 | `ruins.glb` | Made for this project by `tools/sculpt/ruins.py` | Project |
