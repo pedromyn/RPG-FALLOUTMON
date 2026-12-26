@@ -24,7 +24,6 @@ const PLAZA := Rect2(-15, -61, 30, 33)
 const TALL := [Vector3(-7.5, 13, 3.4), Vector3(-8.6, 7, 3.2), Vector3(-8.2, 1, 3.2), Vector3(-6.8, -4.6, 2.4), Vector3(8.0, 2.6, 3.0), Vector3(9.0, -3.2, 3.0), Vector3(8.8, -9.2, 3.2), Vector3(8.0, -15.5, 3.0), Vector3(-8.0, -12.0, 3.0),
 	Vector3(-20.5, -8.5, 3.0), Vector3(-25.5, -13.5, 3.2), Vector3(-31.5, -5.5, 2.8), Vector3(-21, 2, 2.6), Vector3(20.5, -13.5, 2.8), Vector3(25.5, -19.5, 2.8), Vector3(-10.5, -51, 3.4), Vector3(11, -42, 3.2), Vector3(10, -54, 3.0)]
 const PONDS := [Vector3(7.6, 11.6, 2.9), Vector3(-8.6, -37.0, 3.6)]  # x, z, radius
-const DUEL := Vector3(0.4, -54.6, 7.4)      # a sheet of rain water before the gate, where Rook waits
 const SIDE_PATHS := [Vector4(0.4, -2.5, -24, -3.6), Vector4(-0.6, -5.6, 25, -10)]   # x, z to x, z
 const CAMPS := [Vector3(-2.2, 0, 18.6), Vector3(3.0, 0, -31.0), Vector3(4.0, 0, -325.6), Vector3(-1.4, 0, -381.0), Vector3(-2.6, 0, -230.4), Vector3(157.7, 9.0, -371.4), Railway.AT + Vector3(-9.4, 0, 14.2), Railway.AT + Vector3(-1.0, 15, -33.4), Capital.AT + Vector3(-6.0, 0, 62.4), Capital.AT + Vector3(-13.4, 0, 8.6)]
 const CHESTS := [[Vector3(-32.0, 0, -13.6), 0.9, "plates"], [Vector3(32.2, 0, -19.6), -0.8, "maul"], [Vector3(54.6, 0, -421.6), 0.5, "glass"], [Vector3(90.2, 0, -386.2), -0.6, "flask"], [Vector3(33.6, 0, -242.0), -1.2, "seeds"],
@@ -78,7 +77,6 @@ var air: Environment
 var skies := [Looks.shader("dusk_sky.gdshader"), Looks.shader("rail_sky.gdshader")]      # the mountain has its own
 var sun := DirectionalLight3D.new()
 var fill := DirectionalLight3D.new()     # the evening sky behind you, which lifts what the low sun leaves dark
-var mirrors: Array[ShaderMaterial] = []
 var lids: Array = []          # one for each chest
 var parts := {}
 
@@ -315,13 +313,13 @@ func _ready() -> void:
 	ground.material_override = Looks.shader("ground.gdshader", {"path": 1.35, "side_a": SIDE_PATHS[0], "side_b": SIDE_PATHS[1], "plaza": Vector4(PLAZA.position.x, PLAZA.position.y, PLAZA.end.x, PLAZA.end.y), "hall": Vector4(Village.HALL.position.x, Village.HALL.position.y, Village.HALL.end.x, Village.HALL.end.y)})
 	ground.position = Vector3(0, 0, -22)
 	add_child(ground)
-	for w in PONDS + [DUEL]:
+	for w in PONDS:
 		var pond := MeshInstance3D.new()
 		pond.mesh = PlaneMesh.new()
 		pond.mesh.size = Vector2(w.z, w.z) * 2.3
 		pond.position = Vector3(w.x, 0.02, w.y)
-		pond.material_override = Looks.shader("mirror.gdshader", {"shore": 0.22 if w != DUEL else 0.45, "thin": 0.0 if w != DUEL else 0.6})
-		mirrors.append(pond.material_override)
+		pond.material_override = ShaderMaterial.new()
+		pond.material_override.shader = load("res://action/water.gdshader")
 		add_child(pond)
 	_ruins()
 	_props()

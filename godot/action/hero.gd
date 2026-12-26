@@ -433,8 +433,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 	game.fx.number(position + Vector3(0, 1.8, 0), str(roundi(damage)), Color("ff7a66"))
 	game.fx.burst(position + Vector3(0, 1.1, 0), Color("ff6a4a"), 8)
 	game.sound("hit_normal", -3.0, 0.8)
-	game.freeze(0.07)
-	game.shake(0.42)
+	game.claws.land(self, damage, push)
 	game.nudge(push.normalized() * 0.22)
 	game.red = 1.0
 	crouched = false

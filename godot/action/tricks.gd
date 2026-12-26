@@ -98,15 +98,12 @@ func _mark(w, p: Vector3, size: float, along := Vector3.ZERO, tint := Color("ff4
 func _band(way: Vector3, k: int) -> Vector3: return way.rotated(Vector3.UP, 0.29 * (k - 2))
 func _reach(w, way: Vector3, far: float) -> float: return far * maxf(game.world.clear(w.position + Vector3(0, 0.6, 0), w.position + way * far + Vector3(0, 0.6, 0)), 0.15)
 
-## Hits everyone in a circle and says whom.
-func _struck(w, p: Vector3, size: float, damage: float, push := 3.0) -> Array:
-	var hit := []
-	for who in game.targets(w):
+## Hits everyone in a circle, as the blow reaches them. then: what else happens to whoever is hit.
+func _struck(w, p: Vector3, size: float, damage: float, push := 3.0, then := Callable()) -> void:
+	game.claws.strike(w, p, size, func(who):
 		var d: Vector3 = who.position - p
-		if absf(d.y) > 2.8: continue
 		d.y = 0
-		if d.length() < size + (0.15 if who == game.hero else who.radius) and w._bite(who, damage * w.might, d.normalized() * push): hit.append(who)
-	return hit
+		if w._bite(who, damage * w.might, d.normalized() * push) and then.is_valid(): then.call(who))
 
 func _strip(w, way: Vector3, far: float, wide: float, damage: float, push := 3.0) -> Array:
 	var hit := []
@@ -196,7 +193,7 @@ func acting(w, dt: float) -> bool:
 				fx.ring(at + Vector3(0, 0.7, 0), Color("c8f58a"), 1.9)
 				fx.burst(at + Vector3(0, 0.8, 0), POISON, 12)
 				w._sound("attack_bloom", -5.0, 0.8)
-				for who in _struck(w, at, 1.9, 15.0): poison(who)
+				_struck(w, at, 1.9, 15.0, 3.0, poison)
 			if t > 0.5: w._done(true)
 		"vials":
 			if once:
@@ -210,7 +207,7 @@ func acting(w, dt: float) -> bool:
 					_lands(w, time, func():
 						fx.burst(p + Vector3(0, 0.3, 0), POISON, 10)
 						w._sound("attack_tide", -8.0, 1.5)
-						for who in _struck(w, p, 1.25, 8.0): poison(who)
+						_struck(w, p, 1.25, 8.0, 3.0, poison)
 						spill(p, 1.3, 4.0, w))
 			if t > 0.9: w._done(true)
 		"scarf":                                   # round he goes, with his wings on fire
@@ -276,9 +273,9 @@ func acting(w, dt: float) -> bool:
 				fx.ring(at + Vector3(0, 0.9, 0), Color("cbb8ff"), 1.8)
 				fx.burst(at + Vector3(0, 0.8, 0), Color("efe6ff"), 10)
 				w._sound("attack_stone", -3.0, 0.5)
-				var hit := _struck(w, at, 1.75, 21.0, 0.0)
-				if hit: pull = {"who": hit[0], "by": w, "left": 0.35}
-				if game.hero in hit: slow = maxf(slow, 1.0)
+				_struck(w, at, 1.75, 21.0, 0.0, func(who):
+					pull = {"who": who, "by": w, "left": 0.35}
+					if who == game.hero: slow = maxf(slow, 1.0))
 			if t > 0.7: w._done(true)
 		"stairs":                                  # its steps come down in a row, towards you and past you
 			if once:
@@ -411,7 +408,7 @@ func _knock(w, prey, t: float) -> void:
 		game.fx.ring(at + Vector3(0, 0.9, 0), Color("cbb8ff"), 1.9)
 		w._sound("attack_stone", -2.0, 0.5)
 		w._shake(0.14)
-		if game.hero in _struck(w, at, 1.8, 23.0, 1.0): slow = maxf(slow, 0.8)
+		_struck(w, at, 1.8, 23.0, 1.0, func(who): if who == game.hero: slow = maxf(slow, 0.8))
 	elif t > 2.9: w._done(true)
 
 static func _facing(who) -> Vector3: return Vector3(sin(who.facing), 0, cos(who.facing))
