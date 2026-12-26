@@ -10,7 +10,7 @@ var blink := 0.0             # 1 all of them closed
 
 func _init() -> void:
 	body = 1.75
-	act = "Spell_Simple_Idle_Loop"
+	act = "Idle"
 func _who() -> String: return "con_archmage"
 func _model() -> String: return "seraph"
 

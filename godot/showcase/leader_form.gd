@@ -6,7 +6,7 @@ const Person := preload("res://showcase/person.gd")
 
 var person: Person
 var body := 1.0              # how much larger the person is than on foot
-var act := "Idle_Loop"       # what the person does, a movement of the library
+var act := "Idle"       # what the person does, a movement of the library
 var anchor := "J_Bip_C_UpperChest"
 
 func _who() -> String: return ""

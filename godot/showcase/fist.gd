@@ -1,6 +1,7 @@
 extends "res://showcase/leader_form.gd"
 ## The Champion's second form: the arm that beat every beast has become all of them. Model: tools/sculpt/fist.py.
 
+const REST := 0.07           # the least it is raised, or its nails sink into the floor
 var lift := 0.0              # 1 the arm raised over his head
 var swing := 0.0             # -1 to 1 across
 var grip := 0.0              # 1 a fist
@@ -18,13 +19,14 @@ func _dress() -> void: _fold("R_UpperArm")
 
 func _move(t: float, o: float) -> void:
 	var b := sin(t * 1.4)
+	var up := maxf(lift, REST)
 	var c := _carried(anchor)
 	var i := bones.find_bone("breast")
 	bones.set_bone_pose_position(i, c * bones.get_bone_rest(i).origin)
 	bones.set_bone_pose_rotation(i, Quaternion.IDENTITY.slerp(c.basis.get_rotation_quaternion(), 0.35))
-	_bone("arm0", Vector3(-0.9 * lift, 0.5 * swing, 0.02 * b - 0.35 * lift), Vector3.ONE * (1.0 + 0.012 * b))
-	_bone("arm1", Vector3(-1.1 * lift, 0.35 * swing, 0.015 * sin(t * 1.4 - 0.6)), Vector3.ONE * (1.0 + 0.015 * sin(t * 1.4 - 0.8)))
-	_bone("hand", Vector3(0.6 * lift, 0, 0))
+	_bone("arm0", Vector3(-0.9 * up, 0.5 * swing, 0.02 * b - 0.35 * up), Vector3.ONE * (1.0 + 0.012 * b))
+	_bone("arm1", Vector3(-1.1 * up, 0.35 * swing, 0.015 * sin(t * 1.4 - 0.6)), Vector3.ONE * (1.0 + 0.015 * sin(t * 1.4 - 0.8)))
+	_bone("hand", Vector3(0.6 * up, 0, 0))
 	for k in 5:
 		_bone("f%da" % k, Vector3(0.7 * grip + 0.03 * sin(t * 1.1 + k), 0, 0))
 		_bone("f%db" % k, Vector3(1.0 * grip + 0.04 * sin(t * 1.1 + k - 0.6), 0, 0))
