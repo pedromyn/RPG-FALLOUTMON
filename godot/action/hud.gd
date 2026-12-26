@@ -50,7 +50,7 @@ func face(r: Rect2, species: String) -> void:
 
 func _draw() -> void:
 	anew = Rect2()
-	if game == null or game.looking: return
+	if game == null or game.looking or game.grove.mode != "": return
 	var hero = game.hero
 	shown = move_toward(shown, hero.hp, 0.7) if shown > hero.hp else hero.hp
 	_dark()
@@ -113,12 +113,14 @@ func _draw() -> void:
 			else: draw_arc(o, 19, -PI / 2, -PI / 2 + TAU * full, 40, m.tint, 12)
 			say(o + Vector2(0, 8), "R", 23, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 			say(o + Vector2(-42, 0), m.name, 20, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-			if game.moves.known().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
+			if game.tree.carried().size() > 1: say(o + Vector2(-42, 24), "T  another one", 16, Color("ffe27a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var goal: Array = game.quest.goal()
 		var big: bool = game.crab.fighting() or game.stoker.fighting() or game.master.on or game.giant != null or game.in_fight() and game.guardian.fighting()      # their name stands where the goal would
 		if not big: say(Vector2(size.x - 34, 48), goal[0], 22, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not big and goal[1] != hero.position: say(Vector2(size.x - 34, 76), "%d m" % roundi(hero.position.distance_to(goal[1])), 22, Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		say(Vector2(size.x - 34, 104), "I  bag   M  map", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		var points: int = game.tree.spare()
+		if not game.tree.before_seed(): say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
 		var small: Array = game.side.lines()
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.bout:
@@ -164,8 +166,8 @@ func _draw() -> void:
 		if game.sure: _sure()
 	elif game.sure: _sure()
 	elif not game.started:
-		_card("Falloutmon", ["A village hides in the ruins to the north. Fight, catch or avoid what you meet.", "Behind it lies the sea. Side paths hide chests.", "",
-		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag: monsters, gear and items", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
+		_card("Falloutmon", ["Your village lives in a well that runs dry. Talk to your father, down by the water.", "Fight, catch or avoid what you meet. Side paths hide chests.", "",
+		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag          H  the Tree of skills", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 		tools = _button(Vector2(size.x - 130, 44), "O: settings", 200)
 		trial = _button(size * 0.5 + Vector2(-495, 374), "B: fight Ladeira (test)", 310)
@@ -279,12 +281,13 @@ func _strip(text: String) -> void:
 	draw_rect(r, Color("3a2834"))
 	say(r.position + Vector2(24, 32), text, 24, Color("ffe9a8"))
 
-func _speech() -> void:
+## lower: so far below its usual place, during a scene.
+func _speech(lower := 0.0) -> void:
 	var lines: PackedStringArray = [""]
 	for word in Words.t(game.speech.text).split(" "):
 		if font.get_string_size(lines[-1] + word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x > 640: lines.append("")
 		lines[-1] += word + " "
-	var r := Rect2(size.x * 0.5 - 350, size.y - 236 - lines.size() * 30, 700, 30 + lines.size() * 30)
+	var r := Rect2(size.x * 0.5 - 350, size.y - 236 + lower - lines.size() * 30, 700, 30 + lines.size() * 30)
 	draw_rect(r.grow(4), INK)
 	draw_rect(r, CREAM)
 	var tag := Rect2(r.position + Vector2(18, -24), Vector2(maxf(104.0, font.get_string_size(Words.t(game.speech.who), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 24.0), 34))
@@ -319,9 +322,9 @@ func _monsters() -> void:
 		if absf(w.position.y - game.hero.position.y) > 4.5 and w.position.y - game.world.height(Vector2(w.position.x, w.position.z)) > 2.8: continue      # on another floor
 		var p := cam.unproject_position(top)
 		if w.fighting():
-			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master] or w.get("part") in ["head", "core"]: pass
+			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master] or w.get("part") in ["head", "core"] or w.get("boss") or w.get("heart") != null: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
-			if not w in [game.rival, game.master] and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+			if not w in [game.rival, game.master] and w.get("heart") == null and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.state == "chase" and w.timer < 0.9 and w.lost == 0.0 and w.hp == w.kind.hp and game.after_you(w): say(p + Vector2(0, -18), "!", 44, Color("ff5a3a"), HORIZONTAL_ALIGNMENT_CENTER)
 		elif w.notice > 0.05:
 			draw_circle(p, 17, INK)

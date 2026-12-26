@@ -12,6 +12,7 @@ var bones: Skeleton3D
 var skins: Array[ShaderMaterial] = []
 var hot: Array = []          # what glows: [material, power while closed, power while open]
 var inner: Array = []        # what shows only while it is open: [mesh, surface, material]
+var aims: Dictionary = {}    # limbs that are led to a place: name: {chain: [bones, the shoulder first], tip: [bone, offset], to: place in the world, much: 0 to 1, slack: how far the last bone may still be pulled}
 var none := Looks.shader("none.gdshader")
 
 # ---- each of them says these for itself
@@ -64,5 +65,28 @@ func animate(dt: float) -> void:
 	clock += dt
 	var o := smoothstep(0.0, 1.0, open)
 	_move(clock, o)
+	for a in aims.values(): if a.much > 0.0: _lead(a)
 	for l in inner: l[0].set_surface_override_material(l[1], l[2] if o > 0.02 else none)
 	for h in hot: h[0].set_shader_parameter("power", lerpf(h[1], h[2], o) * (1.0 + 0.05 * sin(clock * 2.0)))
+
+func _pose(i: int) -> Transform3D: return bones.get_bone_global_pose(i)
+
+## Bends a limb until its tip is where it should be: each joint from the last to the first turns the tip towards that place, a few times over.
+func _lead(a: Dictionary) -> void:
+	var tip := bones.find_bone(a.tip[0])
+	var chain: Array = a.chain.map(func(n): return bones.find_bone(n))
+	var want: Vector3 = (_pose(tip) * (a.tip[1] as Vector3)).lerp(bones.global_transform.affine_inverse() * (a.to as Vector3), a.much)
+	for turn in 6:
+		for k in range(chain.size() - 1, -1, -1):
+			var b: int = chain[k]
+			var g := _pose(b)
+			var now: Vector3 = _pose(tip) * (a.tip[1] as Vector3) - g.origin
+			var to := want - g.origin
+			if now.length() < 0.01 or to.length() < 0.01: continue
+			var q := Quaternion(now.normalized(), to.normalized())
+			var up := bones.get_bone_parent(b)
+			var over: Quaternion = _pose(up).basis.get_rotation_quaternion() if up >= 0 else Quaternion.IDENTITY
+			bones.set_bone_pose_rotation(b, over.inverse() * Quaternion.IDENTITY.slerp(q, 0.7) * g.basis.get_rotation_quaternion())
+	var last: int = chain[-1]
+	var left: Vector3 = (want - _pose(tip) * (a.tip[1] as Vector3)).limit_length(a.get("slack", 0.0))
+	if left.length() > 0.001: bones.set_bone_pose_position(last, bones.get_bone_pose_position(last) + _pose(bones.get_bone_parent(last)).basis.inverse() * left)

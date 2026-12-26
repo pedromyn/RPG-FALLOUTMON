@@ -232,7 +232,7 @@ func acting(w, dt: float) -> bool:
 			if once:
 				for k in 3: fx.ring(at + Vector3(0, 0.4 + 0.5 * k, 0), Color("e6d2ff"), 2.5 - 0.3 * k)
 				w._sound("attack_bloom", -4.0, 1.4)
-				if game.hero in tricks._struck(w, at, 2.5, 13.0, 5.0): tricks.slow = maxf(tricks.slow, 1.2)
+				tricks._struck(w, at, 2.5, 13.0, 5.0, func(who): if who == game.hero: tricks.slow = maxf(tricks.slow, 1.2))
 			if t > 0.6: w._done(true)
 		"hymn":                                    # it hurts you, and heals her own
 			if w.count < 3 and t >= (w.count - 1) * 0.75:
@@ -242,7 +242,7 @@ func acting(w, dt: float) -> bool:
 				w._sound("attack_bloom", -5.0, 1.1 + 0.12 * w.count)
 				for o in game.wilds:
 					if not o.alive() or not o.get("kind") or o.kind.get("side") != "con" or o.position.distance_to(at) > 10.0 or o.hp >= o.kind.hp: continue
-					var more := roundf(minf(o.kind.hp * 0.05, o.kind.hp - o.hp))
+					var more := roundf(minf(o.kind.hp * (0.05 if o.get("heart") == null else 0.012), o.kind.hp - o.hp))
 					o.hp += more
 					fx.number(o.position + Vector3(0, 2.0, 0), "+%d" % more, Color("a8f0b0"), 0.9)
 			if t > 1.5: w._done(true)

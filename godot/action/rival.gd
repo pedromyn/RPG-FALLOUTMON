@@ -256,7 +256,6 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		body.restart("Fixing_Kneeling", 0.25, 0.6)
 		_enter("faint")
 		game.freeze(0.16)
-		game.strokes.finish(self, true)
 		game.end_duel()
 	elif taken >= 3 and state != "act":
 		_roll_off(game.hero.position - position)

@@ -127,6 +127,7 @@ func _wind_up(far: float) -> void:
 		"rewind":
 			game.fx.number(position + Vector3(0, 2.5, 0), "Turns back his clock!", Color("ffd45a"), 1.1)
 	_sound({"cleave": "attack_scrap", "thrust": "attack_scrap", "dial": "round", "hours": "round", "rewind": "turn"}[move], -5.0, 0.7)
+	if move != "rewind": game.claws.gather(self, 0.85)
 
 func _many() -> int: return 7
 

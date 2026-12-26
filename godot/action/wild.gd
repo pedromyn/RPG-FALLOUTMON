@@ -50,6 +50,8 @@ const KINDS := {
 	"morsorvete": {"name": "Morsorvete", "type": "Tide", "hp": 230.0, "speed": 2.2, "run": 5.6, "radius": 0.55, "near": 1.9, "far": 6.8, "rest": 1.7, "tall": 1.5},
 	"naufraguim": {"name": "Naufraguim", "type": "Tide", "hp": 200.0, "speed": 3.0, "run": 6.2, "radius": 0.45, "near": 2.2, "far": 7.2, "rest": 1.5, "tall": 2.15, "middle": 1.0},
 	"cabadalo": {"name": "Cabadalo", "type": "Volt", "hp": 300.0, "speed": 2.4, "run": 5.8, "radius": 0.45, "near": 2.0, "far": 6.6, "rest": 1.4, "tall": 2.35, "middle": 1.1, "odds": 0.20},
+	"matreira": {"name": "Matreira", "type": "Ember", "hp": 240.0, "speed": 3.0, "run": 6.8, "radius": 0.50, "near": 2.2, "far": 7.4, "rest": 1.5, "tall": 1.9, "middle": 0.8},
+	"miragem": {"name": "Miragem", "type": "Stone", "hp": 200.0, "speed": 3.4, "run": 7.0, "radius": 0.42, "near": 2.1, "far": 7.4, "rest": 1.5, "tall": 1.4, "middle": 0.6},
 	"trilobo": {"name": "Trilobo", "type": "Tide", "hp": 280.0, "speed": 3.6, "run": 7.2, "radius": 0.65, "near": 2.4, "far": 7.6, "rest": 1.6, "tall": 1.9, "middle": 0.9, "grip": 0.55},
 	"renaufragio": {"name": "Renaufragio", "type": "Tide", "hp": 400.0, "speed": 2.6, "run": 6.6, "radius": 0.90, "near": 2.8, "far": 8.2, "rest": 1.8, "tall": 3.7, "middle": 1.5, "grip": 0.55},
 	"boitawake": {"name": "Boitawake", "type": "Ember", "hp": 220.0, "speed": 2.6, "run": 6.2, "radius": 0.55, "near": 2.2, "far": 5.2, "rest": 1.7, "grip": 0.55},
@@ -85,9 +87,13 @@ const KINDS := {
 	"con_common": {"name": "Concord mage", "type": "", "hp": 160.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 2.2, "far": 7.2, "rest": 1.6, "side": "con"},
 	"con_singer": {"name": "Concord singer", "type": "", "hp": 140.0, "speed": 3.0, "run": 6.2, "radius": 0.34, "near": 3.6, "far": 7.6, "rest": 1.8, "side": "con"},
 	"con_veiled": {"name": "Veiled one of the Concord", "type": "", "hp": 280.0, "speed": 2.6, "run": 5.8, "radius": 0.38, "near": 2.0, "far": 7.4, "rest": 1.7, "side": "con", "tall": 2.2},
+	"asc_champion": {"name": "The Champion", "type": "", "hp": 1400.0, "speed": 3.4, "run": 7.0, "radius": 0.46, "near": 1.6, "far": 5.0, "rest": 1.0, "side": "asc", "tall": 2.4, "middle": 1.15},
+	"res_general": {"name": "The General", "type": "", "hp": 1350.0, "speed": 3.6, "run": 6.8, "radius": 0.38, "near": 1.8, "far": 6.0, "rest": 1.0, "side": "res", "tall": 2.1, "middle": 1.0},
+	"con_archmage": {"name": "The Archmage", "type": "", "hp": 1200.0, "speed": 3.2, "run": 6.2, "radius": 0.38, "near": 3.6, "far": 8.0, "rest": 1.1, "side": "con", "tall": 2.4, "middle": 1.0},
 	"stationmaster": {"name": "The Stationmaster", "type": "", "hp": 1900.0, "speed": 3.0, "run": 6.4, "radius": 0.42, "near": 1.8, "far": 6.0, "rest": 1.3},
 	"pharnacle": {"name": "Pharnacle", "type": "Stone", "hp": 1600.0, "speed": 3.0, "run": 3.0, "radius": 2.4, "near": 1.0, "far": 9.0, "rest": 1.5},
 	"mapinguard": {"name": "Mapinguard", "type": "Ember", "hp": 1900.0, "speed": 2.4, "run": 5.2, "radius": 1.25, "near": 2.6, "far": 6.4, "rest": 1.5},
+	"garredoma": {"name": "Garredoma", "type": "Bloom", "hp": 1600.0, "speed": 2.4, "run": 4.6, "radius": 1.5, "near": 2.4, "far": 6.0, "rest": 1.7},
 	"basinback": {"name": "Basinback", "type": "Stone", "hp": 950.0, "speed": 1.7, "run": 2.4, "radius": 1.35, "near": 1.0, "far": 5.0, "rest": 1.35, "lv": 4, "grip": 0.45}}
 const FLYERS := ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim", "lunaleia"]
 ## Trainers fight with the moves of others.
@@ -133,6 +139,7 @@ var side := 1.0
 var move := ""               # the attack being made
 var aim: Vector3
 var from: Vector3
+var was: Vector3             # where it stood a step ago; claws.gd keeps it
 var marks: Array = []
 var white := 0.0
 var drawn := 0.0            # how far it has wound up, without the easing
@@ -204,6 +211,9 @@ func _pick() -> void:
 		_make_peace()
 		if state != "chase": return
 	if lv <= 0 or ghost_of or band: return
+	if game.spells.double and game.spells.double.alive() and position.distance_to(game.spells.double.position) < 16.0:
+		foe = game.spells.double
+		return
 	var best: float = position.distance_to(game.hero.position) + randf() * 2.5 if game.hero.state != "down" else 99.0
 	if best > 20.0 and game.hero.state != "down": return
 	var others: Array = game.wilds.filter(func(w): return w.alive() and w.fighting() and rivals(w))
@@ -221,6 +231,7 @@ func _disturbed() -> bool:
 
 ## Goes for another wild one of another kind that crossed its way.
 func quarrel(o, time: float) -> void:
+	voice("call")
 	for p in [[self, o], [o, self]]:
 		p[0].feud = p[1]
 		p[0].foe = p[1]
@@ -249,11 +260,17 @@ func _make_peace() -> void:
 
 func minds_you() -> bool: return band == "" or game.raid.minds(band)
 func _bite(who, damage: float, push: Vector3) -> bool:
-	if who == game.hero: return who.hurt(damage, push)
-	who.knock(damage, push)
-	return true
+	game.claws.by = self
+	var felt := true
+	if who == game.hero: felt = who.hurt(damage, push)
+	else:
+		who.knock(damage, push)
+		game.strokes.tremble(who, 0.5)
+	game.claws.by = null
+	return felt
 ## The raid is heard from afar, but not as if it were beside you.
 func _sound(n: String, volume := 0.0, pitch := 1.0) -> void: game.sound(n, volume - (0.0 if band == "" and feud == null else 0.9 * position.distance_to(game.hero.position)), pitch)
+func voice(what: String, volume := 0.0, pitch := 1.0) -> void: game.music.voice(species, what, position, volume, pitch, self)
 func _shake(a: float) -> void: if band == "" and feud == null or position.distance_to(game.hero.position) < 7.0: game.shake(a)
 
 func alive() -> bool: return not out and not (absent and trainer == null) and not state in ["faint", "down"]
@@ -268,7 +285,7 @@ func chance() -> float:
 	c -= 0.03 * clampi(lv - 1, 0, 9)
 	if "knot" in game.hero.finds: c += 0.12
 	if game.pack.on("sugar"): c += 0.20
-	return minf(clampf(c, 0.15, 0.95) * game.aura.luck(), 0.95)
+	return minf(game.tree.line(clampf(c, 0.15, 0.95)) * game.aura.luck(), 0.95)
 
 ## Your one throw.
 func try_catch() -> void:
@@ -343,6 +360,7 @@ func _warn(s: float, far: float, dt: float) -> float:
 		body.hop = 0.35
 		body.strike = 0.5
 		_sound("turn", -7.0, 0.55)
+		voice("call", 0.0, 0.78)
 		game.fx.number(position + Vector3(0, height() + 0.2, 0), "Grrr..." if patience < 3.4 else "GRRR!", Color("ffd45a") if patience < 3.4 else Color("ff8a4a"), 0.9)
 	notice = 0.9
 	return 0.0001
@@ -359,6 +377,7 @@ func wake() -> void:
 	lost = 0.0
 	game.stats.seen[self] = true
 	_sound("turn", -8.0, 1.2)
+	voice("call", 1.0)
 	if not called and trainer == null and band == "":
 		for w in game.wilds:                      # friends close by come to help
 			if w != self and w != game.rival and w.lv > 0 and w.lv <= lv + 1 and not w.out and w.state in ["calm", "look"] and w.position.distance_to(position) < 6.5:
@@ -465,6 +484,7 @@ func tick(dt: float) -> void:
 					_go(last_seen, kind.speed * 0.45, dt)
 			else:
 				if state == "look" and notice < 0.1: _enter("calm")
+				if far < 18.0 and not body.asleep and randf() < dt / 11.0: voice("call", -9.0, 1.08)
 				if state == "calm" and route.size() > 1:
 					var p: Vector3 = route[leg]
 					if position.distance_to(p) < 0.4:
@@ -556,11 +576,13 @@ func tick(dt: float) -> void:
 # ---- attacks -----------------------------------------------------------
 func _wind_up(far: float) -> void:
 	_enter("wind")
+	if randf() < 0.4: voice("call", -4.0, 1.12)
 	count = 0
 	marks.clear()
 	aim = _ahead()
 	if Tricks.fights(base):
 		game.tricks.wind_up(self, far)
+		if minds_you(): game.claws.gather(self, _lead())
 		if not minds_you(): _clear_marks()
 		return
 	match base:
@@ -649,7 +671,8 @@ func _wind_up(far: float) -> void:
 			move = "peck" if far < 2.6 else "beam"
 			if move == "peck": marks = [game.fx.warn(position + (aim - position).normalized() * 1.7, 1.25, 0.6, Vector3.ZERO, Color("f2b81a"))]
 			else: marks = [game.fx.warn(position, 0.75, 1.0, (aim - position).normalized() * 12.0, Color("f2b81a"))]
-	if not minds_you(): _clear_marks()          # the marks on the ground are only for what can hit you
+	if minds_you(): game.claws.gather(self, _lead())
+	else: _clear_marks()          # the marks on the ground are only for what can hit you
 	_sound({"maul": "attack_stone", "quake": "attack_stone", "cuts": "attack_scrap", "dash": "attack_scrap", "whirl": "attack_scrap", "swoop": "step_tall", "butt": "attack_scrap", "song": "tile_volt", "eyes": "tile_ignite", "brew": "step_water", "sweep": "step_water", "coals": "tile_ignite", "lunge": "step_water", "tub": "attack_tide", "wave": "attack_tide", "mist": "tile_steam", "breath": "hover", "jet": "step_water", "slam": "attack_stone", "thorns": "step_tall", "charge": "attack_scrap", "bolts": "tile_volt", "reel": "hover", "flash": "hover", "parcel": "step_tall", "leap": "tile_ignite", "pounce": "attack_stone", "peck": "hover", "beam": "tile_volt", "clip": "attack_scrap", "tickets": "hover", "stamp": "attack_stone", "letters": "step_tall", "swipe": "attack_scrap", "halt": "attack_scrap"}[move], -9.0, 0.8)
 
 ## Where it aims: at you, or ahead of you when you run past it.
@@ -664,9 +687,11 @@ func _letter(k: int) -> Vector3: return aim + (aim - position).normalized().rota
 ## Which way each of Ramophone's horns sings: the first to your left, the second to your right, both over where you stand.
 func _horn(k: int) -> Vector3: return (aim - position).normalized().rotated(Vector3.UP, [0.16, -0.16][k])
 
+func _lead() -> float: return game.tricks.lead(move) if Tricks.fights(base) else 1.1 if move == "charge" and base == "boilpup" else LEADS.get(move, 0.8)
+
 func _winding(dt: float) -> void:
 	_face(aim, 9.0, dt)
-	if timer > game.tricks.lead(move) if Tricks.fights(base) else timer > (1.1 if move == "charge" and base == "boilpup" else LEADS[move]):
+	if timer > _lead() - game.claws.early(move):
 		_enter("act")
 		from = position
 		body.strike = 1.0
@@ -766,7 +791,7 @@ func _acting(dt: float) -> bool:
 			return timer >= 0.45
 		"dash":
 			velocity = forward() * 15.0
-			if count == 0 and far_to(hero) < radius + 0.6:
+			if count == 0 and game.claws.passes(self, position - velocity * dt, hero, radius + 0.6):
 				if _bite(hero, 18.0 * might, forward() * 4.0): count = 1
 			if timer > 0.48 or touched and timer > 0.06: _done(true)
 			return false
@@ -825,7 +850,7 @@ func _acting(dt: float) -> bool:
 		"halt":                                    # behind the sign, straight at you
 			velocity = forward() * 12.0
 			body.strike = 1.0
-			if count == 0 and far_to(hero) < radius + 0.7:
+			if count == 0 and game.claws.passes(self, position - velocity * dt, hero, radius + 0.7):
 				if _bite(hero, 20.0 * might, forward() * 9.0): count = 1
 			if touched and timer > 0.06:
 				velocity = -forward() * 3.0
@@ -888,7 +913,7 @@ func _acting(dt: float) -> bool:
 			if timer > 0.4: _done(true)
 		"lunge":
 			velocity = forward() * 15.5
-			if count == 0 and far_to(hero) < radius + 0.6:
+			if count == 0 and game.claws.passes(self, position - velocity * dt, hero, radius + 0.6):
 				if _bite(hero, 27.0 * might, forward() * 6.0): count = 1
 			if fmod(timer, 0.10) < dt: game.fx.burst(position + Vector3(0, 0.6, 0), Color("9fdcf2"), 3, 1.6, 0.07)
 			if timer > 0.62 or touched and timer > 0.1:
@@ -939,7 +964,7 @@ func _acting(dt: float) -> bool:
 			if timer > 0.6: _done(true)
 		"charge":
 			velocity = forward() * (14.5 if base == "boilpup" else 12.0)
-			if count == 0 and far_to(hero) < radius + 0.55:
+			if count == 0 and game.claws.passes(self, position - velocity * dt, hero, radius + 0.55):
 				if _bite(hero, 20.0 * might, forward() * 5.0): count = 1
 			if base == "candelhart" and position.distance_to(from) > 1.1:   # candles drop behind it and burn on
 				game.burn(from, 0.55, 2.0, 6.0 * might)
@@ -1088,11 +1113,10 @@ func far_to(h) -> float:
 	return Vector2(h.position.x - position.x, h.position.z - position.z).length()
 
 func _hit_circle(p: Vector3, size: float, damage: float) -> void:
-	for who in game.targets(self):
+	game.claws.strike(self, p, size, func(who):
 		var d: Vector3 = who.position - p
-		if absf(d.y) > 2.8: continue                   # on another floor
 		d.y = 0
-		if d.length() < size + (0.15 if who == game.hero else who.radius): _bite(who, damage * might, d.normalized() * 3.0)
+		_bite(who, damage * might, d.normalized() * 3.0))
 
 func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if not alive() or band and not game.raid.struck(self): return
@@ -1137,22 +1161,23 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		_clear_marks()
 		_enter("down")
 		notice = 0.0
-		game.strokes.finish(self, lv >= 4)
 		game.aura.gain(500)
 		game.freeze(0.14)
 		_sound("faint", -6.0, 1.2)
+		voice("down", -2.0, 1.1)
 		if game.locked == self: game.locked = null
 		return
 	if hp <= 0.0:
 		_faint()
-		game.strokes.finish(self, soldier or trainer != null or lv >= 4)
 		if trainer == null: game.fell(self)
 		game.aura.gain(500)
 		game.partner.gain(worth() * game.partner.behind(lv))
 		game.freeze(0.12)
 		_sound("faint", -4.0)
+		voice("down")
 		if game.locked == self: game.locked = null
 		return
+	if damage > 12.0 and randf() < 0.6: voice("hurt", -3.0)
 	if not fighting() or feud: wake()
 	if lv > 0 and not angry and hp < kind.hp * 0.5:
 		angry = true

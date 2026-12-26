@@ -5,9 +5,14 @@ extends "res://action/yard.gd"
 const Places := preload("res://action/places.gd")
 const People := preload("res://action/people.gd")
 const Looks := preload("res://showcase/looks.gd")
+const Ending := preload("res://action/ending.gd")
 const Garrison := preload("res://action/garrison.gd")
 const Ways := preload("res://action/ways.gd")
+const Arena := preload("res://action/arena.gd")
+const Lost := preload("res://action/lost.gd")
+const NAMED := {"nimbo": "Nimbo", "ladeira": "Ladeira", "vao": "Vão", "penumbra": "Penumbra", "perene": "Perene", "primor": "Primor", "sentenca": "Sentença", "regaco": "Regaço", "rascunho": "Rascunho", "vigilia": "Vigília", "trovoada": "Trovoada"}
 const BOLD := ["atrilebre", "leossada", "trilobo", "jacorte", "morcelata", "cabadalo", "abutrono", "fotocorvo", "raposiris", "renaufragio", "ratola"]      # the others warn you first
+const CALL := 16.0           # how near you must be to wake the giant
 const BACK := 150.0          # seconds until a beaten one is replaced, and only while you are far away
 const REACH := 3.6           # how near you must be to the end of a place to go on
 const GIFTS := [["broth", "sugar"], ["skewer", "tea"], ["broth", "broth"], ["candy", "sugar"], ["bun", "tea"]]
@@ -17,14 +22,22 @@ static var from_end := false # you came back into it
 static var opened := {}      # place: which of its chests are open
 static var far := []         # places you have reached
 static var rested := ""      # the place whose fire you rested at last: there you get up again
+static var settled := []     # the giants you have beaten in their cities
+static var beside = null      # where you stand after that, once
+static var led := []         # the factions whose leaders you have beaten: asc, res, con (court.gd)
 static var won := []         # trainers you have beaten out here
 var place
+var apart := false          # a place of Places.APART, which only leads back
+var lost := Lost.new()       # the side quest of the lost brother
+var lair: Node3D = null      # the giant that sleeps here
+var ending = null            # while the story ends
 var chests: Array = []       # place, solid, lid, open
 var here: Array = []         # the trainers of this place
 var spots := {}              # monster: its home
 var rest := 0.0
 var post = null              # what a faction has set up here
 var lamps: Array = []
+var summons := false         # the way to the leader of who holds this city is open
 var way: Array = []          # through this place, from ways.gd, in the world
 var age := 0.0
 var fire := Vector3.ZERO     # halfway, to rest at
@@ -34,26 +47,27 @@ var look := 0.0              # until it looks again who quarrels
 func _ready() -> void:
 	species = "journey"
 	if key == "": key = Places.ALL.keys()[0]
+	apart = Places.APART.has(key)
 	game.dark = 1.0
 	game.world.enter(key)
 	place = game.world.place
-	if not key in far: far.append(key)
-	var scene: String = Places.ALL[key].scene
+	if not apart and not key in far: far.append(key)
+	var scene: String = Places.of(key).scene
 	place.kept = Garrison.middle(scene)
 	way = Ways.ALL[key].map(func(p): return p + place.AT)
 	var all: Array = _wild()
 	_homes(all)
 	fire = _beside(way[way.size() / 2], RandomNumberGenerator.new(), 1.5, 5.0)
-	var homes: Array = place.spots(4 + Places.ALL[key].get("people", []).size(), 15.0, 60.0)
+	var homes: Array = place.spots(4 + Places.of(key).get("people", []).size(), 15.0, 60.0)
 	super()
 	game.dark = 1.0
 	from_end = false
 	if Garrison.holds(scene):
 		post = Garrison.new()
 		add_child(post)
-		post.build(game, scene, place.AT, func(p): return place.floor_.stand(p), func(s): game.world.solids.append(s), Places.ALL[key].get("level", LEVEL))
+		post.build(game, scene, place.AT, func(p): return place.floor_.stand(p), func(s): game.world.solids.append(s), Places.of(key).get("level", LEVEL))
 	for i in range(folk().size(), all.size()): _place(all[i])
-	for id: String in Places.ALL[key].get("people", []):
+	for id: String in Places.of(key).get("people", []):
 		if homes.is_empty(): break
 		var p: Dictionary = People.ACT2[id].duplicate()
 		p.at = homes.pop_front()
@@ -62,17 +76,22 @@ func _ready() -> void:
 		here.append(game._place_trainer(id, p))
 		here[-1].beaten = id in won
 	for p in homes: _chest(p)
+	_lair()
 	_hearth()
-	_lamp(place.goal(), Color("ffe2a0"))
+	if not apart: _lamp(place.goal(), Color("ffe2a0"))
 	if _next(-1) != "" or game.abroad: _lamp(place.start(), Color("5a9ab8"))
-	for l in Places.ALL[key].get("links", []): for i in 2: _lamp(place.floor_.stand(l[i]) + place.AT, Color("e08cc0"))
+	for l in Places.of(key).get("links", []): for i in 2: _lamp(place.floor_.stand(l[i]) + place.AT, Color("e08cc0"))
 	game.hero.facing = _ahead()
 	game.yaw = game.hero.facing + PI
 	game.hero.safe = 2.0
+	beside = null
+	add_child(lost)
+	lost.build(self)
 	_keep()
-	game.tell("%s. %s" % [Places.ALL[key].name, "The column of light shows where the way goes on." if far.size() < 3 else ""], 6.0)
+	game.tell("%s. %s" % [Places.of(key).name, "The column of light shows where the way goes on." if far.size() < 3 and not apart else ""], 6.0)
 
 func start() -> Vector3:
+	if beside != null: return game.world.settle(beside + place.AT, 0.32)[0]
 	if rested == key and fire != Vector3.ZERO: return game.world.settle(fire + Vector3(0.9, 0, 0.9), 0.32)[0]
 	if from_end: return place.goal() + (place.start() - place.goal()).normalized() * 0.01
 	return place.start()
@@ -97,19 +116,19 @@ func _ahead() -> float:
 
 # ---- who lives here ----
 ## How strong the monsters here are.
-func strength() -> int: return Places.ALL[key].level
+func strength() -> int: return Places.of(key).level
 
 ## Every monster of this place, as many times as it lives here: "sapatuba", "sapatuba.2". The longer the way, the more of them.
 func _wild() -> Array:
-	var kinds: Array = Places.ALL[key].wild
+	var kinds: Array = Places.of(key).wild
 	var all := kinds.duplicate()
 	var i := 0
-	while all.size() < clampi(way.size() * 5 / 32, Places.ALL[key].get("many", 8), 14):
+	while all.size() < clampi(way.size() * 5 / 32, Places.of(key).get("many", 8), 14):
 		all.append("%s.%d" % [kinds[i % kinds.size()], 2 + i / kinds.size()])
 		i += 1
 	return all
-func folk() -> Array: return Places.ALL[key].wild
-func town() -> String: return Places.ALL[key].name
+func folk() -> Array: return Places.of(key).wild
+func town() -> String: return Places.of(key).name
 func _spot(m: String) -> Vector3: return spots[m]
 ## Gives everyone a home beside the way, so that you meet: two of different kinds within sight of each other, one that roams across the way, two of a kind that stay together, and one asleep a little apart.
 var roles := {}              # monster: roam, pack, asleep
@@ -214,6 +233,7 @@ func _lead() -> void:
 
 # ---- from place to place ----
 static func _next(by: int) -> String:
+	if Places.APART.has(key): return Places.APART[key].from if by < 0 else ""
 	var all: Array = Places.ALL.keys()
 	var i := all.find(key) + by
 	return all[i] if i >= 0 and i < all.size() else ""
@@ -229,6 +249,7 @@ func go(by: int) -> void:
 		game.Giants["mercy"].from_end = by < 0
 		game.try_giant("mercy")
 		return
+	if apart: beside = Lost.landing()              # down again by the kite
 	key = to
 	rested = ""
 	from_end = by < 0
@@ -266,58 +287,99 @@ static func lamp(under: Node3D, at: Vector3, tint: Color) -> MeshInstance3D:
 	under.add_child(m)
 	return m
 
+## The giant of this place, or "" if there is none or you have beaten it.
+func _giant() -> String:
+	var a: Dictionary = Arena.about(key)
+	return "" if a.is_empty() or a.who in settled else a.who
+
+## Its aspect is destroyed: it sinks into the ground.
+func crumble() -> void:
+	if lair == null: return
+	var t := create_tween()
+	t.tween_property(lair, "position:y", lair.position.y - 30.0, 4.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_callback(lair.queue_free)
+	lair = null
+	game.shake(0.5)
+	game.sound("attack_stone", -2.0, 0.5)
+
+func _lair() -> void:
+	if Arena.about(key).is_empty(): return
+	if game.tree.fate(game.tree.GIANTS.get(Arena.about(key).who, "")) == "destroyed": return
+	lair = Arena.asleep(key)
+	place.add_child(lair)
+	if _giant() != "": _lamp(Arena.near(key) + place.AT, Color("ff5a4a"))
+
+## Where the leader of the faction that held this city calls you: at its last post. In the scene.
+static func summons_at(k: String) -> Vector3: return Garrison.middle(Places.ALL[k].scene)[0]
+## Their post has fallen, and nobody has beaten them yet. For a try from the title the way is open at once.
+func _summoned() -> bool:
+	var c := Places.court_of(key)
+	return c != "" and not Places.COURTS[c].faction in led and (not game.abroad or Places.of(key).scene in Garrison.fallen)
+func _call_there() -> Vector3: return game.world.settle(summons_at(key) + place.AT, 0.5)[0]
+func _summon() -> void:
+	if summons or game.in_fight() or not _summoned(): return
+	summons = true
+	_lamp(_call_there(), {"asc": Color("ff3a44"), "res": Color("5cc8ff"), "con": Color("ffd87a")}[Places.COURTS[Places.court_of(key)].faction])
+	game.later(6.5 if game.abroad else 0.0, func(): if is_instance_valid(self): game.tell({"asc": "A voice from above: \"You broke my post. Now come and break me.\"", "res": "A white door of light opens at the post. The General wants to see you.", "con": "A letter folds itself into a boat: the Archmage invites you."}[Places.COURTS[Places.court_of(key)].faction], 7.0))
+
 ## The fire halfway: the same as at the camps inside the dome.
 func _hearth() -> void:
 	embers = game.world.hearth(self, fire)
 	_lamp(fire, Color("ff9a5a"))
 
 # ---- chests ----
-func _chest(p: Vector3) -> void:
-	var i := chests.size()
-	var is_open: bool = i in opened.get(key, [])
+func _chest(p: Vector3) -> void: chests.append(box_at(self, p, place.start(), chests.size() in opened.get(key, [])))
+## A chest under a node, turned towards a place: where it is, what is solid of it, its lid, and whether it is open.
+static func box_at(under: Node3D, p: Vector3, to: Vector3, is_open: bool) -> Array:
+	var world = under.game.world
 	var shade := Color(0.50, 0.48, 0.70)
 	var paint := func(tint: String) -> Material: return Looks.toon({"tint": Color(tint), "shade": shade})
 	var looks := {"chest": paint.call("8c3a48"), "lid": paint.call("8c3a48"), "bands": paint.call("f2b640"), "lid_bands": paint.call("f2b640"), "lock": paint.call("fff0c0")}
-	var turn := atan2(place.start().x - p.x, place.start().z - p.z)
+	var turn := atan2(to.x - p.x, to.z - p.z)
 	var box := Node3D.new()
-	add_child(box)
+	under.add_child(box)
 	box.position = p
 	box.rotation.y = turn
-	game.world._put(["chest", "bands"], Vector3.ZERO, 0.0, 1.1, looks, box)
+	world._put(["chest", "bands"], Vector3.ZERO, 0.0, 1.1, looks, box)
 	var lid := Node3D.new()
 	lid.position = Vector3(0, 0.48, -0.32) * 1.1
 	lid.scale = Vector3.ONE * 1.1
 	lid.rotation.x = -1.9 if is_open else 0.0
 	box.add_child(lid)
-	game.world._put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
+	world._put(["lid", "lid_bands", "lock"], Vector3.ZERO, 0.0, 1.0, looks, lid)
 	var solid := {"p": Vector2(p.x, p.z), "h": Vector2(0.57, 0.36), "a": -turn, "low": p.y - 0.3, "tall": p.y + 0.8}
-	game.world.solids.append(solid)
-	chests.append([p, solid, lid, is_open])
+	world.solids.append(solid)
+	return [p, solid, lid, is_open]
 
 func _by() -> int:
 	for i in chests.size(): if not chests[i][3] and game.hero.position.distance_to(chests[i][0]) < 1.9: return i
 	return -1
 
 func _open(i: int) -> void:
-	chests[i][3] = true
 	if not opened.has(key): opened[key] = []
 	opened[key].append(i)
+	lift_lid(self, i, GIFTS[(i + key.length()) % GIFTS.size()])
+	_keep()
+## The hero opens one of the chests of a place and takes what is in it.
+static func lift_lid(of: Node3D, i: int, gifts: Array) -> void:
+	var game = of.game
+	var c: Array = of.chests[i]
+	c[3] = true
 	var h = game.hero
-	h.facing = atan2(chests[i][0].x - h.position.x, chests[i][0].z - h.position.z)
+	h.facing = atan2(c[0].x - h.position.x, c[0].z - h.position.z)
 	h.state = "open"
 	h.timer = 0.0
 	h.velocity = Vector3.ZERO
 	h.body.restart("Interact", 0.12, 1.4)
 	game.sound("confirm", -2.0, 0.8)
-	for g in GIFTS[(i + key.length()) % GIFTS.size()]: game.pack.add(g)
-	create_tween().tween_property(chests[i][2], "rotation:x", -1.9, 0.6).set_delay(0.4)
-	game.fx.ring(chests[i][0] + Vector3(0, 0.9, 0), Color("ffe27a"), 1.6)
-	game.tell("Food for the way. %d of %d chests found." % [chests.filter(func(c): return c[3]).size(), chests.size()], 4.0)
-	_keep()
+	for g in gifts: game.pack.add(g)
+	of.create_tween().tween_property(c[2], "rotation:x", -1.9, 0.6).set_delay(0.4)
+	game.fx.ring(c[0] + Vector3(0, 0.9, 0), Color("ffe27a"), 1.6)
+	game.tell("Food for the way. %d of %d chests found." % [of.chests.filter(func(o): return o[3]).size(), of.chests.size()], 4.0)
 
 ## Where you can be carried from here: the place and what it says, or nothing.
 func _link() -> Array:
-	for l in Places.ALL[key].get("links", []):
+	for l in Places.of(key).get("links", []):
 		for i in 2: if game.hero.position.distance_to(place.floor_.stand(l[i]) + place.AT) < REACH: return [place.floor_.stand(l[1 - i]) + place.AT, l[2 + i]]
 	return []
 
@@ -326,11 +388,14 @@ func lends() -> String:
 	if game.bout or game.in_fight(): return ""
 	var p: Vector3 = game.hero.position
 	if _by() >= 0: return "Open the chest"
+	if lost.lends() != "": return lost.lends()
 	var t = game._trainer()
 	if t in here: return t.label()
 	if p.distance_to(fire) < 2.0: return "Rest at the fire"
+	if _giant() != "" and p.distance_to(Arena.near(key) + place.AT) < CALL: return "Wake %s" % NAMED[_giant()]
+	if summons and p.distance_to(_call_there()) < 2.6: return game.Giants["court"].CALLS[Places.COURTS[Places.court_of(key)].faction]
 	if _link(): return _link()[1]
-	if p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "The way ends here for now"
+	if not apart and p.distance_to(place.goal()) < REACH: return "Go on to " + _name(1) if _next(1) != "" else "Stand before the Source"
 	if p.distance_to(place.start()) < REACH and _next(-1) != "": return "Go back to " + _name(-1)
 	if p.distance_to(place.start()) < REACH and game.abroad: return "Go back to the soldiers' city"
 	return "Swap your monsters"
@@ -339,7 +404,10 @@ func lends() -> String:
 func use() -> bool:
 	var what := lends()
 	if what == "Open the chest": _open(_by())
+	elif what != "" and what == lost.lends(): lost.use()
+	elif what.begins_with("Answer the "): game.try_giant("court", key)
 	elif _link(): game.travel(_link()[0], game.hero.facing)
+	elif what.begins_with("Wake "): game.try_giant(_giant(), key)
 	elif what == "Rest at the fire":
 		rested = key
 		game.rest()
@@ -351,14 +419,29 @@ func use() -> bool:
 	elif what == "Go back to the soldiers' city": game.come_home()
 	elif what.begins_with("Go back to"): go(-1)
 	elif what in ["", "Swap your monsters"]: return false
-	elif not what.begins_with("The way ends"): game._trainer().talk()
+	elif what == "Stand before the Source": game.grove.open("end")
+	else: game._trainer().talk()
 	return true
+
+## The story ends the way you chose.
+func finish(how: String) -> void:
+	ending = Ending.new()
+	ending.game = game
+	ending.how = how
+	add_child(ending)
+func filming() -> bool: return ending != null
+func film(cam: Camera3D, jolt: Vector3) -> void: ending.film(cam, jolt)
+func title(hud) -> void: ending.title(hud)
+func acts(idle: Dictionary) -> Dictionary: return ending.intent(idle)
 
 func tick(dt: float) -> void:
 	super(dt)
 	age += dt
 	_quarrels(dt)
+	lost.tick(dt)
 	if post: post.tick(dt)
+	_summon()
+	if ending: return ending.tick(dt)
 	for i in lamps.size(): lamps[i].material_override.albedo_color.a = 0.24 + 0.08 * sin(game.clock * 1.6 + i)
 	if game.bout:
 		rest = REST
@@ -374,6 +457,7 @@ func tick(dt: float) -> void:
 
 func leave() -> void:
 	_keep()
+	if ending: ending.stop()
 	for t in here:
 		t.stop()
 		for w in t.team: _remove(w)
@@ -391,6 +475,7 @@ func leave() -> void:
 func tip() -> String:
 	var t: String = super()
 	if t != "Walk up to one of them to begin. E: your monster's special.": return t
+	if apart: return ""
 	var to_go: Vector3 = place.goal() - game.hero.position
 	return "The way goes on at the column of light, %d m from here." % to_go.length() if to_go.length() > 12.0 and age < 25.0 else ""
 
@@ -401,13 +486,16 @@ func card(hud) -> void:
 func _keep() -> void: game.save()
 func keep() -> Dictionary: return kept(key)
 ## at: where you are, "" for inside the dome.
-static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won, "rested": rested}
+static func kept(at: String) -> Dictionary: return {"at": at, "far": far, "opened": opened, "fallen": Garrison.fallen, "won": won, "settled": settled, "led": led, "lost": Lost.kept(), "rested": rested}
 static func load_from(d: Dictionary) -> void:
-	key = d.at if Places.ALL.has(d.get("at", "")) else ""
+	key = d.at if Places.ALL.has(d.get("at", "")) or Places.APART.has(d.get("at", "")) else ""
 	from_end = false
 	rested = d.get("rested", "")
 	far = d.get("far", []).duplicate()
 	won = d.get("won", []).duplicate()
+	settled = d.get("settled", []).duplicate()
+	led = d.get("led", []).duplicate()
+	Lost.load_from(d.get("lost", {}))
 	opened = {}
 	for p in d.get("opened", {}): opened[p] = d.opened[p].map(func(i): return int(i))
 	Garrison.fallen = d.get("fallen", []).duplicate()

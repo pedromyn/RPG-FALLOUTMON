@@ -5,8 +5,8 @@ const Options := preload("res://action/options.gd")
 const Map := preload("res://action/map.gd")
 const GOLD := Color("ffd45a")
 const PLUM := Color("3a2834")
-const ROWS := [["language", "Language"], ["volume", "Volume"], ["effects", "Effects"], ["ambience", "Ambience"], ["mouse", "Mouse speed"], ["stick", "Gamepad camera speed"], ["upside", "Turn the camera upside down"], ["full", "Full screen"], ["light", "Light graphics"], ["calm", "No flashes on the last blow"], ["again", "Back to default"]]
-const RANGE := {"volume": [0.0, 1.0, 0.05], "effects": [0.0, 1.0, 0.05], "ambience": [0.0, 1.0, 0.05], "mouse": [0.2, 3.0, 0.1], "stick": [0.2, 3.0, 0.1]}
+const ROWS := [["language", "Language"], ["volume", "Volume"], ["effects", "Effects"], ["music", "Music"], ["ambience", "Ambience"], ["mouse", "Mouse speed"], ["stick", "Gamepad camera speed"], ["upside", "Turn the camera upside down"], ["full", "Full screen"], ["light", "Light graphics"], ["calm", "No streaks on heavy blows"], ["again", "Back to default"]]
+const RANGE := {"volume": [0.0, 1.0, 0.05], "effects": [0.0, 1.0, 0.05], "ambience": [0.0, 1.0, 0.05], "music": [0.0, 1.0, 0.05], "mouse": [0.2, 3.0, 0.1], "stick": [0.2, 3.0, 0.1]}
 const TINTS := {"on": Color("fff0b0"), "lift": Color("e08cc0"), "camp": Color("ff9a4a"), "person": Color("8fd0f0"), "trainer": Color("ffd45a"), "beaten": Color("a08c96"), "den": Color("a8e07a")}
 const KINDS := {"on": "The way on", "lift": "Lift", "camp": "Camp", "person": "Person", "trainer": "Trainer", "beaten": "Beaten trainer", "den": "Den"}
 
@@ -327,7 +327,7 @@ func _you(p: Vector2) -> void:
 func _legend(marks: Array, has_goal: bool) -> void:
 	var p := Vector2(size.x - 256, 116)
 	var a := map.area()
-	if Map.Places.ALL.has(a) or Map.CALLED.has(a):
+	if Map.Places.has(a) or Map.CALLED.has(a):
 		for line in _split(Words.t(Map.called(a)), 250.0, 23):
 			say(p + Vector2(-12, 0), Words.keep(line), 23, GOLD)
 			p.y += 30

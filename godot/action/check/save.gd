@@ -47,6 +47,13 @@ func _init() -> void:
 				g.master.begin()
 				g.master.hurt(99999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
 			g.moves.start(g.moves.known()[-1])
+			g.tree.shine(700.0)
+			g.tree._sync()
+			g.tree.settle("malkuth", "planted" if how == "calmed" else "destroyed")
+			g.tree.take("trunk", 0)
+			g.tree.take("malkuth", 0)
+			if not g.tree.take("malkuth", 1): bad += 1
+			g.tree.sway("concord", 2)
 			g.give("flask")
 			if how == "caught":
 				g.hero.position = g.world.village.RACK + Vector3(-1.4, 0, 0)
@@ -97,9 +104,9 @@ func _game():
 	root.add_child(g)
 	await process_frame
 	g.set_process(false)
-	g.begin()
+	g.begin(true)
 	return g
 
 func _state(g) -> String:
 	return JSON.stringify([g.camp, g.partner.team, g.partner.box, g.partner.xp, g.partner.species, g.hero.weapon, g.hero.outfit, g.hero.weapons, g.hero.outfits, g.hero.most, g.hero.charm,
-		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.quest.rail, g.quest.rail_ending, g.quest.coal, g.quest.city, g.quest.city_ending, g.moves.known(), g.moves.ready, g.world.towers.cleared, g.raid.end, g.raid.trust, g.hero.finds, g.won, g.stats.caught])
+		g.opened.keys(), g.duel, g.quest.passed, g.quest.step, g.quest.ending, g.quest.learned, g.quest.met, g.quest.sea, g.quest.sea_ending, g.quest.by_sea, g.quest.broken, g.quest.rail, g.quest.rail_ending, g.quest.coal, g.quest.city, g.quest.city_ending, g.moves.known(), g.moves.ready, g.world.towers.cleared, g.raid.end, g.raid.trust, g.hero.finds, g.won, g.stats.caught, g.tree.fates, g.tree.taken, g.tree.points(), g.tree.light, g.tree.carried(), g.tree.swayed])

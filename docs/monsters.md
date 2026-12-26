@@ -150,3 +150,9 @@ Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and
 | Lunaleia | Tide | Tides: a whale calf with a sea inside, and a small moon that pulls it | Approved |
 | Heleao | Ember | Fusion: a lion cub with a small sun in its chest, which its mane tries to hide | Approved (second version, cute like the first monsters) |
 | Fissenguia | Tide | Fission: an eel that comes apart into two halves when hit, and joins again | Approved |
+
+## The guardian of the Seed
+
+| Name | Type | What it is | Verdict |
+|---|---|---|---|
+| Garredoma | Bloom | Greenhouses: a marsh bird on four legs. A gardener's bell jar fell over its head when it was a chick, and it grew on inside it. It took the Seed for its egg, and the breast that kept it warm is hollow and glows | Approved (26 December 2026). In the game as the guardian of the Seed; cannot be caught |

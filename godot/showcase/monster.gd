@@ -3,8 +3,9 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const Machines := preload("res://showcase/machines.gd")
+const Foxes := preload("res://showcase/foxes.gd")
 const DIR := "res://showcase/"
-const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "cavabreu", "cavaluto", "salguelote", "salguelote_willow", "atrilebre", "estalamar", "lunaleia", "heleao", "fissenguia", "lumeboi", "cacotouro", "tubalanca"]      # their arms swing less: they hold things, or something else does the work
+const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "cavabreu", "cavaluto", "salguelote", "salguelote_willow", "atrilebre", "estalamar", "lunaleia", "heleao", "fissenguia", "lumeboi", "cacotouro", "tubalanca", "garredoma"]      # their arms swing less: they hold things, or something else does the work
 
 @export var species := "kilnip"
 var kind := species         # the monster it moves like: a ruined one moves like the healthy one
@@ -19,8 +20,11 @@ var skins: Array[ShaderMaterial] = []
 # set by whoever drives the monster; all zero in the look test
 var walk := 0.0      # 0 standing, 1 walking, more for running
 var wind := 0.0      # 0 relaxed, 1 fully wound up for an attack
-var heat := 0.0      # Atrilebre: 1 after a good run
+var heat := 0.0      # Atrilebre: 1 after a good run. Garredoma: how far its wings open when it winds up
+var rest := -1.0     # Garredoma: 1 lying down
 var strike := 0.0    # 1 at the moment of the attack, falling to 0
+var throw := 0.0     # how far the whole body is thrown forward: it follows wind and strike like a spring, shoots past and swings back
+var thrown := 0.0    # and how fast
 var asleep := false
 var dizzy := false
 var tuck := 0.0      # Parcoil: 1 inside its shell
@@ -36,9 +40,10 @@ func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 
 func _materials() -> Dictionary:
 	if species in Machines.ALL: return Machines.materials(self)
+	if species in Foxes.ALL: return Foxes.materials(self)
 	var steel := Color(0.50, 0.50, 0.68)
 	match species:
-		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "cavabreu", "cavaluto", "salguelote", "salguelote_willow", "atrilebre", "estalamar", "lunaleia", "heleao", "fissenguia", "lumeboi", "cacotouro", "tubalanca":      # one household: the same night-coloured uniform, brass, stone and dark
+		"postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "cavabreu", "cavaluto", "salguelote", "salguelote_willow", "atrilebre", "estalamar", "lunaleia", "heleao", "fissenguia", "lumeboi", "cacotouro", "tubalanca", "garredoma":      # one household: the same night-coloured uniform, brass, stone and dark
 			var lamp := Looks.shader("glow.gdshader", {"tint": Color("ffd45e")})
 			var stare := Looks.shader("glow.gdshader", {"tint": Color("fff2b0"), "power": 1.0})
 			glowing = [lamp]
@@ -312,6 +317,19 @@ func _materials() -> Dictionary:
 					var sap := Looks.shader("glow.gdshader", {"tint": Color("ffc23e"), "power": 1.0})
 					glowing = [sap, stare]
 					own_.merge({"hide": _c("e4dacb", Color(0.62, 0.54, 0.70), {"rim": 0.35}, 1.8), "rake": _c("bfb0a6", Color(0.58, 0.50, 0.68), {"rim": 0.0}, 0.0), "sap": sap, "sock": _c("6b5a5c", Color(0.52, 0.44, 0.62), {}, 0.0), "hoof": _c("3a2f3a", Color(0.52, 0.46, 0.64), {"gloss": 0.7}, 1.0), "bush": _c("7a1f2a", Color(0.50, 0.32, 0.52), {"rim": 0.0}, 0.0), "leaf_0": _c("b82c2c", Color(0.56, 0.34, 0.54), {"rim": 0.3}, 0.5), "leaf_1": _c("e8552a", Color(0.64, 0.40, 0.52), {"rim": 0.3}, 0.5), "leaf_2": _c("f7a232", Color(0.72, 0.48, 0.50), {"rim": 0.3}, 0.5), "drop": _c("e8552a", Color(0.64, 0.40, 0.52), {}, 0.5), "horn": _c("5a4040", Color(0.52, 0.42, 0.60), {"rim": 0.4}, 1.4), "horngold": brass, "eye": stare, "shade": night, "nostril": night, "ear": _c("cbbcae", Color(0.60, 0.50, 0.66), {}, 1.0), "moss": _c("7f9a4e", Color(0.46, 0.50, 0.60), {"rim": 0.3}, 0.0), "tail": _c("e4dacb", Color(0.62, 0.54, 0.70), {}, 1.0), "tuft": _c("b82c2c", Color(0.56, 0.34, 0.54), {}, 0.5)}, true)
+				"garredoma":      # it took the Seed for its egg, and sat on it until its breast was hollow
+					var down := _c("cfe3d2", Color(0.52, 0.58, 0.74), {"rim": 0.45}, 1.1)
+					var pith := _c("b4cfc0", Color(0.48, 0.55, 0.72), {"rim": 0.3}, 1.8)
+					var deep := _c("1d5560", Color(0.44, 0.46, 0.70), {"rim": 0.45}, 1.0)
+					var mid := _c("35897a", Color(0.44, 0.52, 0.70), {"rim": 0.4}, 1.0)
+					var pale := _c("9fdca6", Color(0.50, 0.62, 0.70), {"rim": 0.4}, 0.9)
+					var plum := _c("5a3a66", Color(0.50, 0.42, 0.68), {"rim": 0.5}, 1.3)
+					var vein := _c("c9f0b4", Color(0.56, 0.68, 0.70), {"rim": 0.0}, 0.0)
+					var ember := Looks.shader("glow.gdshader", {"tint": Color("ffc24a"), "power": 1.0})
+					var pane := Looks.shader("glass.gdshader", {"tint": Color(0.70, 0.96, 0.98, 0.16), "ink": Color("3f8f9a")})
+					glowing = [ember]
+					own_.merge({"skin": pith, "down": down, "neckdown": down, "ruff": pale, "ring": pale, "hollow": _c("a5532f", Color(0.62, 0.40, 0.50), {"rim": 0.0}, 0.0), "glow": ember, "heart": ember, "leg": plum, "scute": _c("8a5f92", Color(0.52, 0.44, 0.70), {}, 0.0), "toe": plum, "claw": iron, "jar": pane, "cloche": pane, "jarlip": brass, "clochelip": brass, "crack": _c("effcff", Color(0.8, 0.9, 1.0), {"rim": 0.0}, 0.0), "skull": _c("2a2038", Color(0.52, 0.46, 0.72), {"rim": 0.6}, 0.8), "beak": plum, "beakl": _c("452c50", Color(0.50, 0.42, 0.68), {"rim": 0.4}, 1.1), "throat": ember, "eye": ember, "pupil": night, "crest": mid, "mossj": _c("6fa35a", Color(0.46, 0.54, 0.62), {"rim": 0.3}, 0.0), "rain": Looks.shader("glow.gdshader", {"tint": Color("bfeeff"), "power": 1.0}),
+						"wing_a": deep, "wing_b": mid, "wing_c": pale, "vein": vein, "arm": mid, "tail_a": mid, "tail_b": deep, "tailvein": vein, "root_": _c("c7a7b8", Color(0.58, 0.48, 0.68), {}, 0.8), "soil": _c("4a3340", Color(0.50, 0.42, 0.62), {}, 0.0), "sprout": _c("a6f08a", Color(0.52, 0.66, 0.64), {}, 0.5), "bud": ember, "twig": _c("b9a878", Color(0.60, 0.52, 0.64), {}, 0.6), "string": _c("e8dcc0", Color(0.62, 0.56, 0.70), {}, 0.5), "tag": _c("f3e6c4", Color(0.64, 0.58, 0.70), {}, 0.8), "mark": iron, "bloom": _c("ff9fc0", Color(0.80, 0.56, 0.74), {}, 0.6)}, true)
 				"cavaluto":      # the sheet they drew over the old world, and it still remembers a horse
 					var pall := _c("b9b8c4", Color(0.52, 0.50, 0.68), {"rim": 0.3}, 1.9)
 					var post_ := _c("3b3a48", steel, {"gloss": 0.8, "rim": 0.4}, 0.9)
@@ -706,6 +724,9 @@ func animate(dt: float) -> void:
 	hop = maxf(hop - dt, 0.0)
 	if species in Machines.ALL:
 		Machines.animate(self)
+		return
+	if species in Foxes.ALL:
+		Foxes.animate(self)
 		return
 	var t := clock
 	var b := sin(t * 2.6)
@@ -1250,6 +1271,23 @@ func animate(dt: float) -> void:
 				_bone("limb_%d" % i, Vector3(0.42 * gait + ((-0.55 if i == 0 else 0.05) * wind - 0.50 * strike if i < 2 else 0.10 * wind + 0.35 * strike), 0, 0))
 			sway *= 0.3
 			arms = 0.0
+		"garredoma":
+			q *= 0.25
+			h *= 0.4
+			rest = move_toward(rest, 1.0 if asleep else 0.0, dt * 1.1) if rest >= 0.0 and dt > 0.0 else float(asleep)
+			var wide := wind * lerpf(0.35, 1.0, heat) if wind > 0.0 else 0.9 * maxf(heat - 0.3, 0.0)
+			var down := smoothstep(0.0, 1.0, rest)
+			_bone("neck", Vector3(0.04 * sin(t * 0.7) - 0.35 * wind + 1.25 * strike + 0.75 * down, 0.06 * sin(t * 0.4) + 0.5 * down, 0))
+			_bone("neck_2", Vector3(0.05 * sin(t * 0.7 - 0.7) + 0.30 * wind + 0.75 * strike + 0.70 * down, 0.05 * sin(t * 0.5) + 0.4 * down, 0))
+			nod = Vector3(0.05 * sin(t * 0.7 - 1.4) + 0.45 * wind - 1.35 * strike, 0.12 * sin(t * 0.45), 0.10 * sin(t * 0.6))
+			_pair("wing", Vector3(0.04 * sin(t * 1.1) + 0.10 * wide, -1.05 * wide - 0.30 * down, 0.05 * sin(t * 1.1) + 0.75 * wide - 0.15 * strike + 0.30 * down))
+			_bone("tail_1", Vector3(0.05 * sin(t * 0.9) + 0.25 * wind, 0.10 * sin(t * 0.6), 0))
+			for i in 4:
+				var gait := sin(steps + (PI if i == 0 or i == 3 else 0.0)) * minf(walk, 1.0)
+				_bone("limb_%d" % i, Vector3(0.45 * gait - (0.45 * strike if i < 2 else -0.15 * strike), 0, 0), Vector3(1, 1.0 - 0.75 * down, 1))
+			h -= 2.15 * down + 0.35 * strike      # it sits down on its legs, and bends them to reach the ground
+			sway *= 0.3
+			arms = 0.0
 		"cavaluto":
 			q *= 0.3
 			h = 0.05 + 0.04 * sin(t * 1.1) + h * 0.6 + 0.14 * strike      # there are no feet under it
@@ -1434,12 +1472,17 @@ func animate(dt: float) -> void:
 	var stride := sin(steps) * minf(walk, 1.0)
 	h += absf(stride) * 0.05
 	sway += stride * 0.09
-	q += -0.12 * wind + 0.16 * strike
+	var want := strike - 0.45 * wind
+	for i in 2:
+		thrown += ((want - throw) * 520.0 - 24.0 * thrown) * minf(dt, 0.034) * 0.5
+		throw += thrown * minf(dt, 0.034) * 0.5
+	q += -0.12 * wind + 0.16 * strike + 0.05 * throw
+	var tense := 0.012 * sin(t * 70.0) * smoothstep(0.85, 1.0, wind)      # it shakes just before it lets go
 	arms += (1.5 * wind - 0.5 * strike) * (0.2 if kind in LADEN else 1.0)
 	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
-	_bone("root", Vector3(0, spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(0, h, 0))
-	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3, "cavabreu": -0.3, "cavaluto": -0.3, "salguelote": 0.4, "salguelote_willow": 0.4, "lumeboi": 0.4, "atrilebre": -0.3, "estalamar": -0.1, "lunaleia": 0.35, "heleao": -0.3, "fissenguia": 0.3, "cacotouro": -0.3, "tubalanca": 0.3}.get(kind, 1.0)
+	_bone("root", Vector3(0.13 * throw * (1.0 - spin), spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(tense, h, 0.20 * throw * (1.0 - spin)))
+	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3, "cavabreu": -0.3, "cavaluto": -0.3, "salguelote": 0.4, "salguelote_willow": 0.4, "lumeboi": 0.4, "atrilebre": -0.3, "estalamar": -0.1, "lunaleia": 0.35, "heleao": -0.3, "fissenguia": 0.3, "cacotouro": -0.3, "tubalanca": 0.3, "garredoma": 0.25}.get(kind, 1.0)
 	_bone("body", Vector3((-0.22 * wind + 0.40 * strike) * lean, 0, sway))
 	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
 	_pair("arm", Vector3(0, 0, 0.12 + arms))

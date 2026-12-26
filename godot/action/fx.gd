@@ -74,12 +74,12 @@ func rope(a: Vector3, b: Vector3, tint: Color) -> void:
 			im.surface_add_vertex(p + across * w)
 		im.surface_end()
 
-## The light behind a blade, from hilt to tip. Call it every step of the cut; `who` keeps the blades of two fighters apart.
-func swing(base: Vector3, tip: Vector3, tint := Color("2f8cff"), who = null, age := 0.0) -> void:
-	var id: int = who.get_instance_id() if who else 0
+## The light behind a blade, from hilt to tip. Call it every step of the cut; `who` keeps the blades of two fighters apart, `strand` those of one.
+func swing(base: Vector3, tip: Vector3, tint := Color("2f8cff"), who = null, age := 0.0, strand := 0, wide := 0.95) -> void:
+	var id := Vector2i(hash(who.get_instance_id()) if who else 0, strand)
 	if ribbons.has(id) and ribbons[id][-1][2] > 0.08: ribbons.erase(id)      # the next swing begins its own
 	if not ribbons.has(id): ribbons[id] = []
-	ribbons[id].append([base, tip, age, tint])
+	ribbons[id].append([base, tip, age, tint, wide])
 
 ## A moon of light: widest just behind the blade, and drawn to a point where the cut began.
 func _crescent(im: ImmediateMesh, r: Array) -> void:
@@ -99,13 +99,42 @@ func _crescent(im: ImmediateMesh, r: Array) -> void:
 		var tip: Vector3 = b[1].cubic_interpolate(c[1], a[1], d[1], t)
 		var hilt: Vector3 = b[0].cubic_interpolate(c[0], a[0], d[0], t)
 		var along: float = lerpf(ways[k], ways[k + 1], t) / ways[-1]      # 0 where the cut began, 1 at the blade
-		var wide := 0.95 * sin(PI * pow(along, 1.35) * 0.80)
+		var wide: float = b[4] * sin(PI * pow(along, 1.35) * 0.80)
 		var left := 1.0 - lerpf(b[2], c[2], t) / LINGER
 		for side in 2:
 			im.surface_set_color(Color(b[3], left))
 			im.surface_set_uv(Vector2(along, side))
 			im.surface_add_vertex(tip.lerp(hilt, wide) if side == 0 else tip)
 	im.surface_end()
+
+## Motes of light that run together at a place, which may move.
+func gather(at: Callable, tint: Color, time: float) -> void:
+	var mat := Looks.shader("glow.gdshader", {"tint": tint, "power": 1.6})
+	for i in 7:
+		var o := Vector3(randf_range(-1, 1), randf_range(-0.4, 1), randf_range(-1, 1)).normalized() * randf_range(0.7, 1.2)
+		var late := randf_range(0.0, 0.45)
+		_keep(_ball(randf_range(0.035, 0.06), mat), maxf(time - 0.08, 0.1), func(n, t):
+			var u := clampf((t - late) / (1.0 - late), 0.0, 1.0)
+			n.position = at.call() + o.rotated(Vector3.UP, u * 1.6) * (1.0 - u * u)
+			n.scale = Vector3.ONE * maxf(sin(u * PI) * 1.2, 0.01))
+
+## The ground gives way where something heavy came down: stones fly up and a ring of light runs out.
+func crack(p: Vector3, size: float, tint: Color) -> void:
+	ring(p + Vector3(0, 0.10, 0), tint.lerp(Color.WHITE, 0.4), size * 1.1)
+	var mat := Looks.toon({"tint": Color("b7a184"), "shade": Color(0.55, 0.46, 0.64), "rim": 0.0}, false)
+	for i in 8:
+		var a := i * TAU / 8.0 + randf_range(-0.3, 0.3)
+		var out := Vector3(cos(a), 0, sin(a))
+		var m := MeshInstance3D.new()
+		m.mesh = BoxMesh.new()
+		m.mesh.size = Vector3(0.16, 0.12, 0.13) * randf_range(0.6, 1.4)
+		m.material_override = mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var high := randf_range(0.5, 1.1)
+		_keep(m, randf_range(0.40, 0.55), func(n, t):
+			n.position = p + out * size * (0.45 + 0.6 * t) + Vector3(0, 4.0 * high * t * (1.0 - t), 0)
+			n.rotation = Vector3(t * 7.0, a, t * 5.0)
+			n.scale = Vector3.ONE * (1.0 - t * t * 0.9))
 
 ## Two blades meet: a flash, streaks to both sides and a ring that stands upright.
 func clash(p: Vector3, way: Vector3) -> void:
@@ -330,7 +359,7 @@ func wave(p: Vector3, along: Vector3, far: float, time: float) -> Dictionary:
 ## Something thrown in a bow from a to b: a parcel with a ribbon, or a flask of brew.
 func lob(a: Vector3, b: Vector3, time: float, what := "parcel") -> Dictionary:
 	var n := Node3D.new()
-	if what != "parcel": n.add_child(_ball(0.17 if what == "flask" else 0.3, Looks.shader("glow.gdshader", {"tint": Color("8fff5a") if what == "flask" else Color("ff9a3a"), "power": 1.2})))
+	if what != "parcel": n.add_child(_ball(0.17 if what == "flask" else 0.3, Looks.shader("glow.gdshader", {"tint": Color("8fff5a") if what == "flask" else Color("8fe6ff") if what == "drop" else Color("ff9a3a"), "power": 1.2})))
 	else: for k in [[Vector3(0.36, 0.30, 0.36), Color("c98f58")], [Vector3(0.375, 0.315, 0.08), Color("e0567c")], [Vector3(0.08, 0.315, 0.375), Color("e0567c")]]:
 		var m := MeshInstance3D.new()
 		m.mesh = BoxMesh.new()
@@ -410,9 +439,10 @@ func ice(p: Vector3, size: float, many: int, time := 0.8) -> void:
 
 func thorns(p: Vector3, size: float) -> void:
 	var mat := Looks.toon({"tint": Color("6d8f3a"), "shade": Color(0.46, 0.50, 0.60)}, true, 1.2)
-	for i in 11:
+	var many := clampi(int(size * 7.0), 11, 26)
+	for i in many:
 		var a := i * 2.4
-		var o := Vector3(cos(a), 0, sin(a)) * size * sqrt((i + 0.5) / 11.0)
+		var o := Vector3(cos(a), 0, sin(a)) * size * sqrt((i + 0.5) / many)
 		var m := MeshInstance3D.new()
 		m.mesh = CylinderMesh.new()
 		m.mesh.top_radius = 0.0
@@ -420,6 +450,6 @@ func thorns(p: Vector3, size: float) -> void:
 		m.mesh.height = randf_range(0.8, 1.3)
 		m.mesh.radial_segments = 7
 		m.material_override = mat
-		m.rotation = Vector3(o.z, 0, -o.x) * 0.45
+		m.rotation = Vector3(o.z, 0, -o.x) / size * 0.6
 		var tall: float = m.mesh.height
 		_keep(m, 0.75, func(n, t): n.position = p + o + Vector3(0, tall * (minf(t * 9.0, 1.0) - maxf(t - 0.6, 0.0) * 2.5 - 0.5), 0))

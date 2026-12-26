@@ -190,6 +190,7 @@ func rested(inn: bool) -> void:
 
 ## Open quests, for the corner of the screen.
 func lines() -> Array:
+	if game.giant and game.giant.get("lost"): return game.giant.lost.lines()      # outside the dome
 	var l := [station.line()] if station.line() != "" else []
 	for q in QUESTS:
 		if step.get(q, "") != "open": continue

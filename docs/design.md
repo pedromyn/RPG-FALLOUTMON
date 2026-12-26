@@ -25,6 +25,8 @@ The grid versions are still in the repository and still pass their tests. They a
 
 Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
+**The opening (Built, 26 December 2026).** A new game begins in Deepwell (Poço Fundo), the hero's village inside a giant well that runs dry, under the dome that nobody there knows of. The father leads the village and sends the hero to the hollow of the greenhouses: five glass bells in which rain, leaves and night stand still, because the Seed holds them and drinks the well. The hero touches it and gains magic. Rain, water and the fire of the burnt street are free again, and that gives the hero away: somebody with magic once destroyed that street. Those who love the hero have to carry out the banishment, and the father reads the sentence. The walk away ends in the ruins where the game used to begin. Decided by the owner: the village, the Seed, the banishment, the father, and the look with the greenhouses. Picked by the building agent: names, texts, which monsters live in the bells, and that the hero has no Tree of skills before the Seed. Garredoma, the Seed's guardian, was approved by the owner on 26 December 2026. It sleeps under the Seed, which it took for its egg, and has to be beaten before the Seed can be touched. It is neither killed nor caught: it goes aside and lies down. Its four attacks and all numbers are the building agent's.
+
 **Goal of the demo.** Cross the ruins, earn your way into the village, help with its spring, then go down to the drowned seaside town and settle what happens to the crab the soldiers chained there. Guardians replace the old goal of lighting a beacon.
 
 **Your fighting.** Three-hit combo, chargeable heavy swing, dodge roll, sprint, lock-on, and three healing flasks. Rolling through an attack at the right moment slows time and gives bonus damage. Sprinting, rolling and heavy swings use stamina. At most two enemies attack you at once (three where they are strong, one more if a person is among them), and attacks that hit an area are marked on the ground first. A blow that lands flashes, shakes and pushes the screen (owner, 23 December 2026).
@@ -40,6 +42,14 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 **Avoiding fights.** Monsters nap or wander, and notice you by sight and sound. Sneaking is quiet and tall grass hides you while you sneak. Running is not a way through: monsters chase about as fast as you sprint, aim ahead of a runner, call others nearby, and only give up after a long chase or when you hide. Sprinting tires you twice as fast in a fight. Hitting one that has not seen you does 2.5 times the damage.
 
 **Catching.** Beat a monster and it lies there for 8 seconds. Press the catch key once: your line holds with the chance you see, or it breaks free and is gone (owner, 23 December 2026). You can hold one of each kind. Five travel with you and you can switch at any time; the others wait with the monster keeper. The chance is 70% for most kinds and 40% for the strong ones, 3 points less for each level above the first, 12 more with the sailor's knot and 20 more with sugar lumps, and never below 15% (the building agent's numbers). The guardian of the village always lets itself be caught.
+
+**One game** (owner, 26 December 2026: the acts are only for the story, the game is one). When the dome breaks you walk on into Salvador, and from there through all cities and ways, in one saved game. A fire halfway through each place lets you rest, and you get up there after a fall.
+
+**How fights begin outside the dome** (owner, 26 December 2026: not always everyone against everyone, but enemies should come into conflict with you by themselves). Monsters live along the way. Bold kinds attack when they see you; wary ones growl first and leave you alone if you go round them; rivals quarrel with each other, and you are in it if you come close. Which kinds are bold, and all numbers, are the building agent's picks.
+
+**Levels by place** (owner, 26 December 2026). From 10 in Salvador up by about one for each place to 30 in the impossible city; the numbers are the building agent's picks.
+
+**Giants in their cities** (owner, 26 December 2026). Ladeira sleeps in the upper town of Salvador, Vão in the rift of Istanbul. You wake them yourself; the city around is the battlefield. Beaten, they sleep on.
 
 **How strong wild monsters are.** Each place has a level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza (Lamperon is 5). The road to the sea is 4 among the sunflowers and 5 from the fields on (a level 6 Delfang sleeps on a far bank). The seaside is 5 on the beach, 6 in the town, 7 at the soldiers' posts and the bathhouse, and 8 in the cove. The way up to the mountains is 6 to the tea terraces and 7 in the woods. One level 4 Delfang sleeps beside the grove's chest; you can take the chest and leave it alone. A level adds 16% health and 10% damage and is shown beside the health bar. Below half its health a monster gets angry and attacks twice in a row.
 
@@ -67,7 +77,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 | Shenmira (rare) | Tide | A clam dragon who makes mirages | Sea mist: shields you, enemies lose their way |
 | Ruined Sodger, Cobblekit, Lamperon | Tide, Volt, Scrap | What the soldiers made of them | Sunken wall, Bad luck, Red light |
 
-**Levels.** The monster that is out learns from every fight, up to level 10. Each level adds 12% damage. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level.
+**Levels.** The monster that is out learns from every fight, up to level 35. Each level adds 12% damage up to level 10, and 5% after that. From level 3 its special comes back a quarter sooner, and from level 5 the special is 40% stronger. The hero does not level. Outside the dome the hero's blows and toughness rise with the strongest monster you carry past level 10, about 2% a level, so that weapons keep up (the building agent's pick, 26 December 2026; not confirmed by the owner). Out there the others you carry learn 40% of what the one that is out learns.
 
 **Types.** Partner attacks do 1.5 times the damage when strong and half when weak. Weapon swings have no type, except spells, which have the type of their weapon.
 
@@ -139,7 +149,7 @@ The quest's steps, rewards, letters and numbers are the building agent's picks. 
 
 The way there by tram, the fight, the dialogue, the side quest and the numbers are the building agent's picks. After his last words the dome breaks: a scene of about 15 seconds before the hall and at the open gate, with Rook beside you (`godot/action/finale.gd`). The real sky stays over the city afterwards. That the other places keep their old sky, and the timing, are the building agent's picks too.
 
-**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, so faction trust can later be worked out from them; trust itself is not built (see the plan for the full game).
+**Regions remember.** Where the guardian was helped, wild monsters take longer to mind you. Where it was beaten, they mind you sooner. The save keeps both endings, and what the factions think of you is partly worked out from them (see "The Tree, trust and the endings").
 
 **Saving.** The game saves by itself when you rest, catch something, find something or decide something. You start again where you last rested. There is one save.
 
@@ -169,6 +179,27 @@ The owner chose on 22 December 2026 that you first meet the masked raiders when 
 
 **Never a dead end.** Losing puts you back where you last rested, and the raid waits for you. The way up to the mountains opens in all three cases.
 
+## The Tree, trust and the endings (Built)
+
+The owner approved the Tree of skills, the choice after each aspect and the four endings, and asked on 26 December 2026 for them to be built. **The skills, the numbers, what opens each ending and what trust does are the agent's proposals**; the owner has not judged them yet.
+
+**Points.** Beaten and caught monsters, guardians, trainers, side quests and settled aspects give points for the Tree (H). The trunk with six simple skills is open from the start. Each of the ten branches opens when you have settled its aspect and holds a skill for 1 point, a spell for 2 and a strong skill for 3. All points can be taken back outside a fight. Up to four spells and guardians' moves fit on the button.
+
+**Plant or destroy.** Planting an aspect gives 1 point and makes it part of the new Tree. Destroying it gives 3 points and 3% more damage for good. It cannot be undone.
+
+**Trust.** The Restorers like the old order (Kingdom, Severity, Understanding) planted, the Ascendants what is destroyed, the Concord what is planted. Breaking a faction's post costs trust. Those who trust you let you pass; those who see an enemy notice you sooner.
+
+| Ending | Open when |
+|---|---|
+| Restore | Kingdom, Severity and Understanding are planted |
+| Rule | At least seven aspects are destroyed |
+| Live together | At least seven aspects are planted |
+| Make something new | Always |
+
+You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. The leaders' fights are not needed for it (see below). An aspect can only be settled once its giant stands in its city: so far Ladeira in Salvador and Vão in Istanbul. A destroyed one sinks into the ground, a planted one sleeps on.
+
+**The three leaders.** Built since 26 December 2026; the owner has not played them yet. Beating all three belongs to the ending in which everything is destroyed; for every other ending nobody has to fight them. When a faction's post has fallen in Svalbard (Ascendants), Severity (Restorers) or Cairo (Concord), its leader calls you to the faction's own city. The Champion fights with bare hands: he leaps, rushes, throws the floor and dares you to hit him. The General cuts and thrusts, opens doors of light and lets her city fire on the square. The Archmage throws stars, draws a star around you, vanishes and darkens the sky; two singers heal her. At half health each changes. The building agent chose the places, the attacks and the lines. The Champion's giant armour has no approved design, so he fights without it.
+
 ## Look
 
 **People** look like anime characters, in the spirit of *Pandora's Tower* and *Shin Megami Tensei*. **Monsters** are charming first: round, readable shapes, expressive faces, and each with its own way of moving.
@@ -194,7 +225,7 @@ On 22 December the owner asked for the demo to grow into a full game and settled
 | Guardians | Each region has one in trouble. Help it or defeat it. Settling them opens the finale | Built in all three regions |
 | What a choice does | A helped region blooms and turns friendlier. A region whose guardian was defeated grows harsher, with tougher monsters and rarer loot | Partly built: wild monsters mind you later or sooner |
 | Factions | Control: soldiers rebuilding the old order. Free: the masked raiders of the wild, who want people out of wild places and distrust your team. Live alongside: the village | Decided. The soldiers and the raiders are built. The soldiers wear their second look: faces, half masks, sand-coloured uniforms with crystals and lit traces |
-| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. The raid already counts what both sides think of you; nothing else uses it yet |
+| Trust and endings | Your choices earn or lose each faction's trust. At the finale you join one that trusts you or go your own way: 4 endings | Decided. Built since 26 December 2026, see "The Tree, trust and the endings" |
 | Ruined monsters | The soldiers make them. You can catch them | Built |
 | Rook | He used to be a soldier. His scars come from that army, and he guards the village from it | Built |
 | Regions | First ruins, village, seaside town, mountain railway town, and an area between every two towns. The first ruins grow with overgrown apartment towers | Built |
@@ -238,7 +269,7 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 - The hero's name, and the final name of the game.
 - The rows marked Open in the plan for the full game.
 - Whether fire, water and grass should affect each other in real time, as they did on the grid. Today they do not.
-- Music. There is none yet, only sound effects and wind.
+- Music. Twenty provisional pieces made by a script play now (26 December 2026); the final music is open.
 
 ## Risks
 

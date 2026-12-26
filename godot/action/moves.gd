@@ -9,7 +9,18 @@ const ALL := {
 	"flash": {"name": "Lighthouse flash", "from": "Pharnacle", "note": "Light stuns everything around you", "wait": 18.0, "cost": 20.0, "tint": Color("ffe58a")},
 	"kindle": {"name": "Kindled blade", "from": "Mapinguard", "note": "Your weapon burns and sets fire to what it hits", "wait": 26.0, "cost": 20.0, "tint": Color("ff9a3a")},
 	"coal": {"name": "Coal throw", "from": "Mapinguard", "note": "Hurls a burning coal that explodes", "wait": 11.0, "cost": 25.0, "tint": Color("ff6a2a")},
-	"claw": {"name": "Great claw", "from": "Pharnacle", "note": "Drags an enemy to you", "wait": 8.0, "cost": 20.0, "tint": Color("ff8a5c")}}
+	"claw": {"name": "Great claw", "from": "Pharnacle", "note": "Drags an enemy to you", "wait": 8.0, "cost": 20.0, "tint": Color("ff8a5c")},
+	# the spells of the Tree, one on each branch: what they do is in spells.gd
+	"roots": {"name": "Rising roots", "from": "Malkuth", "note": "Roots break out of the ground and hold everything around your target", "wait": 12.0, "cost": 25.0, "tint": Color("c98a4a")},
+	"thread": {"name": "Thread of light", "from": "Yesod", "note": "You shoot forward along a thread and cut whatever is in the way", "wait": 7.0, "cost": 20.0, "tint": Color("a77be8")},
+	"double": {"name": "The other you", "from": "Hod", "note": "They go after your double for a while, and then it bursts", "wait": 22.0, "cost": 20.0, "tint": Color("ff9a4a")},
+	"dawn": {"name": "Second dawn", "from": "Netzach", "note": "Heals you little by little, and wakes a dizzy monster", "wait": 28.0, "cost": 20.0, "tint": Color("6fd08a")},
+	"petals": {"name": "Circle of petals", "from": "Tiferet", "note": "In the circle your weapon does 40% more damage", "wait": 24.0, "cost": 20.0, "tint": Color("ffd45a")},
+	"sentence": {"name": "Sentence", "from": "Gevurah", "note": "A sword of light falls on your target", "wait": 15.0, "cost": 30.0, "tint": Color("f0553f")},
+	"open_hand": {"name": "Open hand", "from": "Chesed", "note": "Pushes everyone away and heals you and your monster", "wait": 20.0, "cost": 25.0, "tint": Color("5aa8f0")},
+	"web": {"name": "Web of streets", "from": "Binah", "note": "Draws the enemies around your target together and holds them", "wait": 16.0, "cost": 25.0, "tint": Color("aab4e8")},
+	"pages": {"name": "Loose pages", "from": "Chokhmah", "note": "Seven pages find their own way to your enemies", "wait": 11.0, "cost": 20.0, "tint": Color("fff0c8")},
+	"crown": {"name": "Crown of light", "from": "Keter", "note": "Aura mode begins at once", "wait": 75.0, "cost": 30.0, "tint": Color("fff4d8")}}
 const LEAP := 0.62           # seconds in the air
 const SLAM := 3.3            # how far the slam reaches
 const SHINE := 7.5           # how far the light reaches
@@ -34,17 +45,18 @@ func known() -> Array:
 	if game.quest.ending != "": all.append("drop" if game.quest.ending == "beaten" else "guard")      # catching it counts as helping
 	if game.quest.sea_ending != "": all.append("claw" if game.quest.sea_ending == "beaten" else "flash")
 	if game.quest.rail_ending != "": all.append("coal" if game.quest.rail_ending == "beaten" else "kindle")
-	return all
+	return all + game.tree.spells()
 
-func part(m: String) -> float: return 1.0 - waits.get(m, 0.0) / ALL[m].wait
+func part(m: String) -> float: return 1.0 - waits.get(m, 0.0) / game.tree.wait(ALL[m].wait)
 
 ## After loading: nothing to announce.
 func start(pick := "") -> void:
 	told = known()
-	ready = pick if pick in told else ("" if told.is_empty() else told[0])
+	var hand: Array = game.tree.carried()
+	ready = pick if pick in hand else ("" if hand.is_empty() else hand[0])
 
 func next() -> void:
-	var all := known()
+	var all: Array = game.tree.carried()
 	if all.size() < 2: return
 	ready = all[(all.find(ready) + 1) % all.size()]
 	game.sound("hover", -8.0)
@@ -53,9 +65,8 @@ func tick(dt: float) -> void:
 	for m in waits.keys(): waits[m] = maxf(waits[m] - dt, 0.0)
 	for m in known():
 		if m in told or game.in_fight() or game.toast.get("time", 0.0) > 0.0: continue
-		told.append(m)
-		ready = m
-		game.tell("%s taught you a move: %s. %s. Press R." % [ALL[m].from, ALL[m].name, ALL[m].note] + (" T picks another." if told.size() > 1 else ""), 8.0)
+		game.tree._to_hand(m)
+		game.tell("%s taught you a move: %s. %s. Press R." % [ALL[m].from, ALL[m].name, ALL[m].note] + (" T picks another." if game.tree.carried().size() > 1 else ""), 8.0)
 		game.sound("confirm", -4.0)
 		game.save()
 	_smoulder(dt)
@@ -92,15 +103,18 @@ func burning(w) -> float:
 ## Returns whether it began.
 func cast() -> bool:
 	var h = game.hero
-	if ready == "" or not h.state in ["move", "swing"] or waits.get(ready, 0.0) > 0.0 or h.stamina < ALL[ready].cost: return false
+	if ready == "" or not h.state in ["move", "swing"] or waits.get(ready, 0.0) > 0.0 or h.stamina < game.tree.cost(ALL[ready].cost): return false
+	if ready in game.tree.taken and not game.spells.can(ready): return false
 	if ready == "claw" and _nearest() == null or ready == "coal" and _nearest(HURL) == null: return false
-	waits[ready] = ALL[ready].wait
-	h.stamina -= ALL[ready].cost
+	waits[ready] = game.tree.wait(ALL[ready].wait)
+	if game.tree.has("memory") and ready in game.tree.taken and ready != "crown" and randf() < 0.25: waits[ready] = 0.0
+	h.stamina -= game.tree.cost(ALL[ready].cost)
 	h.rest = 0.6
 	h.crouched = false
 	h.act = ready
 	h._enter("cast")
 	h.velocity = Vector3.ZERO
+	if ready in game.tree.taken: game.spells.begin(ready)
 	match ready:
 		"guard":
 			h.body.restart("Spell_Simple_Shoot", 0.08, 1.6)
@@ -148,6 +162,7 @@ func cast() -> bool:
 ## The hero in the middle of a move. Returns whether it is over.
 func act(t: float, was: float) -> bool:
 	var h = game.hero
+	if h.act in game.tree.taken: return game.spells.act(h.act, t, was)
 	match h.act:
 		"guard": return t > 0.35
 		"drop":

@@ -8,8 +8,8 @@ const EVERY := 5.0
 
 func _init() -> void:
 	var out := "extends RefCounted\n## The way through each place of the journey, made by check/ways.gd. Do not change it by hand.\n\nconst ALL := {\n"
-	for key: String in Places.ALL:
-		var about: Dictionary = Places.ALL[key]
+	for key: String in Places.ALL.keys() + Places.APART.keys():
+		var about: Dictionary = Places.of(key)
 		var f = load("res://action/ground/%s.res" % key)
 		var at: Vector3 = about.start
 		var w := []
@@ -28,7 +28,7 @@ func _init() -> void:
 	quit()
 
 ## The shortest way over the cells of the ground. Empty when there is none.
-func _way(f, from: Vector3, to: Vector3) -> Array:
+static func _way(f, from: Vector3, to: Vector3) -> Array:
 	var a: Vector3 = f.stand(from)
 	a.x = f.corner.x + (floorf((a.x - f.corner.x) / f.cell) + 0.5) * f.cell
 	a.z = f.corner.y + (floorf((a.z - f.corner.y) / f.cell) + 0.5) * f.cell
