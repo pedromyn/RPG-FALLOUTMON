@@ -98,6 +98,9 @@ func _the_seed() -> void:
 	turning = Node3D.new(); turning.position = SEED; add_child(turning); put("seed", Vector3.ZERO, 0.0, 1.8, {}, turning)
 	var tip := SEED + Vector3(0, 3.3, 0)                 # three thin roots hold it
 	for j in 5: var a := j * TAU / 5.0; _root([Vector3(SEED.x + 0.6 * sin(a), 46.5 - 23.5, SEED.z + 0.6 * cos(a)), Vector3(SEED.x + 2.2 * sin(a + 0.6), 17.5, SEED.z + 2.2 * cos(a + 0.6)), Vector3(SEED.x + 1.1 * sin(a + 1.6), 12.0, SEED.z + 1.1 * cos(a + 1.6)), tip + Vector3(0.25 * sin(a + 2.2), 0.4, 0.25 * cos(a + 2.2))], 0.42, 0.18, _c("5a4a78", dusk))
+	for j in 6:                                            # the water of the well rises out of the ground, up to the tree that feeds the Seed
+		var a := j * TAU / 6.0 + 0.5; var p := func(r: float, y: float, turn: float) -> Vector3: return Vector3(SEED.x + sin(a + turn) * r, y, SEED.z + cos(a + turn) * r)
+		_root([p.call(14.5, -0.2, 0.0), p.call(13.8, 5.0, 0.10), p.call(12.6, 11.0, 0.35), p.call(10.0, 17.0, 0.65), p.call(6.0, 23.0, 1.0), p.call(1.8, 29.0, 1.4)], 0.42, 0.35, _glow("6fe4ff", 1.05)); put("splash", p.call(14.5, 0.05, 0.0), j, 1.6); put("drops", p.call(13.4, 1.0, 0.15), j, 0.42); put("drops", p.call(10.5, 11.5, 0.55), j * 2.0, 0.42)
 	_light(SEED, 30.0, 1.5, "ffc860")
 func _outside() -> void:
 	var n := 0

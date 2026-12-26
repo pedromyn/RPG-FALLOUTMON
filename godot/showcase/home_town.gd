@@ -99,9 +99,10 @@ func _looks() -> void:
 	for i in 2:
 		for k: String in ["jar_a", "jar_b", "jar_c", "jar_d"]: var n := k + str(i + 1); look.merge({n: _c(CLAY[0], shade), n + "_trim": _c("e8dcc8", shade), n + "_band": _c(PAINT[0], shade), n + "_door": _c("6a4034", shade), n + "_bar": wood, n + "_lit": lit, n + "_step": _c("b9b4d0", shade), n + "_roof": _c(TIN[0], shade, {"gloss": 0.3}), n + "_patch": _c("d98f4a", shade), n + "_pipe": _c("8f8a8c", shade, {"gloss": 0.3})}, true)
 	for k: String in ["burst_a", "burst_b", "burst_c", "burst_d"]: look.merge({k: _c("4a3a5e", shade), k + "_hot": _glow("ff7a3a", 0.95), k + "_roof": _c("5a5a68", shade)}, true)
+	for k: String in ["ruin_a", "ruin_b", "ruin_c", "ruin_d"]: look.merge({k: _c("5a4a72", shade), k + "_hot": _c("7a4a5c", shade), k + "_roof": _c("6a6f8c", shade)}, true)
 	look.merge({"flame_a": Looks.shader("poc_still.gdshader", {"tall": 9.0}), "flame_b": Looks.shader("poc_still.gdshader", {"tall": 5.0}), "flame_c": Looks.shader("poc_still.gdshader", {"tall": 14.0}), "shards": _c("4a3a5e", shade), "shards_spark": _glow("ffb04a", 1.3)}, true)
 	for k: String in ["pots_a", "pots_b"]: look.merge({k: _c("7fc4bc", shade), k + "_b": _c("f1ead8", shade), k + "_dark": dark}, true)
-	look.merge({"jarlamp_wood": wood, "jarlamp_trim": trim, "jarlamp_lit": _glow("ffcf6a", 1.35) if night else _c("fff0c0", shade), "gatering": _c("5a9fb4", shade), "gatering_band": _c("fff0c8", shade), "gatering_wood": wood, "gatering_bell": _c("f7d27a", shade), "gatering_trim": trim, "gatering_dark": dark,
+	look.merge({"jarlamp_wood": wood, "jarlamp_trim": trim, "jarlamp_lit": _glow("ffcf6a", 1.35) if night else _c("fff0c0", shade), "gatering": _c("8f9fd0", shade), "gatering_b": _c("7fb8c8", shade), "gatering_c": _c("a8a4d8", shade), "gatering_dark": _c("3a3f6a", shade), "gatering_wedge": _c("d4d0ea", shade), "gatering_band": _c("2f8f94", shade, {"gloss": 0.3}), "gatering_line": _c("e8fbff", shade), "gatering_wood": wood, "gatering_bell": _c("f7d27a", shade), "gatering_trim": trim,
 		"liftwheel": _c("8fd0c8", shade), "liftwheel_wood": wood, "bucket_wood": wood, "bucket_trim": _c("8f8a8c", shade), "bucket_dark": dark, "stalks": trim, "stalks_earth": _c("6a5470", shade), "stalks_dry": _c("d9b45a", shade), "mast_wood": wood, "mast_trim": _c("3f8fa8", shade),
 		"cistern": _c("f1ead8", shade), "cistern_band": _c("3f8fa8", shade), "cistern_dark": _c("2f6f8c", shade), "cistern_wood": wood, "cistern_trim": trim, "boulder_a": _c("9f98c4", shade), "boulder_b": _c("c0b8dc", shade)}, true)
 func _paint(i: int) -> Dictionary: return {"": _c(CLAY[(i * 5 + i / 7) % 6], shade), "_band": _c(PAINT[(i * 5 + i / 4) % 6], shade), "_roof": _c(TIN[(i * 7 + i / 5) % 6], shade, {"gloss": 0.3}), "_patch": _c(TIN[(i * 7 + i / 5 + 2) % 6], shade)}
@@ -162,6 +163,7 @@ func _homes() -> void:
 
 ## The street that stands still.
 func _still() -> void:
+	if night: _spent(); return
 	var y1: float = TIERS[0][2]; var y2: float = TIERS[1][2]; var kinds := ["burst_a", "burst_c", "burst_b", "burst_d", "burst_a"]
 	put("flame_c", at(PI, 73, y1), 0.4, 1.7); put("shards", at(PI, 71, y1 + 9), 0.0, 3.0); put("shards", at(PI, 66, y1 + 2), 1.0, 4.2)
 	for i in 5: var a := PI + (i - 2) * 0.25; if i != 2: put(kinds[i], at(a, 78.0, y1), a + PI, 1.0); put("flame_a" if i % 2 else "flame_b", at(a, 78.0, y1), i, 1.0); put("shards", at(a, 74.0, y1 + 3), i, 1.1)
@@ -172,6 +174,12 @@ func _still() -> void:
 		for end: float in ([STILL.x, STILL.y] if t[1] == 0.0 else [0.0]):
 			var y: float = t[0][2]
 			if t[1] == 0.0: for k in 4: var p := at(end, lerpf(t[0][0] - 1.5, t[0][1] + 0.8, k / 3.0), y); _beam(p - Vector3(0, 0.3, 0), p + Vector3(0, 2.4, 0), 0.16, "5a3a3a"); if k < 3: var q := at(end, lerpf(t[0][0] - 1.5, t[0][1] + 0.8, (k + 1) / 3.0), y); _rags(p + Vector3(0, 2.2, 0), q + Vector3(0, 2.2, 0)); _rags(p + Vector3(0, 1.2, 0), q + Vector3(0, 1.2, 0))
+## The same street once the water is back: time runs on, the fire has gone out, and for the first time people have gone in and left lights there.
+func _spent() -> void:
+	var y1: float = TIERS[0][2]; var y2: float = TIERS[1][2]; var kinds := ["ruin_a", "ruin_c", "ruin_b", "ruin_d", "ruin_a"]
+	for i in 5: put(kinds[i], at(PI + (i - 2) * 0.25, 77.0, y1), i * 1.3, 1.0); put(kinds[(i + 2) % 5], at(PI + (i - 2) * 0.27, 61.0, y2), i * 1.9, 0.95)
+	for i in 44: var a := PI + (i - 21.5) * 0.031; var up := i % 3 == 0; var r := (69.6 if up else 53.9) + 1.5 * fposmod(i * 0.618, 1.0); put("jarlamp", at(a, r, y1 if up else y2), a + i * 1.3, 0.24 + 0.14 * fposmod(i * 0.37, 1.0))
+	for i in 5: _light(at(PI + (i - 2) * 0.27, 56.5, y2 + 1.6), 10.0, 1.1); _light(at(PI + (i - 2) * 0.25, 72.0, y1 + 1.6), 10.0, 0.9)
 func _rags(a: Vector3, b: Vector3) -> void:
 	for i in 6: var u := a.lerp(b, i / 6.0) - Vector3(0, 0.25 * sin(i / 6.0 * PI), 0); var v := a.lerp(b, (i + 1) / 6.0) - Vector3(0, 0.25 * sin((i + 1) / 6.0 * PI), 0); _beam(u, v, 0.05, "f0e0c4"); _slab((u + v) / 2.0 - Vector3(0, 0.3, 0), atan2(b.x - a.x, b.z - a.z) + PI / 2.0, Vector3(0.26, 0.6, 0.03), _c(["b8323e", "f0e0c4", "b8323e"][i % 3], shade))
 
@@ -182,9 +190,17 @@ func _sail(a: Vector3, b: Vector3, c: Vector3, tint: String) -> void:
 		var q := [[f.call(i, j), f.call(i + 1, j), f.call(i + 1, j + 1)]]; if j < i: q.append([f.call(i, j), f.call(i + 1, j + 1), f.call(i, j + 1)])
 		for t in q: var m: Vector3 = (t[1] - t[0]).cross(t[2] - t[0]).normalized(); for v in t: st.set_normal(m if m.y > 0.0 else -m); st.add_vertex(v)
 	_mesh(st, _c(tint, shade.lerp(Color.WHITE, 0.0 if night else 0.35))); _beam(a, b, 0.06, "f7ead0"); _beam(b, c, 0.06, "f7ead0"); _beam(c, a, 0.06, "f7ead0")
+## The way in is a small piece of the village: the well's stones, and jar houses that lean on them.
+func _gate() -> void:
+	put("gatering", Vector3(0, 0, 97.0), 0.0, 1.0); _light(Vector3(0, 5, 100), 16.0, 0.7)
+	put("jar_c1", Vector3(-0.4, 9.0, 97.0), 0.10, 0.62, _paint(4)); put("jar_d1", Vector3(4.6, 9.0, 97.0), -0.2, 0.40, _paint(2)); put("pots_a", Vector3(-4.9, 9.0, 97.0), 1.0, 0.7)
+	for h: Array in [["jar_b1", -10.6, 98.2, 0.25, 1.28, 1], ["jar_a2", 10.9, 97.6, -0.25, 1.22, 9], ["jar_d2", -17.4, 95.8, 0.35, 1.0, 12], ["jar_c2", 18.6, 95.6, -0.35, 0.95, 6], ["jar_a1", -25.0, 92.4, 0.45, 0.85, 3], ["jar_d1", 26.4, 91.6, -0.4, 0.9, 11]]: put(h[0], Vector3(h[1], 0, h[2]), h[3], h[4], _paint(h[5]))
+	for s: float in [-1.0, 1.0]: put("pots_b" if s > 0.0 else "pots_a", Vector3(s * 6.6, 0, 100.6), s, 1.1); put("jarlamp", Vector3(s * 4.9, 0, 100.6), -s * PI / 2.0, 0.9); put("stalks", Vector3(s * 15.0, 0, 100.4), s, 1.0)
+	_string(Vector3(-7.0, 9.6, 99.0), Vector3(-15.8, 7.4, 98.0), true, 0.5); _string(Vector3(7.0, 9.6, 99.0), Vector3(17.6, 5.4, 97.6), false, 0.7)
+	put("mast", Vector3(-6.4, 6.0, 95.6), 0.0, 0.9); put("mast", Vector3(6.4, 6.0, 95.6), 0.0, 0.9); _sail(Vector3(0, 10.6, 90.0), Vector3(-6.4, 14.6, 95.6), Vector3(6.4, 14.6, 95.6), SAILS[1])
 func _things() -> void:
-	put("gatering", Vector3(0, 0, 97.0), 0.0, 1.0); _light(Vector3(0, 5, 99), 18.0, 0.7)
-	for s: float in [-1.0, 1.0]: for i in 5: _on("jarlamp", s * 5.2, 104.0 + i * 13.0, -s * PI / 2.0, 1.1)
+	_gate()
+	for s: float in [-1.0, 1.0]: for i in 5: _on("jarlamp", s * 5.2, 112.0 + i * 13.0, -s * PI / 2.0, 1.1)
 	for i in 9:                                            # masts on the rim, sails between them
 		var a := 0.52 + i * 0.655; if still(a) or still(a + 0.32): continue
 		var p := at(a, RIM + 3.0); var q := at(a + 0.32, RIM + 3.0); put("mast", p, i, 1.0); put("mast", q, i + 1.0, 1.0); var low := at(a + 0.16, RIM - 15.0, 1.6); _sail(low, p + Vector3(0, 8.6, 0), q + Vector3(0, 8.6, 0), SAILS[i % 6]); _beam(low, at(a + 0.16, RIM - 14.6, TIERS[0][2] + 1.2), 0.04, "9fe0ea"); put("jar_d1", at(a + 0.16, RIM - 14.6, TIERS[0][2]), i, 0.26, _paint(i + 3))
@@ -195,5 +211,7 @@ func _things() -> void:
 		var r := 48.0 + 2.0 * sin(i * 2.0); var y: float = TIERS[2][2] + 6.0 + 3.0 * sin(i * 1.7); var top := at(a, 53.0, TIERS[1][2] + 3.4); _beam(at(a, 53.5, TIERS[1][2] - 0.2), top, 0.16, "6a4a5c"); _beam(top, at(a, r, TIERS[1][2] + 4.0), 0.14, "6a4a5c"); _beam(at(a, r, TIERS[1][2] + 4.0), at(a, r, y), 0.04, "f0e0c4"); put("bucket", at(a, r, y), a, 1.0)
 	for i in 34: var t: Array = TIERS[i % 3]; var a := i * 2.4 + 0.3; var r: float = t[1] + 1.6; if _free(a, r, 2.0) and not still(a): put("stalks" if i % 3 else "pots_a", at(a, r, t[2]), i, 0.9)
 	for i in 3: var t: Array = TIERS[i]; for k in int(t[1] * TAU / 2.0): var a: float = k * 2.0 / t[1]; if _free(a, t[1], 0.6): _slab(at(a, t[1] + 0.35, t[2] + 0.28), a, Vector3(1.8, 0.56, 0.6), _c("b0a8d0" if k % 4 else "3f8fa8", shade))      # low kerbs, each fourth stone blue
+	if not night:                                            # the Seed's roots have come through the walls and drink what is left
+		for i in 6: var a := 0.55 + i * 1.02; var w := 0.10 * sin(i * 2.0); _root([at(a, 37.0, -25.6 - 0.5 * (i % 2)), at(a + w, 33.0, -27.2), at(a + 0.12, 24.0, -29.3), at(a - 0.10, 15.0, -29.4), at(a + 0.08, 8.0, -29.2), at(a, 5.5, -30.2)], 0.95, 0.35, _c("5a3f6e", shade)); _root([at(a, 36.4, -24.7 - 0.5 * (i % 2)), at(a + w, 33.0, -26.3), at(a + 0.12, 24.0, -28.5), at(a - 0.10, 15.0, -28.75), at(a + 0.08, 8.0, -28.7), at(a, 5.6, -29.3)], 0.17, 0.8, _glow("7fecff", 1.1))
 	if not night: for i in 22: var a := i * 2.4; var r := 11.0 + 23.0 * fposmod(i * 0.618, 1.0); if _free(a, r, 1.5): put(["pots_a", "pots_b", "boulder_b"][i % 3], at(a, r, TIERS[3][2]), i, 0.8)
 	if night: _light(Vector3(0, level + 9.0, 0), 62.0, 1.7, "58e6ff"); for i in 6: _light(at(0.35 + i * 0.55 if i < 3 else -0.35 - (i - 3) * 0.55, 76.0, -3.0), 17.0, 0.7)

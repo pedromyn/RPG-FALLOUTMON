@@ -69,6 +69,23 @@ def burst(kind, seed, force):
         with m.at(1.4 * np.sin(a) * force * .5, H + force * (1.4 + .3 * g.random()), 1.4 * np.cos(a) * force * .5, lean=g.uniform(-.7, .7), roll=g.uniform(-.7, .7)):
             t = np.linspace(a, a + 1.1, 5); m.grid("roof", [[(q * np.sin(u), y, q * np.cos(u)) for u in t] for q, y in ((r + 1.1, -.4), (r * .5, .5), (.2, .9))]); m.grid("roof", [[(q * np.sin(u), y - .06, q * np.cos(u)) for u in t] for q, y in ((r + 1.1, -.4), (r * .5, .5), (.2, .9))], turn=True)
     return m
+def ruin(kind, seed):
+    """The same jar once time runs on again: what is left of it stands, burnt out, and its shards have come down round it."""
+    m = Facets(); g = np.random.default_rng(seed); prof = smooth(JARS[kind], 3); H = prof[-1][1]; rows = np.linspace(0, len(prof) - 1, 8).astype(int)
+    for i, (a, b) in enumerate(zip(rows, rows[1:])):
+        n = 9; off = seed * .7
+        for k in range(n):
+            a0, a1 = off + TAU * k / n, off + TAU * (k + 1) / n; am = (a0 + a1) / 2; y = (prof[a][1] + prof[b][1]) / 2; R = width(prof, y); c = np.array([R * np.sin(am), y, R * np.cos(am)]); stands = y < H * (.50 + .30 * np.sin(am * 2 + seed) + .10 * np.sin(am * 5)); t = np.linspace(a0, a1, 5) if stands else np.linspace(a0 + .02, a1 - .02, 5)
+            if not stands and g.random() < .35: continue
+            P = lambda d: [[((prof[j][0] + d) * np.sin(u), prof[j][1], (prof[j][0] + d) * np.cos(u)) for u in t] for j in range(a, b + 1)]
+            out, inn = np.array(P(0.)) - c, np.array(P(-.22)) - c; r = R + g.uniform(.8, 3.6); at_ = m.at(*c) if stands else m.at(r * np.sin(am), .22, r * np.cos(am), turn=g.uniform(-.8, .8), lean=g.uniform(-1.5, 1.5), roll=g.uniform(-1.5, 1.5), size=.8)
+            with at_:
+                m.grid("", out); m.grid("hot", inn, turn=True)
+                for e, f, s in ((out[0], inn[0], True), (out[-1], inn[-1], False)): m.grid("hot", [e, f], turn=not s)
+                for e, f, s in ((out[:, 0], inn[:, 0], False), (out[:, -1], inn[:, -1], True)): m.grid("hot", [e, f], turn=not s)
+    r = JARS[kind][-1][0]                            # the lid, bent, on the ground
+    with m.at(width(prof, 0) + 2.6, .35, -1.2, lean=.2, roll=-.28, size=.8): t = np.linspace(.4, TAU, 26); q = ((r + 1.1, -.4), (r * .5, .5), (.2, .9)); [m.grid("roof", [[(k_ * np.sin(u), y - d, k_ * np.cos(u)) for u in t] for k_, y in q], turn=s) for d, s in ((0, False), (.06, True))]
+    return m
 def flame(seed, tall, wide, tongues):                # fire that has become hard, like amber: leaning tongues with sharp edges
     m = Facets(); g = np.random.default_rng(seed)
     for k in range(tongues):
@@ -93,19 +110,28 @@ def lamp():                                          # a hook with a jar of ligh
     m = Facets(); m.tube("wood", [(0, -.3, 0), (0, 2.6, 0), (0, 3.5, .15), (0, 3.75, .7), (0, 3.45, 1.05)], [.11, .10, .08, .06, .04], 7); m.turned("trim", [(.34, 0), (.30, .25), (.14, .4)], 9)
     with m.at(0, 0, 1.05): m.tube("wood", [(0, 3.45, 0), (0, 3.2, 0)], .02, 4); m.turned("lit", [(.10, 2.42), (.27, 2.6), (.30, 2.8), (.18, 3.0)], 10); m.turned("trim", [(.20, 2.98), (.24, 3.06), (.10, 3.22), (.01, 3.24)], 10); m.turned("trim", [(.02, 2.36), (.14, 2.38), (.18, 2.48)], 10)
     return m
-def gate():                                          # the neck of a jar as big as a hill: a ring to walk through, 9 m wide, hung with clay bells
-    m = Facets(); n = 48; t = np.linspace(0, TAU, n + 1)[:-1]; rows = []
-    for q, z in ((4.7, -.9), (5.1, -1.3), (6.1, -1.1), (6.5, -.2), (6.3, .8), (5.4, 1.3), (4.8, 1.0), (4.6, 0), (4.7, -.9)): rows.append([(q * (1 + .02 * np.sin(3 * u + 1)) * np.sin(u), 3.7 + q * np.cos(u) * (1 + .015 * np.sin(5 * u)), z) for u in t])
-    m.grid("", rows, True, turn=True)
-    on = lambda u, q: (q * (1 + .02 * np.sin(3 * u + 1)) * np.sin(u), 3.7 + q * np.cos(u) * (1 + .015 * np.sin(5 * u)), 1.33 - (q - 5.4) * .556)      # a point on the front, just above the glaze
-    for u in np.linspace(-2.1, 2.1, 25): m.face("band", on(u, 6.02), on(u + .024, 5.78), on(u, 5.54), on(u - .024, 5.78), out=(0, 0, 1))
-    for u in np.linspace(-2.2, 2.2, 97)[:-1]: a, b = (5.48 + .035 * np.sin(w * 34) for w in (u, u + .0458)); m.face("band", on(u, a + .05), on(u + .0459, b + .05), on(u + .0459, b - .02), on(u, a - .02), out=(0, 0, 1))
-    for k in range(9):
-        u = -1.15 + 2.3 * k / 8; x, y = 4.62 * np.sin(u), 3.7 + 4.62 * np.cos(u); l = .5 + .5 * ((k * 5) % 4) / 3; m.tube("wood", [(x, y, 0), (x, y - l, 0)], .025, 4)
-        with m.at(x, y - l - .5, 0): m.turned("bell", [(.27, 0), (.24, .12), (.17, .36), (.05, .5)], 10); m.turned("trim", [(.01, -.22), (.07, -.12), (.05, 0), (.01, .1)], 7)
+def gate():                                          # the way in: an arch of the well's own stones, 7 m wide, that carries a walk with a parapet; the houses on and beside it are ordinary jars, see home_town.gd
+    m = Facets(); g = np.random.default_rng(12); W, S, T = 3.5, 2.9, 8.8; half = lambda y: W if y < S else W * np.sqrt(max(0., 1 - ((y - S) / 3.3) ** 2)); y = -.5; row = 0
+    while y < T - .01:                               # courses of uneven stones, each leg with its own ends
+        h = .84 if y > -.4 else .5; mid = y + h / 2; a, b = half(y) + .45 if y < S + 3.3 else 0., 7.4 - .10 * max(y, 0); off = .55 * (row % 2)
+        for s in (-1, 1):
+            x = a
+            while x < b - .05:
+                e = min(b, x + 1.15 + g.uniform(-.2, .25) - (off if x == a else 0)); e = b if b - e < .4 else e; d = g.uniform(-.07, .07); m.box(("", "b", "", "c", "")[int(g.integers(5))], *(sorted((s * (x + .025), s * (e - .025)))), y + .02, y + h - .02, -1.75 + d, 1.75 + d); x = e
+        y += h; row += 1
+    m.box("dark", -7.0, 7.0, 6.7, T - .1, -1.55, 1.55); [m.box("dark", *sorted((s * 4.1, s * 6.6)), -.5, 7, -1.55, 1.55) for s in (-1, 1)]
+    t = np.linspace(0, np.pi, 16)                    # wedges round the opening, every third one glazed
+    for k, (u, v) in enumerate(zip(t, t[1:])): u, v = u + .012, v - .012; m.slab("wedge" if k % 3 else "band", [(W * np.cos(q), S + 3.3 * np.sin(q)) for q in (v, u)], [((W + .85) * np.cos(q), S + 4.15 * np.sin(q)) for q in (v, u)], -2.0, 2.0)
     for s in (-1, 1):
-        for k, (x, h) in enumerate(((7.6, 5.5), (10.2, 4.2), (12.6, 3.4))):
-            with m.at(s * x, 0, .2 * k, size=h / 7.1): m.turned("", smooth(JARS["d"]), 24); m.turned("band", [(2.6, 2.6), (2.72, 2.8), (2.6, 3.0)], 24); m.turned("dark", [(1.2, 7.0), (.01, 6.9)], 16)
+        for k in range(3): m.box("wedge" if k != 1 else "band", *sorted((s * W, s * (W + .8 + .15 * (k % 2)))), -.5 if k == 0 else k * .95 + .02, (k + 1) * .95 - .0, -2.0, 2.0)
+    for s in (-1, 1):                                # the line of the years, as on the walls of the well
+        for z, o in ((1.86, 1), (-1.86, -1)):
+            for yy in (7.45, 7.75): x = np.linspace(-6.4, 6.4, 40); w = lambda q: yy + .07 * np.sin(q * 3.1); [m.face("line", (a, w(a) - .045, z), (b, w(b) - .045, z), (b, w(b) + .045, z), (a, w(a) + .045, z), out=(0, 0, o)) for a, b in zip(x, x[1:])] if s == 1 else None
+    m.box("wedge", -7.1, 7.1, T, T + .22, -2.15, 2.15)
+    for z in (-1.9, 1.9): [m.box("band" if k % 4 == 1 else "", -6.9 + k * 1.16, -6.9 + k * 1.16 + 1.04, T + .22, T + .85 + .10 * (k % 2), z - .2, z + .2) for k in range(12)]
+    for x, l in ((-1.7, .7), (0, 1.2), (1.7, .7)):   # three clay bells in the opening
+        top = S + 3.3 * np.sqrt(1 - (x / W) ** 2); m.tube("wood", [(x, top + .1, 0), (x, top - l, 0)], .03, 5)
+        with m.at(x, top - l - .55, 0): m.turned("bell", smooth([(.36, 0), (.30, .14), (.22, .40), (.06, .58)], 3), 14); m.turned("trim", [(.01, -.26), (.09, -.14), (.06, 0), (.01, .1)], 8)
     return m
 def wheel():                                         # the great wheel that lifted water, 9 m high; it has stood still since the water sank below it
     m = Facets(); n = 16
@@ -133,7 +159,7 @@ def rock(seed):                                      # a worn stone, 2 m across 
 
 def beam(): m = Facets(); m.box("", -.5, .5, -.5, .5, -.5, .5); return m      # 1 m each way; townkit.gd stretches it
 
-BUILT = {"beam": beam, **{f"jar_{k}{i}": (lambda k=k, i=i: jar(k, 11 * i + ord(k))) for k in "abcd" for i in (1, 2)}, "burst_a": lambda: burst("a", 3, 4.6), "burst_b": lambda: burst("b", 8, 5.6), "burst_c": lambda: burst("c", 5, 3.2), "burst_d": lambda: burst("d", 6, 4.2), "flame_a": lambda: flame(1, 9, 2.3, 8), "flame_b": lambda: flame(2, 5, 1.7, 7), "flame_c": lambda: flame(5, 14, 3.4, 11),
+BUILT = {"beam": beam, **{f"jar_{k}{i}": (lambda k=k, i=i: jar(k, 11 * i + ord(k))) for k in "abcd" for i in (1, 2)}, "burst_a": lambda: burst("a", 3, 4.6), "burst_b": lambda: burst("b", 8, 5.6), "burst_c": lambda: burst("c", 5, 3.2), "burst_d": lambda: burst("d", 6, 4.2), **{f"ruin_{k}": (lambda k=k, i=i: ruin(k, i)) for i, k in enumerate("abcd", 1)}, "flame_a": lambda: flame(1, 9, 2.3, 8), "flame_b": lambda: flame(2, 5, 1.7, 7), "flame_c": lambda: flame(5, 14, 3.4, 11),
          "shards": lambda: shards(4), "pots_a": lambda: pots(1), "pots_b": lambda: pots(2), "jarlamp": lamp, "gatering": gate, "liftwheel": wheel, "bucket": bucket, "stalks": lambda: stalks(3), "mast": mast, "cistern": cistern, "boulder_a": lambda: rock(1), "boulder_b": lambda: rock(2)}
 def one(job): return BUILT[job]().done(job)
 if __name__ == "__main__":

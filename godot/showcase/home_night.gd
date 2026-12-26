@@ -11,6 +11,7 @@ func _crowd() -> void:
 	for c: Array in CROWD:
 		var b := add_body(c[0], c[1], c[2], -signf(c[1]) * 0.95 + 0.0, 1.0); recolour(b, c[3])
 		put("jarlamp", Vector3(c[1] + signf(c[1]) * 0.75, 0.0, c[2] + 0.5), c[1], 0.62)
+	for c in [["home_carrier", PI + 0.10, 55.6, {"mantle": "b79ae0", "tail": "4f7fc0", "gown": "5a4f7e"}], ["home_potter", PI + 0.145, 55.2, {}], ["home_carrier", PI - 0.20, 55.8, {}]]: var p := at(c[1], c[2]); recolour(add_body(c[0], p.x, p.z, c[1]), c[3])      # some look at the street that burnt
 	add_body("home_father", 0.0, 92.0, 0.0)
 	add_body("hero", 0.5, 100.4, 0.18).wear("", "coat")      # they took the blade from him
 	add_body("atrilebre", -0.95, 99.3, 0.35)
