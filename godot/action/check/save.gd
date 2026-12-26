@@ -9,8 +9,8 @@ func _init() -> void:
 	for how in ["", "calmed", "caught", "beaten"]:
 		if FileAccess.file_exists(FILE): DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 		var g = await _game()
-		for s in ["bottlenewt", "cobblekit", "sodger", "reeleon", "filamoth"]: g.partner.join(s, 33.5)     # the last one waits with Tamsin
-		g.partner.xp["kilnip"] = 120.0
+		for s in ["lunaleia", "cobblekit", "sodger", "reeleon", "filamoth"]: g.partner.join(s, 33.5)     # the last one waits with Tamsin
+		g.partner.xp["atrilebre"] = 120.0
 		if how != "":
 			g.give("plates")
 			g.duel = "won"
@@ -68,14 +68,14 @@ func _init() -> void:
 		if not fine: bad += 1
 		g.queue_free()
 		await process_frame
-	# a save from before Tinhorn and Brollibat were replaced
+	# a save from before Tinhorn, Brollibat, Kilnip and Bottlenewt were replaced
 	var g = await _game()
-	for s in ["bottlenewt", "reeleon"]: g.partner.join(s, 90.0)
+	for s in ["lunaleia", "reeleon"]: g.partner.join(s, 90.0)
 	g.partner.box.append("parcoil")
 	g.save()
 	g.queue_free()
 	await process_frame
-	var old := FileAccess.get_file_as_string(FILE).replace("reeleon", "tinhorn").replace("parcoil", "brollibat")
+	var old := FileAccess.get_file_as_string(FILE).replace("reeleon", "tinhorn").replace("parcoil", "brollibat").replace("atrilebre", "kilnip").replace("lunaleia", "bottlenewt")
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
 	var d: Dictionary = JSON.parse_string(old)      # and from before the seaside, asleep at the inn
 	for k in ["sea", "sea_ending", "by_sea", "broken", "finds", "rail", "rail_ending", "coal", "move", "city", "city_ending"]: d.erase(k)
@@ -83,7 +83,7 @@ func _init() -> void:
 	f.store_string(JSON.stringify(d))
 	f.close()
 	g = await _game()
-	var kept: bool = g.partner.has("reeleon") and g.partner.has("parcoil") and g.partner.xp.get("reeleon", 0.0) == 90.0 and g.camp == g.INN and g.quest.sea == "none"
+	var kept: bool = g.partner.species == "atrilebre" and g.partner.has("lunaleia") and g.partner.xp.get("lunaleia", 0.0) == 90.0 and g.partner.has("reeleon") and g.partner.has("parcoil") and g.partner.xp.get("reeleon", 0.0) == 90.0 and g.camp == g.INN and g.quest.sea == "none"
 	print("old monsters: %s" % ("OK" if kept else "LOST %s %s" % [g.partner.team, g.partner.box]))
 	if not kept: bad += 1
 	g.queue_free()

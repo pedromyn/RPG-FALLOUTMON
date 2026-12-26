@@ -11,6 +11,7 @@ const Towers := preload("res://action/towers.gd")
 const Capital := preload("res://action/capital.gd")
 const Railway := preload("res://action/railway.gd")
 const Willow := preload("res://action/willow.gd")
+const Place := preload("res://action/place.gd")
 const Field := preload("res://action/field.gd")
 const DIR := "res://showcase/"
 ## Where you can walk: these rectangles together. x, z, width, depth.
@@ -60,6 +61,7 @@ var towers := Towers.new()
 var railway := Railway.new()   # the mountain town behind the tunnel. Built when you first go there
 var capital := Capital.new()   # the soldiers' city. It is heavy and far from everything, so it is only built when you go there
 var willow := Willow.new()     # the city of Mercy. Built when you first go there
+var place = null               # the city or the way of Acts 2 to 4 you are in
 var field := Field.new()       # where you try the fight with the giant. Built when you first go there
 var trim                      # says how far you see on this computer
 var sight := 48.0             # nothing is drawn beyond this
@@ -115,13 +117,14 @@ func on_land(p: Vector2) -> Vector2:
 	return best
 
 ## How high the ground is: flat, except on the road, in the seaside town and on the hill.
-func height(p: Vector2) -> float: return willow.height(p) if willow.here(p) else 0.0 if field.here(p) else railway.height(p) if railway.here(p) else capital.height(p) if capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
+func height(p: Vector2) -> float: return place.height(p) if place and Place.here(p) else willow.height(p) if willow.here(p) else 0.0 if field.here(p) else railway.height(p) if railway.here(p) else capital.height(p) if capital.here(p) else hill.height(p) if hill.here(p) else seaside.height(p) if p.y < Seaside.EDGE else (road.height(p) if p.y < Road.START_Z else Outskirts.height(p) if p.y < -130.0 else 0.0)
 
 static func path_x(z: float) -> float:
 	return 2.2 * sin(z * 0.16 + 0.6)
 
 ## Moves a round body out of everything solid. The second result says whether it touched something.
 func settle(p: Vector3, r: float) -> Array:
+	if place and Place.here(Vector2(p.x, p.z)): return place.settle(p, r)
 	if willow.here(Vector2(p.x, p.z)): return willow.settle(p, r)
 	if outskirts.on_deck(p): return outskirts.deck(p, r)
 	if road.on_bridge(p):
@@ -155,6 +158,7 @@ func settle(p: Vector3, r: float) -> Array:
 
 ## How much of the way from a to b is free, 0 to 1. Low rubble does not block a view.
 func clear(a: Vector3, b: Vector3, margin := 0.0) -> float:
+	if place and Place.here(Vector2(a.x, a.z)): return place.clear(a, b, margin)
 	var n := maxi(2, int(a.distance_to(b) / 0.2))
 	var middle := Vector2(a.x + b.x, a.z + b.z) * 0.5
 	var wide := a.distance_to(b) * 0.5 + 5.0
@@ -173,6 +177,7 @@ func _inside(s: Dictionary, p: Vector3, margin: float) -> bool:
 
 ## Ruins between the camera and the hero are left out of the picture, but keep their shadow.
 func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
+	if place: return
 	if road.here(Vector2(to.x, to.z)): road.part(eye, to, dt)
 	for s in solids:
 		if not s.has("node") or s.p.distance_squared_to(Vector2(eye.x, eye.z)) > 200.0: continue
@@ -184,6 +189,7 @@ func see_through(eye: Vector3, to: Vector3, dt: float) -> void:
 		for m in s.node: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if s.gone > 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func in_tall_grass(p: Vector3) -> bool:
+	if place: return false
 	for t in tall:
 		if Vector2(p.x - t.x, p.z - t.y).length() < t.z - 0.2: return true
 	return road.here(Vector2(p.x, p.z)) and road.hides(p) or towers.hides(p)
@@ -191,7 +197,17 @@ func in_tall_grass(p: Vector3) -> bool:
 ## The ink ends where the fog does.
 func _mist(env: Environment) -> void: if Looks.ink: Looks.ink.set_shader_parameter("mist", Vector2(env.fog_depth_begin, env.fog_depth_end))
 
+## Goes to a city or a way of places.gd, and leaves the one before.
+func enter(key: String) -> void:
+	if place: place.leave()
+	for n in [willow, capital, railway]: n.visible = false      # they may not be built yet, and then have nothing to move
+	place = Place.new(key)
+	place.build(self)
+
 func walker(p: Vector3) -> void:
+	if place:
+		place.look(p)
+		return
 	willow.visible = willow.here(Vector2(p.x, p.z))
 	if willow.visible:
 		willow.build(self)

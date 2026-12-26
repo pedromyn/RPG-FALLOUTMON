@@ -47,8 +47,8 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 | Monster | Type | What it is | Special |
 |---|---|---|---|
-| Kilnip (you start with it) | Ember | A pup of glowing coal with a burning pot on its head | Big cinder: a fireball that stuns |
-| Bottlenewt | Tide | A newt carrying a bottle pond | Spring rain: heals you |
+| Atrilebre (you start with it) | Ember | A hare that burns by friction: the more it runs, the more it burns | Hot heels: runs through enemies and stuns them |
+| Lunaleia | Tide | A whale calf with a small sea inside and a moon that pulls it | Small sea: heals you, more when her water is high |
 | Sodger | Bloom | A badger with a lawn on its back | Turf wall: blocks the next hit on you |
 | Reeleon | Scrap | A gecko usher with a film reel | Spotlight: the lit enemy takes 50% more damage for 6 seconds |
 | Filamoth | Volt | A moth with neon-sign wings | Chain spark: strikes up to four enemies |
@@ -105,7 +105,7 @@ Everything here is in `godot/action/`. Controls are in `godot/action/README.md`.
 
 **Map.** A meadow, a grove to the west with a chest (Road plates), a scrapyard to the east with a chest (Cog maul), the plaza, and the village behind it with the spring court at its far end. Around the village's hall lie the millside (mill, forge, cottages, a stream) and the monsters' green (dens, a greenhouse, a treehouse you can climb). The monsters that wait with Tamsin walk about on the green. The mill and the stream run only once the spring does. Past the old tram station a road leads to the sea (owner's wish, design approved 22 December 2026): a meadow with sunflowers that hide you when you sneak, flooded fields whose banks you can walk on, a noodle bar in an old tram, a broken viaduct and a sandbar. A chest on a bank east of the road holds sunflower seeds (your monster's special move comes back a fifth sooner). Then the seaside: a beach, houses along a boardwalk, a square, a market, a bathhouse, a way over sunken roofs to the soldiers' wrecked ferry, a hidden cove, and the pier. East of the soldiers' ferry a path climbs to the mountains (design approved by the owner, 22 December 2026): a sandy cove, terraces of tea with a stall and a camp, bamboo, a circle of stone travellers, maples, and a tram tunnel. The tunnel is shut for now; behind it will be the mountain railway town. Seven more chests hold food and tonics, at least one in each area. Six camps and the inn restore you and bring back monsters you knocked out. If you fall, you wake where you last rested and keep everything. The old railway bridge beside the sunflowers can be walked, from the embankment to the last tram.
 
-**Rook.** The rival stands before a fence in the village gate, with his Bottlenewt, Fizz. You have to duel him. Losing is not a defeat: he helps you up and lets you in either way. Winning, then or in a rematch, gives you the Sign axe.
+**Rook.** The rival stands before a fence in the village gate, with his Lunaleia, Fizz. You have to duel him. Losing is not a defeat: he helps you up and lets you in either way. Winning, then or in a rematch, gives you the Sign axe.
 
 **The village.** Olla runs the inn, where a night heals you. Tamsin keeps the monsters you do not carry, and swaps them. Wenna gives the first quest. There is no money and no shop.
 

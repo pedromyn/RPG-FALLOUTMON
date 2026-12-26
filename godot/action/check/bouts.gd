@@ -23,7 +23,7 @@ func _init() -> void:
 			g.bot = _intent
 			g.begin()
 			for w in g.wilds: if w != g.rival and w != g.crab and w.trainer == null: w.out = true
-			g.partner.xp["kilnip"] = LEARNED[id.get_slice("_", 1)]
+			g.partner.xp["atrilebre"] = LEARNED[id.get_slice("_", 1)]
 			if not id in ["nilo_ruins", "lian_plaza"]:
 				g.give("plates")
 				g._let_in()

@@ -1,24 +1,25 @@
 extends Node3D
-## How the seventeen monsters of the Act 2 cities fight, against you and beside you. tricks.gd hands over to this for everyone in ALL, and lends it its hands.
+## How the seventeen monsters of the Act 2 cities and the first two of the game (Atrilebre, Lunaleia) fight, against you and beside you. tricks.gd hands over to this for everyone in ALL, and lends it its hands.
 ## The three Aberrations (Louvanoiva, Abutrono, Cabadalo) have one trick more, and each asks something else of you than to roll.
 
 const Looks := preload("res://showcase/looks.gd")
 const Monster := preload("res://showcase/monster.gd")
 const TOWNS := {"City of flowers": ["sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim"], "Torn city": ["coruronda", "morcelata", "jacorte", "elefenda"],
-	"Village under the castle": ["camaleobo", "abutrono", "medulustre"], "Village in the violet ice": ["morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"]}
-const ALL := ["sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"]
-const HELPERS := ["sapatuba", "abeluz", "leossada", "hipojardim", "camaleobo", "morsorvete"]      # their special needs no enemy
+	"Village under the castle": ["camaleobo", "abutrono", "medulustre"], "Village in the violet ice": ["morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio"], "The first two": ["atrilebre", "lunaleia"]}
+const ALL := ["sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "renaufragio", "atrilebre", "lunaleia"]
+const HELPERS := ["lunaleia", "sapatuba", "abeluz", "leossada", "hipojardim", "camaleobo", "morsorvete"]      # their special needs no enemy
 ## Seconds between the mark on the ground and the blow.
 const LEAD := {"oompah": 0.75, "march": 0.60, "thorns": 0.65, "bouquet": 0.45, "vow": 0.55, "twirl": 0.70, "comb": 1.15, "pounce": 0.70, "roots": 0.90, "gate": 1.05, "breath": 0.50, "halberd": 0.85, "watch": 0.80, "clap": 0.65, "swoop": 0.75,
 	"snap": 0.80, "pieces": 0.45, "stamp": 0.90, "trunk": 0.45, "tongue": 0.60, "juggle": 0.50, "peck": 0.70, "carpet": 0.85, "kneel": 1.30, "tentacles": 0.75, "ceiling": 0.45, "belly": 0.95, "scoops": 0.50, "sabre": 0.60, "hook": 0.70,
-	"butt": 0.95, "toll": 0.80, "hush": 0.90, "bites": 0.65, "echo": 0.75, "hooves": 1.00, "aground": 1.00}
+	"butt": 0.95, "toll": 0.80, "hush": 0.90, "bites": 0.65, "echo": 0.75, "hooves": 1.00, "aground": 1.00, "kick": 0.70, "zigzag": 0.75, "flop": 0.80, "spout": 0.45, "tide": 0.85}
 const NOISE := {"oompah": "step_tall", "march": "turn", "thorns": "attack_bloom", "bouquet": "step_tall", "vow": "hover", "twirl": "hover", "comb": "tile_volt", "pounce": "step_tall", "roots": "attack_bloom", "gate": "attack_stone", "breath": "tile_steam", "halberd": "attack_scrap", "watch": "tile_ignite", "clap": "attack_scrap", "swoop": "tile_steam",
 	"snap": "attack_scrap", "pieces": "hover", "stamp": "attack_stone", "trunk": "hover", "tongue": "step_water", "juggle": "tile_ignite", "peck": "cancel", "carpet": "tile_ignite", "kneel": "confirm", "tentacles": "tile_ignite", "ceiling": "attack_scrap", "belly": "step_water", "scoops": "step_water", "sabre": "hover", "hook": "attack_scrap",
-	"butt": "tile_volt", "toll": "tile_volt", "hush": "cancel", "bites": "step_water", "echo": "hover", "hooves": "attack_stone", "aground": "attack_tide"}
-const TINT := {"sapatuba": Color("ff9a4a"), "abeluz": Color("ff8fc4"), "morcelata": Color("ffd45e"), "camaleobo": Color("ff9a3a"), "morsorvete": Color("cdb2f4"), "medulustre": Color("ffcf6a"), "renaufragio": Color("9fdcf2")}
+	"butt": "tile_volt", "toll": "tile_volt", "hush": "cancel", "bites": "step_water", "echo": "hover", "hooves": "attack_stone", "aground": "attack_tide", "kick": "step_tall", "zigzag": "tile_ignite", "flop": "step_water", "spout": "step_water", "tide": "attack_tide"}
+const TINT := {"sapatuba": Color("ff9a4a"), "abeluz": Color("ff8fc4"), "morcelata": Color("ffd45e"), "camaleobo": Color("ff9a3a"), "morsorvete": Color("cdb2f4"), "medulustre": Color("ffcf6a"), "renaufragio": Color("9fdcf2"), "atrilebre": Color("ff7a24"), "lunaleia": SEA}
 const VIOLET := Color("a98cf0")
 const ICE := Color("8fd8f6")
 const GHOST := Color("8ff0dc")
+const SEA := Color("7fdcf2")
 const FIRE := Color("ff9a2a")
 const LEAF := Color("8fd05a")
 const REACH := 2.6           # how far Hipojardim's garden goes
@@ -124,6 +125,15 @@ func wind_up(w, far: float, way: Vector3) -> void:
 			else:
 				spots[w] = [at + way * tricks._reach(w, way, maxf(far + 3.0, 9.0))]
 				_lane_mark(w, at, spots[w][0] - at, 1.15, ICE)
+		"atrilebre":
+			w.move = "kick" if far < 2.6 else "zigzag"
+			if w.move == "kick": _mark(w, at + way * 1.2, 1.5, Color("ff4a2a"))
+			else:
+				spots[w] = [at + way * tricks._reach(w, way, far + 2.5)]
+				_lane_mark(w, at, spots[w][0] - at, 0.8, FIRE)
+		"lunaleia":                                # what she does follows the water you see in her
+			w.move = "flop" if far < 3.0 else ("tide" if randf() < (0.7 if w.body.tide() > 0.6 else 0.15) else "spout")
+			if w.move != "spout": _mark(w, at, 2.4 if w.move == "flop" else 1.0, SEA)
 	w._sound(NOISE[w.move], -8.0, 0.75)
 
 func _mark(w, p: Vector3, size: float, tint: Color) -> void: w.marks.append(game.fx.warn(p, size, LEAD[w.move], Vector3.ZERO, tint))
@@ -537,6 +547,62 @@ func acting(w, dt: float) -> bool:
 					w._clear_marks()
 					w.cooldown = 1.8
 					w._enter("stunned")
+		"kick":                                    # both hind legs
+			if once:
+				var at: Vector3 = w.position + w.forward() * 1.2
+				fx.ring(at + Vector3(0, 0.5, 0), FIRE, 1.5)
+				fx.burst(at + Vector3(0, 0.5, 0), Color("ff9a4a"), 10, 5.0)
+				w._sound("attack_scrap", -4.0, 1.3)
+				tricks._struck(w, at, 1.5, 14.0, 6.0)
+			if t > 0.45: w._done(true)
+		"zigzag":                                  # past you three times, and each time it is hotter
+			var lap: int = w.count
+			var began := 0.86 * (lap - 1)
+			if t < began: w._face(spots[w][0], 12.0, dt)
+			elif _run(w, (t - began) / (0.42 - 0.06 * lap), spots[w][0], 0.8, 5.0 + 4.0 * lap):
+				if lap == 3:
+					fx.puff(w.position + Vector3(0, 0.3, 0), Color("ffd9b0"), 0.3, 6)      # out of breath
+					w._done(true)
+				else:
+					w.count += 1
+					met.erase(w)
+					var way: Vector3 = prey.position - w.position
+					way.y = 0
+					var far: float = way.length() + 2.5
+					way = way.normalized() if way.length() > 0.05 else w.forward()
+					w.from = w.position
+					spots[w] = [w.position + way * tricks._reach(w, way, far)]
+					w.marks.append(fx.warn(w.position, 0.8, 0.86 * lap - t, spots[w][0] - w.position, FIRE))
+					w._sound("tile_ignite", -10.0, 1.0 + 0.2 * lap)
+			if t >= began and fmod(t, 0.06) < dt: fx.flame(w.position, 0.5, 0.5 + 0.25 * lap)
+		"flop":                                    # the whole small whale
+			if once:
+				fx.ring(w.position + Vector3(0, 0.15, 0), SEA, 2.4)
+				fx.burst(w.position + Vector3(0, 0.4, 0), SEA, 16, 5.0)
+				w._sound("attack_tide", -5.0, 0.8)
+				w._shake(0.10)
+				tricks._struck(w, w.position, 2.4, 13.0, 6.0)
+			w.body.position.y = -0.35 * sin(minf(t / 0.4, 1.0) * PI)
+			if t > 0.6: w._done(true)
+		"spout":                                   # three drops, where you are
+			if w.count < 4 and t >= (w.count - 1) * 0.5:
+				w.count += 1
+				w.body.strike = 0.7
+				var p: Vector3 = game.world.settle(prey.position + prey.velocity * 0.15, 0.2)[0]
+				w.marks.append(fx.warn(p, 1.1, 0.75, Vector3.ZERO, SEA))
+				w.marks.append(_toss(tricks._ball_of(0.20, "7fdcf2"), w.position + Vector3(0, 1.3, 0), p, 0.75))
+				w._sound("step_water", -5.0, 1.3)
+				tricks._lands(w, 0.75, func():
+					fx.burst(p + Vector3(0, 0.2, 0), SEA, 10, 4.0)
+					fx.ring(p + Vector3(0, 0.1, 0), SEA, 1.1)
+					w._sound("attack_tide", -9.0, 1.3)
+					tricks._struck(w, p, 1.1, 9.0, 2.0))
+			if t > 1.9: w._done(true)
+		"tide":                                    # her sea comes out for a moment. Roll through it
+			if once:
+				ripple(w, 9.0, 13.0, SEA)
+				w._sound("attack_tide", -3.0, 0.7)
+			if t > 1.1: w._done(true)
 	return true
 
 ## Louvanoiva ties you to her. Strike her before she draws the ribbon in.
@@ -803,6 +869,26 @@ func help(q) -> void:
 			q._line(11.0, 1.8, 27.0, 1.5)
 			game.shake(0.16)
 			game.sound("attack_tide", -1.0, 0.5)
+		"atrilebre":                               # straight through them, and out on the other side
+			var a: Vector3 = q.position
+			var way := _towards(a, target.position)
+			var b: Vector3 = a + way * tricks._reach(q, way, a.distance_to(target.position) + 2.5)
+			var hot: float = q.body.heat
+			for k in 6: game.later(0.045 * k, func():
+				q.position = game.world.settle(a.lerp(b, (k + 1) / 6.0), 0.3)[0]
+				fx.flame(q.position, 0.7, 0.9 + 0.6 * hot))
+			for w in game.wilds:
+				if not w.alive() or w != target and not game.after_you(w) or absf(w.position.y - a.y) > 2.8 or w != target and _along(w.position, a, b) > 0.9 + w.radius: continue
+				q._hit(w, 18.0 + 12.0 * hot, 1.0)
+				fx.burst(w.position + Vector3(0, w.middle(), 0), FIRE, 10, 5.0)
+			game.sound("attack_ember", -4.0, 1.0 + 0.3 * hot)
+		"lunaleia":
+			var high: float = q.body.tide()
+			hero.heal((25.0 + 15.0 * high) * q.punch())
+			if high > 0.6: fx.number(from + Vector3(0, 0.8, 0), "High tide!", SEA, 1.0)
+			for i in 10: fx.burst(hero.position + Vector3(randf_range(-0.8, 0.8), 2.2, randf_range(-0.8, 0.8)), SEA, 2, 1.5, 0.06)
+			fx.ring(hero.position + Vector3(0, 0.1, 0), SEA, 1.4 + 0.8 * high)
+			game.sound("attack_tide", -8.0, 1.1)
 
 ## What it does without being asked.
 func _own(q, target, from: Vector3, power: float) -> void:
@@ -833,6 +919,12 @@ func _own(q, target, from: Vector3, power: float) -> void:
 			fx.beam(from, p + Vector3(0, target.middle(), 0), GHOST, 0.4)
 			q._hit(target, 9.0, 0.0)
 			game.sound("attack_neutral", -11.0, 1.5)
+		"atrilebre":                               # the more it has run, the harder it hits
+			q._throw(10.0, 5.0 + 4.0 * q.body.heat, 0.11 + 0.05 * q.body.heat, 0.0)
+			game.sound("attack_ember", -13.0, 1.25)
+		"lunaleia":
+			for k in 3: game.later(0.12 * k, func(): if is_instance_valid(q.target) and q.target.alive(): q._throw(12.0, 2.4 + 1.4 * q.body.tide(), 0.10 + 0.05 * q.body.tide(), 0.0))
+			game.sound("attack_tide", -11.0, 1.1)
 		"trilobo":
 			fx.ice(p, 0.6, 5, 0.6)
 			q._hit(target, 9.0, 0.0)

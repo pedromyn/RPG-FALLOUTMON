@@ -26,7 +26,7 @@ const Side := preload("res://action/side.gd")
 const Raid := preload("res://action/raid.gd")
 const Trainer := preload("res://action/trainer.gd")
 const People := preload("res://action/people.gd")
-const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd")}
+const Giants := {"ladeira": preload("res://action/giant.gd"), "vao": preload("res://action/vao.gd"), "yard": preload("res://action/yard.gd"), "mercy": preload("res://action/mercy.gd"), "fellows": preload("res://action/fellows.gd"), "journey": preload("res://action/journey.gd")}
 const Tricks := preload("res://action/tricks.gd")
 const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
@@ -143,14 +143,14 @@ func _ready() -> void:
 	partner.position = hero.position + Vector3(1.2, 0, 1.0)
 	partner.facing = PI
 	add_child(partner)
-	partner.join("kilnip")
+	partner.join("atrilebre")
 	# each place has its level: 1 in the meadow, 2 up to the crossing and in the grove, 3 in the scrapyard, 4 on the plaza
-	_wild("bottlenewt", 1, [Vector3(4.2, 0, 9.4), Vector3(10.0, 0, 8.0)], 1.8)
+	_wild("lunaleia", 1, [Vector3(4.2, 0, 9.4), Vector3(10.0, 0, 8.0)], 1.8)
 	_wild("parcoil", 1, [Vector3(5.4, 0, 12.6), Vector3(9.6, 0, 15.6)], -1.0)
 	_wild("sodger", 1, [Vector3(world.path_x(3.2), 0, 3.2)], 0.5, true)
 	_wild("reeleon", 2, [Vector3(-4.2, 0, -6.0), Vector3(3.6, 0, -5.0)], 1.5)
 	_wild("filamoth", 2, [Vector3(5.4, 0, -12.6), Vector3(0.4, 0, -12.4)], -1.5)
-	_wild("bottlenewt", 2, [Vector3(-1.6, 0, -17.6), Vector3(-5.4, 0, -14.2)], 0.0)
+	_wild("lunaleia", 2, [Vector3(-1.6, 0, -17.6), Vector3(-5.4, 0, -14.2)], 0.0)
 	_wild("sodger", 2, [Vector3(1.4, 0, -19.4), Vector3(-1.2, 0, -21.6)], 0.0)
 	# the grove and the scrapyard each guard a chest
 	_wild("sodger", 2, [Vector3(-23, 0, -7.5), Vector3(-28.5, 0, -11.5)], -1.5)
@@ -161,12 +161,12 @@ func _ready() -> void:
 	_wild("reeleon", 3, [Vector3(30.0, 0, -13.0), Vector3(25.0, 0, -13.6)], -1.5)
 	_wild("filamoth", 3, [Vector3(27, 0, -15.2), Vector3(31.5, 0, -14.4)], 0.0)
 	# the apartment towers: tenants on every floor
-	for w in [["bottlenewt", 2, [7.0, 0, 3.0, 2.0, 0, -4.6], 0.5], ["reeleon", 3, [-6.0, 0, 5.6, 1.0, 0, 5.4], 1.0], ["parcoil", 2, [9.0, 0, 11.0, 3.6, 0, 14.6], 0.0], ["cobblekit", 3, [-11.4, 6.4, -5.4], 0.3, true], ["filamoth", 3, [-1.0, 6.4, -9.8, 8.0, 6.4, -9.8], 1.5], ["reeleon", 3, [18.0, 9.6, -16.0, 20.4, 9.6, -12.0], 0.0], ["lamperon", 4, [18.6, 12.8, -16.4], 0.4, true]]:
+	for w in [["lunaleia", 2, [7.0, 0, 3.0, 2.0, 0, -4.6], 0.5], ["reeleon", 3, [-6.0, 0, 5.6, 1.0, 0, 5.4], 1.0], ["parcoil", 2, [9.0, 0, 11.0, 3.6, 0, 14.6], 0.0], ["cobblekit", 3, [-11.4, 6.4, -5.4], 0.3, true], ["filamoth", 3, [-1.0, 6.4, -9.8, 8.0, 6.4, -9.8], 1.5], ["reeleon", 3, [18.0, 9.6, -16.0, 20.4, 9.6, -12.0], 0.0], ["lamperon", 4, [18.6, 12.8, -16.4], 0.4, true]]:
 		var way := []
 		for k in range(0, w[2].size(), 3): way.append(world.settle(world.towers.place(w[2][k], w[2][k + 1], w[2][k + 2]), 0.45)[0])
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	# the plaza: statue kittens asleep among the columns, one candle stag, and one street-lamp bird
-	_wild("bottlenewt", 4, [Vector3(-9.6, 0, -36.4), Vector3(-6.0, 0, -35.0)], 0.5)
+	_wild("lunaleia", 4, [Vector3(-9.6, 0, -36.4), Vector3(-6.0, 0, -35.0)], 0.5)
 	_wild("filamoth", 4, [Vector3(-4.6, 0, -37.6), Vector3(-8.0, 0, -39.4)], 0.5)
 	_wild("cobblekit", 4, [Vector3(3.6, 0, -40.6)], 0.4, true)
 	_wild("cobblekit", 4, [Vector3(6.4, 0, -42.8)], -0.6, true)
@@ -190,13 +190,13 @@ func _ready() -> void:
 	for k in 2: _wild("shenmira", 8, [pearl.position], 0.0, false, pearl)
 	# the road between them, in the coordinates of its layout: 4 among the sunflowers, 5 from the fields on
 	for w in [["parcoil", 4, [-5.0, 3.0, 7.0, -3.0], 1.5], ["filamoth", 4, [5.0, -17.0, -3.0, -21.0], 0.0], ["reeleon", 4, [-14.0, -9.0, -20.0, -20.0], 0.5], ["candelhart", 5, [-27.0, -30.0, -18.0, -41.0], 0.8], ["filamoth", 4, [2.0, -38.0, 9.0, -43.0], 1.0],
-		["bottlenewt", 5, [-1.0, -58.5, 9.0, -58.5], 1.5], ["bottlenewt", 5, [5.0, -71.5, 12.0, -71.5], -1.5], ["lamperon", 5, [22.0, -74.6], 0.8], ["cobblekit", 5, [-31.6, -73.6], 0.6, true], ["delfang", 6, [-35.6, -77.4], 1.0, true],
+		["lunaleia", 5, [-1.0, -58.5, 9.0, -58.5], 1.5], ["lunaleia", 5, [5.0, -71.5, 12.0, -71.5], -1.5], ["lamperon", 5, [22.0, -74.6], 0.8], ["cobblekit", 5, [-31.6, -73.6], 0.6, true], ["delfang", 6, [-35.6, -77.4], 1.0, true],
 		["beakerbill", 5, [6.0, -106.0, 13.0, -111.0], 0.4], ["barbotter", 5, [6.0, -122.0, 7.0, -114.0], 0.0], ["bellopus", 5, [-9.0, -146.0], 0.4, true]]:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(Vector3(w[2][k], 0, w[2][k + 1]) + world.Road.AT, 0.5)[0])
 		_wild(w[0], w[1], way, w[3], w.size() > 4)
 	# the way up to the mountains, in the coordinates of its layout: 6 up to the tea, 7 under the trees
-	for w in [["bottlenewt", 6, [-3.0, 9.0, 3.0, 13.0], 0.5], ["barbotter", 6, [6.0, -3.0, 2.0, -12.0], 0.0], ["parcoil", 6, [-6.6, -26.6, 0.0, -33.0], 1.5], ["umisento", 7, [14.4, -43.4], 1.2, true], ["reeleon", 6, [4.0, -60.0, -3.0, -69.0], 0.6],
+	for w in [["lunaleia", 6, [-3.0, 9.0, 3.0, 13.0], 0.5], ["barbotter", 6, [6.0, -3.0, 2.0, -12.0], 0.0], ["parcoil", 6, [-6.6, -26.6, 0.0, -33.0], 1.5], ["umisento", 7, [14.4, -43.4], 1.2, true], ["reeleon", 6, [4.0, -60.0, -3.0, -69.0], 0.6],
 		["candelhart", 7, [6.0, -88.0, 9.0, -96.0], 0.9], ["cobblekit", 7, [9.4, -103.6], -0.9, true], ["cobblekit", 7, [4.6, -106.4], 0.9, true], ["ramophone", 7, [7.6, -115.0, 3.0, -120.0], 0.4], ["boitawake", 8, [-3.6, -126.6], 1.2, true]]:
 		var way := []
 		for k in range(0, w[2].size(), 2): way.append(world.settle(world.hill.place(w[2][k], w[2][k + 1]), 0.5)[0])
@@ -237,7 +237,7 @@ func _ready() -> void:
 	rival.position = Vector3(1.1, 0, -60.4)
 	rival.facing = 0.0
 	add_child(rival)
-	_wild("bottlenewt", 3, [rival.position + Vector3(1.3, 0, 0)], 0.0)
+	_wild("lunaleia", 3, [rival.position + Vector3(1.3, 0, 0)], 0.0)
 	rival.pet = wilds[-1]
 	rival.pet.trainer = rival
 	rival.pet.out = true
@@ -767,7 +767,7 @@ func wake_up() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## A fight with one of the giants (the same one again if none is named), on a field of its own and with good gear. Nothing of it is saved, and your game stays as it was.
-## "yard" is the monsters of Act 2 instead, the nine workers or those of one city at a time, "mercy" a visit to the city of Mercy, and "fellows" the trainers of Act 2.
+## "yard" is the monsters of Act 2 instead, the nine workers or those of one city at a time, "mercy" a visit to the city of Mercy, "fellows" the trainers of Act 2, and "journey" the cities of Acts 2 to 4 with the ways between them.
 func try_giant(which := "") -> void:
 	file = ""
 	over = false
@@ -958,7 +958,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.nine.has_point(e.position)): try_giant("yard")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_M or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.town.has_point(e.position)): try_giant("mercy")
 	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.eight.has_point(e.position)): try_giant("fellows")
-	elif giant and giant.species in ["yard", "fellows"] and not looking and not paused and not over and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: giant.onward()
+	elif giant == null and not started and (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_C or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud.journey.has_point(e.position)): try_giant("journey")
+	elif giant and giant.species in ["yard", "fellows", "journey", "mercy"] and not looking and not paused and not over and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_V: giant.onward()
 	elif giant and (paused or over) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_B: get_tree().reload_current_scene()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_N and can_restart(): ask_new()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not looking and can_restart() and hud.anew.has_point(e.position): ask_new()
@@ -1132,6 +1133,7 @@ func step(real: float) -> void:
 		world.capital.live(real, [hero.position, partner.position])
 	if world.railway.visible: world.railway.live(real)
 	if world.willow.visible: world.willow.live(real, hero.position)
+	if world.place: world.place.live(real, hero.position)
 	if world.road.visible: world.road.animate(real)
 	else: world.village.animate(real, hero.position)
 	if world.outskirts.visible:
@@ -1208,7 +1210,7 @@ func _lock() -> void:
 			best = s
 			locked = w
 
-const TIPS := {"sapatuba": "The notes run along the ground. Roll through each one.", "louvanoiva": "She has tied you to her. Strike her before she draws the ribbon in!", "abeluz": "One cell of the comb stays dark. Stand there.", "leossada": "Its roots run in three lines. Stand between them.", "hipojardim": "It is breathing in. Run the other way!", "coruronda": "The light goes round once. Roll through it.", "morcelata": "It flies past you, and then it comes back.", "jacorte": "It bites where you stand. Keep moving.", "elefenda": "Watch for the holes in the air: the trunk comes out of them.",
+const TIPS := {"atrilebre": "It runs past you three times, and gets hotter. Then it is out of breath.", "lunaleia": "Look at the water in her. When it is high, a wave comes: roll through it.", "sapatuba": "The notes run along the ground. Roll through each one.", "louvanoiva": "She has tied you to her. Strike her before she draws the ribbon in!", "abeluz": "One cell of the comb stays dark. Stand there.", "leossada": "Its roots run in three lines. Stand between them.", "hipojardim": "It is breathing in. Run the other way!", "coruronda": "The light goes round once. Roll through it.", "morcelata": "It flies past you, and then it comes back.", "jacorte": "It bites where you stand. Keep moving.", "elefenda": "Watch for the holes in the air: the trunk comes out of them.",
 	"camaleobo": "The crowns fly back to him the way they came.", "abutrono": "When he tells you to kneel, sneak (C).", "medulustre": "When its shadow stops walking, get out from under it.", "morsorvete": "The ice is slippery. Fight him where it is dry.", "naufraguim": "The hook comes back from behind you.", "cabadalo": "First away from the bell, then close to it. And when it is silent, do not move.", "trilobo": "It leaps once, and its past leaps twice more.", "renaufragio": "Let it run past you. It gets stuck.",
 	"tabuleira": "Her oil burns on where it lands. Fight her where the ground is dry.", "varalti": "Step out of the way before the washing line runs out.", "mordogosta": "Each small lobster falls to one swing.", "guaxinistro": "Stay out of the green puddles. The poison lasts.",
 	"acendelume": "The lamps burst in order. Run to where the first one was.", "ratola": "One of the hats trembles. Hit that one!", "raposiris": "There is room between the colours.", "postigo": "Three knocks. Then look behind you.", "fotocorvo": "Turn your back to the camera, or roll. And mind your own picture.",
@@ -1272,8 +1274,9 @@ func _follow(dt: float) -> void:
 	var back := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
 	if giant: far = giant.space(at, back, far, dt)
 	var p := at + back * far
-	p.y = maxf(p.y, 0.35)
+	if world.place == null: p.y = maxf(p.y, 0.35)
 	if world.willow.here(Vector2(p.x, p.z)): p.y = maxf(p.y, minf(world.height(Vector2(p.x, p.z)), hero.position.y) + 0.4)
+	if world.place: p.y = maxf(p.y, minf(world.height(Vector2(p.x, p.z)), hero.position.y) + 0.4)
 	if world.hill.here(Vector2(p.x, p.z)) or world.railway.here(Vector2(p.x, p.z)): p.y = maxf(p.y, world.height(Vector2(p.x, p.z)) + 0.4)
 	cam.far = world.sight + 3.0
 	world.see_through(p, hero.position + Vector3(0, 1.0, 0), dt)

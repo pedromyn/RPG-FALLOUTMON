@@ -16,7 +16,7 @@ const STRIDE := 4.8          # how far a foot stays behind while it stands
 const ROAM := 34.0           # it stays this close to the middle
 const DOWN := 9.0            # how long it kneels
 const COME := 5.2            # how long you see it before the fight, and while the hill splits
-const KIT := {"team": ["bottlenewt", "cobblekit", "candelhart", "parcoil"], "xp": 700.0, "food": ["broth", "broth", "tea", "tea", "skewer", "candy"]}
+const KIT := {"team": ["lunaleia", "cobblekit", "candelhart", "parcoil"], "xp": 700.0, "food": ["broth", "broth", "tea", "tea", "skewer", "candy"]}
 const PALETTE := ["f6c844", "f0705c", "4fb4c4", "f39ab0", "8ccf8a", "fbf4e6"]
 
 var game

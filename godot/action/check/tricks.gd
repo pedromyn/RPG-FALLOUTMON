@@ -12,7 +12,7 @@ const MOVES := {"tabuleira": {"tray": 1.8, "oil": 5.5}, "varalti": {"whip": 2.4,
 	"ratola": {"mitt": 2.0, "hats": 5.0}, "raposiris": {"bound": 3.5, "colours": 6.0}, "postigo": {"hands": 2.4, "knock": 5.5, "stairs": 5.6}, "fotocorvo": {"legs": 2.0, "photo": 5.0}}
 const CITY := {"sapatuba": {"oompah": 2.0, "march": 5.0}, "louvanoiva": {"thorns": 2.0, "bouquet": 5.5, "vow": 5.5}, "abeluz": {"twirl": 1.8, "comb": 5.5}, "leossada": {"pounce": 3.5, "roots": 6.0}, "hipojardim": {"gate": 2.4, "breath": 5.0},
 	"coruronda": {"halberd": 2.2, "watch": 5.5}, "morcelata": {"clap": 2.0, "swoop": 5.5}, "jacorte": {"snap": 2.8, "pieces": 5.5}, "elefenda": {"stamp": 2.4, "trunk": 5.5}, "camaleobo": {"tongue": 3.5, "juggle": 6.0}, "abutrono": {"peck": 3.5, "carpet": 5.5, "kneel": 5.6},
-	"medulustre": {"tentacles": 2.0, "ceiling": 5.5}, "morsorvete": {"belly": 2.2, "scoops": 5.5}, "naufraguim": {"sabre": 2.2, "hook": 5.5}, "cabadalo": {"butt": 2.2, "toll": 5.0, "hush": 5.5}, "trilobo": {"bites": 2.4, "echo": 5.5}, "renaufragio": {"hooves": 3.0, "aground": 6.5}}
+	"medulustre": {"tentacles": 2.0, "ceiling": 5.5}, "morsorvete": {"belly": 2.2, "scoops": 5.5}, "naufraguim": {"sabre": 2.2, "hook": 5.5}, "cabadalo": {"butt": 2.2, "toll": 5.0, "hush": 5.5}, "trilobo": {"bites": 2.4, "echo": 5.5}, "renaufragio": {"hooves": 3.0, "aground": 6.5}, "atrilebre": {"kick": 1.8, "zigzag": 5.5}, "lunaleia": {"flop": 2.0, "spout": 5.5, "tide": 5.5}}
 var bad := 0
 var g
 var hold := {}
@@ -226,11 +226,11 @@ func _yard() -> void:
 	g.lose()
 	g.wake_up()
 	_is("and try again", g.giant.places.size() == 9 and g.hero.hp == 100.0 and not g.over)
-	for k in 4:
+	for k in Tricks.City.TOWNS.size():
 		g.giant.onward()
 		var town: Array = Tricks.City.TOWNS.values()[k]
 		_run(0.5)
-		_is("%s: all of them stand there, and you lead them" % g.giant.town(), g.giant.places.keys() == town and town.all(func(m): return m in g.partner.team) and g.partner.species in town and g.wilds.filter(func(o): return o.species in town).size() == town.size(), g.partner.team)
+		_is("%s: all of them stand there, and you lead them" % g.giant.town(), g.giant.places.keys() == town and town.all(func(m): return m in g.partner.team) and g.partner.species in town and g.wilds.filter(func(o): return o.species in town and o.position.distance_to(Field.AT) < 60.0).size() == town.size(), g.partner.team)
 	g.giant.onward()
 	_is("and then the workers again", g.giant.stage == 0 and g.giant.places.size() == 9)
 
@@ -345,7 +345,7 @@ func _city_helps() -> void:
 				continue
 			var good: bool = {"sapatuba": g.partner.burst.values().min() < 1.0 and top == 40.0, "louvanoiva": stun > 0 and top >= 55.0, "abeluz": top > 58.0, "leossada": g.tricks.city.beat > 0.0, "hipojardim": top > 60.0, "coruronda": lost > 30.0 and stun > 0, "morcelata": lost > 20.0 and stun > 0,
 				"jacorte": lost > 30.0 and stun > 0, "elefenda": near < 3.0 and stun > 0, "camaleobo": g.moves.burning(w) > 1.3, "abutrono": stun == 3, "medulustre": lost > 45.0 and stun > 0, "morsorvete": top >= 60.0 and stun == 1, "naufraguim": lost > 30.0, "cabadalo": lost > 18.0 and stun > 0,
-				"trilobo": stun == 3, "renaufragio": lost > 25.0 and stun > 0}[m]
+				"trilobo": stun == 3, "renaufragio": lost > 25.0 and stun > 0, "atrilebre": lost > 17.0 and stun > 0, "lunaleia": top >= 64.0 and top <= 80.0}[m]
 			_is("%s: %s (%d damage, %d stunned)" % [m, g.partner.kind.special, lost, stun], good, [top, near, stun, g.partner.burst])
 	_foe("sodger", 6.0)
 	g.tricks.city.beat = 5.0

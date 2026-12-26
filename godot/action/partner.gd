@@ -166,7 +166,7 @@ func ask() -> void:
 			game.sound("attack_ember", -3.0, 0.7)
 			game.save())
 		return
-	if species in ["bottlenewt", "sodger", "sodger_ruined", "parcoil", "candelhart", "basinback", "barbotter", "shenmira", "ramophone"] + Tricks.HELPERS: target = null     # these help you, no enemy needed
+	if species in ["sodger", "sodger_ruined", "parcoil", "candelhart", "basinback", "barbotter", "shenmira", "ramophone"] + Tricks.HELPERS: target = null     # these help you, no enemy needed
 	else:
 		target = game.locked if game.locked else _nearest(11.0, false)
 		if target == null:
@@ -175,7 +175,7 @@ func ask() -> void:
 	big = true
 	aiming = 0.45
 	burst[species] = wait()
-	game.sound("tile_ignite" if species == "kilnip" else "confirm", -6.0)
+	game.sound("tile_ignite" if species == "atrilebre" else "confirm", -6.0)
 
 func _nearest(reach: float, own_idea: bool):
 	var best = null
@@ -243,7 +243,7 @@ func tick(dt: float) -> void:
 	body.walk = 1.8 if dash > 0.0 else clampf(speed / 3.0, 0.0, 1.8)
 	position = game.world.settle(position + to.normalized() * minf(speed * dt, to.length()), 0.3)[0]
 	rotation.y = facing
-	body.position.y = lerpf(body.position.y, game.world.sink(position) if not species in ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim"] else 0.0, 1.0 - exp(-10.0 * dt))
+	body.position.y = lerpf(body.position.y, game.world.sink(position) if not species in ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata", "medulustre", "naufraguim", "lunaleia"] else 0.0, 1.0 - exp(-10.0 * dt))
 	body.animate(dt)
 
 func _hit(w, damage: float, stagger: float, breaks := false) -> void:
@@ -295,7 +295,7 @@ func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	s.size = size
 	s.type = kind.type
 	s.own_idea = not big
-	s.tint = {"kilnip": Color("ff7a24"), "delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "ramophone": Color("ffe27a"), "shenmira": Color("ff9ae0")}.get(species, Tricks.TINT.get(species, Tricks.City.TINT.get(species, Color("5fd0ea"))))
+	s.tint = {"delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "ramophone": Color("ffe27a"), "shenmira": Color("ff9ae0")}.get(species, Tricks.TINT.get(species, Tricks.City.TINT.get(species, Color("5fd0ea"))))
 	game.shots.append(s)
 	game.add_child(s)
 
@@ -346,18 +346,6 @@ func _act() -> void:
 			else:
 				_throw(12.0, 9.0, 0.15, 0.0)
 				game.sound("attack_tide", -11.0, 1.3)
-		"kilnip":
-			if big: _throw(12.0, 26.0, 0.32, 1.0)
-			else: _throw(10.0, 7.0, 0.13, 0.0)
-			game.sound("attack_ember", -5.0 if big else -13.0, 0.85 if big else 1.25)
-		"bottlenewt":
-			if big:
-				game.hero.heal(35.0 * punch())
-				for i in 10: game.fx.burst(game.hero.position + Vector3(randf_range(-0.8, 0.8), 2.2, randf_range(-0.8, 0.8)), Color("7fdcf2"), 2, 1.5, 0.06)
-				game.fx.ring(game.hero.position + Vector3(0, 0.1, 0), Color("7fdcf2"), 1.6)
-			else:
-				for i in 3: game.later(i * 0.12, func(): if target and target.alive(): _throw(12.0, 3.0, 0.12, 0.0))
-			game.sound("attack_tide", -8.0, 1.1)
 		"sodger":
 			if big:
 				game.hero.shield = 8.0 * punch()

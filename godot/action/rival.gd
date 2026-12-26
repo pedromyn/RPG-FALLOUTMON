@@ -1,5 +1,5 @@
 extends Node3D
-## Rook guards the way into the village. You must duel him and his Bottlenewt; win or lose, he lets you through.
+## Rook guards the way into the village. You must duel him and his Lunaleia; win or lose, he lets you through.
 
 const Person := preload("res://showcase/person.gd")
 var game

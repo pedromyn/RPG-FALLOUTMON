@@ -7,13 +7,14 @@ Models: `godot/showcase/<name>.glb`, shown by `godot/showcase/monster.gd` with `
 
 | Monster | Type | Where | Attack in the wild | Its special beside you |
 | --- | --- | --- | --- | --- |
-| Kilnip (new model) | Ember | your first partner | as before | Big cinder, as before |
+| Atrilebre, takes Kilnip's place since 24 December 2026 | Ember | your first partner; wild only on the test field so far | Up close a kick with both hind legs. From afar it runs past you three times, hotter each time, and is then out of breath | Hot heels: runs through enemies and stuns them, harder the more it ran before |
+| Lunaleia, takes Bottlenewt's places since 24 December 2026 | Tide | meadow, crossing, plaza, the road to the sea; Rook's Fizz; Teru's team | Up close she flops down. From afar three drops fall where you are, or, mostly when the water in her is high, a ring of water runs out: roll through it | Small sea: heals 25, and up to 40 when the water in her is high |
 | Reeleon, takes Tinhorn's places | Scrap | path, scrapyard (levels 2 and 3) | Spins its film reel out in a line and pulls it back: two chances to be hit. When you stand close it flashes its torch, a circle in front of it that drains your stamina | Spotlight: marks one enemy, which takes more damage for a few seconds |
 | Parcoil, takes Brollibat's places outside the plaza | Bloom | meadow, the way into the grove (levels 1 and 2) | Slow. Lobs a parcel that lands on a marked circle and bursts; hides in its shell when hit from the front | Special delivery: heals you a little and refills the roll |
 | Candelhart, takes Brollibat's places on the plaza (one is enough) | Volt | plaza (level 4) | Lowers its antlers and charges in a line, leaving a trail of candle flames that burn for 2 seconds | Candlelight: a ring of flames around you that hurts what comes near |
 | Delfang | Ember | one only, rare, asleep by the grove's chest (level 4) | Leaps, lands with a ring of blue fire, then leaps once more when angry | Blue blaze: a wave of fire that goes through armour |
 
-Sodger, Bottlenewt, Filamoth, Cobblekit and Lamperon keep their attacks and places and only look different. Filamoth is now a neon-sign moth.
+Sodger, Filamoth, Cobblekit and Lamperon keep their attacks and places and only look different. Filamoth is now a neon-sign moth.
 
 ## Drowned seaside town
 
@@ -122,3 +123,30 @@ Names, numbers and catch chances are Claude's picks (24 December 2026); the owne
 | Cabadalo (Aberration) | A butt; a bell that rings near and then far; a silence in which you must not move | Funeral bell |
 | Trilobo | Three bites; a leap that two frozen echoes repeat | Three howls |
 | Renaufragio | Hooves; a charge that leaves him stuck if you dodge it | Shipwreck |
+### From the Act 3 and 4 cities
+
+The owner's rule (24 December 2026): "quero que eles façam parte do habitat, não que sejam iguais aos lugares de onde eles vieram". A creature is an animal that lives in the city and has been shaped by it. It does not look like the city: no houses, windows or roofs on its body. The first versions, which did, were not liked (last in 6647d19; Gorilaje and Esquinaconda in da066e1); Tubalanca and Cavaluto were kept.
+
+Looks only: no attacks, not in the game. `tools/sculpt/dwellers.py`, Tubalanca in `scales.py`, Cavaluto in `shroud.py`. Names, types and stories are Claude's picks. The owner had Ursotao, Tatoca, Escorpredio, Polvielas and Hienareia removed (last in commit 55d47af).
+
+| Monster | Type | Where it lives and how | Verdict |
+| --- | --- | --- | --- |
+| Tubalanca | Scrap | Town of the judge: a hammerhead whose head is a pair of scales. A town lies in one pan and nothing in the other, and the empty one is heavier | Approved |
+| Cacotouro | Bloom | Town mended with gold: lies down among the maples and is one. Its hide has the lines of the raked gravel, its wounds close with golden sap | Approved |
+| Cavaluto | Volt | Grey temple: the sheet over the old world got up in the shape of a horse. There is a city under it, no horse. The first version, kept beside Cavabreu | Approved |
+| Cavabreu | Volt | Grey temple: a horse from vaults without light. It has no eyes and feels its way with hair and whiskers; the moths follow the glow in its mouth | Approved |
+| Salguelote | Tide | Lake of Mercy: gathers the drops of light that fall into the lake and broods them on its back until they look back | Approved |
+| Salguelote of the willow (variation) | Bloom | Lake of Mercy: the first Salguelote, with boughs of the willow for gills and an island in its belly. Its toothy grin is now a small closed mouth, as the owner asked (`tools/sculpt/boughs.py`) | Approved, new mouth waiting |
+| Lumeboi | Tide | Lake of Mercy: a manatee that grazes on the drops of light caught in its weed and broods the rest on its back. | Approved |
+
+## From forms of energy
+
+Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and Bottlenewt. Eight were made; the owner kept these five and had Represano (pelican), Explosouro (beetle) and Toupeiser (mole) removed (last in commit d845e53). Atrilebre and Lunaleia are in the game (see the first area above); the other three have no attacks yet. An old save turns Kilnip into Atrilebre and Bottlenewt into Lunaleia. `tools/sculpt/energies.py`.
+
+| Name | Type | What it is | Verdict |
+|---|---|---|---|
+| Atrilebre | Ember | Motion: a hare that burns by friction. The faster it runs the more it burns, and standing still it nearly goes out | Approved (second version, cute like the first monsters) |
+| Estalamar | Tide | Pressure: a pistol shrimp whose claw snaps so fast that the bubble lights up like a star | Approved |
+| Lunaleia | Tide | Tides: a whale calf with a sea inside, and a small moon that pulls it | Approved |
+| Heleao | Ember | Fusion: a lion cub with a small sun in its chest, which its mane tries to hide | Approved (second version, cute like the first monsters) |
+| Fissenguia | Tide | Fission: an eel that comes apart into two halves when hit, and joins again | Approved |

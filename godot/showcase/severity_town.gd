@@ -13,6 +13,7 @@ func ground(x: float, z: float) -> float:
 	var r := Vector2(x - PIT.x, z - PIT.z).length(); return LOW if r < ROOM else (0.0 if r > 37.4 else LOW + 1.2 * ceilf((r - ROOM) / 1.6))
 
 func _hold(key: String, mat: Material, at: Transform3D) -> void:
+	if visited: return super(key, mat, at)
 	var wide := 90.0 if at.basis.y.length() > 0.45 and at.origin.y < 1.0 and ("guard" in key or "farone" in key or "keeper" in key) else CELL; var k := [key, mat, floori(at.origin.x / wide), floori(at.origin.z / wide) + (1000 if wide > CELL else 0)]
 	if not herd.has(k): herd[k] = []
 	herd[k].append(at)

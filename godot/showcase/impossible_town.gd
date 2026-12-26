@@ -26,6 +26,7 @@ func ground(x: float, z: float) -> float:
 	return -80.0
 
 func _hold(key: String, mat: Material, at: Transform3D) -> void:
+	if visited: return super(key, mat, at)
 	var k := [key, mat, floori(at.origin.x / 70.0), floori(at.origin.z / 70.0)]
 	if not herd.has(k): herd[k] = []
 	herd[k].append(at)

@@ -361,7 +361,7 @@ func _looks() -> void:
 	parts["leg"] = beam
 
 func _guests() -> void:      # monsters who moved in
-	for g in [["parcoil", -11.4, 2 * H, -5.4, 1.5, 0.95], ["cobblekit", -12.6, H, -5.6, 1.5, 0.95], ["bottlenewt", -12.6, 0.15, -9.8, 1.4, 0.9], ["lamperon", 19.6, 4 * H, -13.0, -2.4, 0.95], ["filamoth", 1.0, 2 * H, -9.6, 0.4, 0.9], ["reeleon", 1.6, 0.0, 5.0, 1.0, 0.95], ["kilnip", -2.4, 0.0, 1.8, 0.4, 0.9]]:
+	for g in [["parcoil", -11.4, 2 * H, -5.4, 1.5, 0.95], ["cobblekit", -12.6, H, -5.6, 1.5, 0.95], ["lunaleia", -12.6, 0.15, -9.8, 1.4, 0.55], ["lamperon", 19.6, 4 * H, -13.0, -2.4, 0.95], ["filamoth", 1.0, 2 * H, -9.6, 0.4, 0.9], ["reeleon", 1.6, 0.0, 5.0, 1.0, 0.95], ["atrilebre", -2.4, 0.0, 1.8, 0.4, 0.9]]:
 		var m := Monster.new()
 		m.species = g[0]
 		m.position = Vector3(g[1], g[2], g[3])
