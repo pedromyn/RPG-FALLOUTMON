@@ -1,10 +1,9 @@
 extends RefCounted
-## What makes a blow feel like one in an anime: the one who is hit trembles while the picture holds, the light on the fighters' faces, and two pictures in black and white for the heaviest blows.
+## What makes a blow feel like one in an anime: the one who is hit trembles while the picture holds, the light on the fighters' faces, and thin streaks at the rim of the screen for the heaviest blows.
 
 const Looks := preload("res://showcase/looks.gd")
-const APART := 4.0           # seconds between two such pairs of pictures. More flashes than three in a second can harm people who react to them
-const TURN := 0.05           # black figures on white until then
-const LONG := 0.10           # and white ones on black until then
+const APART := 1.5           # seconds between two such effects
+const LONG := 0.22           # how long the streaks take to fade
 
 var game
 var sheet := MeshInstance3D.new()
@@ -14,12 +13,10 @@ var shaken := {}             # who trembles: how hard
 var age := -1.0              # seconds since the blow; below 0 there is none
 var rest := 0.0
 var at := Vector3.ZERO
-var stained: Array = []      # [material, its next pass before]
-var tones: Array = []
 
 func build() -> void:
 	paint = ShaderMaterial.new()
-	paint.shader = preload("res://action/paper.gdshader")
+	paint.shader = preload("res://action/streaks.gdshader")
 	paint.render_priority = 126
 	sheet.mesh = QuadMesh.new()
 	sheet.mesh.size = Vector2(2, 2)
@@ -42,15 +39,14 @@ func build() -> void:
 func tremble(w, power: float) -> void:
 	if w.get("body") and not w.get("giant"): shaken[w] = [maxf(shaken[w][0] if shaken.has(w) else 0.0, power), 0.06]
 
-## A heavy blow lands at p: two pictures of nothing but it and those in it.
-func frame(p: Vector3, who: Array) -> void:
+## A heavy blow lands at p: streaks at the rim of the screen point at it for a moment. The owner wants it subtle: never cover the middle.
+func frame(p: Vector3) -> void:
 	if rest > 0.0 or game.trim.calm: return
 	age = 0.0
 	rest = APART
 	at = p
-	game.freeze(0.15)
-	_stain(who.map(func(w): return w.body if w and w.get("body") and not w.get("giant") else null))
-	tick(0.0)            # with the paper behind them from the first picture on
+	paint.set_shader_parameter("seed", randf() * 50.0)
+	tick(0.0)
 
 func tick(real: float) -> void:
 	rest = maxf(rest - real, 0.0)
@@ -69,47 +65,9 @@ func tick(real: float) -> void:
 		w.body.position.z = far * 0.4
 	if age < 0.0: return
 	age += real
+	sheet.visible = age < LONG
 	if age >= LONG:
 		age = -1.0
-		sheet.visible = false
-		_clean()
-		game.hud.modulate.a = 1.0
 		return
-	var dark := age >= TURN
-	sheet.visible = true
-	game.hud.modulate.a = 0.0
-	paint.set_shader_parameter("dark", 1.0 if dark else 0.0)
+	paint.set_shader_parameter("show", pow(1.0 - age / LONG, 1.5))
 	if not game.cam.is_position_behind(at): paint.set_shader_parameter("at", game.cam.unproject_position(at) / Vector2(game.get_viewport().get_visible_rect().size))
-	for t in tones: t.set_shader_parameter("tone", Color(0.93, 0.91, 0.86) if dark else Color(0.02, 0.015, 0.03))
-
-## Gives every part of the fighters one more pass, in ink.
-func _stain(who: Array) -> void:
-	_clean()
-	var seen := {}
-	for f in who:
-		if f == null or not f.is_visible_in_tree(): continue
-		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
-			if m.mesh == null or not m.is_visible_in_tree(): continue
-			for s in m.mesh.get_surface_count():
-				var p: Material = m.get_active_material(s)
-				if p is not ShaderMaterial or seen.has(p): continue
-				seen[p] = true
-				var file: String = p.shader.resource_path.get_file()
-				var tint = p.get_shader_parameter("tint")
-				if file in ["none.gdshader", "outline.gdshader"] or tint is Color and tint.a < 0.1: continue
-				var ink := ShaderMaterial.new()
-				ink.shader = preload("res://action/shadow.gdshader")
-				ink.render_priority = 127
-				for k in ["tex", "cut", "cloth"]:
-					var v = p.get_shader_parameter(k)
-					if v != null and file == "toon.gdshader": ink.set_shader_parameter(k, v)
-				var last: Material = p
-				while last.next_pass: last = last.next_pass
-				stained.append([last, null])
-				last.next_pass = ink
-				tones.append(ink)
-
-func _clean() -> void:
-	for s in stained: s[0].next_pass = s[1]
-	stained.clear()
-	tones.clear()

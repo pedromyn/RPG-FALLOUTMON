@@ -95,7 +95,7 @@ const ALL := {
 # ---- the settings, the pause and the map ----
 "settings": "ajustes", "Settings": "Ajustes", "Map": "Mapa", "Go on playing": "Continuar", "New game": "Novo jogo", "Back to the title": "Voltar ao início",
 "Language": "Idioma", "Volume": "Volume geral", "Effects": "Efeitos", "Ambience": "Som ambiente", "Music": "Música", "Mouse speed": "Velocidade do mouse", "Gamepad camera speed": "Velocidade da câmera no controle",
-"Turn the camera upside down": "Inverter câmera na vertical", "Full screen": "Tela cheia", "Light graphics": "Gráficos leves", "No flashes on heavy blows": "Sem clarões nos golpes pesados",
+"Turn the camera upside down": "Inverter câmera na vertical", "Full screen": "Tela cheia", "Light graphics": "Gráficos leves", "No streaks on heavy blows": "Sem riscos nos golpes pesados",
 "on": "sim", "off": "não",
 "Arrows or mouse to change": "Setas ou mouse para mudar", "Esc to close": "Esc para fechar", "Back to default": "Voltar ao padrão",
 "Where you are": "Onde você está", "The whole way": "O caminho todo", "E for the other map": "E para o outro mapa",
@@ -972,7 +972,7 @@ const ALL := {
 "Thank you for playing.": "Obrigado por jogar.",
 "F: back to before your choice": "F: voltar para antes da escolha",
 "F  go on": "F  continuar",
-"No flashes on heavy blows now. F3 brings them back.": "Sem clarões nos golpes pesados agora. F3 traz de volta.",
-"Heavy blows flash again. F3 turns it off.": "Os golpes pesados voltam a ter clarões. F3 desliga.",
+"No streaks on heavy blows now. F3 brings them back.": "Sem riscos nos golpes pesados agora. F3 traz de volta.",
+"Heavy blows streak again. F3 turns it off.": "Os golpes pesados voltam a ter riscos na tela. F3 desliga.",
 "Clash!": "Choque!",
 }

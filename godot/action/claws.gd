@@ -8,7 +8,7 @@ const SPREAD := 0.10          # and until its shock has run through the mark
 const ARC := 2.0              # how far to each side a cut reaches
 const FINE := 3               # steps in one step of the game
 const NEAR := 3.4             # a mark further off than this is not hit with claws
-const GRAVE := 22.0           # from this damage on, a blow is one picture in black and white
+const GRAVE := 22.0           # from this damage on, a blow leaves streaks on the screen
 const PEOPLE := Color("ff5a4a")
 ## Blows that come down instead of across, and those that go all the way round. The rest cut.
 const DOWN := ["maul", "slam", "tub", "stamp", "butt", "clip", "peck", "trunk", "belly", "flop", "kneel", "clap", "oompah", "kick", "hands", "knock", "claws", "stomp", "bash", "halves"]
@@ -164,7 +164,7 @@ func land(who, damage: float, push: Vector3) -> void:
 	for k in 7:                                               # it goes right through you
 		var to := (way + Vector3(randf_range(-0.55, 0.55), randf_range(-0.25, 0.55), randf_range(-0.55, 0.55))).normalized()
 		game.fx.beam(p + to * 0.3, p + to * randf_range(0.9, 2.1), c.lerp(Color.WHITE, 0.4), 0.06)
-	if damage >= GRAVE: game.strokes.frame(p, [who, w])
+	if damage >= GRAVE: game.strokes.frame(p)
 
 ## A blow of your own monster.
 func helped(w, way: Vector3, damage: float, big: bool) -> void:
@@ -174,6 +174,6 @@ func helped(w, way: Vector3, damage: float, big: bool) -> void:
 	if not big: return game.fx.star(p, c, 0.6)
 	game.freeze(0.09)
 	game.impact(p, way, clampf(damage / 30.0, 0.35, 0.9), c)
-	if damage >= GRAVE: game.strokes.frame(p, [game.partner, w])
+	if damage >= GRAVE: game.strokes.frame(p)
 
 func clear() -> void: live.clear()
