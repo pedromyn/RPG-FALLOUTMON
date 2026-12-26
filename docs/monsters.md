@@ -155,7 +155,7 @@ Asked for by the owner on 24 December 2026, to replace the first two, Kilnip and
 
 | Name | Type | What it is | Verdict |
 |---|---|---|---|
-| Garredoma | Bloom | Greenhouses: a marsh bird on four legs. A gardener's bell jar fell over its head when it was a chick, and it grew on inside it. It took the Seed for its egg, and the breast that kept it warm is hollow and glows | Waiting for the owner (26 December 2026). Looks only |
+| Garredoma | Bloom | Greenhouses: a marsh bird on four legs. A gardener's bell jar fell over its head when it was a chick, and it grew on inside it. It took the Seed for its egg, and the breast that kept it warm is hollow and glows | Approved (26 December 2026). In the game as the guardian of the Seed; cannot be caught |
 
 ## The two omens
 

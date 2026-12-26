@@ -359,7 +359,7 @@ func wave(p: Vector3, along: Vector3, far: float, time: float) -> Dictionary:
 ## Something thrown in a bow from a to b: a parcel with a ribbon, or a flask of brew.
 func lob(a: Vector3, b: Vector3, time: float, what := "parcel") -> Dictionary:
 	var n := Node3D.new()
-	if what != "parcel": n.add_child(_ball(0.17 if what == "flask" else 0.3, Looks.shader("glow.gdshader", {"tint": Color("8fff5a") if what == "flask" else Color("ff9a3a"), "power": 1.2})))
+	if what != "parcel": n.add_child(_ball(0.17 if what == "flask" else 0.3, Looks.shader("glow.gdshader", {"tint": Color("8fff5a") if what == "flask" else Color("8fe6ff") if what == "drop" else Color("ff9a3a"), "power": 1.2})))
 	else: for k in [[Vector3(0.36, 0.30, 0.36), Color("c98f58")], [Vector3(0.375, 0.315, 0.08), Color("e0567c")], [Vector3(0.08, 0.315, 0.375), Color("e0567c")]]:
 		var m := MeshInstance3D.new()
 		m.mesh = BoxMesh.new()
