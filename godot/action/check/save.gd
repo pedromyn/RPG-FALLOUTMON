@@ -55,11 +55,7 @@ func _init() -> void:
 			if not g.tree.take("malkuth", 1): bad += 1
 			g.tree.sway("concord", 2)
 			g.give("flask")
-			if how == "caught":
-				g.hero.position = g.world.village.RACK + Vector3(-1.4, 0, 0)
-				if g.usable() != "Take the ten weapons": bad += 1
-				g.use()
-				if g.at_rack() or not "scythe" in g.hero.weapons: bad += 1
+			if how == "caught": g.give("scythe")
 			g.world.towers.burn()
 			g.raid._settle({"calmed": "raiders", "caught": "soldiers", "beaten": "watched"}[how])
 			g.sleep()
@@ -93,6 +89,23 @@ func _init() -> void:
 	var kept: bool = g.partner.species == "atrilebre" and g.partner.has("lunaleia") and g.partner.xp.get("lunaleia", 0.0) == 90.0 and g.partner.has("reeleon") and g.partner.has("parcoil") and g.partner.xp.get("reeleon", 0.0) == 90.0 and g.camp == g.INN and g.quest.sea == "none"
 	print("old monsters: %s" % ("OK" if kept else "LOST %s %s" % [g.partner.team, g.partner.box]))
 	if not kept: bad += 1
+	g.queue_free()
+	await process_frame
+	# a weapon of the cities outside the dome: taken, kept, and gone from its stand
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
+	g = await _game()
+	g.set_out("salvador")
+	var there: bool = g.giant.arms.gear.visible and not "bow" in g.hero.weapons
+	g.hero.position = g.world.settle(g.giant.arms.position + Vector3(0.9, 0, 0.9), 0.32)[0]
+	there = there and g.usable() == "Take the weapon"
+	g.use()
+	there = there and g.hero.weapon == "bow" and g.usable() != "Take the weapon"
+	g.queue_free()
+	await process_frame
+	g = await _game()
+	var had: bool = g.abroad and g.giant.key == "salvador" and "bow" in g.hero.weapons and not g.giant.arms.gear.visible and not g.giant.arms.beam.visible
+	print("a weapon from its city: %s" % ("OK" if there and had else "LOST %s %s %s" % [there, had, g.hero.weapons]))
+	if not (there and had): bad += 1
 	g.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))

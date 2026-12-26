@@ -25,6 +25,7 @@ var next := 2.0
 var caught := 0
 var chests: Array = []       # place, turn, lid, open
 var clock := 0.0
+var arms := Journey.Stand.new()          # the weapon this city keeps
 var post := Journey.Garrison.new()      # the Restorers have one here too
 
 func _ready() -> void:
@@ -36,6 +37,10 @@ func _ready() -> void:
 	var w = game.world.willow
 	post.build(game, "willow_town", Willow.AT, func(p): return w._stand(p), w.block, strength())
 	if not "mercy" in Journey.far: Journey.far.append("mercy")
+	var at: Vector3 = game.world.settle(Willow.AT + Journey.Stand.WHERE[KEY][1], 0.4)[0]
+	add_child(arms)
+	arms.build(game, KEY, at, Willow.START, Journey.lamp(self, at, Journey.Stand.LIGHT))
+	w.block(arms.solid)
 	Journey.lamp(self, start_south(), Color("5a9ab8"))
 	Journey.lamp(self, _shore(), Color("ffe2a0"))
 	from_end = false
@@ -172,6 +177,7 @@ func _by() -> int:
 func lends() -> String:
 	if game.in_fight(): return ""
 	if _by() >= 0: return "Open the chest"
+	if arms.lends() != "": return arms.lends()
 	if _giant() != "" and game.hero.position.distance_to(Arena.near(KEY) + Willow.AT) < Journey.CALL: return "Wake %s" % Journey.NAMED[_giant()]
 	if game.hero.position.distance_to(_shore()) < 3.6: return "Go on to The backs of the koi"
 	if game.hero.position.distance_to(start_south()) < 3.6: return "Go back to The field of swords"
@@ -179,6 +185,9 @@ func lends() -> String:
 
 ## The use key. Says whether it did something.
 func use() -> bool:
+	if arms.lends() != "" and lends() == arms.lends():
+		arms.take()
+		return true
 	if lends().begins_with("Wake "):
 		game.try_giant(_giant(), KEY)
 		return true
@@ -211,6 +220,7 @@ func use() -> bool:
 func leave() -> void:
 	_keep()
 	for c in chests: game.world.willow.unblock(c[1])
+	game.world.willow.unblock(arms.solid)
 	for s in post.solids: game.world.willow.unblock(s)
 	for w in post.guards: _remove(w)
 	super()
@@ -219,6 +229,7 @@ func tip() -> String:
 	var t: String = super()
 	if t != "Walk up to one of them to begin. E: your monster's special.": return t
 	if not drops.is_empty() and school.size() < MOST: return "A drop of light! Stand where it lands."
+	if clock > 25.0 and clock < 45.0 and arms.tip() != "": return arms.tip()
 	return "The stairs lead up to the willow. A stair winds round its trunk." if game.stats.time < 60.0 else ""
 
 func card(hud) -> void:
