@@ -29,11 +29,24 @@ const ALL := {
 	"temple": {"name": "The impossible city", "level": 30, "scene": "funeral_town", "start": Vector3(0, 0, 106), "goal": Vector3(0, 0.4, -193), "room": Rect2(-90, -345, 180, 470), "wild": ["medulustre", "renaufragio", "cabadalo", "acendelume"], "many": 10, "people": [], "giant": {"who": "vigilia", "at": Vector3(0, 0, -162), "wide": 38.0, "clear": 34.0, "near": Vector3(0, 0, -138)}},
 }
 
+## Where the leaders of the three factions wait for you (court.gd): the square of each one's home. Not places of the journey; you are carried there from the city `from`.
+## who: the leader. faction: as in garrison.gd. at: the middle of the square, wide: how far you can walk from there.
+const COURTS := {
+	"steel": {"name": "The steel city", "level": 17, "scene": "steel_town", "who": "asc_champion", "faction": "asc", "from": "svalbard", "at": Vector3(0, 3, -22), "wide": 25.0, "start": Vector3(0, 3, 0), "goal": Vector3(0, 3, -22), "room": Rect2(-34, -56, 68, 68), "wild": []},
+	"white": {"name": "The white city", "level": 23, "scene": "white_town", "who": "res_general", "faction": "res", "from": "severity", "at": Vector3(0, 124, -46), "wide": 25.0, "start": Vector3(0, 124, -24), "goal": Vector3(0, 124, -46), "room": Rect2(-34, -80, 68, 68), "wild": []},
+	"academy": {"name": "The academy in the clouds", "level": 29, "scene": "academy_town", "who": "con_archmage", "faction": "con", "from": "cairo", "at": Vector3(0, 100, 0), "wide": 25.0, "start": Vector3(0, 100, 22), "goal": Vector3(0, 100, 0), "room": Rect2(-34, -34, 68, 68), "wild": []},
+}
+
+## The court you are carried to from a city, or "".
+static func court_of(city: String) -> String:
+	for k in COURTS: if COURTS[k].from == city: return k
+	return ""
+
 ## The places of the opening (opening.gd), which are not on the journey: the hero's village by day, the hollow of the greenhouses, and the rim of the village in the night of the banishment.
 const FIRST := {
 	"home": {"name": "Deepwell", "level": 1, "scene": "home_town", "start": Vector3(5, -30, 19), "goal": Vector3(0, 0, 112), "room": Rect2(-90, -90, 180, 210), "wild": []},
 	"greens": {"name": "The hollow of the greenhouses", "level": 1, "scene": "green_town", "start": Vector3(6, 0, 128), "goal": Vector3(-6, 0, -79), "room": Rect2(-75, -130, 150, 270), "wild": ["lunaleia", "parcoil", "filamoth", "sodger"]},
 	"home_night": {"name": "Deepwell", "level": 1, "scene": "home_night", "start": Vector3(0, 0, 122), "goal": Vector3(0, 0, 136), "room": Rect2(-22, 89, 44, 56), "wild": []},
 }
-static func of(key: String) -> Dictionary: return FIRST[key] if FIRST.has(key) else ALL.get(key, {})
-static func has(key: String) -> bool: return FIRST.has(key) or ALL.has(key)
+static func of(key: String) -> Dictionary: return FIRST[key] if FIRST.has(key) else COURTS[key] if COURTS.has(key) else ALL.get(key, {})
+static func has(key: String) -> bool: return FIRST.has(key) or COURTS.has(key) or ALL.has(key)
