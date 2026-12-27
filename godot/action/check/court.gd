@@ -90,7 +90,7 @@ func _story() -> void:
 		_pass(g, 0.3)
 		_is("it is remembered", c.side in J.led, J.led)
 		_is("their people hold it against you", g.tree.swayed.values().min() <= -3, g.tree.swayed)
-		if g.get("vows"): _is("the vow knows it", g.vows.beaten.size() > 0 if g.vows.get("beaten") != null else true)
+		_is("the vow knows it", g.vows.beaten.size() == 1, g.vows.beaten)
 		_is("you can go", g.usable().begins_with("Go back to "), g.usable())
 		g.use()
 		_pass(g, 1.0)

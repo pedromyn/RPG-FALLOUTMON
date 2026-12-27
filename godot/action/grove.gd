@@ -296,15 +296,15 @@ func _end() -> void:
 		var id: String = Magic.ENDINGS.keys()[i]
 		var e: Dictionary = Magic.ENDINGS[id]
 		var can: bool = id in open_
-		var r := Rect2(x, top + 52 + i * 112, wide, 98)
+		var r := Rect2(x, top + 48 + i * 96, wide, 86)
 		rows.append(r)
 		if i == at: draw_rect(r.grow(4), Color("ffd45a"))
 		draw_rect(r, Color("5a4258") if can else Color("2e2531"))
-		say(r.position + Vector2(18, 32), e.name, 25, CREAM if can else Color("8d7a86"))
+		say(r.position + Vector2(18, 31), e.name, 25, CREAM if can else Color("8d7a86"))
 		var l := _lines(e.note, wide - 36, 17)
-		for j in l.size(): say(r.position + Vector2(18, 58 + j * 21), l[j], 17, Color("d8c9b8") if can else Color("7d6b77"))
+		for j in l.size(): say(r.position + Vector2(18, 56 + j * 21), l[j], 17, Color("d8c9b8") if can else Color("7d6b77"))
 		say(r.position + Vector2(wide - 16, 30), ("seen" if id in tree.seen else "open") if can else e.how, 15, Color("a8e07a") if can else Color("ff9a7a"), HORIZONTAL_ALIGNMENT_RIGHT)
-	var back := _button(Vector2(x + 110, top + 526), "Not yet", 210)
+	var back := _button(Vector2(x + 110, top + 66 + Magic.ENDINGS.size() * 96), "Not yet", 210)
 	if at == Magic.ENDINGS.size(): draw_rect(back.grow(5), Color("ffd45a"), false, 4.0)
 	rows.append(back)
-	if hint: say(Vector2(x + wide, top + 532), hint, 18, Color("ffb08a"), HORIZONTAL_ALIGNMENT_RIGHT)
+	if hint: say(Vector2(x + wide, top + 72 + Magic.ENDINGS.size() * 96), hint, 18, Color("ffb08a"), HORIZONTAL_ALIGNMENT_RIGHT)

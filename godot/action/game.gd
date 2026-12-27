@@ -68,6 +68,7 @@ var moves := Moves.new()     # what the guardians taught you
 var aura := Aura.new()       # fills with style; see aura.gd
 var tree := Magic.new()       # the hero's magic, what became of the aspects, and who trusts you
 var spells := Spells.new()   # what the magic does
+var vows := preload("res://action/vows.gd").new()      # the two stories beside the journey: the three seeds, and the fires
 var grove := Grove.new()     # the screen of the Tree
 var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
@@ -135,6 +136,8 @@ func _ready() -> void:
 	tree.game = self
 	spells.game = self
 	add_child(spells)
+	vows.game = self
+	add_child(vows)
 	arms.game = self
 	tricks.game = self
 	add_child(tricks)
@@ -417,6 +420,7 @@ func catch_it(w) -> void:
 	if not partner.has(w.species): partner.join(w.species, Dex.xp_for(maxi(w.kind.get("lv", 1), w.lv if w.lv >= 10 else 1)))
 	partner.gain(w.worth() * partner.behind(w.lv))
 	stats.caught += 1
+	vows.won(w)
 	aura.gain(1000)
 	side.fell(w)
 	if w == guardian: quest.end("caught")
@@ -433,6 +437,7 @@ func catch_it(w) -> void:
 ## A wild monster was knocked out.
 func fell(w) -> void:
 	stats.beaten += 1
+	vows.won(w)
 	side.fell(w)
 	if "tags" in hero.finds: hero.heal(8.0)
 	if not w in [guardian, crab, stoker, master] and not w.get("boss"): pack.leave(w)
@@ -706,6 +711,7 @@ func give(item: String) -> void:
 	tell("%s! %s. Press I to change gear." % [about.name, about.note], 6.0)
 
 func rest() -> void:
+	vows.rested()
 	hero.hp = 100.0
 	hero.stamina = 100.0
 	hero.flasks = hero.most
@@ -846,6 +852,12 @@ func set_out(to := "", again := false) -> void:
 ## A giant has been beaten in its city. You stand there again, and it sleeps.
 func giant_down() -> void:
 	var J = Giants["journey"]
+	if J.choice != "":               # it was the last fight before an ending
+		var how: String = J.choice
+		J.key = giant.city
+		J.beside = J.Arena.near(giant.city)
+		try_giant("journey")
+		return giant.finish(how, true)
 	var who: String = J.Arena.about(giant.city).who
 	J.settled.append(who)
 	var aside: bool = giant.city == "mercy"
@@ -924,7 +936,7 @@ func save() -> void:
 	if f == null: return
 	f.store_string(JSON.stringify({"version": 1, "camp": camp, "team": partner.team, "box": partner.box, "xp": partner.xp, "out": partner.species, "weapons": hero.weapons, "outfits": hero.outfits, "weapon": hero.weapon, "outfit": hero.outfit, "most": hero.most, "finds": hero.finds, "charm": hero.charm,
 		"opened": opened.keys(), "duel": "asked" if duel == "on" else duel, "passed": quest.passed, "step": quest.step, "ending": quest.ending, "learned": quest.learned, "met": quest.met, "won": won, "dome": true, "sea": quest.sea, "sea_ending": quest.sea_ending, "by_sea": quest.by_sea, "broken": quest.broken, "burnt": world.towers.cleared, "raid": raid.keep(),
-		"opening": Opening.kept(), "journey": giant.keep() if abroad and giant else Giants["journey"].kept(""), "move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "tree": tree.keep(), "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
+		"opening": Opening.kept(), "journey": giant.keep() if abroad and giant else Giants["journey"].kept(""), "move": moves.ready, "rail": quest.rail, "rail_ending": quest.rail_ending, "coal": quest.coal, "city": quest.city, "city_ending": quest.city_ending, "tree": tree.keep(), "vows": vows.keep(), "items": pack.count, "side": {"step": side.step, "count": side.count, "tram": side.station.keep()}, "trainers": trainers.filter(func(t): return t.beaten).map(func(t): return t.id),
 		"time": stats.time, "beaten": stats.beaten, "caught": stats.caught, "sneaks": stats.sneaks, "dodges": stats.dodges}))
 
 func _read_save() -> Dictionary:
@@ -994,6 +1006,7 @@ func _load(d: Dictionary) -> void:
 		stoker.out = true
 		stoker.visible = false
 	tree.load_from(d.get("tree", {}))
+	vows.load_from(d.get("vows", {}))
 	quest.city = d.get("city", "none")
 	quest.city_ending = d.get("city_ending", "")
 	if not d.has("dome"): won = false          # a save from before the end with the dome
@@ -1230,6 +1243,7 @@ func step(real: float) -> void:
 		arms.tick(dt)
 		tree.tick(dt)
 		spells.tick(dt)
+		vows.tick(dt)
 		partner.tick(dt)
 		for w in wilds: w.tick(dt)
 		claws.tick(dt)

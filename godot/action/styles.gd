@@ -661,9 +661,10 @@ func _archer(pull: float) -> Dictionary:
 	var l := Vector3(-0.02, 1.34, -0.04) + aim * 0.56
 	return {"L": [l, Hands.hold(Vector3(0.05, 1, 0), Vector3.UP.cross(aim)), Vector3(-0.4, -1, 0)], "R": [l - aim * lerpf(0.34, 0.62, pull) + Vector3(0, 0.0, 0), Hands.hold(aim, Vector3(0.1, 1, 0)), Vector3(0.8, 0.1, 1.0)]}
 
+var posed := false           # a scene says where the arms are: see ending.gd
 ## Called right before the body is drawn.
 func pose(dt: float) -> void:
-	if arms == null: return
+	if arms == null or posed: return
 	var h = _hero()
 	var body = h.body
 	var gear = body.held
