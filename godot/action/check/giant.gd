@@ -1,6 +1,6 @@
 extends SceneTree
 ## A scripted player fights the giant, without a screen and faster than real time. Run from the repository root:
-##   godot --headless --path godot --script action/check/giant.gd -- [who=ladeira|vao|penumbra|perene|primor|sentenca|regaco|rascunho|vigilia|trovoada] [skill=0..1] [seed=1] [runs=1] [city=salvador|istanbul|castle|...]
+##   godot --headless --path godot --script action/check/giant.gd -- [who=ladeira|vao|penumbra|perene|primor|sentenca|regaco|rascunho|vigilia|trovoada|alfim|pranto|ocaso] [skill=0..1] [seed=1] [runs=1] [city=salvador|istanbul|castle|...]
 ## skill is how often it gets out of the way. It prints one line for each run: WON or LOST, the time, what the giant had left and which attacks it made.
 
 var options := {"who": "ladeira", "skill": "0.8", "seed": "1", "runs": "1", "city": ""}

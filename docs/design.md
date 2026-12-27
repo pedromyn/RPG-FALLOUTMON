@@ -199,6 +199,16 @@ The owner approved the Tree of skills, the choice after each aspect and the endi
 
 **What the owner decided about them** (26 December 2026). Rule stays as it is. After Live together the hero becomes a being apart from that world: a protector in full exile who holds up what they made. Make something new uses the seeds to build something that is no Tree, has a questline of its own and needs all three factions. Destroy everything is the contrast to the others and needs the leaders beaten and a questline apart from the main story. Restore stays. Restore, Rule and Live together share one last boss after the temple of mourning; the other two have one each.
 
+**The three last fights.** Built since 26 December 2026; the owner has not played them yet. After you choose an ending before the Source, its last boss comes first, on a floor behind the Source, and the ending follows once you have won. If you lose, you can try again with the same choice.
+
+| Boss | Before | What brings it down |
+|---|---|---|
+| Alfim, the end and the beginning | Restore, Rule, Live together | Break two of the three small planets that go round you |
+| Pranto, all that was never buried | Make something new | Tear out two of its three roots. Only the lights of your three seeds protect you from its strongest attack |
+| Ocaso, whom you called | Destroy everything | Put out two of the three embers of broken worlds |
+
+At half its life each opens, and its core comes down to you. The attacks, the numbers, the lines and what brings them down are the building agent's picks.
+
 **The agent's proposals.** The seeds: the Ascendants' seer in Istanbul wants six fights without a rest, the Restorers' engineer in Kyoto three lost parts, the Concord's mage in Hong Kong a small light carried to the fire of Cairo. The fires: in five ways a hole in the air speaks, and wants the fire there put out; you can never rest there again. Beating a leader ends that faction's help, so the two stories shut each other out. With all ten aspects settled, Rule or Live together is always open.
 
 You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. The leaders' fights are not needed for it (see below). An aspect can only be settled once its giant in its city is beaten. A destroyed one sinks into the ground, a planted one sleeps on.
