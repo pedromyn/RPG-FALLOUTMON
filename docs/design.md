@@ -160,7 +160,7 @@ The way there by tram, the fight, the dialogue, the side quest and the numbers a
 The two guides of the last stories, asked for by the owner on 27 December 2026 (`showcase/guides.gd`; pictures only, not in the game):
 
 - **The saviour** (Make something new, against Pranto): a being of the fourth dimension in a human shape, who guides you to fights in pocket dimensions.
-- **The small fairy** (Destroy everything, with Ocaso): from outside this dimension, guides you to monsters beyond understanding. The owner did not like the first two versions, which were a doll of a girl with wings, and asked for a being in human shape with a design of its own, like Alvorada.
+- **The small fairy** (Destroy everything, with Ocaso): from outside this dimension, guides you to monsters beyond understanding. The owner turned down a doll-like girl and a moth-like creature, and asked for a human figure like the saviour, in a long wedding dress, with the coral hair and the sun clip.
 
 The owner did not like the two stories described below as "What was never buried" and "The silence". New ones are being worked out together with the owner, and these two will be replaced.
 
