@@ -1,11 +1,14 @@
 extends Node3D
-## Aura: fighting with style fills it, being hit costs some. When it is full, aura mode starts by itself and runs until it is empty.
+## Aura: fighting with style fills it, being hit costs some. Doing the same again and again is worth less each time.
+## Once it is full it stays so until you spend it: on aura mode, which runs until it is empty, or on one finishing blow (hero.gd).
 ## In aura mode you glow, hit harder and catch more easily.
 
 const FULL := 10000.0
 const LASTS := 12.0          # seconds of aura mode, if nothing adds or takes any
 const MIGHT := 1.5           # what your weapon's damage is multiplied by in aura mode
 const LUCK := 2.0            # and how well you catch
+const STALE := [1.0, 0.6, 0.35, 0.2]      # what the same thing is worth the second, third and fourth time among the last four
+const FRESH := 12.0          # seconds after which it is new again
 const RANKS := [[0.0, "NPC"], [2500.0, "MID"], [5000.0, "COOKING"], [7500.0, "MAIN CHARACTER"]]
 const GOLD := Color("ffd45a")
 const VIOLET := Color("b46bff")
@@ -15,6 +18,7 @@ var game
 var amount := 0.0
 var on := false
 var owed := false            # the third spell of a combo is on its way
+var lately: Array = []       # the last stylish things: [what, when]
 var pops: Array = []         # what the screen shouts: {text, tint, age, big}
 var shell := MeshInstance3D.new()
 var light := OmniLight3D.new()
@@ -52,26 +56,45 @@ func part() -> float: return amount / FULL
 
 func rank() -> String:
 	if on: return "AURA MODE"
+	if ready(): return "READY"
 	var name_now := ""
 	for r in RANKS: if amount >= r[0]: name_now = r[1]
 	return name_now
 
 ## You did something stylish. In aura mode it counts half, so the mode lasts longer but not for ever.
-func gain(much: float) -> void:
-	if game.over: return
+## what names those you can repeat; without it, it always counts in full.
+func gain(much: float, what := "") -> void:
+	if game.over or ready(): return
+	if what:
+		lately = lately.filter(func(l): return game.clock - l[1] < FRESH)
+		much *= STALE[mini(lately.filter(func(l): return l[0] == what).size(), 3)]
+		lately.push_front([what, game.clock])
+		if lately.size() > 4: lately.resize(4)
 	much = roundf(much * (0.5 if on else 1.0) * (1.25 if game.tree.has("grace") else 1.0))
 	amount = minf(amount + much, FULL)
 	_shout("+%d AURA" % much, GOLD)
-	if amount >= FULL and not on: _start()
+	if amount >= FULL and not on:
+		_shout("AURA FULL", GOLD, true)
+		game.fx.ring(game.hero.position + Vector3(0, 0.2, 0), GOLD, 2.4)
+		game.sound("confirm", -2.0, 1.5)
+
+## Full, and not spent yet.
+func ready() -> bool: return amount >= FULL and not on
+## You choose aura mode.
+func begin() -> void: if ready() and not game.over and game.hero.state != "down": _start()
+## The finishing blow takes all of it.
+func spend() -> void:
+	amount = 0.0
+	lately.clear()
 
 ## A spell hit something. The third one in a row counts as a whole combo, once.
 func landed() -> void:
 	if not owed: return
 	owed = false
-	gain(1000)
+	gain(1000, "combo")
 
 func lose(much: float) -> void:
-	if amount <= 0.0: return
+	if amount <= 0.0 or ready(): return
 	amount = maxf(amount - much, 0.0)
 	_shout("-%d AURA" % much, LOSS)
 
@@ -84,6 +107,7 @@ func ruin() -> void:
 ## After a rest or a new start.
 func clear() -> void:
 	amount = 0.0
+	lately.clear()
 	pops.clear()
 	_stop()
 

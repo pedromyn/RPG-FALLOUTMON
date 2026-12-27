@@ -10,6 +10,9 @@ const SWINGS := [
 	{"from": 0.18, "hit": 0.39, "stop": 0.52, "end": 0.76, "speed": 1.10, "damage": 22.0, "lunge": 4.0, "push": 4.0, "last": true}]
 const HEAVY := {"from": 0.30, "hit": 0.38, "stop": 0.54, "end": 0.86, "speed": 1.0, "damage": 24.0, "lunge": 4.6, "push": 5.0, "heavy": true}
 const REACH := 2.35
+const DASH := 0.20           # seconds a dash takes
+const TIRES := 15.0          # the stamina it costs; half as much outside a fight
+const FINISH := {"hit": 0.40, "end": 0.86, "far": 4.6, "damage": 110.0}      # the finishing blow. It does twice as much to an enemy whose guard is broken
 
 var game
 var body := Person.new()
@@ -18,7 +21,7 @@ var stamina := 100.0
 var flasks := 3
 var most := 3             # flasks you can carry
 var charm := false        # a piece of the guardian's shell: stronger heavy swings
-var state := "move"       # move, swing, charge, roll, hurt, heal, throw, open, down
+var state := "move"       # move, swing, charge, roll, dash, finish, hurt, heal, throw, open, down
 var timer := 0.0          # time in the state; for swings, time in the sword move
 var facing := 0.0
 var velocity := Vector3.ZERO
@@ -46,6 +49,14 @@ var outfits := ["coat"]
 var finds := []           # things that work by themselves, see Dex.FINDS
 var meal := ""            # what you are eating; "" is a flask
 var steel: Array = []     # where the tip has been since the last step
+var breather := 0.0       # until you can dash again
+var link := 0             # the swing of the combo that comes next after a dash
+var linked := 0.0         # how long that still counts
+var surge := false        # this swing came out of a dash
+var shown := false        # and has had its aura for that
+var full := false         # this heavy swing has had its aura
+var lean := 0.0
+var mark = null           # whom the finishing blow is for
 
 func _ready() -> void:
 	add_child(body)
@@ -129,6 +140,8 @@ func _start_swing(s: Dictionary, want: Vector3) -> void:
 	queued = false
 	struck.clear()
 	steel = []
+	shown = false
+	full = false
 	crouched = false
 	_aim(want)
 	game.nudge(forward() * (0.05 if not s.has("heavy") else 0.09))
@@ -148,6 +161,97 @@ func _roll(want: Vector3) -> void:
 	game.sound("step_tall", -4.0)
 	game.fx.puff(position, Color("d9cfa6"), 0.16, 4)
 
+## A short burst in the way you walk. It cuts any swing short, and a combo goes on after it. The moment nothing can hurt you is much shorter than in a roll.
+func _dash(want: Vector3) -> bool:
+	var cost: float = TIRES * (1.0 if game.in_fight() else 0.5) * Dex.OUTFITS[outfit].roll / 24.0 * (0.8 if game.tree.has("roller") else 1.0)
+	if breather > 0.0 or stamina < cost or want.length() < 0.2: return false
+	stamina -= cost
+	rest = maxf(rest, 0.35)
+	link = 0
+	if state == "swing" and not swing.has("heavy") and not struck.is_empty() and combo < game.arms.swings().size() - 1:
+		link = combo + 1
+		linked = DASH + 0.45
+	_enter("dash")
+	breather = DASH + 0.14
+	safe = maxf(safe, 0.15)
+	queued = false
+	crouched = false
+	facing = atan2(want.x, want.z)
+	body.restart("Sprint", 0.04, 1.5, 0.1)
+	game.sound("step_tall", -3.0, 1.5)
+	game.fx.puff(position, Color("d9cfa6"), 0.14, 3)
+	return true
+
+## The first swing after a dash: you fly at them, and the combo goes on where it was.
+func _out_of_dash(want: Vector3) -> void:
+	combo = link if linked > 0.0 and link < game.arms.swings().size() else 0
+	linked = 0.0
+	_start_swing(game.arms.swings()[combo], want)
+	surge = true
+
+## A blow of your weapon landed. Coming out of a dash and a fully drawn heavy swing are worth some aura, once each.
+func stylish() -> void:
+	if surge and not shown and state == "swing":
+		shown = true
+		game.aura.gain(300, "dash")
+	if swing.has("heavy") and charge >= 1.0 and not full and state == "swing":
+		full = true
+		game.aura.gain(500, "heavy")
+
+## Whom a finishing blow would hit now: the one you locked on to, else one with a broken guard, else the closest.
+func to_finish():
+	var best = null
+	var score := 99.0
+	for w in game.wilds:
+		if not w.alive() or not w.fighting() or w.get("absent") or w.get("band") and game.raid.spares(w): continue
+		var d: Vector3 = w.position - position
+		if absf(d.y) > 2.8: continue
+		d.y = 0
+		var s: float = d.length() - w.radius
+		if s > FINISH.far: continue
+		if w == game.locked: return w
+		if w.get("broken"): s -= 10.0
+		if s < score:
+			score = s
+			best = w
+	return best
+
+func _finish() -> bool:
+	mark = to_finish() if game.aura.ready() and not game.arms.away() else null
+	if mark == null:
+		game.sound("invalid", -10.0)
+		return false
+	_enter("finish")
+	crouched = false
+	queued = false
+	safe = FINISH.end
+	facing = atan2(mark.position.x - position.x, mark.position.z - position.z)
+	body.restart("Sword_Attack", 0.05, 1.0, 0.12)
+	game.slow = 0.25
+	game.sound("round", -4.0, 1.6)
+	game.fx.burst(position + Vector3(0, 1.1, 0), game.aura.GOLD, 14, 5.0, 0.09)
+	return true
+
+## All your aura in one blow. It is only spent if the blow lands.
+func _finishing() -> void:
+	if mark == null or not is_instance_valid(mark) or not mark.alive(): return
+	var d: Vector3 = mark.position - position
+	d.y = 0
+	if d.length() > FINISH.far + mark.radius: return
+	var open_: bool = mark.get("broken") == true
+	var damage: float = FINISH.damage * tool().damage * might(mark) * (2.0 if open_ else 1.0)
+	var at: Vector3 = (position.lerp(mark.position, 0.75) if mark.get("giant") == null else Vector3(mark.position.x, position.y, mark.position.z).move_toward(position, mark.radius)) + Vector3(0, minf(mark.middle(), 1.2), 0)
+	game.aura.spend()
+	mark.hurt(damage, d.normalized() * 7.0, {"type": game.arms.edge(), "stagger": 1.2, "breaks": true, "crit": true})
+	game.strokes.tremble(mark, 1.4)
+	game.strokes.frame(at)
+	game.impact(at, forward(), 1.3, game.aura.GOLD)
+	game.fx.star(at, game.aura.GOLD, 3.4)
+	game.fx.ring(mark.position + Vector3(0, 0.2, 0), game.aura.VIOLET, 3.6)
+	game.freeze(0.20)
+	game.shake(0.6)
+	game.sound("hit_super", -1.0, 0.8)
+
 func tick(dt: float) -> void:
 	var i: Dictionary = game.intent
 	var want: Vector3 = i.move
@@ -159,6 +263,12 @@ func tick(dt: float) -> void:
 	bubble.material_override.set_shader_parameter("tint", Color(0.35, 0.80, 0.95, 0.26) if water else Color(0.55, 0.85, 0.35, 0.22))
 	if i.get("move_", false) and game.moves.cast(): timer = 0.0
 	edge = maxf(edge - dt, 0.0)
+	breather = maxf(breather - dt, 0.0)
+	linked = maxf(linked - dt, 0.0)
+	if state != "swing": surge = false
+	if i.get("aura", false): game.aura.begin()
+	if i.get("finish", false) and state in ["move", "swing", "charge", "dash"]: _finish()
+	if i.get("dash", false) and state in ["move", "swing", "charge", "heal", "throw"]: _dash(want)
 	rest = maxf(rest - dt, 0.0)
 	if rest <= 0.0 and state != "charge": stamina = minf(stamina + (52.0 if game.pack.on("tea") else 34.0) * (1.25 if game.tree.has("breath") else 1.0) * dt, 100.0)
 	if state != "cast": lift = 0.0
@@ -197,8 +307,10 @@ func tick(dt: float) -> void:
 				_aim(want)
 				body.restart("Sword_Attack", 0.12, 1.6, 0.08)
 			elif i.attack:
-				combo = 0
-				_start_swing(game.arms.swings()[0], want)
+				if linked > 0.0: _out_of_dash(want)
+				else:
+					combo = 0
+					_start_swing(game.arms.swings()[0], want)
 			elif i.use:
 				var prize = in_reach()
 				if prize == null: game.use()
@@ -219,7 +331,7 @@ func tick(dt: float) -> void:
 				body.restart("Interact", 0.15, 1.6)
 		"swing":
 			var s := swing
-			if timer < s.stop: goal = forward() * s.lunge * game.arms.lunge() * (1.0 if timer < s.hit + 0.06 else 0.35)
+			if timer < s.stop: goal = forward() * s.lunge * (1.9 if surge else 1.0) * game.arms.lunge() * (1.0 if timer < s.hit + 0.06 else 0.35)
 			if i.attack:
 				queued = true
 				game.arms.pressed()
@@ -254,6 +366,22 @@ func tick(dt: float) -> void:
 				if queued:
 					combo = 0
 					_start_swing(game.arms.swings()[0], want)
+		"dash":
+			goal = forward() * lerpf(17.0, 8.0, clampf(timer / DASH, 0.0, 1.0))
+			noise = 4.0
+			game.fx.swing(position + Vector3(0, 0.55, 0), position + Vector3(0, 1.35, 0), Color("bfe4ff"))
+			if i.attack: queued = true
+			if i.dodge: _roll(want)
+			elif queued and timer > 0.09: _out_of_dash(want)
+			elif timer > DASH: _enter("move")
+		"finish":
+			if mark != null and is_instance_valid(mark) and mark.alive() and timer < FINISH.hit:
+				var d: Vector3 = mark.position - position
+				d.y = 0
+				facing = atan2(d.x, d.z)
+				if d.length() > mark.radius + 1.3: goal = d.normalized() * minf((d.length() - mark.radius - 1.3) / 0.08, 20.0)
+			if timer >= FINISH.hit and timer - dt < FINISH.hit: _finishing()
+			if timer > FINISH.end: _enter("move")
 		"hurt":
 			velocity = velocity.move_toward(Vector3.ZERO, 14.0 * dt)
 			goal = velocity
@@ -281,10 +409,10 @@ func tick(dt: float) -> void:
 			if timer > 0.9: _enter("move")
 		"down": pass
 	noise *= Dex.OUTFITS[outfit].noise * (0.5 if game.pack.on("moss") else 1.0)
-	velocity = velocity.lerp(goal, 1.0 - exp(-((2.2 if game.slick else 16.0) if state != "roll" else 30.0) * dt)) if state != "hurt" else velocity
+	velocity = velocity.lerp(goal, 1.0 - exp(-((2.2 if game.slick else 16.0) if not state in ["roll", "dash", "finish"] else 30.0) * dt)) if state != "hurt" else velocity
 	var to := position + velocity * dt
 	for w in game.wilds:                          # monsters are solid too, except while you roll
-		if not (w.alive() or w.get("friend")) or state == "roll" or game.arms.passes(): continue
+		if not (w.alive() or w.get("friend")) or state in ["roll", "dash"] or game.arms.passes(): continue
 		var d: Vector3 = to - w.position
 		if absf(d.y) > 2.8: continue                  # on another floor
 		d.y = 0
@@ -293,6 +421,8 @@ func tick(dt: float) -> void:
 	position = game.world.settle(to, 0.32)[0]
 	hidden = crouched and game.world.in_tall_grass(position)
 	body.rotation.y = facing + game.arms.turn()
+	lean = lerpf(lean, 0.38 if state == "dash" else 0.0, 1.0 - exp(-22.0 * dt))
+	body.rotation.x = lean
 	body.position.y = lift if lift > 0.0 else lerpf(body.position.y, game.world.sink(position), 1.0 - exp(-10.0 * dt))
 	if state == "swing" and not swing.has("bare"): _sweep(dt)
 	else:
@@ -365,7 +495,7 @@ func _clash(w, way: Vector3) -> void:
 	game.punch = 1.0
 	game.flash = 1.0
 	game.fx.number(p + Vector3(0, 0.7, 0), "Clash!", Color("ffe27a"))
-	game.aura.gain(500)
+	game.aura.gain(500, "clash")
 
 func _cut(s: Dictionary) -> void:
 	var first := struck.is_empty()
@@ -396,19 +526,21 @@ func _cut(s: Dictionary) -> void:
 			how.crit = true
 		w.hurt(damage, d.normalized() * s.push, how)
 		game.arms.landed(w, damage)
+		stylish()
 		var hard: bool = s.has("heavy") or s.has("last")
 		game.freeze(0.13 if hard else 0.075)
 		game.strokes.tremble(w, 1.0 if hard else 0.6)
 		game.impact((position.lerp(w.position, 0.75) if w.get("giant") == null else Vector3(w.position.x, position.y, w.position.z).move_toward(position, w.radius)) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s.has("heavy") else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s.has("heavy") else Color("fff2cc"))
 	if first and not struck.is_empty() and (s.has("last") or s.has("heavy") and charge >= 1.0): game.tree.landed(struck)
-	if first and s.has("last") and not struck.is_empty(): game.aura.gain(1000)      # the whole combo
+	if first and s.has("last") and not struck.is_empty(): game.aura.gain(1000, "combo")      # the whole combo
+	if first and not struck.is_empty(): stamina = minf(stamina + 4.0, 100.0)      # staying on them keeps you going
 
 ## Returns false when the blow is dodged.
 func hurt(damage: float, push: Vector3) -> bool:
 	if state == "down" or game.over: return false
 	if safe <= 0.0 and game.arms.blocks(damage, push): return true
 	if safe > 0.0:
-		if state == "roll" and edge <= 0.0:
+		if state in ["roll", "dash"] and edge <= 0.0:
 			edge = (3.3 if "lens" in finds else 2.2) + (1.0 if game.tree.has("signs") else 0.0)
 			game.tree.dodged()
 			stamina = minf(stamina + 30.0, 100.0)
@@ -416,7 +548,7 @@ func hurt(damage: float, push: Vector3) -> bool:
 			game.fx.number(position + Vector3(0, 2.0, 0), "Perfect dodge!", Color("ffe27a"), 0.9)
 			game.sound("confirm", -4.0, 1.3)
 			game.stats.dodges += 1
-			game.aura.gain(1000)
+			game.aura.gain(1000, "dodge")
 		return false
 	if shield > 0.0:
 		shield = 0.0

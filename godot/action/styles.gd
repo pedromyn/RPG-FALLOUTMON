@@ -212,7 +212,7 @@ func blocks(damage: float, push: Vector3) -> bool:
 		g.fx.ring(at, Color("ffe27a"), 1.8)
 		g.fx.burst(at, Color("fff2c0"), 16, 6.0, 0.08)
 		g.sound("hit_super", -5.0, 1.5)
-		g.aura.gain(1000)
+		g.aura.gain(1000, "dodge")
 		for w in arms._near(h.position, 3.2): if absf(h.forward().angle_to(_flat(w.position - h.position))) < 1.1: arms._hit(w, 26.0, 5.0, 1.3, h.position, true)
 		return true
 	var cost := damage * 1.1
@@ -555,7 +555,7 @@ func _shoot() -> void:
 	_feather(s, s.velocity)
 	g.fx.burst(from, Color("ffe27a") if good else Color("a8e07a"), 8 if good else 4, 2.4, 0.06)
 	g.sound("attack_neutral", -6.0, 1.5 if good else 1.25)
-	if good: g.aura.gain(150)
+	if good: g.aura.gain(150, "beat")
 	good = false
 
 func _feather(n: Node3D, way: Vector3) -> void:

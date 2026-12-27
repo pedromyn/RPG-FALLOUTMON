@@ -19,6 +19,7 @@ var spit := 1.5
 var burst := {}            # species -> time until its special is ready
 var aiming := 0.0
 var big := false
+var showy := false         # the special you asked for has not earned its aura yet
 var target
 var dash := 0.0            # the run-up of those that ram
 var struck: Array = []
@@ -185,6 +186,7 @@ func ask() -> void:
 			game.sound("invalid", -10.0)
 			return
 	big = true
+	showy = true
 	aiming = 0.45
 	game.music.voice(species, "call", position, -3.0, 1.1)
 	burst[species] = wait()
@@ -275,6 +277,9 @@ func _line(far: float, wide: float, damage: float, stagger: float, breaks := fal
 func _strike(w, damage: float, stagger: float, type: String, own_idea: bool, breaks := false) -> void:
 	var d: Vector3 = w.position - position
 	d.y = 0
+	if showy and not own_idea and w.fighting():
+		showy = false
+		game.aura.gain(400, "special")
 	if game.tree.has("shared") and game.hero.state != "down": game.hero.hp = minf(game.hero.hp + 1.5, 100.0)
 	w.hurt(damage, d.normalized() * (1.0 + stagger * 2.0), {"type": type, "stagger": stagger, "own_idea": own_idea, "breaks": breaks})
 	if w.is_inside_tree() and damage > 0.0: game.claws.helped(w, d.normalized(), damage, not own_idea)

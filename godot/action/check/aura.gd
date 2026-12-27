@@ -71,7 +71,13 @@ func _init() -> void:
 	await _picture("hit", options)
 
 	a.gain(9000)
-	_is("full: aura mode starts", a.on and a.visible and a.might() > 1.0 and a.luck() > 1.0)
+	_is("full: it waits for you", a.ready() and not a.on and a.might() == 1.0)
+	g.hero.safe = 0.0
+	g.hero.hurt(1.0, Vector3.ZERO)
+	_is("and a hit does not take it", a.ready(), a.amount)
+	g.hero.state = "move"
+	a.begin()
+	_is("aura mode starts when you ask", a.on and a.visible and a.might() > 1.0 and a.luck() > 1.0)
 	var lucky: float = w.chance()
 	a.on = false
 	var plain: float = w.chance()
@@ -85,6 +91,7 @@ func _init() -> void:
 	await _picture("mode-fight", options)
 	swing.on = false
 	w.out = true
+	a._start()
 	a.amount = a.FULL
 	var time := 0.0
 	while a.on and time < 30.0:
@@ -120,6 +127,7 @@ func _init() -> void:
 	g.rest()
 	_is("a rest empties it", a.amount == 0.0)
 	a.gain(20000)
+	a.begin()
 	g.lose()
 	_is("a defeat ends it", a.amount == 0.0 and not a.on)
 	g.queue_free()
