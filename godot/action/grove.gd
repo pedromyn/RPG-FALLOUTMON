@@ -1,8 +1,8 @@
 extends "res://action/hud.gd"
-## The screen of the Tree of skills, and the two choices that belong to it: what becomes of a beaten aspect ("fate"), and how the story ends ("end"). Everything waits while it is open.
+## The screen of the Tree of skills, and the choices that belong to it: what becomes of a beaten aspect ("fate"), of a beaten leader ("judge"), and how the story ends ("end"). Everything waits while it is open.
 
 const Magic := preload("res://action/tree.gd")
-var mode := ""               # "", tree, fate, end
+var mode := ""               # "", tree, fate, judge, end
 var branch := "trunk"
 var at := 0                  # which skill, choice or ending
 var hint := ""
@@ -47,9 +47,9 @@ func _branches() -> Array: return ["trunk"] + Magic.ASPECTS.keys()
 func _known() -> Array: return game.moves.known().filter(func(m): return not m in game.tree.taken)      # the guardians' moves, under the trunk
 
 func input(e: InputEvent) -> void:
-	var n: int = {"tree": Magic.SKILLS[branch].size() + (_known().size() if branch == "trunk" else 0), "fate": 2, "end": Magic.ENDINGS.size() + 1}[mode]
+	var n: int = {"tree": Magic.SKILLS[branch].size() + (_known().size() if branch == "trunk" else 0), "fate": 2, "judge": 2, "end": Magic.ENDINGS.size() + 1}[mode]
 	var click: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
-	if mode != "fate" and (e.is_action_pressed("ui_cancel") or mode == "tree" and e.is_action_pressed("tree")): return close()
+	if not mode in ["fate", "judge"] and (e.is_action_pressed("ui_cancel") or mode == "tree" and e.is_action_pressed("tree")): return close()
 	if e is InputEventMouse:
 		for i in rows.size(): if rows[i].has_point(e.position):
 			at = i
@@ -107,6 +107,12 @@ func _pick() -> void:
 			var how: String = ["planted", "destroyed"][at]
 			close()
 			game.tree.settle(a, how)
+		"judge":
+			if held < 0.6: return
+			var how: String = ["forgiven", "killed"][at]
+			close()
+			game.vows.judge(aspect, how)
+			if game.giant and game.giant.has_method("_judged"): game.giant._judged(how)
 		"end":
 			if held < 0.6: return
 			if at == Magic.ENDINGS.size(): return close()
@@ -134,6 +140,7 @@ func _draw() -> void:
 	match mode:
 		"tree": _tree()
 		"fate": _fate()
+		"judge": _judge()
 		"end": _end()
 
 ## The Tree itself, at o, u for one step: lines, then lights. Those you have settled shine, a destroyed one is a broken ring.
@@ -281,6 +288,43 @@ func _fate() -> void:
 				y += 24
 			y += 10
 	say(Vector2(size.x * 0.5, top + 454), "Click, or up and down and Enter. You cannot take this back.", 19, Color("ff9a4a"), HORIZONTAL_ALIGNMENT_CENTER)
+
+## Beaten, a leader of a faction lies before you.
+func _judge() -> void:
+	var V = game.vows
+	var tint: Color = V.TINT[aspect]
+	var wide := minf(430.0, size.x * 0.40)
+	var top := size.y * 0.5 - 200.0
+	say(Vector2(size.x * 0.5, top - 46), V.LEADERS[aspect], 46, tint.lerp(Color.WHITE, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
+	say(Vector2(size.x * 0.5, top - 14), "The fight is over. What happens now is up to you.", 21, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	for i in 2:
+		var r := Rect2(size.x * 0.5 + (i - 1) * (wide + 24) + 12, top + 14, wide, 370)
+		rows.append(r)
+		if i == at: draw_rect(r.grow(6), Color("ffd45a"))
+		else: draw_rect(r.grow(3), INK)
+		draw_rect(r, Color("2f4552") if i == 0 else Color("3c2230"))
+		var c := r.position + Vector2(wide * 0.5, 84)
+		if i == 0:                                       # two threads that hold each other, and one that is cut
+			draw_arc(c - Vector2(15, 0), 27, 0, TAU, 40, tint, 8, true)
+			draw_arc(c + Vector2(15, 0), 27, 0, TAU, 40, Color("b8fff0"), 8, true)
+			draw_arc(c - Vector2(15, 0), 27, -0.9, 0.2, 14, tint, 8, true)
+		else:
+			for s in [-1.0, 1.0]:
+				draw_line(c + Vector2(s * 70, 4), c + Vector2(s * 13, 0), tint.lerp(Color("4a3440"), 0.35), 8)
+				for k in 3: draw_line(c + Vector2(s * 14, 0), c + Vector2(s * 4, (k - 1) * 13.0 + 3.0 * sin(game.clock * 2.0 + k)), tint, 2.5)
+		say(r.position + Vector2(wide * 0.5, 176), ["Forgive", "Kill"][i], 28, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+		var shut: bool = [not V.hope(), not V.despair()][i]
+		var ends: bool = [not V.judged.is_empty() and V.despair(), not V.judged.is_empty() and V.hope()][i]
+		var texts := [["They live, and their people will remember it.", "Their people lose the one who led them. They will remember that, too."][i], ["This brings you closer to the one who wants to tie something new.", "This brings you closer to the one who wants to end it all."][i]]
+		if ends: texts.append("You chose differently before. This shuts both of those ways for good.")
+		elif shut: texts.append("Both of those ways are shut already.")
+		var y := 210.0
+		for j in texts.size():
+			for l in _lines(texts[j], wide - 44, 18):
+				say(r.position + Vector2(22, y), l, 18, CREAM if j == 0 else Color("ffd45a") if j == 1 else Color("ff9a7a"))
+				y += 24
+			y += 10
+	say(Vector2(size.x * 0.5, top + 424), "Click, or up and down and Enter. You cannot take this back.", 19, Color("ff9a4a"), HORIZONTAL_ALIGNMENT_CENTER)
 
 func _end() -> void:
 	var tree = game.tree

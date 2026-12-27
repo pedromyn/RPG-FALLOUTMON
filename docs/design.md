@@ -194,12 +194,14 @@ The owner approved the Tree of skills, the choice after each aspect and the endi
 | Restore | Kingdom, Severity and Understanding are planted |
 | Rule | At least seven aspects are destroyed |
 | Live together | At least four aspects are planted |
-| Make something new | You took care of three seeds, one with each faction, planted them before the Source, and beat no faction's leader |
-| Destroy everything | You beat the leaders of all three factions and put out the fires of five ways |
+| Make something new | You forgave the leaders of all three factions, tied the Knot from a thread of each, and faced Alvor |
+| Destroy everything | You killed the leaders of all three factions, put out the fires of five ways with Sachi, and faced her |
 
 **What the owner decided about them** (26 December 2026). Rule stays as it is. After Live together the hero becomes a being apart from that world: a protector in full exile who holds up what they made. Make something new uses the seeds to build something that is no Tree, has a questline of its own and needs all three factions. Destroy everything is the contrast to the others and needs the leaders beaten and a questline apart from the main story. Restore stays. Restore, Rule and Live together share one last boss after the temple of mourning; the other two have one each.
 
-**The agent's proposals.** The seeds: the Ascendants' seer in Istanbul wants six fights without a rest, the Restorers' engineer in Kyoto three lost parts, the Concord's mage in Hong Kong a small light carried to the fire of Cairo. The fires: in five ways a hole in the air speaks, and wants the fire there put out; you can never rest there again. Beating a leader ends that faction's help, so the two stories shut each other out. With all ten aspects settled, Rule or Live together is always open.
+**The two routes, as the owner decided them** (27 December 2026). The seeds were replaced by the Knot. After each fight with a leader you kill or forgive: forgiving ties you to Alvor, a being of the fourth dimension, killing to Sachi, a small fairy from outside this world. Alvor leads into three pocket dimensions, whose beings took the shape of a pain (Olvido, Afã, YH); Sachi opens the bodies of the dead leaders (Oco, Depois, Zênite). At the end of each route you fight the guide's true form, and both die; then comes Pranto or Ocaso. After Pranto the three who tied the Knot become the seeds of the new world, and the hero takes over Alvor's task, in clothes like Pranto's. After Ocaso you put out a last small sun, which was Sachi's.
+
+**The agent's proposals.** The threads: the Ascendants' seer in Istanbul wants six fights without a rest, the Restorers' engineer in Kyoto three lost pieces, the Concord's mage in Hong Kong a small light carried to the fire of Cairo. The fires: in five ways a hole in the air, beside which Sachi waits; you can never rest there again. Three forgiven open the one route, three killed the other, and a mixture shuts both. Sachi made this world because she was alone. All lines and numbers. **Not built yet:** the eight fights (`BOSSES` in `vows.gd`; until then each counts as won), their six abilities, and the hero's new clothes.
 
 You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. The leaders' fights are not needed for it (see below). An aspect can only be settled once its giant in its city is beaten. A destroyed one sinks into the ground, a planted one sleeps on.
 

@@ -1,6 +1,6 @@
 extends Node3D
 ## How the story ends, before the Source in the impossible city: the Tree grows out of the Seed with what you planted, then the world becomes what you chose. After that come the lines about what each city became, and a card.
-## Coexist ends with you outside the world, holding it (_step_out). "Make something new" grows no Tree but what the three seeds weave (_weave, see vows.gd), and "Destroy everything" leaves nothing (_void). BOSS names the last fight before each.
+## Coexist ends with you outside the world, holding it (_step_out). "Make something new" grows no Tree but what the three threads of the Knot weave (_weave, see vows.gd), and "Destroy everything" leaves nothing (_void). BOSS names the last fight before each.
 ## You are then back where you were before the choice, so that you can see the others too. journey.gd starts it with finish() and hands its camera and screen over meanwhile.
 
 const Magic := preload("res://action/tree.gd")
@@ -22,9 +22,10 @@ const TALE := {
 	"restore": [["The Tree closes, and with it the door through which the magic came.", "Atoms, tides and seasons do again what they did before.", "The monsters fade like breath on a window. Yours looks at you to the very last.", "The world is safe, and very quiet. You remember all of their names."]],
 	"rule": [["You do not mend the Tree. You take what is left of it.", "Ten lights go out, one after the other, and all of them go on again in you.", "The factions lay down their flags. Nobody dares to raise another one.", "The one who was sent away for a little magic now holds all of it."]],
 	"live": [["The Tree takes root, and nobody owns it.", "In the cities, doors are built in two sizes.", "Children learn to read, to swim, and to ask a monster its name.", "It is not the old world. It is one with room for everybody who is here."]],
-	"new": [["You leave the broken Tree where it is, and thank it.", "Three seeds go into the ground: one that is strong, one that was missing a frame, one that was afraid of the dark.", "They do not grow into a Tree. They hold each other, and that is what holds.", "Nobody knows what it is for yet. Children are already climbing it."]],
-	"destroy": [["The Tree goes first. It does not make a sound.", "Then the cities, the ways between them, and the names of the people who walked there.", "No one is left who could be sad about it. That was the promise, and it is kept.", "Your monster stayed until the end. Then you let go of that, too."]]}
+	"new": [["You leave the broken Tree where it is, and thank it.", "The engineer, the Champion and the Archmage each take a thread. They pull, and they do not let go.", "Where they stood, three seeds lie in the new ground. Pranto's shrouds come undone, and become the cloth of a world.", "Each thread alone would slip. Together they hold. Nobody planned it, and children are already climbing it."]],
+	"destroy": [["The Tree goes first. It does not make a sound.", "Then the cities, the ways between them, and the names of the people who walked there.", "Your monster stayed until the end. Then you let go of that, too.", "One small sun is left in the dark. It was Sachi's first one. You put it out."]]}
 const EXILE := ["You hold it", ["What was made has to be held, and nobody inside it can do that.", "So you step out, and take the world on your hands. The way back closes. You knew that it would.", "In there it is morning. Your monster sleeps on a doorstep. Somebody asks who you were.", "You are not part of it any more. You are the reason that it stands."]]
+const HEIR := ["The new guardian", ["Somebody has left a coat of grey shrouds on the steps. It fits you.", "Alvor once stood before a world like this one, and had nobody who could tie it for him.", "There are others out there. Some of them are coming undone tonight.", "You know the way now. You only have to turn round."]]
 const FRIENDS := {"restorers": "The Restorers fold their white coats, and begin to repair what is really there.", "ascendants": "The Ascendants look for a new way to measure strength. A few of them ask you.", "concord": "The Concord opens its academy to all, with magic or without.", "soldiers": "The soldiers of the dome wind their watches.", "raiders": "The masked raiders hang up their masks. The Moth keeps hers, she likes it."}
 
 var game
@@ -43,7 +44,7 @@ var leaves: MultiMeshInstance3D
 var white := 0.0
 var was := {}                # how the air was before
 var gone := false            # your monster has faded
-var strands: Array = []      # the seeds: ball, when
+var strands: Array = []      # the threads: ball, when
 var void_: Node3D = null     # what swallows everything
 var vast := false            # it has taken everything
 var hidden: Array = []       # what was put out of sight
@@ -179,7 +180,7 @@ func _friends() -> void:
 	leaves.visible = false
 	add_child(leaves)
 
-## Not a Tree: from each of the three seeds two strands go up, one to the left and one to the right. They cross, lean on each other and open at the top, with a light of mixed colours at the end of each thread that hangs there.
+## Not a Tree: from each of the three threads two strands go up, one to the left and one to the right. They cross, lean on each other and open at the top, with a light of mixed colours at the end of each thread that hangs there.
 func _weave() -> void:
 	var tints: Array = game.vows.TINT.values()
 	var bend := func(s: int, way: float, t: float) -> Vector3:
@@ -216,7 +217,7 @@ func _weave() -> void:
 	var x := 0
 	for f in game.vows.FOLK:                               # those who brought them
 		var one = game.vows.Person.new()
-		one.who = game.vows.FOLK[f].who
+		one.who = game.vows.TIED[f]
 		add_child(one)
 		one.position = Vector3([-6.5, 6.5, 8.6][x], 0, [-181.0, -181.5, -178.5][x])
 		one.position = game.world.place.settle(one.position + position, 0.4)[0] - position
@@ -364,6 +365,7 @@ func _words() -> void:
 	var friends: Array = FRIENDS.keys().filter(func(f): return tree.stands(f) == "friend").map(func(f): return FRIENDS[f])
 	if friends: pages.append(["Those who trusted you", friends])
 	if how == "live": pages.append(EXILE)
+	if how == "new": pages.append(HEIR)
 
 # ---- while it runs ----
 func intent(idle: Dictionary) -> Dictionary:

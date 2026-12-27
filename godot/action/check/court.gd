@@ -89,8 +89,18 @@ func _story() -> void:
 		while g.more_to_say(): g.use()
 		_pass(g, 0.3)
 		_is("it is remembered", c.side in J.led, J.led)
-		_is("their people hold it against you", g.tree.swayed.values().min() <= -3, g.tree.swayed)
-		_is("the vow knows it", g.vows.beaten.size() == 1, g.vows.beaten)
+		g.speech = {}
+		_pass(g, 0.6)
+		_is("you have to choose", g.grove.mode == "judge" and g.usable() == "", [g.grove.mode, g.usable()])
+		var how: String = "killed" if city == "severity" else "forgiven"
+		g.grove.at = 1 if how == "killed" else 0
+		for i in 60: g.grove.wait(1.0 / 60.0)
+		g.grove._pick()
+		_is("the vow knows it", g.vows.judged.values() == [how], g.vows.judged)
+		_is("their people remember it", (g.tree.swayed.values().min() <= -3) == (how == "killed"), g.tree.swayed)
+		_is("the leader is still there, or not", c.lord.visible == (how == "forgiven"))
+		_pass(g, 0.3)
+		while g.more_to_say(): g.use()
 		_is("you can go", g.usable().begins_with("Go back to "), g.usable())
 		g.use()
 		_pass(g, 1.0)

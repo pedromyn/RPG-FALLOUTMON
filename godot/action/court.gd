@@ -1,6 +1,6 @@
 extends "res://action/yard.gd"
 ## The square in the home of a faction, where its leader waits for you. You are carried there from the last city that faction holds, once its post there has fallen (journey.gd), and back when it is over.
-## Nobody has to come here: only the ending in which everything is destroyed asks for it. Whom you have beaten is kept in Journey.led.
+## Nobody has to come here: only the two endings with a story of their own ask for it (vows.gd). Beaten, you forgive or kill them. Whom you have beaten is kept in Journey.led.
 
 const Places := preload("res://action/places.gd")
 const Place := preload("res://action/place.gd")
@@ -17,9 +17,9 @@ const HELLO := {
 	"res": ["Stand up straight. You're in the last clean place in the world.", "I had three children. People with gifts like yours were showing off. That was all it took.", "I will put the world back as it was. Without you in it."],
 	"con": ["Welcome to the academy. The holy child saw you coming. I tell people what it sees.", "You are so tired, and so alone. We could take that from you.", "No? Then the child will have seen this, too."]}
 const BYE := {
-	"asc": ["Ha... So that's how it feels, from down here.", "The strongest stands highest. That was my rule, so I'll live by it. The Ascendants won't follow me now.", "Go on. And don't you dare get weak."],
-	"res": ["Hold your fire. All of you. Hold your fire.", "I know every one of their names, and I couldn't tell you any more what their voices were like.", "The city will land. What you do with the world now, you do in front of my children."],
-	"con": ["It never said a word, you know. The child. Not one, in all these years.", "Someone had to say what people needed to hear. He told me it was kindness.", "I'll take the crown off that small head. Someone should have done it long ago."]}
+	"asc": ["Ha... So that's how it feels, from down here.", "The strongest stands highest. That was my rule, so I'll live by it. The Ascendants won't follow me now.", "Go on, then. Finish it, or don't. I'm too tired to choose."],
+	"res": ["Hold your fire. All of you. Hold your fire.", "I know every one of their names, and I couldn't tell you any more what their voices were like.", "The city will land. What you do with me now, you do in front of my children."],
+	"con": ["It never said a word, you know. The child. Not one, in all these years.", "Someone had to say what people needed to hear. He told me it was kindness.", "I am so afraid for them. There. Now somebody knows. Do what you came for."]}
 const PRIZE := ["broth", "broth", "tea", "candy", "sugar"]
 const CROWD := {"asc": ["asc_common", "asc_brute", "asc_seer", "asc_common"], "res": ["res_common", "res_elite", "res_common", "res_engineer"], "con": ["con_common", "con_singer", "con_veiled", "con_common"]}
 const NEAR := 7.0            # so close they speak to you
@@ -112,6 +112,7 @@ func tick(dt: float) -> void:
 	gate.material_override.albedo_color.a = 0.24 + 0.08 * sin(game.clock * 1.6)
 	if lord.beaten:
 		if not won: _won()
+		elif undecided() and left > 0.5 and not game.more_to_say() and game.speech.get("time", 0.0) < 4.0 and game.grove.mode == "": game.grove.open("judge", Garrison.FACTION[side])
 		left += dt
 		return
 	if lord.on or game.over: return
@@ -133,15 +134,28 @@ func _won() -> void:
 	if not game.abroad: return
 	game.give_all(PRIZE)
 	for m in game.partner.team: game.partner.xp[m] = game.partner.xp.get(m, 0.0) + Dex.step_up(game.partner.level(m))
-	game.tree.sway(Garrison.FACTION[side], -2)      # their people do not forgive it
-	if game.get("vows"): game.vows.beat(Garrison.FACTION[side])      # for the ending in which everything is destroyed
 	game.save()
+
+## You have heard them out: forgive or kill (vows.gd). grove.gd shows the choice.
+func _judged(how: String) -> void:
+	var f: String = Garrison.FACTION[side]
+	if how == "killed":
+		lord.visible = false
+		game.fx.puff(lord.position + Vector3(0, 0.9, 0), Color("fff3dc"), 0.5, 16)
+		game.fx.ring(lord.position + Vector3(0, 0.2, 0), game.vows.TINT[f], 5.0)
+		game.sound("end_defeat", -4.0, 0.8)
+		for b in crowd: b.visible = false
+		game.tell("%s is dead. Nobody in the square says a word." % NAMES[side], 6.0)
+	else:
+		game.sound("end_victory", -4.0)
+		game.talk(NAMES[side], game.vows.SPARED[f])
+func undecided() -> bool: return won and game.abroad and not game.vows.judged.has(Garrison.FACTION[side])
 
 func hears(_who: String) -> bool: return true                 # nobody is far away here
 
 # ---- the use key ----
 func lends() -> String:
-	if lord.on or game.in_fight() or game.more_to_say(): return ""
+	if lord.on or game.in_fight() or game.more_to_say() or undecided(): return ""
 	var h: Vector3 = game.hero.position
 	if won or h.distance_to(start()) < 3.0 and left == 0.0 and not (h.distance_to(lord.position) < 4.0): return "Go back to " + Places.ALL[city].name
 	if h.distance_to(lord.position) < 4.5: return "Fight " + _the(NAMES[side])

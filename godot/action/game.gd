@@ -68,7 +68,7 @@ var moves := Moves.new()     # what the guardians taught you
 var aura := Aura.new()       # fills with style; see aura.gd
 var tree := Magic.new()       # the hero's magic, what became of the aspects, and who trusts you
 var spells := Spells.new()   # what the magic does
-var vows := preload("res://action/vows.gd").new()      # the two stories beside the journey: the three seeds, and the fires
+var vows := preload("res://action/vows.gd").new()      # the two stories beside the journey: the Knot, and the five fires
 var grove := Grove.new()     # the screen of the Tree
 var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
@@ -557,7 +557,9 @@ func use() -> bool:
 		"": return false
 		"Swap your monsters": open_bag(true, true)
 		"Go on":
-			speech.text = speech.rest.pop_front()
+			var next = speech.rest.pop_front()
+			if next is Array: speech.who = next[0]      # somebody else goes on
+			speech.text = next[1] if next is Array else next
 			speech.time = 60.0 if speech.rest else 7.0
 			sound("hover", -10.0)
 		"Open the chest":
@@ -858,6 +860,13 @@ func giant_down() -> void:
 		J.beside = J.Arena.near(giant.city)
 		try_giant("journey")
 		return giant.finish(how, true)
+	if giant.species in vows.BOSSES.values():      # one of the fights of the two stories
+		var fight: String = giant.species
+		J.key = giant.city
+		J.beside = vows.spot
+		try_giant("journey")
+		vows.felled(fight)
+		return
 	var who: String = J.Arena.about(giant.city).who
 	J.settled.append(who)
 	var aside: bool = giant.city == "mercy"
@@ -1294,7 +1303,7 @@ func step(real: float) -> void:
 
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
-	if speech.who == "You": return true
+	if speech.who == "You" or vows.hears(speech.who): return true
 	if giant and giant.get("lost") and giant.lost.hears(speech.who): return true
 	if giant and giant.has_method("hears"): return giant.hears(speech.who)
 	if speech.who == "Stationmaster": return hero.position.distance_to(master.position) < 14.0

@@ -267,12 +267,35 @@ func _near(p: Vector3) -> void:
 	for i in 12:
 		_stand(p + Vector3(0, 0, 1.5).rotated(Vector3.UP, i * TAU / 12.0))
 		if g.hero.position.distance_to(p) < 2.2 and g.vows.lends() != "": return
+## Hears somebody out, to the last line.
+func _listen() -> int:
+	var n := 0
+	while g.more_to_say() and n < 40:
+		_press("use")
+		_run(0.05)
+		n += 1
+	g.speech = {}
+	return n
+func _to_guide() -> void:
+	for i in 12:
+		_stand(g.vows.guide.get_meta("home") + Vector3(0, 0, 1.6).rotated(Vector3.UP, i * TAU / 12.0))
+		if g.usable() == g.vows._offer(): return
 func _vows() -> void:
-	print("--- the three seeds and the fires")
+	print("--- the Knot")
 	var V = g.vows
 	var J = g.Giants["journey"]
 	J.far = J.Places.ALL.keys()
 	g.wake_up()
+	_go("castle")
+	_is("Alvor waits until two aspects are settled", V.guide == null)
+	g.tree.fates = {"malkuth": "planted", "yesod": "planted"}
+	_go("castle")
+	_is("then he stands at the fire", V.guides == "alvor")
+	_to_guide()
+	_is("  you can talk to him", g.usable() == "Talk to Alvor", g.usable())
+	await _shot("vow_alvor")
+	_press("use")
+	_is("  he tells you what he wants", _listen() > 4 and "task" in V.met)
 	for f in ["ascendants", "restorers", "concord"]:
 		_go(V.FOLK[f].at)
 		_is("%s: somebody waits in %s" % [f, J.key], V.folk.has(f))
@@ -280,7 +303,7 @@ func _vows() -> void:
 		_is("  you can talk to them", g.usable() == "Talk to the " + V.FOLK[f].name, g.usable())
 		await _shot("vow_" + f)
 		_press("use")
-		_is("  and they ask", V.asked.get(f) == "asked")
+		_is("  and they ask", V.asked.get(f) == "asked" and _listen() == 3)
 		_run(0.2)
 		if f == "ascendants":
 			for i in 3: V.won({})
@@ -288,10 +311,9 @@ func _vows() -> void:
 			g.rest()
 			_is("  a rest begins it again", had == 3 and V.fights == 0)
 			for i in 6: V.won({})
-			g.speech = {}
 			_press("use")
 		if f == "restorers":
-			_is("  three parts lie about", V.bits.size() == 3, V.bits.size())
+			_is("  three pieces lie about", V.bits.size() == 3, V.bits.size())
 			for i in V.bits.keys():
 				_stand(V.bits[i].position - Vector3(0, 0.8, 0))
 				_is("  one can be picked up", g.usable() == "Pick it up", g.usable())
@@ -313,19 +335,62 @@ func _vows() -> void:
 			_is("  it can be given to the fire", g.usable() == "Give the small light to the fire", g.usable())
 			await _shot("vow_light")
 			_press("use")
-		_is("  %s are helped" % f, V.asked[f] == "done" and g.tree.swayed.get(f, 0) >= 2, g.tree.swayed)
+		_listen()
+		_is("  their thread is yours", V.asked[f] == "done" and g.tree.swayed.get(f, 0) >= 2, g.tree.swayed)
+	for f in V.FOLK:
+		V.judge(f, "forgiven")
+		_go("cairo")
+		_to_guide()
+		_is("Alvor opens the place of the %s" % f, g.usable() == "Let Alvor open the way", g.usable())
+		_press("use")
+		_listen()
+		_press("use")
+		_listen()
+		if g.giant.species != "journey": g.giant_down()
+		_is("  and you come back from it", g.giant.species == "journey" and g.giant.key == "cairo" and f in V.slain, V.slain)
+		g.speech = {}
+	_is("nothing is tied yet", not V.making())
 	_go("temple")
 	_stand(V.middle())
-	_is("the seeds can be planted", g.usable() == "Plant the three seeds", g.usable())
+	_is("the Knot can be tied", g.usable() == "Tie the Knot", g.usable())
 	_press("use")
-	_is("three stand there with you", V.making() and V.folk.size() == 3 and "new" in g.tree.open_endings())
+	_is("three stand there with you, and Alvor", V.tied and V.folk.size() == 3 and V.guides == "alvor" and not V.making())
 	_run(1.2)
-	g.speech = {}
+	_listen()
 	_stand(V.middle() + Vector3(0, 0, 6.5))
-	await _shot("vow_planted")
+	await _shot("vow_knot")
 	for f in V.folk: _is("  %s stands on the ground, in the open" % f, absf(V.folk[f].position.y - g.world.settle(V.folk[f].position, 0.1)[0].y) < 0.3, V.folk[f].position)
-	V.beat("restorers")
-	_is("a beaten leader ends that", not V.making() and not "new" in g.tree.open_endings())
+	_to_guide()
+	_press("use")
+	_is("  they speak in turn", _listen() == V.NIGHT.size() - 1)
+	_to_guide()
+	_is("  then he is to be faced", g.usable() == "Face Alvor", g.usable())
+	_press("use")
+	if g.giant.species != "journey": g.giant_down()
+	_is("and something new can be made", V.making() and V.guide == null and "new" in g.tree.open_endings())
+	var kept: Dictionary = V.keep()
+	V.load_from({})
+	V.load_from(JSON.parse_string(JSON.stringify(kept)))
+	_is("a saved game knows it", V.making())
+	V.load_from({})
+	V.judge("ascendants", "forgiven")
+	V.judge("restorers", "killed")
+	_is("a mixture shuts both", not V.hope() and not V.despair())
+	_go("castle")
+	_is("  and Alvor is gone", V.guide == null)
+	_go("adrift_road")
+	_is("  and so is Sachi", V.guide == null and V.hole == null)
+	V.load_from({})
+	g.tree.load_from({})
+	J.led = ["asc"]
+	_go("castle")
+	_run(2.5)
+	_is("a leader beaten in an older save is judged now", g.grove.mode == "judge" and g.grove.aspect == "ascendants", [g.grove.mode, g.grove.aspect])
+	await _shot("judge")
+	for k in 60: g.grove.wait(DT)
+	g.grove._pick()
+	_is("  and the choice counts", V.judged.get("ascendants") == "forgiven" and g.grove.mode == "")
+	J.led = []
 	V.load_from({})
 	g.tree.load_from({})
 
@@ -334,24 +399,43 @@ func _fires() -> void:
 	var V = g.vows
 	g.Giants["journey"].far = g.Giants["journey"].Places.ALL.keys()
 	g.wake_up()
-	V.beat("restorers")
 	for k in V.HOLES:
 		_go(k)
-		_is("%s has a hole in the air" % k, V.hole != null and g.giant.embers.flames[0].visible)
-		_near(V.hole.position - Vector3(0, 1.5, 0))
-		_is("  you can listen", g.usable() == "Listen", g.usable())
+		_is("%s has a hole in the air, and Sachi" % k, V.hole != null and V.guides == "sachi" and g.giant.embers.flames[0].visible)
+		_to_guide()
+		_is("  she talks to you", g.usable() == "Talk to Sachi", g.usable())
 		await _shot("vow_hole_" + k)
 		_press("use")
-		_is("  and then put out the fire", g.usable() == "Put out the fire of this way", g.usable())
+		_listen()
+		_is("  and then you put out the fire", g.usable() == "Put out the fire of this way", g.usable())
 		_press("use")
 		_run(1.6)
 		_is("  it is out, and gives no rest", not g.giant.embers.flames[0].visible and k in V.dark and V.hole == null)
+		if V.dark.size() in [1, 3, 5]:
+			var b: Array = V.BODIES[V.dark.size() / 2]
+			_is("  no body yet", V.next_body() == "" and V.lacks())
+			V.judge(b[2], "killed")
+			_to_guide()
+			_is("  she explains", g.usable() == "Talk to Sachi" and V.next_body() == b[0], [g.usable(), V.next_body()])
+			_press("use")
+			_listen()
+			_is("  and opens it", g.usable() == "Let Sachi open the body", g.usable())
+			_press("use")
+			if g.giant.species != "journey": g.giant_down()
+			_is("  %s is over" % b[0], b[0] in V.slain and g.giant.key == k)
+			g.speech = {}
 		_stand(g.giant.fire + Vector3(1.4, 0, 0))
-		_is("  not even beside it", g.usable() != "Rest at the fire", g.usable())
-	_is("the leaders are missing", not V.ruin())
-	V.beat("ascendants")
-	V.beat("concord")
-	_is("now everything can end", V.ruin() and "destroy" in g.tree.open_endings())
+		_is("  the fire gives no rest", g.usable() != "Rest at the fire", g.usable())
+	_is("one spectre is left", V.ready_for_her() and not V.ruin())
+	_go("temple")
+	_to_guide()
+	_press("use")
+	_listen()
+	_is("she wants you to", g.usable() == "Face Sachi", g.usable())
+	await _shot("vow_sachi_last")
+	_press("use")
+	if g.giant.species != "journey": g.giant_down()
+	_is("now everything can end", V.ruin() and V.guide == null and "destroy" in g.tree.open_endings())
 	var kept: Dictionary = V.keep()
 	V.load_from({})
 	_is("a new game knows nothing of it", V.lines() == [] and not V.ruin())
@@ -408,7 +492,8 @@ func _ends(which: Array) -> void:
 		for a in Magic.ASPECTS:
 			t.fates[a] = "destroyed" if e == "rule" or e == "new" and i % 3 == 1 else "planted"
 			i += 1
-		V.load_from({"planted": true, "asked": {"ascendants": "done", "restorers": "done", "concord": "done"}} if e == "new" else {"beaten": V.FOLK.keys(), "dark": V.HOLES} if e == "destroy" else {})
+		var all := func(how: String) -> Dictionary: return {"ascendants": how, "restorers": how, "concord": how}
+		V.load_from({"tied": true, "judged": all.call("forgiven"), "slain": ["alvor"]} if e == "new" else {"judged": all.call("killed"), "dark": V.HOLES, "slain": ["oco", "depois", "zenite", "sachi"]} if e == "destroy" else {})
 		_press("use")
 		_is("the choice opens", g.grove.mode == "end")
 		for k in 60: g.grove.wait(DT)

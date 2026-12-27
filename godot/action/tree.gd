@@ -51,8 +51,8 @@ const ENDINGS := {
 	"restore": {"name": "Restore", "note": "The old world comes back. Magic and monsters go, your own as well.", "how": "Plant the Kingdom, Severity and Understanding"},
 	"rule": {"name": "Rule", "note": "The power stays with whoever won it: you.", "how": "Destroy seven aspects or more"},
 	"live": {"name": "Live together", "note": "The Tree lives again, and people and monsters share the world.", "how": "Plant four aspects or more"},
-	"new": {"name": "Make something new", "note": "No Tree this time. Three seeds, three factions, and something nobody has seen.", "how": "Plant three seeds with the help of all three factions"},
-	"destroy": {"name": "Destroy everything", "note": "No Tree, no factions, no world. Only silence.", "how": "Beat all three leaders and put out the five fires"}}
+	"new": {"name": "Make something new", "note": "No Tree this time. Three threads from three factions, and a knot that you tie.", "how": "Forgive the three leaders and tie the Knot with Alvor"},
+	"destroy": {"name": "Destroy everything", "note": "No Tree, no factions, no world. Only silence.", "how": "Kill the three leaders and put out the five fires with Sachi"}}
 
 var game
 var fates := {}              # aspect -> "planted" or "destroyed"
@@ -279,6 +279,9 @@ func tick(dt: float) -> void:
 	_sync()
 	if testing(): return
 	if game.abroad and game.giant.species in ["journey", "mercy"] and game.dark < 0.05 and not game.in_fight() and game.grove.mode == "" and not game.over:
+		if game.giant.species == "journey": for side in game.Giants["journey"].led:       # from a save older than that choice
+			var f: String = game.vows.Garrison.FACTION[side]
+			if not game.vows.judged.has(f): return game.grove.open("judge", f)
 		for who in game.Giants["journey"].settled: if GIANTS.has(who) and not fates.has(GIANTS[who]): return ask(GIANTS[who])
 	for f in SIDES:
 		var now := stands(f)
