@@ -9,6 +9,9 @@ var guard := 0.0             # 1 the shield before it
 var hatch := 0.0             # 1 the door in its breast open
 var spread := 0.0            # 1 its six blades fanned out
 var bow := 0.0               # 1 on one knee
+var chop := 0.0              # 1 the sword level before it
+var twist := 0.0             # -1 to 1: turned in its waist
+var stamp := 0.0             # 1 a foot lifted
 
 func _init() -> void: body = 1.0
 func _who() -> String: return "res_general"
@@ -36,7 +39,7 @@ func _move(t: float, _o: float) -> void:
 	var b := sin(t * 1.3)
 	var w := sin(t * 2.6) * stride
 	_bone("hips", Vector3(0.10 * bow, 0.08 * w, 0), Vector3.ONE, Vector3(0, 0.02 * b - 0.08 * absf(w) - 1.75 * bow, 0))
-	_bone("chest", Vector3(0.012 * b + 0.14 * bow, -0.14 * w - 0.22 * raise + 0.30 * guard, 0))
+	_bone("chest", Vector3(0.012 * b + 0.14 * bow, -0.14 * w - 0.22 * raise + 0.30 * guard + 0.9 * twist, 0))
 	_bone("neck")
 	_bone("head", Vector3(0.05 + 0.10 * bow, 0.10 * sin(t * 0.5) * (1.0 - bow) + 0.18 * raise - 0.28 * guard, 0))
 	_bone("hatch", Vector3(1.75 * hatch, 0, 0))
@@ -47,6 +50,9 @@ func _move(t: float, _o: float) -> void:
 		var back := bow if s == "r" else 0.0
 		var a := -0.48 * w * m - 1.45 * front - 0.10 * back
 		var k := 0.45 * maxf(0.0, w * m) + 0.08 * absf(stride) + 1.55 * front + 1.45 * back
+		if s == "r":
+			a -= 1.0 * stamp
+			k += 1.1 * stamp
 		_bone("leg0_" + s, Vector3(a, 0, m * 0.05))
 		_bone("leg1_" + s, Vector3(k, 0, 0))
 		_bone("foot_" + s, Vector3(-a - k + 0.9 * back, 0, -m * 0.05))
@@ -58,9 +64,9 @@ func _move(t: float, _o: float) -> void:
 	_bone("arm1_l", Vector3(-0.15 - 0.55 * guard, -0.5 * guard, 0))
 	_bone("hand_l")
 	_bone("shield", Vector3(1.40 * guard, 0.15 * guard, 0))
-	_bone("arm0_r", Vector3(0.10 - 2.35 * raise + 0.02 * b, 0, -0.10 - 0.25 * raise))
-	_bone("arm1_r", Vector3(-0.25 - 0.55 * raise, 0, 0))
+	_bone("arm0_r", Vector3(0.10 - 2.35 * raise - 0.9 * chop + 0.02 * b, 0, -0.10 - 0.25 * raise))
+	_bone("arm1_r", Vector3(-0.25 - 0.55 * raise - 0.3 * chop, 0, 0))
 	_bone("hand_r", Vector3(0.6 * raise, 0, 0))
-	_bone("sword", Vector3(1.25 * raise, 0, 0))
+	_bone("sword", Vector3(1.25 * raise + 2.1 * chop, 0, 0))
 	var glow := 1.0 + 0.12 * sin(t * 23.0)
 	_bone("beam", Vector3.ZERO, Vector3(glow, 1, glow))

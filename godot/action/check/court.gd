@@ -123,7 +123,7 @@ func _attacks() -> void:
 		var l = g.giant.lord
 		l.begin()
 		for half in 2:
-			l.second = half == 1
+			_turned(l, half == 1)
 			for m in l._leads():
 				g.hero.hp = 100.0
 				g.hero.safe = 0.0
@@ -133,19 +133,24 @@ func _attacks() -> void:
 				g.partner.position = l.heart + Vector3(20, 0, 0)
 				l.position = l.heart
 				l._enter("chase")
-				g.hero.position = l.heart + Vector3(0, 0, 2.4 if m in ["fists", "dare", "cuts", "staff", "quake"] else 7.0)
-				if m == "machines" or m == "choir": l.called_them = false
+				g.hero.position = l.heart + Vector3(0, 0, 2.4 if m in ["fists", "dare", "cuts", "staff", "quake"] else 3.6 if m in ["stomp", "coil"] else 6.0)
+				if m == "choir": l.called_them = false
 				_do(l, m)
 				var t := 0.0
 				while l.state in ["wind", "act"] and t < 9.0:
 					g.step(DT)
 					t += DT
 				var hit: bool = g.hero.hp < 100.0
-				_is("%s %s %s, %.1f s, %d damage" % [city, m, "later" if half else "first", t, 100 - g.hero.hp], t < 9.0 and (hit or m in ["dare", "blink", "machines", "choir", "sign"]), "too long" if t >= 9.0 else "it hit nothing")
+				_is("%s %s %s, %.1f s, %d damage" % [city, m, "later" if half else "first", t, 100 - g.hero.hp], t < 9.0 and (hit or m in ["dare", "blink", "choir", "sign"]), "too long" if t >= 9.0 else "it hit nothing")
 				_pass(g, 1.2)
 				if l.get("crew"): for w in l.crew: w.out = true
 		g.queue_free()
 		await process_frame
+
+## Into the second half, or back.
+func _turned(l, on: bool) -> void:
+	l.second = on
+	l._become(l.form if on else l.self_)
 
 ## Makes it begin this attack now.
 func _do(l, m: String) -> void:
@@ -176,14 +181,17 @@ func _bouts() -> void:
 		var half := 0.0
 		var used := {}
 		var last := ""
+		var hurts := {}
 		while l.on and not g.over and time < 400.0:
+			var was: float = g.stats.hurt
 			g.step(DT)
+			if g.stats.hurt > was: hurts[l.move] = hurts.get(l.move, 0) + int(g.stats.hurt - was)
 			time += DT
 			if l.second and half == 0.0: half = time
 			if l.state == "wind" and l.timer < DT * 1.5: used[l.move] = used.get(l.move, 0) + 1
 			last = l.state
 		if l.beaten: won += 1
-		print("%s seed %d: %s after %d s (second half at %d), %d%% left of %d, you %d health, %d flasks, %d damage taken, %s, %s" % [options.fight, int(options.seed) + i, "won" if l.beaten else "lost" if g.over else "STUCK in " + last, time, half, 100.0 * l.hp / l.kind.hp, l.kind.hp, g.hero.hp, g.hero.flasks, g.stats.hurt, g.hero.weapon, used])
+		print("%s seed %d: %s after %d s (second half at %d), %d%% left of %d, you %d health, %d flasks, %d damage taken, %s, %s, hurt by %s" % [options.fight, int(options.seed) + i, "won" if l.beaten else "lost" if g.over else "STUCK in " + last, time, half, 100.0 * l.hp / l.kind.hp, l.kind.hp, g.hero.hp, g.hero.flasks, g.stats.hurt, g.hero.weapon, used, hurts])
 		g.queue_free()
 		await process_frame
 	print("%s: %d of %s won" % [options.fight, won, options.runs])
@@ -194,6 +202,10 @@ func _intent(g) -> Dictionary:
 	var l = g.giant.lord
 	var safe := Vector3.INF
 	if l.state == "wind" and l.timer > 0.5:
+		var away: Vector3 = (g.hero.position - l.position) * Vector3(1, 0, 1)
+		if l.move in ["sweep", "reap"]: safe = l.position + away.normalized() * (l.radius + 0.7) if away.length() < 6.5 else l.position + away.normalized() * 13.0
+		elif l.move in ["coil", "stomp"]: safe = l.position + away.normalized() * (8.0 if l.move == "coil" else 6.0)
+		if l.move in ["coil", "stomp"] and away.length() > (7.2 if l.move == "coil" else 5.2): safe = Vector3.INF
 		if l.move == "eclipse": safe = l.position + (g.hero.position - l.position).normalized() * 1.6
 		elif l.move == "salute":
 			for p in l.spots: if p.distance_to(g.hero.position) < safe.distance_to(g.hero.position): safe = p
@@ -239,9 +251,12 @@ func _pictures() -> void:
 		g.hero.safe = 9999.0
 		var n := 0
 		var shots: Array = [["arrive", 0.6, false]]
-		for m in l._leads():
-			shots.append([m, l._leads()[m] * 0.8, false])
-			shots.append([m, l._leads()[m] + {"leap": 0.52, "sign": 1.52, "salute": 0.06, "plate": 0.7, "rain": 0.9, "gates": 1.0, "quake": 0.7, "lunge": 0.14, "rush": 0.3, "eclipse": 0.06, "volley": 0.05, "machines": 0.5, "choir": 0.6}.get(m, 0.10), true])
+		var leads: Dictionary = l.LEADS_.merged(l.LATER)
+		if options.has("later"): leads = l.LATER
+		for m in leads:
+			shots.append([m, leads[m] * 0.8, false])
+			shots.append([m, leads[m] + {"leap": 0.52, "sign": 1.52, "salute": 0.06, "plate": 0.7, "rain": 0.9, "gates": 1.0, "quake": 0.7, "lunge": 0.14, "rush": 0.3, "eclipse": 0.06, "volley": 0.05, "machines": 0.5, "choir": 0.6}.get(m, 0.10), true])
+		for t in [0.9, 1.5, 2.6]: shots.append(["turn", t, true])
 		for s in shots:
 			if options.has("move") and not s[0] in options.move.split(","): continue
 			g.hero.safe = 9999.0
@@ -250,15 +265,22 @@ func _pictures() -> void:
 			l.velocity = Vector3.ZERO
 			if s[0] != "arrive":
 				if not l.on: l.begin()
-				l.second = s[0] in ["quake", "salute", "machines", "choir"]
+				_turned(l, options.has("later") or not s[0] in l.LEADS_)
+				if s[0] == "choir": l.called_them = false
 				l.position = l.heart
 				l._enter("chase")
 				g.hero.position = l.heart + Vector3(0.6, 0, 3.4 if s[0] in ["fists", "dare", "cuts", "staff"] else 7.5)
 				g.hero.facing = PI
 				g.yaw = 0.35
 				g.pitch = 0.22
-				_do(l, s[0])
-			_pass(g, s[1])
+				if s[0] == "turn":
+					_turned(l, false)
+					l.second = true
+					l.move = "turn"
+					l._enter("act")
+					l._turn()
+				else: _do(l, s[0])
+			_pass(g, s[1] + (float(options.get("late", "0")) if s[2] else 0.0))
 			g.hud.queue_redraw()
 			for k in 3: await process_frame
 			var info := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
