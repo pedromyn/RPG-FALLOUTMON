@@ -1,83 +1,81 @@
 """Sculpts Oco, whom Sachi lets out of the dead Champion: the end of the world in its plainest form, which is hunger.
-A tyrannosaur as tall as a tower block of raw flesh without a skin and without a face. It has no eyes in its head: they hang round it in the air, all of them open. Its breast has opened from the throat to the belly into a second mouth, with the ribs for teeth. Out of its back grow the arms of all that it has eaten, and they still reach for something. Where a small foreleg should be, the Champion's own arm has grown as large as the rest of it, and it walks on that.
+The bare skeleton of a tyrannosaur, white, as tall as a tower block, with a few threads of flesh left on it. Its skull is empty. What looks at you sits in its breast: dozens of red eyes, pressed against its ribs like animals in a cage. One small foreleg still wears the Champion's band of steel.
 In units of seventeen metres, with the ground at 0. Writes godot/showcase/oco.glb. Usage: python tools/sculpt/oco.py
 """
 from finals import *
 
 a = Aspect("oco"); a.bone("root", None, (0, 0, 0)); rng = np.random.default_rng(17)
-SP = [(0, 5.2, -1.4), (0, 5.9, .9), (0, 6.9, 2.9), (0, 8.1, 4.3)]; w = a.limb(["hip", "chest", "neck"], "root", SP); TL = [(0, 5.2, -1.4), (.1, 5.3, -3.9), (.5, 5.0, -6.6), (1.4, 5.3, -9.4), (2.8, 6.4, -11.6)]; tw = a.limb(["tail0", "tail1", "tail2", "tail3"], "hip", TL)
-HB_ = V(0, 8.35, 4.25); a.bone("head", "neck", HB_)
-strands = lambda p, f=9., k=.07: k * (np.abs(np.sin(p[..., 1] * f * .55 + 1.7 * np.sin(p[..., 2] * .9) + p[..., 0] * 2.2)) ** .6 - .5) + k * .45 * np.sin(p[..., 1] * f * 1.9 + p[..., 2] * 3. + 2 * np.sin(p[..., 0] * 3))
-def fibres(p, u, f=9., k=.07): t = p @ unit(*u); v = (p @ unit(u[1], -u[0], .2)); return k * (np.abs(np.sin(t * f * .62 + .8 * np.sin(v * 1.1))) ** .6 - .5) + k * .4 * np.sin(t * f * 2.1 + 1.3 * np.sin(v * 1.7) + 1)      # muscle, which runs along a limb: u goes across it
-# ---- the trunk, hollow under the ribs ---------------------------------------------------------------------------------------------------
-def bulk(p): d = smin(ell(p, (0, 5.35, -.9), (1.45, 1.70, 1.95)), ell(p, (0, 6.0, 1.35), (1.62, 1.85, 1.95)), .8); d = smin(d, rope(p, [(0, 6.6, 2.2), (0, 7.5, 3.3), (0, 8.2, 4.4)], [1.35, 1.0, .85], .2, 8), .7); d = smin(d, ell(p, (0, 7.2, .9), (1.75, 1.35, 2.1)), .7); return smin(d, ell(p, (.75, 6.9, -.9), (1.1, 1.0, 1.1)), .4)
-cave = lambda p: ell(p, (0, 5.25, 2.35), (1.30, 2.05, 1.95))
-B = ((-2.3, 2.9, -3.4), (2.3, 9.6, 5.8)); a.shape("flesh", lambda p: smax(bulk(p) - strands(p), -cave(p), .12), *B, .060, w, .36); a.shape("void", lambda p: np.maximum(np.abs(cave(p) + .06) - .05, bulk(p) + .05), *B, .075, w, .3)
-m = a.faces(w)
-for i in range(7):                                     # the ribs do not close
-    y = 3.75 + i * .52; w_ = np.interp(y, [3.7, 5.2, 7.0], [.95, 1.42, 1.0]); L_ = np.linspace(4.6, 0, 200)
+SP = [(0, 7.0, -2.0), (0, 7.9, .4), (0, 8.5, 2.8), (0, 9.7, 4.5), (0, 11.0, 5.0)]; w = a.limb(["hip", "chest", "neck0", "neck1"], "root", SP)
+TL = [(0, 7.0, -2.0), (0, 7.0, -5.0), (.6, 6.5, -8.4), (2.2, 6.6, -11.6), (4.8, 7.8, -13.8)]; tw = a.limb(["tail0", "tail1", "tail2", "tail3"], "hip", TL); H = V(0, 11.25, 5.35); a.bone("head", "neck1", at(H)); m, mt = a.faces(w), a.faces(tw)
+def spool(mm, p, d, r, l): mm.tube("bone", [p - d * l, p - d * l * .82, p - d * l * .3, p + d * l * .3, p + d * l * .82, p + d * l], [r * .7, r, r * .70, r * .70, r, r * .7], 10)
+def spine_(mm, p, d, h, side, r, lean=.45):
+    up = unit(*(V(0, 1, 0) - d * d[1])); s = np.cross(up, d); crystal(mm, ("bone", "bone_b"), [p + up * r * .5, p + up * (r * .6 + h * .55) - d * h * lean * .4, p + up * (r + h) - d * h * lean], [r * .55, r * .42, r * .10], 5)
+    for q in (1, -1): crystal(mm, ("bone", "bone_b"), [p + s * q * r * .5, p + s * q * (r + side * .5) + up * side * .15, p + s * q * (r + side) - d * side * .4], [r * .38, r * .28, r * .06], 5)
+# ---- backbone, neck and tail ------------------------------------------------------------------------------------------------------------
+for i in range(21): t = .02 + .96 * i / 20; p, d = along(SP, t); r = np.interp(t, [0, .5, 1], [.56, .52, .40]); spool(m, p, d, r, .27); spine_(m, p, d, .55 + 1.35 * np.sin(np.pi * min(1, t * 1.25)) ** 2, .5 if t < .55 else .35, r)
+for i in range(27): t = .03 + .95 * i / 26; p, d = along(TL, t); r = np.interp(t, [0, 1], [.52, .09]); spool(mt, p, d, r, .28 - .10 * t); spine_(mt, p, d, 1.0 * (1 - t) ** 1.2 + .05, .75 * (1 - t) + .05, r, .8); crystal(mt, ("bone", "bone_b"), [p - V(0, r * .5, 0), p - V(0, r + .8 * (1 - t), 0) - d * -.3], [r * .4, .01], 4)
+# ---- the cage: ribs that do not meet ------------------------------------------------------------------------------------------------------
+CG, CR = V(0, 5.95, 1.35), V(2.15, 2.15, 2.75)
+for i in range(9):
+    z = -1.0 + .60 * i; k = np.sqrt(max(.12, 1 - ((z - CG[2]) / 3.35) ** 2)); top = along(SP, np.interp(z, [-2, .4, 2.8, 4.5], [0, .25, .5, .75]))[0]
+    for s in (1, -1): P = [top + V(s * .25, -.1, 0)] + [V(s * CR[0] * 1.10 * k * np.sin(u), CG[1] - CR[1] * 1.06 * k * np.cos(u) * -1 if u < 0 else CG[1] + CR[1] * 1.10 * k * np.cos(u), z + .55 * (u / 2.7) ** 2) for u in np.linspace(.42, 2.62 + .14 * ((i * 3 + (s > 0)) % 3 - 1), 9)]; Q = smooth([at(c) for c in P], 3); m.tube("bone", Q, np.interp(np.linspace(0, 1, len(Q)), [0, .15, .6, 1], [.20, .24, .19, .03]), 7)
+for s in (1, -1):                                      # shoulder blades, thin
+    a.shape("bone", lambda p, s=s: np.maximum(ell(p, (s * 1.85, 7.55, 2.6), (.55, 1.30, .36)), -ell(p, (s * 1.55, 7.50, 2.55), (.55, 1.5, .55))), V(s * 1.75, 7.9, 2.5) - 1.6, V(s * 1.75, 7.9, 2.5) + 1.6, .055, "chest", .4)
+# ---- what lives in the cage ---------------------------------------------------------------------------------------------------------------------
+a.shape("void", lambda p: ell(p, CG, CR * .70) + .12 * np.sin(p[..., 0] * 4) * np.sin(p[..., 1] * 4 + p[..., 2] * 3), CG - 3.2, CG + 3.2, .10, "chest", .3)
+E_, tries = [], 0
+while len(E_) < 46 and tries < 9000:                   # large ones first; the smaller squeeze in between
+    tries += 1; R = np.interp(tries, [0, 700, 5000], [.60, .42, .22]) * rng.uniform(.85, 1.1); d = unit(*(rng.normal(size=3) * V(1, .95, 1) + V(0, -.05, .35))); c = CG + d * (CR * .93 - R * .55)
+    if c[1] > 7.5 or any(L(c - q) < (R + r) * .93 for q, r, _ in E_): continue
+    E_.append((c, R, d))
+for n_, (c, R, d) in enumerate(E_):
+    b = f"eye{n_}"; a.bone(b, "chest", at(c)); mm = a.faces(b); d = unit(*(d + V(0, .05, 1.3))); orb(mm, "eye", c, R, 18); F = frame(d); o = lambda x, y, z: c + F @ V(x, y, z) * R
+    on = lambda x, y, k: o(x * k, y * k, np.sqrt(max(0, 1 - x * x - y * y)) * k); T_ = np.linspace(0, 2 * np.pi, 19)
+    for r0, r1 in ((.0, .28), (.28, .46), (.46, .60)):
+        for t0, t1 in zip(T_, T_[1:]): C = [on(r * np.sin(t), r * np.cos(t), 1.025) for r, t in ((r0, t0), (r1, t0), (r1, t1), (r0, t1))]; mm.face("iris", *(C if r0 else C[:3]), out=d)
+    S_ = np.linspace(-.46, .46, 9); wd = lambda y: .12 * np.sqrt(max(0, 1 - (y / .46) ** 2)) + .004
+    for y0, y1 in zip(S_, S_[1:]): mm.face("void", on(-wd(y0), y0, 1.05), on(wd(y0), y0, 1.05), on(wd(y1), y1, 1.05), on(-wd(y1), y1, 1.05), out=d)
+print("eyes", len(E_))
+# ---- the skull --------------------------------------------------------------------------------------------------------------------------------------
+K = 1.75; M = frame((0, -.16, 1.)); into = lambda p: (p - H) @ M / K; o = lambda x, y, z: H + M @ V(x, y, z) * K
+base = lambda q: smin(smin(smin(ell(q, (0, .10, -.05), (.70, .70, .72)), ell(q, (0, .02, 1.0), (.44, .62, 1.30)), .25), ell(q, (0, -.10, 1.95), (.36, .44, .62)), .2), ell(sx(q), (.46, .60, .22), (.15, .17, .38)), .12)
+holes = lambda q: least(ell(q, (.75, .22, .22), (.60, .27, .21)), ell(q, (.75, .06, .88), (.62, .27, .34)), ell(q, (.75, .00, 1.42), (.62, .15, .14)), ell(q, (.75, .05, -.36), (.55, .36, .16)), ell(q, (.30, .16, 2.22), (.26, .11, .17)))
+def cranium(q): u = sx(q); d = smax(base(q), -(base(q) + .13), .02); return smax(smax(d, -holes(u), .05), -.40 + .05 * np.sin(q[..., 2] * 3) - q[..., 1], .05)
+a.shape("bone", lambda p: cranium(into(p)) * K, H - 2.6, H + 5.2, .050, "head", .42); a.shape("void", lambda p: np.maximum(base(into(p)) + .20, -.28 - into(p)[..., 1]) * K, H - 2.4, H + 5.0, .09, "head", .3)
+JP = o(0, -.30, -.25); a.bone("jaw", "head", at(JP)); JM = frame((0, -.62, 1.)); ji = lambda p: (p - JP) @ JM / K; j_ = lambda x, y, z: JP + JM @ V(x, y, z) * K
+ramus = lambda q: (lambda u: smax(smax(smin(ell(u, (.38, -.16, .55), (.13, .34, .95)), ell(u, (.22, -.14, 1.60), (.17, .24, .85)), .15), -ell(u, (.4, -.12, .30), (.4, .12, .26)), .04), -q[..., 0] * 0 - .12 - 2 + 0 * q[..., 0], .01))(sx(q)); chin = lambda q: smin(ramus(q), ell(q, (0, -.18, 2.15), (.24, .22, .24)), .1)
+a.shape("bone", lambda p: chin(ji(p)) * K, JP - 4.6, JP + 4.8, .056, "jaw", .42); mh, mj = a.faces("head"), a.faces("jaw")
+for i in range(13):
+    t = i / 12; z = .22 + 2.18 * t; x = np.interp(t, [0, .4, .8, 1], [.44, .40, .28, .09]); l = .30 + .40 * ((i * 5) % 7) / 6
     for s in (1, -1):
-        Q = V(s * w_, y, 0) + np.outer(L_, V(0, 0, 1)); v = bulk(Q.astype(np.float32)); z = Q[(v < 0).argmax()][2] if (v < 0).any() else 2.; z = max(z, 1.9); l = 1.05 + .35 * ((i * 3 + (s > 0)) % 3); P = [V(s * (w_ + .15), y, z - .9), V(s * (w_ + .10), y + .05, z + .1), V(s * w_ * .75, y - .05, z + .55 * l), V(s * w_ * .18, y - .25, z + .85 * l)]; m.tube("bone", smooth([at(c) for c in P], 5), np.interp(np.linspace(0, 1, 16), [0, .35, .7, 1], [.16, .20, .13, .004]), 6)
-    for s in (1, -1): crystal(m, ("bone", "bone_b"), [V(s * w_ * .62, y + .2, 1.0), V(s * w_ * .45, y + .2, 1.5), V(s * w_ * .15, y + .1, 2.1)], [.15, .11, 0], 5)      # and a second row, farther in
-for i in range(16):                                    # its spine stands out
-    p, d = along(SP, i / 15); y = next(q for q in np.linspace(3.2, 0, 160) if bulk((p + V(0, q, 0))[None].astype(np.float32))[0] < 0); b = p + V(0, y - .12, 0); l = 1.0 + 1.5 * np.sin(np.pi * i / 15) * (.7 + .3 * (i % 2)); crystal(m, ("bone", "bone_b"), [b, b + V(.1 * (-1) ** i, l * .55, -.2), b + V(.3 * (-1) ** i, l, -.9)], [.26, .17, 0], 5)
-# ---- the tail ---------------------------------------------------------------------------------------------------------------------------
-tail = lambda p: rope(p, TL, [1.35, .95, .60, .32, .06], .15, 10); a.shape("flesh", lambda p: tail(p) - strands(p, 11., .055), *around(TL, 1.6), .060, tw, .34); m = a.faces(tw)
-for i in range(17): p, d = along(TL, .06 + .84 * i / 16); r = np.interp(i / 16, [0, 1], [1.2, .28]); crystal(m, ("bone", "bone_b"), [p + V(0, r * .8, 0), p + V(0, r + .22, -.1), p + V(0, r + .55 * (1 - i / 22), -.45)], [.14, .10, 0], 5)
-# ---- the head: jaws, and smooth where its eyes should be ------------------------------------------------------------------------------------
-up = lambda p: smin(smin(ell(p, (0, 8.65, 5.0), (1.02, .92, 1.20)), ell(p, (0, 8.62, 6.6), (.80, .58, 1.55)), .4), ell(p, (0, 8.75, 7.7), (.52, .42, .60)), .3)
-bite = lambda z: 8.30 + .05 * np.sin(z * 2.1) - .05 * np.clip(z - 5, 0, 3)
-a.shape("flesh", lambda p: smax(up(p) - strands(p, 13., .045), bite(p[..., 2]) - p[..., 1], .06), (-1.5, 7.9, 3.5), (1.5, 10.0, 8.7), .046, "head", .4)
-JH = V(0, 8.15, 4.6); a.bone("jaw", "head", JH); M = frame((0, -.46, 1.)); ji = lambda p: (p - JH) @ M
-low = lambda q: smin(ell(q, (0, -.22, .3), (.90, .52, .95)), ell(q, (0, -.20, 1.9), (.66, .38, 1.55)), .35)
-a.shape("flesh", lambda p: smax(low(ji(p)) - strands(p, 13., .040), ji(p)[..., 1] - .05, .06), (-1.3, 5.7, 3.4), (1.3, 8.8, 8.2), .046, "jaw", .4)
-a.shape("gum", lambda p: np.maximum(np.abs(up(p) + .10) - .10, np.abs(p[..., 1] - bite(p[..., 2])) - .07), (-1.4, 7.9, 3.9), (1.4, 8.8, 8.6), .038, "head", .35); a.shape("void", lambda p: np.maximum(up(p) + .16, np.abs(p[..., 1] - bite(p[..., 2]) - .10) - .06), (-1.3, 7.9, 3.8), (1.3, 8.8, 8.6), .05, "head", .3); a.shape("gum", lambda p: (lambda q: np.maximum(low(q) + .14, np.abs(q[..., 1] + .0) - .07))(ji(p)), (-1.3, 5.7, 3.4), (1.3, 8.8, 8.2), .045, "jaw", .35)
-a.shape("tongue", lambda p: rope(ji(p), [(0, .02, .4), (.05, .16, 1.4), (.12, .10, 2.4), (.42, -.35, 3.3), (.45, -1.1, 3.6)], [.34, .32, .25, .17, .04], .05, 7), (-1, 4.6, 4.2), (1.3, 8.9, 8.9), .042, "jaw", .35)
-mu, ml = a.faces("head"), a.faces("jaw")
-for i in range(15):
-    t = i / 14; z = 5.0 + 3.1 * t; x = np.interp(t, [0, .3, .75, 1], [.90, .78, .58, .20]); l = .70 + .75 * ((i * 5) % 4) / 3
-    for s in (1, -1):
-        y = bite(z); crystal(mu, ("bone", "bone_b"), [V(s * x, y + .12, z), V(s * x * 1.02, y - l * .45, z + .03), V(s * x * .92, y - l, z - .12)], [.13, .10, 0], 5)
-        zz = .75 + 2.45 * t; xx = np.interp(t, [0, .3, .75, 1], [.76, .66, .48, .15]); o = lambda x_, y_, z_: JH + M @ V(x_, y_, z_); crystal(ml, ("bone", "bone_b"), [o(s * xx, -.08, zz), o(s * xx, l * .4, zz), o(s * xx * .9, l * .82, zz - .10)], [.12, .09, 0], 5)
-for s in (1, -1):                                      # sinews across the gape
-    for k in range(3): p0 = V(s * (.92 - .05 * k), 8.35, 4.85 + .28 * k); p1 = JH + M @ V(s * (.78 - .04 * k), -.05, .45 + .30 * k); mm = a.faces(lambda v, p0=p0, p1=p1: (lambda u: {"head": 1 - u, "jaw": u})(np.clip(((v - p0) @ (p1 - p0)) / ((p1 - p0) @ (p1 - p0)), 0, 1))); mm.tube("gum", [p0 + (p1 - p0) * u for u in np.linspace(0, 1, 7)], [.13, .09, .06, .05, .06, .09, .13], 6)
-    for k in range(4): crystal(mu, ("bone", "bone_b"), [V(s * (.55 + .06 * k), 9.25 - .08 * k, 4.55 + .5 * k), V(s * (.75 + .06 * k), 9.62 - .10 * k, 4.35 + .5 * k), V(s * (.85 + .05 * k), 10.15 - .28 * k, 3.75 + .5 * k)], [.24 - .03 * k, .17 - .02 * k, 0], 6)
-# ---- a gullet behind the jaws, and spittle ---------------------------------------------------------------------------------------------------------
-for i in range(9): t = i / 8; s = 1 if i % 2 else -1; b = JH + M @ V(s * .55 * (1 - .6 * t), -.45, .8 + 2.5 * t); l = .8 + 1.5 * abs(np.sin(i * 2.3)); ml.tube("gum", [b, b - V(0, l * .5, 0), b - V(0, l * .9, 0), b - V(0, l, 0)], [.07, .025, .055, .004], 5)
-# ---- the arms of what it has eaten ----------------------------------------------------------------------------------------------------------------------
-for i, (x, y, z, dx, dy, dz, l) in enumerate(((.9, 7.9, 1.6, .9, 1., .5, 3.2), (-.8, 8.0, .9, -.5, 1.2, .1, 3.6), (1.3, 7.4, -.1, 1.2, .8, -.3, 2.8), (-1.2, 7.3, -.6, -1.1, .9, -.6, 2.9), (.5, 7.8, -.6, .3, 1.3, -.7, 3.4), (1.5, 6.4, 1.6, 1.4, .2, .7, 2.4), (.7, 6.7, -2.0, .8, 1., -.9, 2.6), (-.7, 6.5, -2.3, -.6, 1., -1., 2.3))):
-    b = V(x, y, z); d = unit(dx, dy, dz); e = b + d * l * .55 + V(np.sin(i * 2.) * .35, 0, .2); d2 = unit(*(d * .7 + V(-.5 * np.sign(x) * (i % 2), .45, .75))); G = [b - d * .5, e, e + d2 * l * .60]; gw = a.limb([f"lost{i}a", f"lost{i}b"], "chest" if z > -1.5 else "hip", [at(c) for c in G]); a.shape("flesh", lambda p, G=G: rope(p, [at(c) for c in G], [.46, .25, .17], .06, 8) - fibres(p, (.7, .2, .7), 13., .035), *around([at(c) for c in G], .7), .046, gw, .4)
-    a.bone(f"lost{i}h", f"lost{i}b", at(G[2])); f_, bx = hand_of(G[2] + d2 * .25, d2, (np.sign(x), .3, .4), .95, .35 + .3 * (i % 3), .80); a.shape("flesh", f_, *bx, .034, f"lost{i}h", .42)
-# ---- hind legs --------------------------------------------------------------------------------------------------------------------------------
-for q, s, G in (("l", 1, [(1.05, 5.1, -1.1), (1.85, 3.45, .75), (1.75, 1.85, -1.15), (1.80, .55, -.05)]), ("r", -1, [(-1.05, 5.1, -1.1), (-1.80, 3.30, .15), (-1.75, 1.80, -1.85), (-1.80, .55, -.95)])):
-    lw = a.limb([f"leg0_{q}", f"leg1_{q}", f"leg2_{q}"], "hip", G); a.shape("flesh", lambda p, G=G: rope(p, G, [1.15, .74, .42, .36], .12, 10) - fibres(p, (.75, .05, .65), 11., .075), *around(G, 1.4), .056, lw, .36); a.bone(f"foot_{q}", f"leg2_{q}", G[3]); f = V(*G[3]); mf = a.faces(f"foot_{q}")
-    toes = [[f, f + V(dx * .5, -.12, .75), f + V(dx, -.38, 1.35)] for dx in (-.62, .02, .66)] + [[f, f + V(-.25 * s, -.25, -.65)]]; a.shape("flesh", lambda p, T_=toes: smax(least(*[rope(p, [at(c) for c in t], [.42, .33, .22][:len(t)], .05, 5) for t in T_]) - strands(p, 12., .03), .03 - p[..., 1], .05), f - V(1.3, .6, 1.2), f + V(1.3, .8, 1.9), .046, f"foot_{q}", .4)
-    for t in toes[:3]: e = t[-1]; crystal(mf, ("bone", "bone_b"), [e + V(0, .06, -.05), e + V(0, .06, .28), e + V(0, -.14, .72)], [.19, .16, 0], 6)
-# ---- one foreleg as small as they are ... ----------------------------------------------------------------------------------------------------------
-SA = [(1.35, 6.0, 2.6), (1.85, 5.35, 3.0), (1.65, 5.25, 3.75)]; sw = a.limb(["small0", "small1"], "chest", SA); a.shape("flesh", lambda p: rope(p, SA, [.36, .22, .13], .05, 6) - strands(p, 14., .025), *around(SA, .6), .036, sw, .4); [crystal(a.faces("small1"), ("bone", "bone_b"), [V(1.65 + dx, 5.25, 3.8), V(1.65 + dx * 1.6, 5.15, 4.1), V(1.65 + dx * 1.7, 4.85, 4.25)], [.09, .06, 0], 5) for dx in (-.1, .12)]
-# ---- ... and the Champion's arm ---------------------------------------------------------------------------------------------------------------------------
-AR = [(-1.35, 6.75, 2.0), (-4.35, 6.15, 2.2), (-4.65, 2.35, 4.7)]; aw = a.limb(["arm0", "arm1"], "chest", AR); a.bone("hand", "arm1", AR[2]); P_ = [V(*c) for c in AR]
-def arm(p):
-    d = rope(p, [(-1.0, 6.5, 1.6), (-2.3, 7.05, 1.9), (-4.35, 6.15, 2.2), (-4.75, 4.3, 3.5), (-4.65, 2.35, 4.7)], [1.05, 1.42, .95, 1.12, .66], .25, 12); return smin(d, ell(p, (-3.05, 6.35, 2.35), (1.15, .85, .85)), .3)
-a.shape("flesh", lambda p: arm(p) - fibres(p, (.10, .62, .78), 9., .10), (-6.3, 1.4, -.3), (.3, 8.9, 6.0), .062, aw, .36)
-f, bx = hand_of(P_[2] + V(.05, -.45, .35), V(.12, -.62, .85), (-.3, .8, .55), 1.75, .62, 1.35); a.shape("flesh", lambda p: f(p) - strands(p, 12., .035), *bx, .046, "hand", .4)
-m = a.faces(aw)
-for t0, t1, r in ((.36, .44, 1.32), (.60, .72, 1.27), (.80, .88, 1.02)):          # what is left of his armour: bands that have become too small
-    p0, d0 = along([(-2.3, 7.05, 1.9), (-4.35, 6.15, 2.2), (-4.75, 4.3, 3.5), (-4.65, 2.35, 4.7)], (t0 + t1) / 2); F = frame(d0, (.2, .1, 1)); T = np.linspace(.35, 5.9, 32)
-    for sg, rr in ((1, r), (-1, r - .10)):
-        for u0, u1 in zip(T, T[1:]): q = lambda u, h: p0 + F @ V(np.sin(u) * rr, np.cos(u) * rr, h * (.30 + .05 * np.sin(u * 9))); m.face("steel", q(u0, -1), q(u1, -1), q(u1, 1), q(u0, 1), out=(F @ V(np.sin(u0), np.cos(u0), 0)) * sg)
-    for h in (-.31, .31): m.tube("steel_b", [p0 + F @ V(np.sin(u) * r, np.cos(u) * r, h) for u in T], .06, 5)
-    m.tube("light", [p0 + F @ V(np.sin(u) * (r + .02), np.cos(u) * (r + .02), 0) for u in T], .045, 5)
-# ---- its eyes, in the air round it ------------------------------------------------------------------------------------------------------------------------------
-a.bone("ring", "root", (0, 6.2, .8)); n_ = 0
-for r, y, k, off in ((7.2, 7.6, 8, .2), (5.6, 10.6, 5, .7), (8.2, 3.6, 6, 1.0)):
-    for i in range(k):
-        t = off + i * 2 * np.pi / k; c = V(np.sin(t) * r, y + .8 * np.sin(i * 2.4), .8 + np.cos(t) * r * .92); d = unit(*((c - V(0, 6, .8)) * V(1, .35, 1))); R = .42 + .30 * ((i * 3 + n_) % 4) / 3; b = f"eye{n_}"; n_ += 1; a.bone(b, "ring", c); mm = a.faces(b); F = frame(d); o = lambda x, y_, z: c + F @ V(x, y_, z) * R; orb(mm, "eye", c, R, 16)
-        orb(mm, "iris", c + d * R * .42, R * .665, 16); orb(mm, "void", c + d * R * .66, R * .455, 14)
-        a.shape("flesh", lambda p, c=c, F=F, R=R: (lambda q: smax(np.abs(L(q) - 1.10) - .13, .74 - np.abs(q[..., 1]) + .35 * q[..., 0] ** 2 - 9 * (q[..., 2] < -.1), .06) * R)((p - c) @ F / R), c - R * 1.4, c + R * 1.4, R * .11, b, .4)
-        mm.tube("gum", smooth([o(0, 0, -.95), o(.25, .1, -1.8), o(-.2, -.3, -2.6), o(.1, -.9, -3.2)], 4), np.linspace(.20, .02, 13) * R, 5)
-for i, (z, y, s) in enumerate(((.4, 6.6, 1), (-1.0, 6.3, 1), (1.6, 7.2, 1), (.2, 6.9, -1), (-1.3, 6.1, -1), (3.0, 7.7, 1), (3.1, 7.6, -1))):        # and some in its flanks
-    x = next(q for q in np.linspace(3, 0, 300) if bulk(V(s * q, y, z)[None])[0] < 0); c = V(s * (x - .10), y, z); R = .26 + .07 * (i % 3); b = f"eye{n_}"; n_ += 1; a.bone(b, "neck" if z > 2.8 else "chest", c); mm = a.faces(b); d = unit(s, .15, .15); F = frame(d); o = lambda x_, y_, z_: c + F @ V(x_, y_, z_) * R; orb(mm, "eye", c, R, 14); orb(mm, "iris", c + d * R * .42, R * .665, 14); orb(mm, "void", c + d * R * .66, R * .455, 12)
-for i, (x, y, z, R) in enumerate(((.05, 5.3, .75, .46), (-.55, 4.5, .8, .28), (.60, 6.2, .9, .30))):        # and three down its second throat, that look out
-    c = V(x, y, z); b = f"eye{n_}"; n_ += 1; a.bone(b, "chest", c); mm = a.faces(b); d = unit(x * .2, 0, 1.); orb(mm, "eye", c, R, 14); orb(mm, "iris", c + d * R * .42, R * .665, 14); orb(mm, "void", c + d * R * .66, R * .455, 12)
-print("eyes", n_); a.write()
+        crystal(mh, ("bone", "bone_b"), [o(s * x, -.30, z), o(s * x * 1.05, -.42 - l * .5, z + .03), o(s * x * .96, -.42 - l, z - .10)], [.095 * K * .8, .070 * K, 0], 6); zz = .30 + 2.0 * t; xx = np.interp(t, [0, .4, .8, 1], [.36, .31, .20, .07]); crystal(mj, ("bone", "bone_b"), [j_(s * xx, -.05, zz), j_(s * xx, .06 + l * .4, zz + .02), j_(s * xx * .92, .06 + l * .85, zz - .08)], [.085 * K * .8, .060 * K, 0], 6)
+# ---- pelvis, legs -------------------------------------------------------------------------------------------------------------------------------------------
+a.shape("bone", lambda p: (lambda q: smin(np.maximum(ell(q, (.80, 7.25, -2.0), (.30, .95, 1.75)), -ell(q, (.8, 6.95, -1.9), (.6, .34, .42))), cap(q, (.55, 6.6, -1.6), (.16, 4.75, -.25), .24, .30), .2))(sx(p)), (-1.8, 4.0, -4.2), (1.8, 8.6, .4), .060, "hip", .4)
+def long_(A, B, r0, r1, mid=.55): A, B = V(*A), V(*B); d = unit(*(B - A)); return lambda p: smin(smin(rope(p, [at(A), at(A + (B - A) * .22), at(A + (B - A) * .5), at(A + (B - A) * .8), at(B)], [r0, r0 * mid, r0 * mid * .9, r1 * mid, r1], .03, 10), ell(p, at(A + V(.16, 0, .12)), (r0 * .95,) * 3), .1), ell(p, at(B + V(-.12, 0, .10)), (r1 * .95,) * 3), .1)
+for q, s, G in (("l", 1, [(1.05, 6.85, -1.9), (1.75, 4.75, .55), (1.60, 2.35, -1.65), (1.65, .62, -.45)]), ("r", -1, [(-1.05, 6.85, -1.9), (-1.70, 4.55, -.25), (-1.60, 2.25, -2.75), (-1.65, .62, -1.75)])):
+    lw = a.limb([f"leg0_{q}", f"leg1_{q}", f"leg2_{q}"], "hip", G); mm = a.faces(lw)
+    for k, (r0, r1) in enumerate(((.60, .56), (.50, .36), (.36, .36))): a.shape("bone", long_(G[k], G[k + 1], r0, r1), *around([G[k], G[k + 1]], 1.), .055, f"leg{k}_{q}", .42)
+    mm.tube("bone", smooth([at(V(*G[1]) + V(s * .42, -.2, -.1)), at((V(*G[1]) + V(*G[2])) / 2 + V(s * .40, 0, -.15)), at(V(*G[2]) + V(s * .25, .2, 0))], 4), [.13, .11, .09, .08, .08, .09, .10, .11, .12], 6)
+    for k in range(3):                                 # threads of flesh from joint to joint
+        for j in range(4 - k): u = j * 1.9 + k; n = V(np.cos(u), 0, np.sin(u)) * (.52 - .10 * k); A, B = V(*G[k]), V(*G[k + 1]); mm.tube("flesh", smooth([at(A + n * .8), at((A + B) / 2 + n * .75 + V(0, 0, .1 * np.sin(u))), at(B + n * .75)], 5), np.interp(np.linspace(0, 1, 11), [0, .3, .7, 1], [.13, .04, .035, .11]), 5)
+    a.bone(f"foot_{q}", f"leg2_{q}", G[3]); f = V(*G[3]); mf = a.faces(f"foot_{q}")
+    for dx, l in ((-.75, 1.55), (.0, 1.95), (.78, 1.55)):
+        J = [f + V(0, -.12, .1), f + V(dx * .5, -.16, l * .42), f + V(dx * .85, -.36, l * .75), f + V(dx, -.42, l)]
+        for c0, c1, r in zip(J, J[1:], (.24, .20, .16)): d = c1 - c0; mf.tube("bone", [c0, c0 + d * .18, c0 + d * .5, c0 + d * .82, c1], [r * .8, r, r * .62, r * .9, r * .7], 8)
+        crystal(mf, ("bone_b", "bone"), [J[3] + V(0, .06, -.05), J[3] + V(dx * .1, .10, .32), J[3] + V(dx * .2, -.18, .85)], [.18, .15, 0], 6)
+    crystal(mf, ("bone_b", "bone"), [f + V(-.25 * s, -.05, -.2), f + V(-.35 * s, -.2, -.55), f + V(-.4 * s, -.5, -.9)], [.14, .11, 0], 5)
+# ---- two forelegs, too small for anything; one wears the Champion's band ----------------------------------------------------------------------------------------
+for q, s in (("l", 1), ("r", -1)):
+    A = [V(s * 1.85, 7.0, 3.3), V(s * 2.45, 5.75, 3.5), V(s * 2.15, 5.45, 4.75)]; sw = a.limb([f"small0_{q}", f"small1_{q}"], "chest", [at(c) for c in A]); mm = a.faces(f"small1_{q}"); a.shape("bone", long_(A[0], A[1], .27, .22), *around([at(c) for c in A[:2]], .5), .036, f"small0_{q}", .42); a.shape("bone", long_(A[1], A[2], .21, .18), *around([at(c) for c in A[1:]], .5), .034, f"small1_{q}", .42)
+    for dx in (-.16, .16): c = A[2]; mm.tube("bone", [c, c + V(dx, .02, .34), c + V(dx * 1.5, -.12, .62)], [.10, .08, .09], 6); crystal(mm, ("bone_b", "bone"), [c + V(dx * 1.5, -.12, .60), c + V(dx * 1.7, -.18, .86), c + V(dx * 1.7, -.52, 1.08)], [.09, .07, 0], 5)
+    if s < 0: p, d = (A[1] + A[2]) / 2, unit(*(A[2] - A[1])); mm.tube("steel", [p - d * .34, p - d * .30, p + d * .30, p + d * .34], [.24, .32, .32, .24], 14); [mm.tube("steel_b", [p + d * (h - .035), p + d * (h + .035)], .35, 14) for h in (-.28, .28)]; mm.tube("light", [p - d * .03, p + d * .03], .345, 14)
+# ---- what is left of the flesh --------------------------------------------------------------------------------------------------------------------------------------
+def strand(mm, P, r=.09): Q = smooth([at(c) for c in P], 5); u = np.linspace(0, 1, len(Q)); mm.tube("flesh", Q, r * (.45 + 1.1 * np.abs(u - .5) * 2 ** .5), 5)
+for i in range(13):                                    # from rib to rib, sagging
+    s = 1 if i % 2 else -1; z = -.8 + .36 * i; u = .75 + 1.5 * ((i * 5) % 7) / 6; k = lambda z: np.sqrt(max(.12, 1 - ((z - CG[2]) / 3.35) ** 2)); on = lambda z, u: V(s * CR[0] * 1.13 * k(z) * np.sin(u), CG[1] + CR[1] * 1.13 * k(z) * np.cos(u), z + .55 * (u / 2.7) ** 2); strand(m, [on(z, u), (on(z, u) + on(z + 1.2, u + .5)) / 2 - V(0, .18, 0) + V(s * .1, 0, 0), on(z + 1.2, u + .5)])
+for i in range(9): t = .05 + .8 * i / 8; p, d = along(SP, t); q, e = along(SP, min(1, t + .16)); s = 1 if i % 2 else -1; strand(m, [p + V(s * .5, -.1, 0), (p + q) / 2 + V(s * .62, -.25, 0), q + V(s * .4, -.1, 0)], .12)
+for i in range(6): t = .05 + .13 * i; p, d = along(TL, t); q, e = along(TL, t + .12); s = 1 if i % 2 else -1; strand(mt, [p + V(s * .4, -.2, 0), (p + q) / 2 + V(s * .45, -.6 + .06 * i, 0), q + V(s * .25, -.2, 0)], .10)
+for i in range(8): z = -.6 + .55 * i; b = V((1 if i % 2 else -1) * (.5 + .12 * i % 1), CG[1] - 2.15, z); l = .7 + 1.1 * abs(np.sin(i * 2.2)); m.tube("flesh", [b + V(0, .5, 0), b, b - V(0, l * .6, 0), b - V(.05, l * .92, 0), b - V(.05, l, 0)], [.10, .06, .03, .07, .005], 5)
+for s in (1, -1):                                      # the sinews that still hold its jaw
+    for k in range(3): p0 = o(s * (.55 - .04 * k), -.25, -.10 + .20 * k); p1 = j_(s * (.40 - .02 * k), .02, .30 + .24 * k); mm = a.faces(lambda v, p0=p0, p1=p1: (lambda u: {"head": 1 - u, "jaw": u})(np.clip(((v - p0) @ (p1 - p0)) / ((p1 - p0) @ (p1 - p0)), 0, 1))); mm.tube("flesh", [p0 + (p1 - p0) * u for u in np.linspace(0, 1, 7)], np.array([.15, .10, .06, .045, .06, .10, .15]), 6)
+a.write()

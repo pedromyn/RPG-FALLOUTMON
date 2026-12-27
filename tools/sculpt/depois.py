@@ -1,69 +1,83 @@
 """Sculpts Depois, whom Sachi lets out of the dead General: hatred of everything that is new.
-Nearly all of it is darkness, a wave as tall as a mountain that has stopped before it breaks, with too many arms. It wears the General's machine, whose white plates have come apart and hang in it where they would sit on a giant five times as large: a helmet with a door for a face, a breastplate with another, one arm, the plates of a long coat. What it swallows burns behind the doors, and under them it has a mouth of its own, as wide as a street, with teeth like the bars of a gate.
+Her machine, whole again and black, as slender as a drawn line and as tall as a mountain: the last guard before a gate that nobody may pass. Its shoulders are the two leaves of that gate. Where its face should be the gate is shut, and only one streak of fire shows between them. Out of its back falls the darkness, a cloak so wide that there is no horizon left behind it.
 In units of eighteen metres, with the ground at 0. Writes godot/showcase/depois.glb. Usage: python tools/sculpt/depois.py
 """
 from finals import *
 
 a = Aspect("depois"); a.bone("root", None, (0, 0, 0)); rng = np.random.default_rng(29)
-SP = [(0, .6, -2.2), (0, 4.0, -2.0), (0, 7.4, -1.3), (0, 10.2, -.6), (0, 12.3, .5)]; w = a.limb(["foot", "belly", "chest", "neck"], "root", SP); a.bone("head", "neck", (0, 11.3, .0))
-X, Y, Z = (lambda p: p[..., 0]), (lambda p: p[..., 1]), (lambda p: p[..., 2]); door = lambda x, y, r: np.where(y > 0, np.hypot(x, y) - r, np.maximum(np.abs(x) - r, -1.9 * r - y))
-# ---- the darkness: a wave that stands -------------------------------------------------------------------------------------------------
-def swirl(p): an = np.arctan2(p[..., 0], p[..., 2] + 2.0); return .20 * np.sin(an * 4 + p[..., 1] * .8) + .11 * np.sin(an * 9 - p[..., 1] * 1.5 + 1) + .05 * np.sin(p[..., 1] * 4 + an * 3)
-WAVE = [(0, .8, -2.6), (0, 5.0, -4.6), (0, 10.0, -5.4), (0, 14.4, -4.2), (0, 16.6, -1.6), (0, 16.9, .9)]            # it rises behind and hangs over the head
-def dark(p):
-    q = p * V(.62, 1, 1); d = rope(q, WAVE, [3.6, 2.5, 1.9, 1.35, .80, .10], .5, 14); d = smin(d, ell(p, (0, .3, -1.8), (8.6, 1.6, 5.4)), 1.8); d = smin(d, rope(p, SP, [3.0, 1.75, 1.55, .95, .70], .3, 10), .8)
-    d = smin(d, ell(p, (0, 3.1, -.9), (5.4, 3.3, 3.9)), 1.0)
-    return smax((d - swirl(p) * ss(17, 9, p[..., 1])) * .75, -maw(p), .12)
-lips = lambda x: (2.75 + .085 * x * x, 1.75 * np.sqrt(np.clip(1 - (x / 5.0) ** 2, 0, 1)))                         # the mouth grins: its middle and half its height, at x
-def maw(p): c, h = lips(p[..., 0]); return most((np.abs(p[..., 1] - c) - h) * .75, np.abs(p[..., 0]) - 4.9, .25 - p[..., 2])
-a.shape("dark", lambda p: smax(dark(p), -p[..., 1] - .2, .05), (-9.6, -.25, -9.2), (9.6, 18.6, 4.8), .13, w, .32); m = a.faces(w)
-def onto(c, d, f=dark):
-    c, d = V(*c), unit(*d); L_ = np.linspace(10, 0, 400); v = f((c + np.outer(L_, d)).astype(np.float32)); return (c + d * L_[(v < 0).argmax()]) if (v < 0).any() else None
-a.shape("heart", lambda p: most(np.abs(p[..., 2] - .30 + .10 * p[..., 0] ** 2 * .3) - .12, (np.abs(p[..., 1] - lips(p[..., 0])[0]) - lips(p[..., 0])[1]) * .8 - .2, np.abs(p[..., 0]) - 4.8), (-5.2, 1., -1.6), (5.2, 6.6, .8), .09, "belly", .3)
-def front(x, y): Q = V(x, y, 0) + np.outer(np.linspace(6, 0, 260), V(0, 0, 1)); Q0 = Q.astype(np.float32); d = smin(ell(Q0, (0, 3.1, -.9), (5.4, 3.3, 3.9)), ell(Q0, (0, .3, -1.8), (8.6, 1.6, 5.4)), 1.); k = (d < 0).argmax(); return Q[k][2] if d[k] < 0 else 1.
-for i in range(21):                                    # its teeth, no two alike
-    x = -4.55 + 9.1 * i / 20; c, h = lips(x); mt_ = a.faces("belly")
-    for sg, f in ((1, .95 + .35 * np.sin(i * 2.7)), (-1, .80 + .40 * np.sin(i * 1.9 + 1))):
-        y = c + sg * (h - .02); z = front(x, y) - .62; l = h * f * 1.15 + .15; crystal(mt_, ("shell", "edge"), [V(x, y + sg * .10, z - .1), V(x * .99, y - sg * l * .35, z + .12), V(x * .96, y - sg * l, z - .05)], [.24, .25, 0], 5)
-for i, (x, y, r) in enumerate(((-1.9, 14.6, .30), (1.5, 15.2, .24), (-.7, 15.9, .19), (2.6, 13.7, .34), (-2.9, 13.1, .22), (.6, 14.3, .16))):      # eyes in the hood of the wave, one for every door that it has shut
-    q = onto((x, y, -6), (0, -.12, 1.))
-    if q is None: continue
-    F = frame((.0, -.25, 1.)); O = [q + F @ V(np.sin(u) * r * .75, np.cos(u) * r * 1.5, .07) for u in np.linspace(2 * np.pi, 0, 14, False)]; m.face("heart", *O, out=F[:, 2])
-for i in range(46):                                    # its edge comes apart into long tongues, that all stream the same way
-    s = 1 if i % 2 else -1; t = .10 + .88 * (i // 2) / 22; p, d = along(WAVE, t); q = onto(p, (s, .15, rng.uniform(-.3, .3)))
-    if q is None: continue
-    l = rng.uniform(1.6, 3.6) * (1.15 - .5 * t); P = [q - V(s * .5, 0, 0), q + V(s * .35 * l, .28 * l, 0) + d * .1, q + V(s * .55 * l, .75 * l, .15 * l), q + V(s * .40 * l, 1.25 * l, .30 * l)]; m.tube("dark", smooth([at(c) for c in P], 5), np.linspace(.42 * (1.2 - .6 * t), .01, 16), 6)
-for i in range(9): x = (i - 4) * .33; q = V(x, 16.6 - .2 * abs(x), 1.0); m.tube("dark", smooth([at(q - V(0, 0, .8)), at(q), at(q + V(x * .15, -.7 - .3 * (i % 3), .75)), at(q + V(x * .2, -1.7 - .5 * (i % 3), .8))], 5), np.linspace(.40, .01, 16), 6)      # the crest, about to fall
-# ---- two hands of it that lean on the ground, too large for anything ---------------------------------------------------------------------------
-for q, s, AR in (("r", -1, [(-1.8, 7.9, -1.6), (-6.6, 8.6, -.4), (-7.4, 3.0, 3.4)]), ("b", 1, [(2.6, 5.0, -3.6), (8.2, 6.4, -3.6), (9.4, 2.0, .2)]), ("c", -1, [(-1.6, 11.6, -4.6), (-7.6, 15.6, -4.2), (-10.6, 10.6, -.2)]), ("d", 1, [(1.6, 12.6, -4.4), (7.4, 17.4, -4.0), (11.2, 13.2, .4)]), ("e", -1, [(-2.6, 4.6, -4.4), (-9.6, 7.4, -5.4), (-12.6, 2.2, -2.4)])):
-    k = {"r": 1., "b": .82, "c": .86, "d": .86, "e": .8}[q]; air = q in "cd"; aw = a.limb([f"arm0_{q}", f"arm1_{q}"], "chest" if q in "rcd" else "belly", AR); a.shape("dark", lambda p, AR=AR, k=k: rope(p, AR, [1.35 * k, .90 * k, .62 * k], .3, 11) - .09 * np.sin(p[..., 1] * 2.6 + p[..., 0] * 2), *around(AR, 1.7), .085, aw, .36); W = V(*AR[2]); a.bone(f"hand_{q}", f"arm1_{q}", AR[2])
-    FG = [[W, W + V(np.sin(t) * 1.5, .25, np.cos(t) * 1.6) * k, W + V(np.sin(t) * 2.7, -.7 if air else -.7 * W[1] / 3, np.cos(t) * 2.9) * k, W + (V(np.sin(t) * 2.9, -2.9, np.cos(t) * 3.1) * k if air else V(np.sin(t) * 3.1 * k, -W[1] + .05, np.cos(t) * 3.5 * k))] for t in np.linspace(-1.2, 1.2, 6)]; a.shape("dark", lambda p, FG=FG, W=W, k=k: smin(least(*[rope(p, [at(c) for c in g], [.55 * k, .36 * k, .25 * k, .03], .05, 8) for g in FG]), ell(p, at(W + V(0, -.05, .5) * k), (1.0 * k, .55 * k, 1.05 * k)), .3), W - V(3.8, 3.4, 1.4), W + V(3.8, 1.2, 4.4), .068, f"hand_{q}", .38)
-# ---- the General's machine, come apart --------------------------------------------------------------------------------------------------------------
-def worn(name, up, c, d, upv=(0, 1, 0), k=1.): a.bone(name, up, c); M = frame(d, upv); c = V(*c); return (lambda p: (p - c) @ M / k), c, M, k
-def glow_(name, q_, box, h, f, k): a.shape("heart", lambda p: f(q_(p)) * k, *box, h, name, .35)
-torso = lambda q: smin(ell(q, (0, -.1, -.45), (1.55, 1.45, 1.15)), ell(sx(q), (.68, .45, .15), (.78, .72, .55)), .3); seam = lambda q: least(np.abs(Y(q) + .75 - .18 * np.abs(X(q))), np.abs(np.abs(X(q)) - 1.0 - .1 * Y(q)) + 9. * (Y(q) < -.7), np.abs(Y(q) - .92 + .25 * np.abs(X(q)))) - .026; dr = lambda q, g=0.: door(X(q), Y(q) + .05, .46 + g)
-crack = lambda q: np.abs(X(q) - 1.05 + .5 * Y(q) + .12 * np.sin(Y(q) * 9)) - .06
-q_, c, M, k = worn("plate", "chest", (0, 7.55, -.35), (.05, -.04, 1.), (.07, 1, 0), 1.75); bx = (c - 3.4, c + 3.4)
-a.shape("shell", lambda p, q_=q_: (lambda q: most(np.abs(torso(q)) - .06, -.55 - Z(q), -seam(q), -crack(q), -np.maximum(dr(q), -Z(q))) * 1.75)(q_(p)), *bx, .055, "plate", .4); a.shape("edge", lambda p, q_=q_: (lambda q: most(np.abs(torso(q) - .05) - .10, np.abs(dr(q, .09)) - .075, -Z(q)) * 1.75)(q_(p)), *bx, .050, "plate", .4); glow_("plate", q_, bx, .07, lambda q: most(np.abs(torso(q) + .20) - .05, dr(q, .12), -Z(q)), k)
-# the helmet: no face, a door
-hel = lambda q: smin(ell(q, (0, 0, 0), (.62, .78, .70)), ell(q, (0, -.42, .14), (.42, .42, .50)), .16); fd = lambda q, g=0.: door(X(q), Y(q) + .02, .25 + g)
-q_, c, M, k = worn("helm", "head", (0, 12.35, .75), (.06, -.22, 1.), (-.16, 1, 0), 1.55); HC, HM_, HK = c, M, k; bx = (c - 2.1, c + 2.1)
-a.shape("shell", lambda p, q_=q_: (lambda q: most(np.abs(hel(q)) - .05, -np.maximum(fd(q), -Z(q)), -(np.abs(np.abs(X(q)) - .42) - .018) - 9. * (Z(q) < 0), -(np.abs(Y(q) - .42 - .3 * np.abs(X(q))) - .018)) * 1.55)(q_(p)), *bx, .040, "helm", .42); a.shape("edge", lambda p, q_=q_: (lambda q: most(np.abs(hel(q) - .02) - .05, np.abs(fd(q, .05)) - .04, -Z(q)) * 1.55)(q_(p)), *bx, .034, "helm", .4); glow_("helm", q_, bx, .045, lambda q: most(np.abs(hel(q) + .15) - .04, fd(q, .07), -Z(q)), k); m = a.faces("helm")
-crown = lambda q: least(*[smax(np.maximum(np.abs(Z(q) + .10) - .045, door(X(q) - x, Y(q) - .92 + .30 * abs(x), .22)), -door(X(q) - x, Y(q) - .92 + .30 * abs(x), .11), .01) for x in (-.44, 0, .44)]); a.shape("edge", lambda p, q_=q_: crown(q_(p)) * 1.55, *bx, .036, "helm", .4)
-for i in range(13): x = (i - 6) / 6; b = HC + HM_ @ V(x * .55, .30, -.45) * HK; m.tube("cable", smooth([at(b), at(b + V(x * .9, -.2, -.7)), at(b + V(x * 1.9, -2.2, -.9)), at(b + V(x * 2.6, -4.6 + .9 * abs(x) + .5 * np.sin(i * 2), -.4 + .4 * np.cos(i)))], 5), np.linspace(.17, .03, 16), 6)
-# the two leaves of a gate on its shoulders, one of them hanging
-for s, tilt_, y0 in ((1, .18, 9.7), (-1, -.55, 9.1)):
-    n = "leaf_l" if s > 0 else "leaf_r"; q_, c, M, k = worn(n, "chest", (s * 3.35, y0, -.15), (s * .55, .30, .85), (tilt_, 1, 0), 1.55); bx = (c - 3.3, c + 3.3); lf = lambda q: np.maximum(door(X(q), Y(q) - .35, 1.05), np.abs(Z(q) + .10 * X(q) ** 2) - .085)
-    a.shape("shell", lambda p, q_=q_, s=s: (lambda q: most(lf(q), np.where(Z(q) > -.02 - .10 * X(q) ** 2, .03 - np.abs(np.abs(X(q)) - .38), -9.), np.where(s < 0, .05 - np.abs(Y(q) + .35 + .4 * X(q) + .1 * np.sin(X(q) * 8)), -9.)) * 1.55)(q_(p)), *bx, .055, n, .4); a.shape("edge", lambda p, q_=q_: (lambda q: np.maximum(np.abs(door(X(q), Y(q) - .35, 1.05)) - .08, np.abs(Z(q) + .10 * X(q) ** 2) - .14) * 1.55)(q_(p)), *bx, .055, n, .4)
-# its left arm, whole, hanging from the darkness by its cables
-AL = [(3.7, 8.4, .2), (6.1, 6.4, 1.9), (5.6, 3.6, 4.4)]; lw = a.limb(["arm0_l", "arm1_l"], "chest", AL); P_ = [V(*c) for c in AL]; a.shape("cable", lambda p: rope(p, [(1.0, 8.6, -1.0)] + AL, [.5, .52, .40, .34], .05, 9) - .04 * np.sin(p[..., 1] * 13), *around([(1., 8.6, -1.)] + AL, .9), .055, lw, .36)
-def sleeve(c0, c1, r0, r1):
-    d = c1 - c0; ln = L(d); u = d / ln; return lambda p: (lambda t, r: most(np.abs(r - np.interp(t, [0, .3, 1], [r0 * .85, r0, r1])) - .08, -t * ln, (t - 1) * ln, .05 - np.abs(t - .42) * ln))(((p - c0) @ u) / ln, L(p - c0 - ((p - c0) @ u)[..., None] * u))
-lerp = lambda c, d, t: c * (1 - t) + d * t
-a.shape("shell", sleeve(lerp(P_[0], P_[1], .22), lerp(P_[0], P_[1], .88), .86, .66), *around(AL[:2], 1.3), .055, "arm0_l", .4); a.shape("shell", sleeve(lerp(P_[1], P_[2], .14), lerp(P_[1], P_[2], .92), .92, .56), *around(AL[1:], 1.3), .055, "arm1_l", .4); a.shape("edge", lambda p: ell(p, at(P_[1]), (.60, .60, .60)), P_[1] - .9, P_[1] + .9, .06, "arm1_l", .35)
-f, bx = hand_of(P_[2] + V(-.12, -.42, .35), (-.15, -.75, .55), (.8, .4, .4), 1.5, .5, 1.1); a.bone("hand_l", "arm1_l", AL[2]); a.shape("shell", f, *bx, .044, "hand_l", .42)
-# the plates of her long coat, far apart
-for i, (x, y, z, tw_, k) in enumerate(((2.1, 5.9, 1.55, .20, .95), (-2.0, 5.8, 1.55, -.26, .95), (6.2, 2.4, 2.0, .45, 1.25), (-6.1, 2.3, 1.9, -.5, 1.25), (0, 5.65, 1.9, .05, .75))):
-    b = f"coat{i}"; d = V(x * .22, .22, 1.); q_, c, M, k = worn(b, "belly" if i in (0, 1, 4) else "foot", (x, y, z), d, (tw_, 1, 0), k); pl = lambda q: np.maximum(np.maximum(np.abs(X(q)) - .62 + .16 * Y(q), np.abs(Y(q)) - 1.45 + .3 * np.abs(X(q))), np.abs(Z(q) + .18 * X(q) ** 2) - .08)
-    a.shape("shell", lambda p, q_=q_, k=k: (lambda q: np.maximum(pl(q), np.where(Z(q) > -.03 - .18 * X(q) ** 2, .035 - np.abs(Y(q) + .5), -9.)) * k)(q_(p)), c - 2.6, c + 2.6, .055, b, .4); q0 = c + M @ V(0, 1.2, -.05) * k; a.faces(b).tube("cable", smooth([at(q0), at(q0 + V(-x * .1, .5, -.6)), at(q0 + V(-x * .3, 1.2, -1.6))], 4), [.09] * 9, 6)
+SP = [(0, 8.3, -.1), (0, 9.9, .0), (0, 12.3, -.1), (0, 13.5, .1)]; w = a.limb(["hip", "chest", "neck"], "root", SP); H = V(0, 14.35, .25); a.bone("head", "neck", at(H))
+X, Y, Z = (lambda p: p[..., 0]), (lambda p: p[..., 1]), (lambda p: p[..., 2]); door = lambda x, y, r: np.where(y > 0, np.hypot(x, y) - r, np.maximum(np.abs(x) - r, -1.9 * r - y)); lerp = lambda c, d, t: V(*c) * (1 - t) + V(*d) * t
+m, mc, mh = a.faces("hip"), a.faces("chest"), a.faces("head")
+# ---- the body: a waist like a wasp's, a breast like a keel ------------------------------------------------------------------------------------
+a.shape("cable", lambda p: smin(rope(p, SP, [.62, .40, .62, .30], .1, 9), ell(p, (0, 8.15, -.1), (.80, .55, .55)), .2) - .035 * np.sin(p[..., 1] * 15), (-1.2, 7.2, -1.2), (1.2, 14.2, 1.2), .050, w, .38)
+def keel(p): q = sx(p); d = smin(ell(q, (.55, 11.85, .0), (1.10, .95, .85)), ell(p, (0, 11.2, .10), (.95, 1.25, .78)), .25); return smax(d, (np.abs(p[..., 0]) * .62 + p[..., 2] - 1.02) * .85, .05)      # drawn to an edge in front
+seams = lambda p: least(np.abs(p[..., 1] - 11.35 - .55 * np.abs(p[..., 0])), np.abs(p[..., 1] - 12.15 + .30 * np.abs(p[..., 0])), np.abs(p[..., 0]) + 9. * (p[..., 2] < 0)) - .022
+a.shape("shell", lambda p: smax(keel(p), -np.maximum(seams(p), -(keel(p) + .08)), .01), (-2.0, 9.7, -1.2), (2.0, 13.1, 1.4), .038, "chest", .42); a.shape("edge", lambda p: np.maximum(keel(p) - .03, np.abs(p[..., 1] - 12.72 + .22 * np.abs(p[..., 0])) - .05), (-1.9, 12, -1.2), (1.9, 13.1, 1.4), .036, "chest", .4)
+for i in range(4): y = 9.55 + .36 * i; r = .50 + .05 * i; mc.tube("edge" if i % 2 else "shell", [V(np.sin(t) * r * 1.12, y - .10 * np.cos(t), np.cos(t) * r * .92) for t in np.linspace(0, 2 * np.pi, 25)], .10, 6)
+# ---- the head: a narrow helm, and one streak ----------------------------------------------------------------------------------------------------------
+helm = lambda q: smax(smin(ell(q, (0, .05, -.02), (.40, .72, .56)), cap(q, (0, -.30, .12), (0, -.66, .30), .26, .10), .15), (np.abs(q[..., 0]) * .75 + q[..., 2] - .52) * .8, .04)
+K = 1.30; hq = lambda p: (p - H) / K; fire = lambda q: np.maximum(np.abs(q[..., 0]) - .040 - .035 * np.clip(.2 - np.abs(q[..., 1] - .02), 0, 1), np.abs(q[..., 1] - .02) - .60)
+a.shape("shell", lambda p: smax(helm(hq(p)), -np.maximum(fire(hq(p)), -hq(p)[..., 2]), .01) * K, H - 1.5, H + 1.5, .026, "head", .42); a.shape("heart", lambda p: most(helm(hq(p)) + .035, fire(hq(p)) - .02, -hq(p)[..., 2]) * K, H - 1.4, H + 1.4, .024, "head", .4)
+ho = lambda x, y, z: H + V(x, y, z) * K
+for s in (1, -1):                                      # the frame of the gate round it, and two long fins swept back
+    mh.tube("edge", smooth([at(ho(s * .20, -.62, .30)), at(ho(s * .36, -.10, .34)), at(ho(s * .30, .52, .28)), at(ho(0, .84, .22))], 5), np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.03, .065, .05]), 6)
+    for k, (y, l, u) in enumerate(((.42, 3.4, .62), (.10, 2.3, .25), (-.20, 1.5, -.05))): blade(mh, "shell", ho(s * .32, y, -.05), V(s * .30, u, -.85), V(s * 1., .3, .2), l, .20 - .03 * k, .10, 7, "edge", None, .55)
+crystal(mh, ("shell", "edge"), [ho(0, .62, .10), ho(0, 1.05, -.12), ho(0, 2.15, -.75)], [.15, .13, 0], 4)
+for i in range(11): x = (i - 5) / 5; b = ho(x * .30, .20 - .25 * abs(x), -.42); mh.tube("cable", smooth([at(b), at(b + V(x * .5, -.4, -.7)), at(b + V(x * 1.2, -1.9, -1.0)), at(b + V(x * 1.5, -3.6, -.9 - .3 * np.cos(i)))], 5), np.linspace(.09, .02, 16), 5)
+# ---- the leaves of the gate, for shoulders ----------------------------------------------------------------------------------------------------------------
+for q, s in (("l", 1), ("r", -1)):
+    n = f"leaf_{q}"; c = V(s * 2.55, 12.35, .05); a.bone(n, "chest", at(c)); M = frame((s * .92, .16, .42), (s * -.34, 1, 0)); into = lambda p, c=c, M=M: (p - c) @ M / 1.25; bx = (c - 3.4, c + 3.4); bow_ = lambda r: Z(r) + .16 * X(r) ** 2 + .03 * Y(r) ** 2
+    out = lambda r: np.maximum(np.where(Y(r) > 0, np.hypot(X(r), Y(r) * .80) - .92, np.maximum(np.abs(X(r)) - .92 - .16 * Y(r) * 1.3, -2.5 + 1.4 * np.abs(X(r)) - Y(r))), np.abs(bow_(r)) - .075)       # an arch above, a point below
+    a.shape("shell", lambda p, into=into: (lambda r: most(out(r), np.where(bow_(r) > .02, .028 - np.abs(np.abs(X(r)) - .34), -9.), np.where(bow_(r) > .02, .028 - np.abs(Y(r) + .15), -9.)) * 1.25)(into(p)), *bx, .046, n, .4)
+    a.shape("edge", lambda p, into=into: (lambda r: np.maximum(np.abs(np.where(Y(r) > 0, np.hypot(X(r), Y(r) * .80) - .92, np.maximum(np.abs(X(r)) - .92 - .16 * Y(r) * 1.3, -2.5 + 1.4 * np.abs(X(r)) - Y(r)))) - .055, np.abs(bow_(r)) - .12) * 1.25)(into(p)), *bx, .044, n, .4)
+# ---- limbs: cable inside, narrow plates outside -------------------------------------------------------------------------------------------------------------------
+def plate(name, A, B, r0, r1, t0=.08, t1=.92, flare=.0, front=V(0, 0, 1)):
+    """A long plate round a limb, drawn to an edge in front, with a point that stands over the joint above."""
+    c0, c1 = lerp(A, B, t0), lerp(A, B, t1); F = frame(unit(*(c1 - c0)), at(front)); ln = L(c1 - c0); g = lambda p: (p - c0) @ F
+    def f(p): q = g(p); u = np.clip(q[..., 2] / ln, 0, 1); r = r0 + (r1 - r0) * u + flare * np.exp(-((u - .22) / .20) ** 2); d = np.hypot(q[..., 0], q[..., 1]) - r; d = smax(d, (np.abs(q[..., 0]) * .8 + q[..., 1] - r * 1.12) * .8, .03); return most(d, -q[..., 2] - .55 * np.clip(q[..., 1] / r0, 0, 1) * r0 * 1.6, q[..., 2] - ln) * .85
+    a.shape("shell", f, *around([at(c0), at(c1)], r0 + flare + .7), .040, name, .42); a.shape("edge", lambda p: np.maximum(np.abs(g(p)[..., 2] - ln + .06) - .045, np.hypot(g(p)[..., 0], g(p)[..., 1]) - r1 - .045), *around([at(c1)], r1 + .3), .036, name, .4)
+AR = dict(l=[(1.85, 12.35, -.05), (3.15, 9.95, -.25), (3.35, 7.45, .85)], r=[(-1.85, 12.35, -.05), (-3.55, 10.55, .15), (-4.15, 9.15, 1.95)])
+for q, s in (("l", 1), ("r", -1)):
+    A = AR[q]; aw = a.limb([f"arm0_{q}", f"arm1_{q}"], "chest", A); a.shape("cable", lambda p, A=A: rope(p, A, [.34, .24, .18], .05, 8) - .02 * np.sin(p[..., 1] * 17), *around(A, .6), .040, aw, .38); plate(f"arm0_{q}", A[0], A[1], .44, .32, .22, .88); plate(f"arm1_{q}", A[1], A[2], .46, .25, .06, .94, .06); ma = a.faces(f"arm1_{q}"); e = V(*A[1]); d = unit(*(V(*A[2]) - e)); crystal(ma, ("shell", "edge"), [e + V(0, 0, -.15) + d * .3, e + V(s * .08, .05, -.42) - d * .1, e + V(s * .2, .35, -.75) - d * 1.3], [.18, .15, 0], 4)
+    a.bone(f"hand_{q}", f"arm1_{q}", A[2]); W = V(*A[2]); f, bx = hand_of(W + d * .22, (.10, -1., .35), (1., .1, .2), 1.05, .30, .72) if s > 0 else hand_of(W + V(-.05, .0, .20), (-.35, -.10, .9), (.3, 1., .2), .95, 1.25, .80); a.shape("edge", f, *bx, .026, f"hand_{q}", .42)
+LG = dict(l=[(.62, 8.05, -.1), (1.05, 4.75, .75), (1.35, 1.15, .15)], r=[(-.62, 8.05, -.1), (-.95, 4.65, .25), (-1.15, 1.15, -.95)])
+for q, s in (("l", 1), ("r", -1)):
+    G = LG[q]; lw = a.limb([f"leg0_{q}", f"leg1_{q}"], "hip", G); a.shape("cable", lambda p, G=G: rope(p, G, [.46, .30, .20], .05, 9), *around(G, .8), .046, lw, .38); plate(f"leg0_{q}", G[0], G[1], .60, .38, .10, .90); plate(f"leg1_{q}", G[1], G[2], .52, .24, .05, .96, .08); ml = a.faces(f"leg1_{q}"); k = V(*G[1]); crystal(ml, ("shell", "edge"), [k + V(0, -.5, .28), k + V(0, .05, .48), k + V(0, 1.15, .62)], [.20, .20, 0], 4)
+    f_ = V(*G[2]); a.bone(f"foot_{q}", f"leg1_{q}", G[2]); toe = V(f_[0] + s * .12, .10, f_[2] + 1.55); heel = V(f_[0], .08, f_[2] - .55); a.shape("shell", lambda p, f_=f_, toe=toe, heel=heel: smax(smin(smin(cap(p, at(f_), at(lerp(f_, toe, .55)), .27, .26), cap(p, at(lerp(f_, toe, .5)), at(toe), .26, .07), .1), cap(p, at(f_), at(heel), .22, .07), .1), -p[..., 1], .03), f_ - V(1., 1.3, 1.1), f_ + V(1., .6, 2.1), .036, f"foot_{q}", .42)
+# ---- a long coat of plates, open in front -----------------------------------------------------------------------------------------------------------------------------
+for i in range(10):
+    t = .62 + i * (2 * np.pi - 1.24) / 9; b = f"coat{i}"; d = V(np.sin(t), 0, np.cos(t)); p = V(0, 8.55, -.1) + d * V(.78, 0, .58); a.bone(b, "hip", at(p)); l = 4.6 + 1.6 * (i in (0, 9)) + .9 * (i % 2) + 1.4 * (d[2] < -.3); mm = a.faces(b); blade(mm, "shell", p, V(0, -1, 0) + d * (.20 + .06 * (i % 2)), d + V(0, .15, 0), l, .50, .05, 9, "edge", None, .32)
+m.tube("edge", [V(.84 * np.sin(t), 8.60 - .12 * np.cos(t), -.1 + .64 * np.cos(t)) for t in np.linspace(0, 2 * np.pi, 33)], .11, 6)
+# ---- the bar of the gate, which it carries for a glaive ------------------------------------------------------------------------------------------------------------------
+G0 = V(-4.42, 9.10, 2.45); a.bone("bar", "hand_r", at(G0)); mb = a.faces("bar"); U = unit(-.045, 1., .03); g = lambda y, x=0., z=0.: G0 + U * y + V(x, 0, z); mb.tube("cable", [g(-9.0), g(-8.6), g(5.6)], [.02, .115, .115], 8)
+for y in (-6.5, -2.2, 1.4, 4.9): mb.tube("edge", [g(y - .16), g(y - .12), g(y + .12), g(y + .16)], [.12, .19, .19, .12], 8)
+O = [(-.10, 5.1), (-.62, 5.9), (-.95, 7.4), (-.80, 9.2), (-.10, 11.2), (.02, 9.4), (.16, 7.6), (.34, 6.4), (.16, 5.4)]; Q = [V(*c, 0) for c in smooth([(x, y, 0) for x, y in O], 3)]; hub = V(-.32, 7.6, 0)
+for c0, c1 in zip(Q, Q[1:] + Q[:1]):
+    for sg in (1, -1): mb.face("shell", *[g(c[1], c[0] , c[2]) for c in (hub + V(0, 0, .16 * sg), c0, c1)], out=V(0, 0, sg))
+mb.tube("edge", [g(c[1], c[0]) for c in Q + Q[:1]], .040, 4)
+# ---- the cloak: from its shoulders to both ends of the horizon ---------------------------------------------------------------------------------------------------------------------
+W_, R_ = 60., 14; CB = np.linspace(-1, 1, 11)
+for i, u in enumerate(CB): a.bone(f"cape{i}", "chest" if i == 5 else "root", (u * W_, 12.0 if i == 5 else 5., -2. if i == 5 else -9.))
+def cw(v): x = np.clip((v[..., 0] / W_ + 1) * 5, 0, 10); return {f"cape{i}": np.clip(1 - np.abs(x - i), 0, 1) for i in range(11)}
+mk = a.faces(cw)
+def sheet(part, seed, z0, high, far, wide, lean, own=False):
+    """One layer of the darkness: tongues as wide as houses that all lean outwards, solid from their tips to the ground."""
+    r_ = np.random.default_rng(seed); x = 0.; F_ = []
+    while x < W_:
+        w_ = wide * r_.uniform(.65, 1.35); F_.append((x, w_, r_.uniform(.55, 1.25))); x += w_ * .62
+    for s in (1, -1):
+        for k, (x0, w_, h_) in enumerate(F_):
+            c = x0 + (w_ * .5 if x0 > 0 else 0); base = far + (high - far) * np.exp(-(c / 13.) ** 2); tip = base * (.78 + .30 * h_) + r_.uniform(0, .8); side = 1 if k % 4 else -.6; g = lambda q, v: V(s * (c + q * w_ * (.16 * v ** .5 + .85 * v ** 1.5) * (1 if v > 0 else 0) + side * lean * tip * (.62 * (1 - v) ** 2.6 - .16 * np.sin(np.pi * v ** 1.3))), tip * (1 - v) * (1 - .16 * (1 - v) ** 5), z0 - .10 * c - .0045 * c * c - 1.1 * (1 - q * q) * -1 * v - .02 * k)
+            Q_ = np.linspace(-1, 1, 7); V_ = np.linspace(0, 1, R_ + 1) ** 1.6
+            for v0, v1 in zip(V_, V_[1:]):
+                for q0, q1 in zip(Q_, Q_[1:]):
+                    C = [g(q0, v0), g(q0, v1), g(q1, v1), g(q1, v0)]; C = C[:3] if v0 == 0 else C
+                    for sg in (1, -1): mk.face(part, *C, out=V(0, 0, sg))
+sheet("dark2", 3, -9.0, 22.0, 11.5, 9.0, .9); sheet("dark1", 7, -6.2, 15.0, 8.2, 7.4, .9); sheet("dark0", 11, -3.6, 8.5, 5.0, 6.0, .8)
+Q_ = np.linspace(-1, 1, 41); V_ = np.linspace(0, 1, 15)            # and the cloak itself, from its shoulders down into it
+def mantle(q, v): spread = 1.55 + 7.2 * v ** 1.7; f = np.sin(q * 19) * (.05 + .34 * v); return V(q * spread + .3 * f, 12.75 - .35 * abs(q) - 12.8 * v ** .92 + (.25 * np.sin(q * 19) * v), -1.05 + .45 * abs(q) ** 2 * (1 - v) - 2.6 * v + f)
+for v0, v1 in zip(V_, V_[1:]):
+    for q0, q1 in zip(Q_, Q_[1:]):
+        C = [mantle(q0, v0), mantle(q0, v1), mantle(q1, v1), mantle(q1, v0)]
+        for sg in (1, -1): mk.face("dark1" if np.cos((q0 + q1) * 9.5) > .25 else "dark0", *C, out=V(0, 0, sg))
 a.write()
