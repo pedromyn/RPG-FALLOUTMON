@@ -506,6 +506,7 @@ func tick(dt: float) -> void:
 			if trainer or band and game.raid.on: lost = 0.0
 			elif lost > 4.5 or position.distance_to(home) > leash + 6.0 or (far > leash and lost > 1.0):
 				notice = 0.3
+				foe = null
 				_enter("home")
 				game.fx.number(position + Vector3(0, 1.7, 0), "...", Color("cfd6e0"))
 			if state == "chase":

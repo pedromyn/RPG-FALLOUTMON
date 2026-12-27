@@ -411,6 +411,7 @@ func lends() -> String:
 
 ## Says whether it did something.
 func use() -> bool:
+	if game.more_to_say(): return false      # the key goes on with that first
 	var what := lends()
 	if what == "Open the chest": _open(_by())
 	elif what != "" and what == game.vows.lends(): return game.vows.use()
