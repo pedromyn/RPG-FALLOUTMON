@@ -164,6 +164,11 @@ func _back() -> void:
 	J.from_end = false
 	game.try_giant("journey")
 
+## They are far larger in the second half: the camera steps back.
+func room() -> float: return {"asc": 2.2, "res": 6.5, "con": 5.5}[side] if _large() else 0.0
+func lift() -> float: return {"asc": 0.5, "res": 2.7, "con": 2.3}[side] if _large() else 0.0
+func _large() -> bool: return lord != null and lord.body == lord.form and lord.on
+
 func leave() -> void:
 	for w in [lord] + (lord.crew if lord.get("crew") != null else []): _remove(w)
 	if game.world.place: game.world.place.leave()
@@ -180,10 +185,25 @@ func bars(hud) -> void:
 
 func tip() -> String:
 	if not lord.on: return ""
+	if lord.second and lord.state == "stunned": return {"asc": "His arm is stuck. Now!", "res": "The hatch is open. Now!", "con": "All her eyes are shut. Now!"}[side]
 	match lord.move if lord.state in ["wind", "act"] else "":
 		"dare": return "He wants you to hit him. Don't, and he drops his guard."
 		"rush": return "Step aside. At the edge of the square he runs into the wall."
 		"quake": return "Roll through each wave."
+		"slam": return "The fist comes down twice, and then it sticks."
+		"sweep": return "The arm passes over whoever stands close to him."
+		"bite": return "Step aside, or the mouth feeds him."
+		"horns": return "Bones break out along the lines, one after the other."
+		"cleave": return "The sword comes down twice. Get off the line."
+		"reap": return "At the feet of the machine the sword passes over you."
+		"blades": return "Keep moving. Then the blades fly back to her."
+		"charge": return "Get out of the lane. Then the hatch opens."
+		"stomp": return "Away from its feet, and roll through the wave."
+		"gaze": return "Stand between the rays, and then change your place."
+		"feathers": return "Roll through the feathers."
+		"hands": return "Keep moving. The last blow is the largest."
+		"coil": return "Her tail goes all the way round. Get away!"
+		"clock": return "Leave the ring once the lights have fallen."
 		"salute": return "Only the light of a doorway keeps you safe!"
 		"volley": return "The city fires in lanes, and then between them."
 		"lunge": return "Her thrust leaves a cut behind. Get off the line."

@@ -1,15 +1,16 @@
 extends "res://action/leader.gd"
 ## The general of the Restorers, whose children were killed by people with magic. She fights with a sword of light, and the flying city fires where she points.
 ## cuts: three strokes and a line of light. lunge: a thrust that leaves a cut in the air; it closes a moment later. gates: doors of light shut where you go. volley: the city fires in lanes, then into the gaps between them.
-## Second half. machines: two Ovigias, once. salute: the city's great weapon; only in the light of a doorway are you safe.
+## Second half: she shuts herself into her war machine. cleave: the great sword comes down twice. reap: it goes round, over whoever stands at its feet. blades: six of them fall where you go, and fly back to her. charge: behind the shield, right across the square. stomp: at its feet.
+## volley, and salute: the city's great weapon; only in the light of a doorway are you safe. After a charge and a salute the hatch opens, and there she is.
 
-const Self := preload("res://action/wild.gd")
-const LEADS_ := {"cuts": 0.55, "lunge": 0.75, "gates": 0.45, "volley": 1.30, "machines": 0.60, "salute": 3.0}
+const LEADS_ := {"cuts": 0.55, "lunge": 0.75, "gates": 0.45, "volley": 1.30}
+const LATER := {"cleave": 1.00, "reap": 1.05, "blades": 0.70, "charge": 1.05, "stomp": 0.75, "volley": 1.30, "salute": 3.0}
+const SWORD := 10.0          # how far the great sword reaches
+const FEET := 3.9            # and how close to the feet it passes over you
 const STROKE := 0.36
 const APART := 5.0           # between two lanes of the volley
 const SAFE := 2.1            # how far the light of a doorway reaches
-var crew: Array = []
-var called_them := false
 var doors: Array = []        # the columns of light you can stand in
 var since := 0               # attacks since the last salute
 
@@ -18,14 +19,18 @@ func _ready() -> void:
 	ink = Color("b03cf0")
 	super()
 
-func _leads() -> Dictionary: return LEADS_
+func _leads() -> Dictionary: return LATER if second else LEADS_
+func _grown() -> Dictionary: return {"radius": 1.9, "tall": 6.0, "middle": 1.6, "near": 3.4, "far": 8.0, "speed": 2.8, "run": 5.4}
 
 func _choose(far: float) -> String:
-	if second and not called_them: return "machines"
 	since += 1
-	if second and since > 4:
-		since = 0
-		return "salute"
+	if second:
+		if since > 5:
+			since = 0
+			return "salute"
+		if far < FEET + 0.6: return ["stomp", "stomp", "cleave", "blades", "charge"].pick_random()
+		if far < SWORD: return ["reap", "cleave", "cleave", "charge", "blades"].pick_random()
+		return ["charge", "blades", "volley", "cleave"].pick_random()
 	if far < 3.4: return ["cuts", "cuts", "cuts", "gates", "lunge"].pick_random()
 	return ["lunge", "gates", "volley", "lunge"].pick_random()
 
@@ -37,8 +42,18 @@ func _show(way: Vector3) -> void:
 			spots = [way.rotated(Vector3.UP, [0.0, PI / 2][randi() % 2])]
 			_lanes(0.0, LEADS_.volley)
 		"salute": _doorways()
-		"machines": pass
+		"cleave": _mark(position, 1.6, LATER.cleave, way * 14.0)
+		"reap": _ring(position, FEET, SWORD, LATER.reap)
+		"charge": _mark(position, 2.3, LATER.charge, _far(way) - position)
+		"stomp": _mark(position, 4.4, LATER.stomp)
 	_sound({"cuts": "attack_scrap", "lunge": "attack_scrap", "salute": "round"}.get(move, "tile_volt"), -5.0, 0.8)
+
+## To the far end of the square.
+func _far(way: Vector3) -> Vector3:
+	var d := position - heart
+	d.y = 0
+	var b := d.dot(way)
+	return position + way * maxf(sqrt(maxf(b * b - d.length_squared() + pow(wide - 2.4, 2.0), 0.0)) - b, 3.0)
 
 func _to(way: Vector3) -> Vector3: return _inside(position + way * 11.0, 0.8)
 
@@ -72,9 +87,9 @@ func _doorways() -> void:
 	var h: Vector3 = game.hero.position
 	var turn := randf() * TAU
 	for k in 3: spots.append(_inside(h + Vector3.FORWARD.rotated(Vector3.UP, turn + k * TAU / 3.0) * [5.5, 8.0, 9.5][k], 2.5))
-	_mark(heart, wide, LEADS_.salute, Vector3.ZERO, Color("ff5a5a"))
+	_mark(heart, wide, LATER.salute, Vector3.ZERO, Color("ff5a5a"))
 	for p in spots:
-		_mark(p, SAFE, LEADS_.salute, Vector3.ZERO, Color("a8ffd8"))
+		_mark(p, SAFE, LATER.salute, Vector3.ZERO, Color("a8ffd8"))
 		var c: MeshInstance3D = load("res://action/journey.gd").lamp(self, Vector3.ZERO, Color("a8ffd8"))
 		c.top_level = true
 		c.position = p + Vector3(0, 30, 0)
@@ -90,6 +105,73 @@ func _shut() -> void:
 func _strike(dt: float) -> bool:
 	var fx = game.fx
 	match move:
+		"cleave":
+			if count == 0 and timer > 0.09:
+				count = 1
+				_split(forward())
+				aim = _ahead()
+				spots = [_way()]
+				_mark(position, 1.6, 0.85, spots[0] * 14.0)
+			if count == 1:
+				_face(position + spots[0] * 5.0, 9.0, dt)
+				form.hold({"raise": 1.0} if timer > 0.40 and timer < 0.84 else {"chop": 1.0})
+				if timer > 0.94:
+					count = 2
+					_split(spots[0])
+			if timer > 1.7: _done(true)
+		"reap":
+			_whirl(timer / 0.55, SWORD, 1.6, Color("6fd0ff"))
+			if count == 0 and timer > 0.10:
+				count = 1
+				_ring_hit(position, FEET, SWORD, 25.0, 8.0)
+				_wall(position, FEET, SWORD, 1.6)
+				_sound("attack_volt", -2.0, 0.7)
+				_shake(0.3)
+			if timer > 1.1: _done(true)
+		"blades":
+			if count < 6 and timer >= 0.24 * count:
+				count += 1
+				var p := _inside(game.hero.position + game.hero.velocity * (0.55 if count % 2 else 0.0))
+				spots.append(p)
+				_mark(p, 1.5, 0.90)
+				_then(0.90, func():
+					_ray(p + Vector3(0, 16, 0), p, 0.35)
+					_blade(p)
+					_land_hard(p, 1.4, 0.12)
+					_hit(p, 1.5, 17.0))
+			if count == 6 and timer > 2.45:
+				count = 7
+				for p in spots: _mark(p, 0.65, 0.80, position - p)
+			if count == 7 and timer > 3.25:
+				count = 8
+				for p in spots: _ray(p + Vector3(0, 0.8, 0), position + Vector3(0, 0.8, 0), 0.4)
+				game.tricks.city.met.erase(self)
+				var all: Array = spots.duplicate()
+				var me := position
+				game.tricks.city._once(self, func(q, r): return all.any(func(p): return game.tricks.city._along(q, p, me) < 0.65 + r), 17.0, Vector3.ZERO)
+				_sound("attack_volt", -2.0, 1.2)
+				_shake(0.2)
+			if timer > 3.7: _done(true)
+		"charge":
+			if count == 0:
+				count = 1
+				spots = [_far(_way())]
+				_sound("attack_volt", -1.0, 0.45)
+			if fmod(timer, 0.05) < dt: _ray(position - forward() * 1.5 + Vector3(0, 6.5, 0), position - forward() * 5.0 + Vector3(0, 5.2, 0), 0.7, tint, 0.25)
+			if count == 1 and game.tricks.city._run(self, pow(clampf(timer / clampf(from.distance_to(spots[0]) / 34.0, 0.25, 1.2), 0.0, 1.0), 1.4), spots[0], 2.3, 28.0, 10.0):
+				count = 2
+				timer = 0.0
+				_land_hard(position, 3.4, 0.5)
+				_wall(position, 1.0, 5.0, 2.4)
+			if count == 2 and timer > 0.45: _open(2.6)
+			return false if count == 1 else true
+		"stomp":
+			if count == 0 and timer > 0.06:
+				count = 1
+				_land_hard(position, 4.4, 0.45)
+				_hit(position, 4.4, 22.0, 9.0)
+				game.tricks.city.ripple(self, 15.0, 15.0, tint)
+			if timer > 0.95: _done(true)
 		"cuts":
 			var k := mini(int(timer / STROKE), 2)
 			var u := (timer - k * STROKE) / 0.15
@@ -129,18 +211,14 @@ func _strike(dt: float) -> bool:
 					var side := (b - a).normalized().rotated(Vector3.UP, PI / 2)
 					_mark(a, 1.3, 0.75, b - a)
 					_then(0.75, func(): _cut(a, b, 1.3, 18.0))
-					if second: for s in [-1.0, 1.0]:      # and two more across it
-						var m := a.lerp(b, 0.5 + 0.25 * s)
-						_mark(m - side * 6.0, 0.7, 1.1, side * 12.0)
-						_then(1.1, func(): _cut(m - side * 6.0, m + side * 6.0, 0.7, 16.0))
-			if timer > (1.5 if second else 1.1): _done(true)
+			if timer > 1.1: _done(true)
 		"gates":
 			if count == 0:
 				count = 1
 				var run: Vector3 = game.hero.velocity
 				run.y = 0
 				var way := run.normalized() if run.length() > 1.0 else _way().rotated(Vector3.UP, PI / 2)
-				for k in 7 if second else 5:
+				for k in 5:
 					var p := _inside(aim + way * (1.9 * (k - 1)))
 					var time := 0.60 + 0.20 * k
 					_mark(p, 1.45, time)
@@ -162,12 +240,6 @@ func _strike(dt: float) -> bool:
 				body.struck = false
 				_fire(0.5)
 			if timer > 1.5: _done(true)
-		"machines":
-			if count == 0:
-				count = 1
-				called_them = true
-				for s in [-1.0, 1.0]: _call(_inside(position + forward().rotated(Vector3.UP, s * PI / 2) * 4.0, 2.0))
-			if timer > 0.8: _done(false)
 		"salute":
 			if count == 0:
 				count = 1
@@ -183,10 +255,35 @@ func _strike(dt: float) -> bool:
 				_shake(0.8)
 				if not spots.any(func(q): return Vector2(q.x - h.position.x, q.z - h.position.z).length() < SAFE + 0.3): h.hurt(34.0 * might, Vector3.ZERO)
 				_shut()
-			if timer > 1.3:                          # the city needs its breath, and so does she
-				cooldown = 1.8
-				_enter("stunned")
+			if timer > 1.3: _open(2.8)               # the city needs its breath, and so does she
 	return true
+
+## The machine has to cool down: the hatch opens, and you can get at her.
+func _open(time: float) -> void:
+	game.fx.number(position + Vector3(0, 4.4, 0), "The hatch is open!", Color("ffd45a"), 1.4)
+	_sound("tile_steam", -2.0, 0.7)
+	game.fx.puff(position + forward() * 1.6 + Vector3(0, 3.0, 0), Color("eef6ff"), 0.6, 12)
+	cooldown = time
+	_enter("stunned")
+
+## The great sword comes down along a line.
+func _split(way: Vector3) -> void:
+	_ray(position + way * 2.0 + Vector3(0, 0.6, 0), position + way * 14.0 + Vector3(0, 0.3, 0), 1.3)
+	for k in 5: _wall(position + way * (3.0 + 2.5 * k), 0.4, 1.7, 2.4, tint, 0.4)
+	_line(position, position + way * 14.0, 1.6, 27.0, 6.0)
+	_sound("attack_stone", -1.0, 0.7)
+	_sound("attack_volt", -4.0, 0.8)
+	_shake(0.45)
+	game.freeze(0.04)
+
+## One of its blades, stuck in the ground until it flies back.
+func _blade(p: Vector3) -> void:
+	var n := Node3D.new()
+	game.tricks._part(n, game.tricks._block(Vector3(0.62, 3.2, 0.16)), Vector3(0, 1.5, 0), "f4f6fc")
+	game.tricks._part(n, game.tricks._block(Vector3(0.26, 2.6, 0.20)), Vector3(0, 1.5, 0), "3a56a0")
+	n.rotation = Vector3(randf_range(-0.2, 0.2), randf() * TAU, randf_range(-0.2, 0.2))
+	var to := self
+	game.fx._keep(n, 3.25 - timer + 0.12, func(q, t): q.position = p.lerp(to.position + Vector3(0, 5, 0), smoothstep(0.93, 1.0, t)) if is_instance_valid(to) else p)
 
 ## A line of light that cuts from a to b.
 func _cut(a: Vector3, b: Vector3, half: float, damage: float) -> void:
@@ -196,27 +293,6 @@ func _cut(a: Vector3, b: Vector3, half: float, damage: float) -> void:
 	_shake(0.10)
 	_line(a, b, half, damage)
 
-func _call(p: Vector3) -> void:
-	var w := Self.new()
-	w.game = game
-	w.species = "ovigia"
-	w.lv = maxi(lv - 3, 1)
-	w.leash = 200.0
-	w.position = game.world.settle(p, 0.5)[0]
-	w.route = [w.position]
-	w.facing = facing
-	game.add_child(w)
-	w.might *= 0.5
-	w.kind.hp *= 0.6
-	w.hp = w.kind.hp
-	game.wilds.append(w)
-	crew.append(w)
-	w.called = true
-	w.wake()
-	w.cooldown = randf_range(1.2, 2.4)
-	_ray(w.position + Vector3(0, 24, 0), w.position, 0.9, tint, 0.8)
-	game.fx.ring(w.position + Vector3(0, 0.2, 0), tint, 2.0)
-
 func striking() -> bool: return state == "wind" and move == "cuts" and timer > LEADS_.cuts - 0.17
 func _clear_marks() -> void:
 	super()
@@ -224,8 +300,4 @@ func _clear_marks() -> void:
 
 func _turn() -> void:
 	since = 2
-	game.speak("The General", "All batteries. On my position.", 4.0)
-
-func kneel() -> void:
-	super()
-	for w in crew: if w.alive(): w._faint()          # without her, the machines stand still
+	game.speak("The General", "Close the gate. Nobody takes anything from me again.", 4.0)
