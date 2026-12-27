@@ -82,7 +82,14 @@ const WEAPONS := {
 	"rock": {"name": "Stone sword", "note": "Slow, for two hands. Goes through armour, and heavy swings raise rocks", "damage": 1.0, "speed": 1.0, "reach": 0.25, "stagger": 0.5, "breaks": true, "type": "Stone"},
 	"bow": {"name": "Berimbau bow", "note": "Shoot again on the beat for stronger arrows. A full draw goes through everything in line", "damage": 1.0, "speed": 1.0, "reach": 0.0, "stagger": 0.0, "breaks": false, "type": "Bloom"},
 	"knife": {"name": "Twin machetes", "note": "Five quick cuts. Heavy ones dash through your enemies", "damage": 1.0, "speed": 1.0, "reach": -0.25, "stagger": 0.0, "breaks": false},
-	"scythe": {"name": "Ice scythe", "note": "Wide, and each cut comes back two seconds later. Heavy swings go all around you", "damage": 1.0, "speed": 1.0, "reach": 0.6, "stagger": 0.1, "breaks": false}}
+	"scythe": {"name": "Ice scythe", "note": "Wide, and each cut comes back two seconds later. Heavy swings go all around you", "damage": 1.0, "speed": 1.0, "reach": 0.6, "stagger": 0.1, "breaks": false},
+	"mend": {"name": "Mended sword", "note": "Each cut leaves a golden seam. A heavy swing tears them all open and heals you", "damage": 1.05, "speed": 1.0, "reach": 0.15, "stagger": 0.0, "breaks": false},
+	"verdict": {"name": "Two verdicts", "note": "Strike with white, then black, and the third blow judges. Heavy swings tie enemies together: they share their wounds", "damage": 1.05, "speed": 1.0, "reach": 0.15, "stagger": 0.1, "breaks": false},
+	"beast": {"name": "Chained beast", "note": "Each bite makes it hungrier and stronger. A heavy one feeds it, and heals you", "damage": 1.05, "speed": 1.0, "reach": 0.1, "stagger": 0.2, "breaks": false},
+	"palms": {"name": "Giving hands", "note": "The third swing lets a drop of light fall, which heals you. Heavy ones push all away and call the drops", "damage": 1.05, "speed": 1.0, "reach": 0.15, "stagger": 0.1, "breaks": false},
+	"twist": {"name": "Ribbon inside out", "note": "One side burns, the other is Bloom. Heavy swings make you change places with an enemy", "damage": 1.05, "speed": 1.0, "reach": 0.15, "stagger": 0.0, "breaks": false},
+	"night": {"name": "Written night", "note": "Wide. The third swing spills ink that stings, and heavy ones call down stars", "damage": 1.05, "speed": 1.0, "reach": 0.3, "stagger": 0.2, "breaks": false},
+	"crown": {"name": "Broken crown", "note": "Pieces of the blade fly on from each cut. After a heavy swing all ten come down", "damage": 1.05, "speed": 1.0, "reach": 0.2, "stagger": 0.1, "breaks": false}}
 const OUTFITS := {
 	"coat": {"name": "Field coat", "note": "Light and quiet", "guard": 1.0, "roll": 24.0, "noise": 1.0},
 	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35},

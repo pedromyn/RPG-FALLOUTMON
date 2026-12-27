@@ -1,9 +1,10 @@
 extends RefCounted
-## How the Act 2 weapons fight: the swings of each, how the arms move in them, and what they do beyond cutting.
-## arms.gd passes on what hero.gd asks. Times of these swings are in seconds.
+## How the Act 2 weapons and the swords of Acts 3 and 4 fight: the swings of each, how the arms move in them, and what they do beyond cutting.
+## arms.gd passes on what hero.gd asks. What the seven late swords do is in late.gd. Times of these swings are in seconds.
 
 const Dex := preload("res://action/dex.gd")
 const Hands := preload("res://showcase/hands.gd")
+const Late := preload("res://action/late.gd")
 
 ## The ways an arm can go. Each line is: when (0 the start, 1 the moment it lands, 2 the end of the cut, 3 the end), where the hand is, where the weapon points.
 ## Seen from the hero: x to the right, y up, z behind.
@@ -77,7 +78,42 @@ const ALL := {
 		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.16, "hit": 0.22, "stop": 0.42, "end": 0.62, "damage": 17.0, "lunge": 1.8, "push": -1.4, "arc": 2.0},
 		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.56, "hit": 0.22, "stop": 0.42, "end": 0.62, "damage": 17.0, "lunge": 1.8, "push": -1.4, "arc": 2.0},
 		{"from": 0.0, "speed": 1.0, "path": "down", "at": 0.14, "hit": 0.27, "stop": 0.42, "end": 0.74, "damage": 25.0, "lunge": 2.6, "push": 2.0, "last": true}],
-		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "level", "at": 0.36, "hit": 0.14, "stop": 0.50, "end": 0.80, "damage": 18.0, "lunge": 1.4, "push": 3.0, "whirl": true}}}
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "level", "at": 0.36, "hit": 0.14, "stop": 0.50, "end": 0.80, "damage": 18.0, "lunge": 1.4, "push": 3.0, "whirl": true}},
+	"mend": {"swings": [
+		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.29, "hit": 0.10, "stop": 0.21, "end": 0.38, "damage": 11.0, "lunge": 2.8, "push": 0.8},
+		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.68, "hit": 0.10, "stop": 0.21, "end": 0.38, "damage": 11.0, "lunge": 2.6, "push": 0.8},
+		{"from": 0.0, "speed": 1.0, "path": "rise", "at": 0.62, "hit": 0.14, "stop": 0.27, "end": 0.50, "damage": 17.0, "lunge": 3.4, "push": 2.5, "last": true}],
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "left", "at": 0.24, "hit": 0.15, "stop": 0.30, "end": 0.62, "damage": 14.0, "lunge": 2.0, "push": 2.0}},
+	"verdict": {"swings": [
+		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.26, "hit": 0.13, "stop": 0.26, "end": 0.44, "damage": 13.0, "lunge": 2.4, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.65, "hit": 0.13, "stop": 0.26, "end": 0.44, "damage": 13.0, "lunge": 2.4, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "stab", "at": 0.2, "hit": 0.18, "stop": 0.32, "end": 0.58, "damage": 16.0, "lunge": 4.4, "push": 2.0, "last": true}],
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "level", "at": 0.3, "hit": 0.14, "stop": 0.34, "end": 0.70, "damage": 0.0, "lunge": 0.0, "push": 0.0}},
+	"beast": {"swings": [
+		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.23, "hit": 0.16, "stop": 0.31, "end": 0.50, "damage": 13.0, "lunge": 2.8, "push": 1.5},
+		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.62, "hit": 0.16, "stop": 0.31, "end": 0.50, "damage": 13.0, "lunge": 2.8, "push": 1.5},
+		{"from": 0.0, "speed": 1.0, "path": "down", "at": 0.14, "hit": 0.25, "stop": 0.40, "end": 0.70, "damage": 22.0, "lunge": 3.6, "push": 3.0, "last": true}],
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "stab", "at": 0.18, "hit": 0.20, "stop": 0.36, "end": 0.78, "damage": 20.0, "lunge": 7.0, "push": 1.0}},
+	"palms": {"swings": [
+		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.26, "hit": 0.13, "stop": 0.26, "end": 0.44, "damage": 11.0, "lunge": 2.2, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.65, "hit": 0.13, "stop": 0.26, "end": 0.44, "damage": 11.0, "lunge": 2.2, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "rise", "at": 0.6, "hit": 0.17, "stop": 0.31, "end": 0.56, "damage": 17.0, "lunge": 2.6, "push": 3.0, "last": true}],
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "rise", "at": 0.55, "hit": 0.20, "stop": 0.34, "end": 0.74, "damage": 0.0, "lunge": 0.4, "push": 0.0}},
+	"twist": {"swings": [
+		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.27, "hit": 0.12, "stop": 0.25, "end": 0.42, "damage": 12.0, "lunge": 2.6, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.66, "hit": 0.12, "stop": 0.25, "end": 0.42, "damage": 12.0, "lunge": 2.6, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "down", "at": 0.2, "hit": 0.19, "stop": 0.32, "end": 0.56, "damage": 14.0, "lunge": 3.4, "push": 2.5, "last": true}],
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "level", "at": 0.32, "hit": 0.12, "stop": 0.30, "end": 0.62, "damage": 0.0, "lunge": 0.0, "push": 0.0}},
+	"night": {"swings": [
+		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.19, "hit": 0.19, "stop": 0.37, "end": 0.56, "damage": 16.0, "lunge": 2.0, "push": 0.6, "arc": 1.7},
+		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.58, "hit": 0.19, "stop": 0.37, "end": 0.56, "damage": 16.0, "lunge": 2.0, "push": 0.6, "arc": 1.7},
+		{"from": 0.0, "speed": 1.0, "path": "down", "at": 0.13, "hit": 0.27, "stop": 0.42, "end": 0.74, "damage": 25.0, "lunge": 2.6, "push": 2.0, "last": true}],
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "rise", "at": 0.52, "hit": 0.22, "stop": 0.36, "end": 0.80, "damage": 0.0, "lunge": 0.4, "push": 0.0}},
+	"crown": {"swings": [
+		{"from": 0.0, "speed": 1.0, "path": "left", "at": 0.25, "hit": 0.14, "stop": 0.27, "end": 0.45, "damage": 12.0, "lunge": 2.0, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "right", "at": 0.64, "hit": 0.14, "stop": 0.27, "end": 0.45, "damage": 12.0, "lunge": 2.0, "push": 1.0},
+		{"from": 0.0, "speed": 1.0, "path": "stab", "at": 0.19, "hit": 0.20, "stop": 0.34, "end": 0.60, "damage": 18.0, "lunge": 3.6, "push": 3.0, "last": true}],
+		"heavy": {"heavy": true, "from": 0.0, "speed": 1.0, "path": "rise", "at": 0.55, "hit": 0.20, "stop": 0.36, "end": 0.86, "damage": 0.0, "lunge": 0.0, "push": 0.0}}}
 
 const SIDE := 0.6            # how far the archer stands turned away
 const BEAT := 0.42           # the bow's beat, counted from the start of a shot
@@ -85,7 +121,8 @@ const PARRY := 0.24          # this soon after raising the shield, a blow comes 
 const ECHO := 2.0            # the scythe's cuts come back after this long
 const CHAIN := 2.75          # how far out the spiked ball swings
 
-var arms
+var arms: set = _given
+var late := Late.new()
 var held := 0.0              # how long the heavy button has been held
 var good := false            # the next shot is on the beat
 var tried := false           # the beat has been tried in this shot
@@ -103,6 +140,9 @@ var now := {}
 var key := ""
 var mix := 1.0
 
+func _given(to) -> void:
+	arms = to
+	late.arms = to
 func _hero(): return arms.game.hero
 func _held(): return _hero().body.held
 
@@ -117,6 +157,7 @@ func begin() -> void:
 	passed = []
 	going = []
 	h.body.lead = "L" if h.swing.get("hand", "R") == "L" else "R"
+	if late.has(): return late.begin()
 	match h.weapon:
 		"star":
 			lifted = _held().head
@@ -142,6 +183,7 @@ func work(first: bool) -> bool:
 	var h = _hero()
 	var g = arms.game
 	if first and arms.third(): g.aura.owed = h.swing.get("bare", false)
+	if late.has(): return late.work(first)
 	match h.weapon:
 		"sword": if first and arms.heavy():
 			g.fx.ring(h.position + h.forward() * 0.9 + Vector3(0, 1.1, 0), Color("ffe7a0"), 1.0)
@@ -174,6 +216,7 @@ func work(first: bool) -> bool:
 
 func landed(w, damage: float) -> void:
 	var g = arms.game
+	if late.has(): return late.landed(w, damage)
 	match _hero().weapon:
 		"fire": if w.alive(): g.moves.alight[w] = 2.95      # the first flames come a second later
 		"volt": if arms.third() and _hero().struck.size() == 1:

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Tries what each axe and magic weapon does, without a screen. Run from the repository root:
 ##   godot --headless --path godot --script action/check/arms.gd [-- only=act2]
-## A part only, to run them side by side: only=act2 tries the swings of the ten Act 2 weapons, only=tricks what else they do, only=act1 the other weapons.
+## A part only, to run them side by side: only=act2 tries the swings of the ten Act 2 weapons, only=tricks what else they do, only=swords the swings of the seven swords of Acts 3 and 4, only=late what else those do, only=act1 the other weapons.
 ## Prints one line for each check and ends with the number that failed.
 
 const HERE := Vector3(0.6, 0, 12.0)
@@ -9,6 +9,8 @@ var bad := 0
 var g
 var foes: Array = []
 var hold := {}               # what the scripted player presses
+var well := 100.0            # the hero's health before each step
+var best := 0.0              # and the most it was after one, since the last _press
 
 func _init() -> void:
 	seed(4)
@@ -27,6 +29,8 @@ func _init() -> void:
 	if only in ["", "act1"]: _act1()
 	if only in ["", "act2"]: _act2()
 	if only in ["", "tricks"]: _tricks()
+	if only in ["", "swords"]: _act2(true)
+	if only in ["", "late"]: _late()
 	print("%d failed" % bad)
 	quit(bad)
 
@@ -66,8 +70,9 @@ func _act1() -> void:
 	_run(0.2)
 	_is("another weapon while the axe flies", not g.arms.away() and g.get_children().filter(func(n): return n.get_child_count() == 1 and n.position == Vector3.ZERO and n.get_class() == "Node3D" and n.get_script() == null).is_empty())
 
-func _act2() -> void:
+func _act2(late := false) -> void:
 	for w in g.arms.styles.ALL:
+		if g.arms.styles.late.GLOW.has(w) != late: continue
 		var times: int = g.arms.styles.ALL[w].swings.size()
 		var light := _swing(w, false, 2.0)
 		var all := _swing(w, false, 2.0, times)
@@ -76,7 +81,88 @@ func _act2() -> void:
 		_is("%s hits up close" % w, light[0] > 0.0 and all[0] > light[0] and hard[0] > 0.0, [light, all, hard])
 		print("   one swing %s, all %d %s (%.0f a second), heavy %s, heavy on three foes %s, stun %.1f" % [light[0], times, all[0], all[0] / long, hard[0], hard[1], hard[2]])
 		var far := _swing(w, false, 6.0)
-		_is("%s from afar" % w, (far[0] > 0.0) == (w in ["volt", "bow"]), far)
+		_is("%s from afar" % w, (far[0] > 0.0) == (w in ["volt", "bow", "crown"]), far)
+
+func _late() -> void:
+	var late = g.arms.styles.late
+	# mended: seams, and a heavy swing that tears them open
+	var plain := _swing("mend", true, 2.0)
+	_ready_for("mend", 2.0)
+	_press("attack", 3)
+	var sewn: int = late.seams.get(foes[0], [0])[0]
+	var was: float = foes[0].hp
+	well = 50.0
+	_press("heavy", 1)
+	_is("seams tear open and heal you", sewn == 3 and was - foes[0].hp > plain[0] * 1.3 and late.seams.is_empty() and best > 50.5, [sewn, was - foes[0].hp, plain, best])
+	well = 100.0
+	# verdicts: the third blow, and the thread
+	_ready_for("verdict", 2.0)
+	_press("heavy", 1)
+	_is("the thread ties them", late.tied.size() == 3, late.tied.size())
+	var third: float = foes[2].hp
+	foes[2].set_meta("at", HERE + Vector3(0, 0, -7.0))
+	_press("attack", 1)
+	_is("a wound is shared", foes[2].hp < third, [third, foes[2].hp])
+	_run(7.0)
+	_is("and the thread ends", late.tied.is_empty())
+	# beast
+	var one := _swing("beast", false, 2.0)
+	_ready_for("beast", 2.0)
+	_press("attack", 3)
+	_press("attack", 3)
+	was = foes[0].hp
+	var fed: int = late.fed
+	_press("attack", 1)
+	_is("it gets hungrier", fed >= 4 and was - foes[0].hp > one[0] * 1.15, [fed, was - foes[0].hp, one])
+	well = 50.0
+	_press("heavy", 1)
+	_is("feeding it heals you", late.fed == 0 and best > 55.0, [late.fed, best])
+	well = 100.0
+	_press("attack", 1)
+	_run(4.0)
+	_is("and it calms down", late.fed == 0, late.fed)
+	# hands
+	_ready_for("palms", 2.0)
+	_press("attack", 3)
+	_is("a drop falls", late.drops.size() == 1, late.drops.size())
+	well = 50.0
+	_press("heavy", 1)
+	_is("and comes when you call", late.drops.is_empty() and best >= 54.0, [late.drops.size(), best])
+	well = 100.0
+	# ribbon
+	_ready_for("twist", 5.0)
+	for w in foes.slice(1): w.set_meta("at", HERE + Vector3(0, 0, 9.0))
+	var stood: Vector3 = foes[0].position
+	hold = {"heavy": true, "heavy_held": true}
+	_run(0.6)
+	hold = {}
+	foes[0].remove_meta("at")
+	_until(func(): return g.hero.state == "swing" and g.hero.timer > 0.16)
+	_is("you change places", g.hero.position.distance_to(stood) < 1.2 and foes[0].position.distance_to(HERE) < 1.2, [g.hero.position, foes[0].position])
+	_run(1.0)
+	_is("it is hurt by both sides", foes[0].hp < 8980.0, foes[0].hp)
+	foes[0].set_meta("at", foes[0].position)
+	# night
+	_ready_for("night", 2.0)
+	_press("attack", 3)
+	was = foes[0].hp
+	_run(1.5)
+	_is("ink stings those who stand in it", foes[0].hp < was, [was, foes[0].hp])
+	_run(3.0)
+	_is("and dries", late.pools.is_empty())
+	_is("stars fall far away", _swing("night", true, 6.0)[0] > 0.0)
+	# crown
+	_is("its pieces find several", _swing("crown", true, 6.0)[1] > 30.0, foes.map(func(w): return w.hp))
+	# none of it may stay behind when you put the sword away
+	for w in late.GLOW:
+		_ready_for(w, 2.0)
+		_press("attack", 3)
+		_press("heavy", 1)
+		g.hero.equip("blade")
+		_run(1.0)
+		_press("attack", 1)
+	_run(15.0)
+	_is("nothing is left lying about", late.drops.is_empty() and late.pools.is_empty() and late.seams.is_empty() and late.tied.is_empty(), [late.drops, late.pools, late.seams, late.tied])
 
 func _tricks() -> void:
 	# sword: the shield
@@ -208,8 +294,9 @@ func _run(seconds: float) -> void:
 			if w.state != "stunned": w.timer = 0.0
 			if w.state in ["wind", "act"]: w.state = "chase"
 		g.partner.reeling[g.partner.species] = 9.0      # and your monster stays out of it
-		g.hero.hp = 100.0
+		if well == 100.0: g.hero.hp = 100.0
 		g.step(1 / 60.0)
+		best = maxf(best, g.hero.hp)
 
 func _until(done: Callable) -> void:
 	for i in 200:
@@ -236,6 +323,8 @@ func _ready_for(weapon: String, far: float) -> void:
 		w.position = w.get_meta("at")
 
 func _press(what: String, times: int) -> void:
+	g.hero.hp = well
+	best = 0.0
 	for k in times:
 		hold = {what: true, "heavy_held": what == "heavy"}
 		_run(1.0 if what == "heavy" else 0.0)

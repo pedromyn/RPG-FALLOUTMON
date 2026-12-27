@@ -95,15 +95,15 @@ func _init() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 	g = await _game()
 	g.set_out("salvador")
-	var there: bool = g.giant.arms.gear.visible and not "bow" in g.hero.weapons
-	g.hero.position = g.world.settle(g.giant.arms.position + Vector3(0.9, 0, 0.9), 0.32)[0]
+	var there: bool = g.giant.arms[0].gear.visible and not "bow" in g.hero.weapons
+	g.hero.position = g.world.settle(g.giant.arms[0].position + Vector3(0.9, 0, 0.9), 0.32)[0]
 	there = there and g.usable() == "Take the weapon"
 	g.use()
 	there = there and g.hero.weapon == "bow" and g.usable() != "Take the weapon"
 	g.queue_free()
 	await process_frame
 	g = await _game()
-	var had: bool = g.abroad and g.giant.key == "salvador" and "bow" in g.hero.weapons and not g.giant.arms.gear.visible and not g.giant.arms.beam.visible
+	var had: bool = g.abroad and g.giant.key == "salvador" and "bow" in g.hero.weapons and not g.giant.arms[0].gear.visible and not g.giant.arms[0].beam.visible
 	print("a weapon from its city: %s" % ("OK" if there and had else "LOST %s %s %s" % [there, had, g.hero.weapons]))
 	if not (there and had): bad += 1
 	g.queue_free()

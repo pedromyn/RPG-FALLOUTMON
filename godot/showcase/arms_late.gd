@@ -1,5 +1,5 @@
 extends RefCounted
-## The swords of Acts 3 and 4, a design: one for each city from Kyoto to the impossible city. Not in the game yet. Models: tools/sculpt/arms_late.py. Place a piece of one with piece() of arms_act2.gd.
+## The swords of Acts 3 and 4, one for each city from Kyoto to the impossible city: their materials. held.gd puts one in the hand; what they do is in action/late.gd. Models: tools/sculpt/arms_late.py. Place a piece of one with piece() of arms_act2.gd.
 
 const Looks := preload("res://showcase/looks.gd")
 const ALL := ["mend", "verdict", "beast", "palms", "twist", "night", "crown"]

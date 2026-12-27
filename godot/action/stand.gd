@@ -1,22 +1,23 @@
 extends Node3D
-## The ten Act 2 weapons, one in each city of the journey before the last. Each leans on a stand of its own under a violet light, until you take it.
+## The weapons of the journey: the ten of Act 2, one in each city before the last, and the seven swords of Acts 3 and 4, one in each city from Kyoto on. Each leans on a stand of its own under a violet light, until you take it.
 ## What you took is in hero.weapons, so nothing more is saved. For a try from the title, where you carry every weapon anyway, it is always there.
 ## journey.gd and mercy.gd build it. To give a city another weapon or another place for it, change WHERE.
 
 const Looks := preload("res://showcase/looks.gd")
 const Held := preload("res://showcase/held.gd")
-## City: the weapon, and where it stands, in the scene's own measure.
+## City: its weapons, and where each stands, in the scene's own measure.
 const WHERE := {
-	"salvador": ["bow", Vector3(3, 6, -18.5)],
-	"istanbul": ["knife", Vector3(42.2, 3, -41.6)],
-	"castle": ["sword", Vector3(73.4, 93.2, -73.2)],
-	"svalbard": ["scythe", Vector3(-0.7, 2.6, 13.7)],
-	"kyoto": ["fire", Vector3(-5.9, 0, -44.1)],
-	"berlin": ["volt", Vector3(6.9, 0, -69.6)],
-	"severity": ["star", Vector3(-1.7, 0, 20.2)],
-	"mercy": ["leaf", Vector3(22.5, 3, -3.4)],
-	"hongkong": ["ice", Vector3(4, 118.3, -43.8)],
-	"cairo": ["rock", Vector3(18, 0, 70.5)],
+	"salvador": [["bow", Vector3(3, 6, -18.5)]],
+	"istanbul": [["knife", Vector3(42.2, 3, -41.6)]],
+	"castle": [["sword", Vector3(73.4, 93.2, -73.2)]],
+	"svalbard": [["scythe", Vector3(-0.7, 2.6, 13.7)]],
+	"kyoto": [["fire", Vector3(-5.9, 0, -44.1)], ["mend", Vector3(6.6, 0, 8.5)]],
+	"berlin": [["volt", Vector3(6.9, 0, -69.6)], ["verdict", Vector3(-2.5, 0, 43.7)]],
+	"severity": [["star", Vector3(-1.7, 0, 20.2)], ["beast", Vector3(7.6, 0, -92.1)]],
+	"mercy": [["leaf", Vector3(22.5, 3, -3.4)], ["palms", Vector3(8, 3, 78)]],
+	"hongkong": [["ice", Vector3(4, 118.3, -43.8)], ["twist", Vector3(-63.4, 198.3, -43.8)]],
+	"cairo": [["rock", Vector3(18, 0, 70.5)], ["night", Vector3(7.7, 0, 12)]],
+	"temple": [["crown", Vector3(-4, 0, -84)]],
 }
 const LIGHT := Color("b48cff")
 const NEAR := 2.0
@@ -29,11 +30,18 @@ var gear := Node3D.new()     # the weapon as it leans there
 var beam: MeshInstance3D
 
 static func has(city: String) -> bool: return WHERE.has(city)
+## Of several stands, the one whose weapon is in reach, or null.
+static func near(all: Array): return all.filter(func(s): return s.lends() != "").front() if all.any(func(s): return s.lends() != "") else null
+## What the nearest one with a weapon on it says about itself.
+static func hint(all: Array) -> String:
+	var full: Array = all.filter(func(s): return s.gear.visible)
+	full.sort_custom(func(a, b): return a.position.distance_to(a.game.hero.position) < b.position.distance_to(b.game.hero.position))
+	return full[0].tip() if full else ""
 
-## at: the place in the world. to: what its front looks at. light: the column of light over it.
-func build(in_game, city: String, at: Vector3, to: Vector3, light: MeshInstance3D) -> void:
+## which: its place in the list of the city. at: the place in the world. to: what its front looks at. light: the column of light over it.
+func build(in_game, city: String, which: int, at: Vector3, to: Vector3, light: MeshInstance3D) -> void:
 	game = in_game
-	what = WHERE[city][0]
+	what = WHERE[city][which][0]
 	beam = light
 	position = at
 	rotation.y = atan2(to.x - at.x, to.z - at.z)
@@ -76,9 +84,7 @@ func _part(whole: Mesh, fits: Callable, hand: String, at: Vector3, roll := 0.0) 
 	gear.add_child(m)
 
 func _lean() -> void:
-	if Held.looks.is_empty():
-		Held.looks = Held.Arms.materials()
-		Looks.stuff(Held.looks.values())
+	Held.learn()
 	var model: Node = load("res://showcase/arms_%s.glb" % what).instantiate()
 	var whole: Mesh = model.find_children("*", "MeshInstance3D", true, false)[0].mesh
 	model.free()

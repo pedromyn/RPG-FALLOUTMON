@@ -36,9 +36,10 @@ const SOLDIERS := {"conductor": ["punch", 1.04, "9a4f34", Color(0.56, 0.42, 0.56
 const RAIDERS := {"stag": ["maul", 1.04, "a8452e", Color(0.58, 0.40, 0.52), "6a2c22"], "peacock": ["sabre", 1.02, "2a7f88", Color(0.44, 0.46, 0.72), "1f4a58"], "moth": ["glaive", 1.0, "ddd2f0", Color(0.60, 0.54, 0.80), "7a6a98"],
 	"stationmaster": ["minute", 1.12, "", Color(), "e4e4ea"]}      # not a raider: the soldiers' leader, who is dressed the same way
 const LENGTH := {"blade": 0.80, "maul": 0.78, "axe": 0.66, "harpoon": 1.18, "cleaver": 0.52, "bell": 0.76, "anchor": 0.86, "fan": 0.76, "lantern": 0.74, "vane": 0.86, "globe": 0.52, "sabre": 0.83, "glaive": 0.90, "minute": 1.30,
-	"sword": 0.86, "star": 0.40, "fire": 0.92, "ice": 0.95, "volt": 0.98, "leaf": 0.93, "rock": 0.96, "bow": 0.10, "knife": 0.60, "scythe": 0.98}
-## The Act 2 weapons. Only the one in hand is loaded, see held.gd.
-const ACT2 := ["sword", "star", "fire", "ice", "volt", "leaf", "rock", "bow", "knife", "scythe"]
+	"sword": 0.86, "star": 0.40, "fire": 0.92, "ice": 0.95, "volt": 0.98, "leaf": 0.93, "rock": 0.96, "bow": 0.10, "knife": 0.60, "scythe": 0.98,
+	"mend": 1.0, "verdict": 1.0, "beast": 0.95, "palms": 1.0, "twist": 1.0, "night": 0.88, "crown": 1.0}
+## The Act 2 weapons and the seven swords of Acts 3 and 4. Only the one in hand is loaded, see held.gd.
+const ACT2 := ["sword", "star", "fire", "ice", "volt", "leaf", "rock", "bow", "knife", "scythe", "mend", "verdict", "beast", "palms", "twist", "night", "crown"]
 
 @export var who := "hero"
 var weapon := "blade"

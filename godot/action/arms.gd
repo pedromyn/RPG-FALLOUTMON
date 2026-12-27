@@ -19,13 +19,13 @@ func away() -> bool: return not fan.is_empty()
 func third() -> bool: return game.hero.swing.has("last")
 func heavy() -> bool: return game.hero.swing.has("heavy")
 
-## The Act 2 weapons have swings of their own, see styles.gd.
+## The Act 2 weapons and the late swords have swings of their own, see styles.gd.
 const Styles := preload("res://action/styles.gd")
 var styles := Styles.new()
 func own() -> bool: return styles.ALL.has(game.hero.weapon)
 func swings() -> Array: return styles.ALL[game.hero.weapon].swings if own() else game.hero.SWINGS
 func hard_swing() -> Dictionary: return styles.ALL[game.hero.weapon].heavy if own() else game.hero.HEAVY
-func edge() -> String: return about().get("type", "") if own() else ""
+func edge() -> String: return styles.late.edge() if own() and styles.late.has() else about().get("type", "") if own() else ""
 func pressed() -> void: if own(): styles.pressed()
 func spent() -> bool: return own() and styles.spent()
 func passes() -> bool: return own() and game.hero.state == "swing" and game.hero.swing.has("passes")
@@ -82,7 +82,7 @@ func turn() -> float:
 	return TAU * smoothstep(h.swing.from + 0.08, h.swing.stop, h.timer)
 ## Spells are cast standing.
 func lunge() -> float: return 0.12 if magic() and not weak or game.hero.weapon == "fan" and heavy() else 1.0
-func trail(plain: Color) -> Color: return Dex.TINT[edge()] if edge() != "" else Dex.TINT[about().type] if magic() and not weak else plain
+func trail(plain: Color) -> Color: return styles.late.tint() if own() and styles.late.has() else Dex.TINT[edge()] if edge() != "" else Dex.TINT[about().type] if magic() and not weak else plain
 
 const Dex := preload("res://action/dex.gd")
 const Shot := preload("res://action/shot.gd")
@@ -94,7 +94,7 @@ func _hit(w, base: float, push: float, stagger: float, from: Vector3, breaks := 
 	if not is_instance_valid(w) or not w.alive(): return
 	var d: Vector3 = w.position - from
 	d.y = 0
-	w.hurt(_power(w, base), d.normalized() * push, {"type": about().get("type", ""), "stagger": stagger, "breaks": breaks, "crit": game.hero.edge > 0.0})
+	w.hurt(_power(w, base), d.normalized() * push, {"type": edge() if own() else about().get("type", ""), "stagger": stagger, "breaks": breaks, "crit": game.hero.edge > 0.0})
 	game.aura.landed()
 	_felt(w, d.normalized(), 0.8 if stagger >= 0.5 else 0.4)
 
@@ -126,8 +126,8 @@ func _ball(from: Vector3, way: Vector3, damage: float, size: float, speed: float
 	s.life = life
 	s.stagger = stagger
 	s.blow = 0.6 if size > 0.2 else 0.35
-	s.type = about().type
-	s.tint = Dex.TINT[s.type]
+	s.type = about().get("type", "")
+	s.tint = trail(Dex.TINT[s.type])
 	game.shots.append(s)
 	game.add_child(s)
 	return s
@@ -328,6 +328,7 @@ func tick(dt: float) -> void:
 		if cold[w] <= 0.0 or not is_instance_valid(w): cold.erase(w)
 	if away(): _fly(dt)
 	styles.arms = self
+	styles.late.tick(dt)
 	if own(): styles.tick(dt)
 	if game.hero.state == "charge" and magic() and fmod(game.clock, 0.06) < dt:      # it gathers at the tip
 		game.fx.burst(_tip(), trail(Color.WHITE), 1, 1.2, 0.06 + 0.06 * game.hero.charge)
