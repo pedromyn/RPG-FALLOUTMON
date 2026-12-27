@@ -1297,7 +1297,9 @@ func step(real: float) -> void:
 	if world.outskirts.visible:
 		world.outskirts.home_for(partner.box, Dex.MONSTERS)
 		world.outskirts.live(real, hero.position)
-	if speech.get("time", 0.0) > 0.0 and speech.rest and (in_fight() or not _hears()): speech.time = 0.0
+	if speech.get("time", 0.0) > 0.0 and speech.rest and (in_fight() or not _hears()):
+		speech.time = 0.0
+		if speech.who in ["Alvor", "Sachi"]: vows.cut()
 	_tips()
 	trim.tick(real)
 	_follow(real)

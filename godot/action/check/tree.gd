@@ -268,9 +268,15 @@ func _near(p: Vector3) -> void:
 		_stand(p + Vector3(0, 0, 1.5).rotated(Vector3.UP, i * TAU / 12.0))
 		if g.hero.position.distance_to(p) < 2.2 and g.vows.lends() != "": return
 ## Hears somebody out, to the last line.
+## Nobody near is in a mood to fight: that would cut a talk short.
+func _calm() -> void:
+	for w in g.wilds: if w.fighting() or w.position.distance_to(g.hero.position) < 60.0:
+		w.position += Vector3(400, 0, 0)
+		w._enter("calm")
 func _listen() -> int:
 	var n := 0
 	while g.more_to_say() and n < 40:
+		_calm()
 		_press("use")
 		_run(0.05)
 		n += 1
@@ -295,7 +301,12 @@ func _vows() -> void:
 	_is("  you can talk to him", g.usable() == "Talk to Alvor", g.usable())
 	await _shot("vow_alvor")
 	_press("use")
-	_is("  he tells you what he wants", _listen() > 4 and "task" in V.met)
+	g.speech.time = 0.0
+	V.cut()
+	_is("  if a fight cuts him short, he begins again", V.met.is_empty())
+	_calm()
+	_press("use")
+	_is("  he tells you what he wants", _listen() > 4 and "task" in V.met, "%s %s" % [V.met, g.wilds.filter(g.after_you).size()])
 	for f in ["ascendants", "restorers", "concord"]:
 		_go(V.FOLK[f].at)
 		_is("%s: somebody waits in %s" % [f, J.key], V.folk.has(f))

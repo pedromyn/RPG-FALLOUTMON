@@ -162,6 +162,8 @@ The two guides of the last stories, asked for by the owner on 26 December 2026 (
 - **The saviour** (Make something new, against Pranto): a being of the fourth dimension in a human shape, who guides you to fights in pocket dimensions.
 - **The fairy** (Destroy everything, with Ocaso): from outside this dimension, guides you to monsters beyond understanding. The owner called her "perfeita" on 26 December 2026 and asked for human size and a book that she holds all the time; both are done (`HOLDS` in `guides.gd`, `Hands.carry`). A grown woman in a long wedding dress, with coral hair, a sun clip and wings that are tears in the world.
 
+The bosses of the two routes (27 December 2026, designs only, not in the game): Olvido, Afã, YH and Alvor's true form; Oco, Depois, Zênite and Sachi's true form. Models and colours are in `showcase/` under those names, made by the script of the same name in `tools/sculpt/`. The owner wrote who they are; how they look is the agent's proposal.
+
 Their stories are the two routes under "The Tree, trust and the endings". Two earlier drafts, "What was never buried" and "The silence", were rejected on 26 December 2026.
 
 ## The raid on the soldiers' camp (Built)

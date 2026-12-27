@@ -70,6 +70,7 @@ var beaten: Array:           # the factions whose leader you have beaten
 	get: return judged.keys()
 var dark: Array = []         # ways whose fire you have put out
 var heard: Array = []        # holes you have listened to
+var before := []             # both of these as they were before the talk that is going on
 var met: Array = []          # what the guides have told you: "alvor", "task", and so on
 var slain: Array = []        # the fights of BOSSES you have won, by their name in it
 
@@ -356,6 +357,7 @@ func _opens() -> String:
 	return ""
 
 func use() -> bool:
+	if lends() != "": before = [met.duplicate(), heard.duplicate()]
 	match lends():
 		"": return false
 		"Pick it up":
@@ -465,6 +467,13 @@ func won_over(who: String) -> void:
 		_: game.talk("Alvor", ALVOR.night if ready_to_tie() else ALVOR.back)
 	game.save()
 ## Those of the two stories who may be speaking.
+## A fight has cut a talk short: they will say it again.
+func cut() -> void:
+	if before.is_empty() or guide == null: return
+	met = before[0]
+	heard = before[1]
+	before = []
+	game.save()
 func hears(who: String) -> bool: return place != null and (who in ["Alvor", "Sachi"] + LEADERS.values() or FOLK.values().any(func(f): return f.name == who))
 
 func _talk(f: String) -> void:
@@ -512,7 +521,7 @@ func tick(dt: float) -> void:
 		var d: Vector3 = game.hero.position - home_
 		if d.length() < 60.0: guide.animate(dt)
 		if d.length() < 9.0: guide.rotation.y = lerp_angle(guide.rotation.y, atan2(d.x, d.z), 1.0 - exp(-4.0 * dt))
-		if guides == "sachi": guide.position = home_ + Vector3(0.18 * sin(game.clock * 0.9), 1.35 + 0.10 * sin(game.clock * 2.1), 0.12 * cos(game.clock * 1.3))
+		if guides == "sachi": guide.position = home_ + Vector3(0.18 * sin(game.clock * 0.9), 0.35 + 0.08 * sin(game.clock * 2.1), 0.12 * cos(game.clock * 1.3))
 	if tied_: tied_.rotation = Vector3(0.55, game.clock * 0.4, 0.35)
 	for i in bits:
 		bits[i].rotation = Vector3(0.6, game.clock * 1.4, 0)
