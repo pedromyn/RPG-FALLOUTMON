@@ -1,5 +1,5 @@
 extends "res://showcase/aspect.gd"
-## Depois, whom Sachi lets out of the dead General: darkness as tall as a mountain that hates whatever is new, with pieces of her machine in it. About three hundred metres high. Model: tools/sculpt/depois.py.
+## Depois, whom Sachi lets out of the dead General: darkness as tall as a mountain that hates whatever is new, with pieces of her machine in it. About three hundred and sixty metres high. Model: tools/sculpt/depois.py.
 
 var bow := 0.0               # 1 bent far over the ground
 var sway := 0.0

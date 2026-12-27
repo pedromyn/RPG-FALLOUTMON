@@ -1,5 +1,5 @@
 extends "res://showcase/aspect.gd"
-## Oco, whom Sachi lets out of the dead Champion: hunger, as a tyrannosaur of raw flesh, about a hundred and ninety metres high. Its eyes hang in the air round it. Model: tools/sculpt/oco.py.
+## Oco, whom Sachi lets out of the dead Champion: hunger, as a tyrannosaur of raw flesh, about two hundred and thirty metres high with the arms on its back. Its eyes hang in the air round it. Model: tools/sculpt/oco.py.
 
 const EYES := 29             # the first nineteen in the air, the others in its flanks and its second throat
 var stride := 0.0            # 1 running
