@@ -1,5 +1,5 @@
 extends Node3D
-## The brink, behind the Source: where the last fight before each ending is (last.gd). A floor without an end and a sky, in three moods, with a few broken things round it. It lies where the open field does and stands in for it while the fight lasts, see world.walker.
+## The brink, behind the Source: where the last fight before each ending is (last.gd). A floor without an end and a sky, in a mood for each of them, with a few broken things round it. It lies where the open field does and stands in for it while the fight lasts, see world.walker.
 
 const Looks := preload("res://showcase/looks.gd")
 const Field := preload("res://action/field.gd")
@@ -10,7 +10,16 @@ const SIGHT := 1500.0
 const MOODS := {
 	"dawn": {"number": 0, "sun": [Vector3(-38, -28, 0), Color("fff0dc"), 1.0], "fog": [Color("a88cb8"), 200.0, 1500.0], "stones": ["e8bc62", "7a5ac0"]},
 	"grief": {"number": 1, "sun": [Vector3(-44, 32, 0), Color("e6e2ea"), 0.95], "fog": [Color("6a6470"), 90.0, 700.0], "stones": ["6e6a74", "4a4450"]},
-	"dusk": {"number": 2, "sun": [Vector3(-34, 40, 0), Color("ffdcc8"), 1.0], "fog": [Color("e8b0a0"), 300.0, 2600.0], "stones": ["55505e", "8a6a52"]}}
+	"dusk": {"number": 2, "sun": [Vector3(-34, 40, 0), Color("ffdcc8"), 1.0], "fog": [Color("e8b0a0"), 300.0, 2600.0], "stones": ["55505e", "8a6a52"]},
+	# the places of the two stories beside the journey (pocket.gd)
+	"blank": {"number": 3, "sun": [Vector3(-46, 30, 0), Color("fffaf0"), 0.95], "fog": [Color("e8e6e4"), 80.0, 600.0], "stones": ["e6e2dc", "c9c6cc"], "posts": true},
+	"throne": {"number": 4, "sun": [Vector3(-34, -36, 0), Color("fff0d0"), 1.0], "fog": [Color("2a2448"), 300.0, 2600.0], "stones": ["8d8791", "6e2a34"], "none": true},
+	"garden": {"number": 5, "sun": [Vector3(-42, 34, 0), Color("fff6dc"), 1.0], "fog": [Color("cfe4ff"), 160.0, 1200.0], "stones": ["fdfaf2", "f0cf86"]},
+	"door": {"number": 6, "sun": [Vector3(-40, -30, 0), Color("f0fffa"), 1.0], "fog": [Color("2c5668"), 240.0, 1800.0], "stones": ["d8f2ea", "5a88a0"]},
+	"unwritten": {"number": 7, "sun": [Vector3(-36, 34, 0), Color("ffe6da"), 1.0], "fog": [Color("d88c9c"), 260.0, 2200.0], "stones": ["fff0dc", "b8506a"]},
+	"bones": {"number": 8, "sun": [Vector3(-32, -34, 0), Color("ffd8c4"), 1.0], "fog": [Color("4c1a28"), 110.0, 900.0], "stones": ["e8dcc8", "b8a48e"], "posts": true},
+	"dark": {"number": 9, "sun": [Vector3(-40, 28, 0), Color("cfd0ff"), 0.95], "fog": [Color("1c1834"), 160.0, 1400.0], "stones": ["3a3850", "55506e"], "posts": true},
+	"magic": {"number": 10, "sun": [Vector3(-38, -26, 0), Color("ece6ff"), 1.0], "fog": [Color("2c2352"), 260.0, 2000.0], "stones": ["7a68c0", "3c3264"], "posts": true}}
 
 var mood := "dawn"
 var env: Environment
@@ -32,6 +41,10 @@ func build(world) -> void:
 	var ground := MeshInstance3D.new()
 	ground.mesh = PlaneMesh.new()
 	ground.mesh.size = Vector2.ONE * SIGHT * 2.2
+	if mood == "throne":                                   # a planet, and a small one
+		ground.mesh.size = Vector2.ONE * 280.0
+		ground.mesh.subdivide_width = 56
+		ground.mesh.subdivide_depth = 56
 	ground.material_override = floor_
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ground)
@@ -59,16 +72,18 @@ func look(world) -> void:
 
 ## What stood here once: pieces of rings and of floors, half sunk, all in two meshes.
 func _ruins(m: Dictionary) -> void:
+	if m.has("none"): return
+	var posts: bool = mood == "grief" or m.has("posts")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 17
 	for k in 2:
 		var at: Array[Transform3D] = []
-		for i in 11 if mood != "grief" else 30:
+		for i in 30 if posts else 11:
 			var a := rng.randf() * TAU
 			if absf(wrapf(a - PI, -PI, PI)) < 0.55: continue                       # the giant stands there
 			var r := rng.randf_range(WIDE + 8.0, WIDE + 70.0)
 			var p := Vector3(sin(a) * r, 0, cos(a) * r)
-			if mood == "grief":                                                    # posts that stand like people who wait
+			if posts:                                                    # posts that stand like people who wait
 				at.append(Transform3D(Basis.from_euler(Vector3(rng.randfn(0, 0.12), rng.randf() * TAU, rng.randfn(0, 0.12))) * Basis.from_scale(Vector3(0.5, rng.randf_range(2.0, 9.0), 0.5)), p))
 			else:                                                                  # an arc of a ring, in short pieces
 				var big := rng.randf_range(5.0, 17.0)

@@ -9,6 +9,7 @@ var fan := 1.0               # 0 the wings folded
 var bow := 0.0
 var sway := 0.0
 var gape := 0.0
+var shrunk := 0.0            # 1 its core smaller, when it has come out
 var bare := 0.0              # 1 the shell over its breast is open
 
 var panes := {}
@@ -35,7 +36,7 @@ func _move(t: float, o: float) -> void:
 	_bone("jaw", Vector3(0.42 * gape - 0.22 + 0.03 * f, 0, 0))
 	for i in 5: _bone("tail%d" % i, Vector3(0.04 * sin(t * 0.8 - i * 0.6), 0.08 * sin(t * 0.6 - i * 0.6) - 0.10 * sway, 0))
 	for i in 7: _bone("shell%d" % i, Vector3.ZERO, Vector3.ONE, Vector3([0, 1, -1, 1, -1, 0, 0][i] * 0.7 * bare, [1, 0.5, 0.4, -0.4, -0.4, 0.1, -1][i] * 0.6 * bare, (1.3 if i == 5 else 0.6) * bare + 0.02 * sin(t * 1.8 + i)))
-	_bone("core", Vector3(0, t, 0), Vector3.ONE * (1.0 + 0.3 * bare + 0.05 * sin(t * 4.0)))
+	_bone("core", Vector3(0, t, 0), Vector3.ONE * (1.0 + 0.3 * bare + 0.05 * sin(t * 4.0)) * (1.0 - 0.6 * shrunk))
 	for s in [["l", 1.0], ["r", -1.0]]:
 		var m: float = s[1]
 		_bone("wing0_" + s[0], Vector3(0.05 * o, -m * (0.03 * f + 0.45 * beat), m * (0.05 * f + 0.06 * o - 0.7 * (1.0 - fan))))
@@ -43,6 +44,7 @@ func _move(t: float, o: float) -> void:
 		_bone("fan_" + s[0], Vector3(0, -m * (0.07 * sin(t * 0.9 - 1.1) + 0.40 * beat + 0.9 * (1.0 - fan)), m * 0.04 * sin(t * 0.9 - 1.1)))
 	shown = shown.lerp(Color(KINDS[magic]), 0.12)
 	for k in 3: _tint("pane%d" % k, shown.darkened([0.45, 0.20, 0.0][k]))
+	_tint("light", Color("fffaf0").lerp(shown.lightened(0.25), shrunk))
 	_tint("rim", shown.lightened(0.35))
 	_tint("eye", shown.lightened(0.70))
 

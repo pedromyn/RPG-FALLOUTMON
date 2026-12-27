@@ -6,6 +6,7 @@ var bow := 0.0
 var sway := 0.0
 var reach := 0.0             # 1 the lower arms reach out
 var scatter := 0.0           # 1 her books flung wide
+var small := 0.0             # 1 her head drawn together, when it has come out of her
 var shut := 0.0              # 1 her wings folded over her
 
 func _model() -> String: return "sachi"
@@ -23,7 +24,7 @@ func _move(t: float, o: float) -> void:
 	_bone("body", Vector3(0.03 * f + 0.15 * bow, 0.08 * sway, 0.03 * sin(t * 0.5)), Vector3.ONE, Vector3(0, 0.30 * f + 0.3, 0))
 	_bone("chest", Vector3(0.02 * sin(t * 0.8 - 0.5) + 0.25 * bow, 0.10 * sway, 0.02 * sin(t * 0.5 - 0.4)))
 	_bone("head", Vector3(0.12 + 0.03 * f + 0.15 * bow, 0.25 * sway, 0.10 * sin(t * 0.37)))
-	_bone("sun", Vector3(0, 0, t * 0.15), Vector3.ONE * (1.0 + 0.04 * sin(t * 2.0) + 0.25 * o))
+	_bone("sun", Vector3(0, 0, t * 0.15), Vector3.ONE * (1.0 + 0.04 * sin(t * 2.0) + 0.25 * o) * (1.0 - 0.55 * small))
 	for i in 16:
 		_bone("hair%da" % i, Vector3(0.06 * sin(t * 0.9 + i), 0, 0.07 * sin(t * 0.7 + i * 1.3)))
 		_bone("hair%db" % i, Vector3(0.10 * sin(t * 0.9 + i - 0.9), 0, 0.11 * sin(t * 0.7 + i * 1.3 - 0.9)))

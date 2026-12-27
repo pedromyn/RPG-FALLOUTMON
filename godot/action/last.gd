@@ -3,7 +3,7 @@ extends "res://action/colossus.gd"
 ## These giants are as large as they were drawn, 140 metres to a kilometre, so they stand far behind the floor and only what they strike with comes down to it. who() has two answers more: mood, that of the brink, and views, for each scene [camera at first, at the end, what it looks at at first, at the end], from the middle.
 
 const Brink := preload("res://action/brink.gd")
-const ORDER := ["alfim", "pranto", "ocaso"]      # as V goes through them when you try them from the title (L)
+const ORDER := ["alfim", "pranto", "ocaso", "olvido", "afa", "yh", "alvor", "oco", "depois", "zenite", "sachi"]      # as V goes through them when you try them from the title (L)
 var stage: Node3D
 var props := {}              # what stands where a seal is
 
