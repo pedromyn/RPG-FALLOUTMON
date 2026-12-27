@@ -1,0 +1,101 @@
+{
+ "scythe_ice": {
+  "shade": [
+   0.58,
+   0.68,
+   0.94
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "rim": 0.5
+ },
+ "scythe_crystal": {
+  "shade": [
+   0.58,
+   0.68,
+   0.94
+  ],
+  "line": 1.5,
+  "gloss": 0.9,
+  "rim": 0.6
+ },
+ "scythe_edge": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "scythe_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "scythe_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "scythe_wood": {
+  "shade": [
+   0.58,
+   0.46,
+   0.6
+  ],
+  "line": 1.5
+ },
+ "scythe_wool": {
+  "shade": [
+   0.7,
+   0.6,
+   0.76
+  ],
+  "line": 1.5
+ },
+ "scythe_gem": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "scythe_bloom": {
+  "shade": [
+   0.72,
+   0.74,
+   0.92
+  ],
+  "line": 1.0
+ },
+ "scythe_yolk": {
+  "shade": [
+   0.72,
+   0.56,
+   0.5
+  ],
+  "line": 1.0
+ },
+ "scythe_cord": {
+  "shade": [
+   0.6,
+   0.4,
+   0.54
+  ],
+  "line": 1.1
+ }
+}

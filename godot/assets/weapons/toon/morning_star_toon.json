@@ -1,0 +1,105 @@
+{
+ "star_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "star_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "star_edge": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "star_paint": {
+  "shade": [
+   0.66,
+   0.46,
+   0.52
+  ],
+  "line": 1.2
+ },
+ "star_grip": {
+  "shade": [
+   0.58,
+   0.48,
+   0.72
+  ],
+  "line": 1.2
+ },
+ "star_link": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "star_ball": {
+  "shade": [
+   0.5,
+   0.47,
+   0.72
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.35
+ },
+ "star_ball_band": {
+  "shade": [
+   0.66,
+   0.46,
+   0.52
+  ],
+  "line": 1.2
+ },
+ "star_ball_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "star_spike": {
+  "shade": [
+   0.6,
+   0.62,
+   0.84
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.4
+ },
+ "star_ball_glow": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "maul_cog": {
+  "shade": [
+   0.56,
+   0.4,
+   0.56
+  ],
+  "line": 1.5,
+  "gloss": 0.35,
+  "metal": 0.25
+ },
+ "maul_head": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.5,
+  "metal": 0.55
+ },
+ "maul_band": {
+  "shade": [
+   0.66,
+   0.46,
+   0.52
+  ],
+  "line": 1.2,
+  "gloss": 0.15
+ },
+ "maul_grip": {
+  "shade": [
+   0.52,
+   0.4,
+   0.58
+  ],
+  "line": 1.2
+ },
+ "maul_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.5,
+  "metal": 0.55
+ },
+ "maul_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "maul_face": {
+  "shade": [
+   0.58,
+   0.6,
+   0.82
+  ],
+  "line": 1.5,
+  "gloss": 0.7,
+  "metal": 0.5
+ },
+ "maul_glow": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ }
+}

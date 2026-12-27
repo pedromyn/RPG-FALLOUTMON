@@ -1,0 +1,86 @@
+{
+ "leaf_blade": {
+  "shade": [
+   0.44,
+   0.58,
+   0.62
+  ],
+  "line": 1.5,
+  "gloss": 0.08
+ },
+ "leaf_edge": {
+  "shade": [
+   0.6,
+   0.72,
+   0.66
+  ],
+  "line": 1.5,
+  "gloss": 0.5
+ },
+ "leaf_vein": {
+  "shade": [
+   0.56,
+   0.66,
+   0.6
+  ],
+  "line": 1.5
+ },
+ "leaf_guard": {
+  "shade": [
+   0.44,
+   0.58,
+   0.6
+  ],
+  "line": 1.5
+ },
+ "leaf_vine": {
+  "shade": [
+   0.42,
+   0.52,
+   0.62
+  ],
+  "line": 1.2
+ },
+ "leaf_wood": {
+  "shade": [
+   0.56,
+   0.42,
+   0.58
+  ],
+  "line": 1.5
+ },
+ "leaf_petal": {
+  "shade": [
+   0.72,
+   0.46,
+   0.66
+  ],
+  "line": 1.5
+ },
+ "leaf_petal_deep": {
+  "shade": [
+   0.7,
+   0.42,
+   0.62
+  ],
+  "line": 1.0
+ },
+ "leaf_heart": {
+  "shade": [
+   0.72,
+   0.56,
+   0.5
+  ],
+  "line": 1.5
+ },
+ "leaf_wire": {
+  "shade": [
+   0.6,
+   0.42,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.4
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "lantern_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "lantern_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "lantern_edge": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "lantern_staff": {
+  "shade": [
+   0.56,
+   0.42,
+   0.58
+  ],
+  "line": 1.5
+ },
+ "lantern_glow": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "lantern_core": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "lantern_leaf": {
+  "shade": [
+   0.44,
+   0.54,
+   0.62
+  ],
+  "line": 1.1
+ },
+ "lantern_vine": {
+  "shade": [
+   0.46,
+   0.5,
+   0.62
+  ],
+  "line": 1.1
+ },
+ "lantern_pipe": {
+  "shade": [
+   0.6,
+   0.42,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.4
+ },
+ "lantern_grip": {
+  "shade": [
+   0.58,
+   0.48,
+   0.72
+  ],
+  "line": 1.2
+ },
+ "lantern_ribbon": {
+  "shade": [
+   0.58,
+   0.48,
+   0.72
+  ],
+  "line": 1.2
+ }
+}

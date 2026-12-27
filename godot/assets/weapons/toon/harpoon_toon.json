@@ -1,0 +1,92 @@
+{
+ "harpoon_pole": {
+  "shade": [
+   0.6,
+   0.44,
+   0.54
+  ],
+  "line": 1.5
+ },
+ "harpoon_head": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "harpoon_edge": {
+  "shade": [
+   0.6,
+   0.68,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.3
+ },
+ "harpoon_rope": {
+  "shade": [
+   0.6,
+   0.38,
+   0.54
+  ],
+  "line": 1.2
+ },
+ "harpoon_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "harpoon_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "harpoon_tank": {
+  "shade": [
+   0.56,
+   0.36,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6
+ },
+ "harpoon_wrap": {
+  "shade": [
+   0.62,
+   0.54,
+   0.66
+  ],
+  "line": 1.2
+ },
+ "harpoon_flag": {
+  "shade": [
+   0.58,
+   0.38,
+   0.56
+  ],
+  "line": 1.2
+ },
+ "harpoon_dial": {
+  "shade": [
+   0.9,
+   0.86,
+   0.86
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ }
+}

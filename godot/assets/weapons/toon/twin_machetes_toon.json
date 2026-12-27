@@ -1,0 +1,162 @@
+{
+ "knife_steel": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.55,
+  "metal": 0.5
+ },
+ "knife_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "knife_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "knife_edge": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "knife_tile": {
+  "shade": [
+   0.7,
+   0.7,
+   0.88
+  ],
+  "line": 1.0
+ },
+ "knife_grip": {
+  "shade": [
+   0.58,
+   0.48,
+   0.72
+  ],
+  "line": 1.2
+ },
+ "knife_ribbon_a": {
+  "shade": [
+   0.62,
+   0.46,
+   0.58
+  ],
+  "line": 1.1
+ },
+ "knife_ribbon_b": {
+  "shade": [
+   0.62,
+   0.46,
+   0.58
+  ],
+  "line": 1.1
+ },
+ "knife_ribbon_c": {
+  "shade": [
+   0.62,
+   0.46,
+   0.58
+  ],
+  "line": 1.1
+ },
+ "knife_steel_left": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.55,
+  "metal": 0.5
+ },
+ "knife_edge_left": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "knife_brass_left": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "knife_tile_left": {
+  "shade": [
+   0.7,
+   0.7,
+   0.88
+  ],
+  "line": 1.0
+ },
+ "knife_iron_left": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "knife_grip_left": {
+  "shade": [
+   0.58,
+   0.48,
+   0.72
+  ],
+  "line": 1.2
+ },
+ "knife_ribbon_a_left": {
+  "shade": [
+   0.62,
+   0.46,
+   0.58
+  ],
+  "line": 1.1
+ },
+ "knife_ribbon_b_left": {
+  "shade": [
+   0.62,
+   0.46,
+   0.58
+  ],
+  "line": 1.1
+ },
+ "knife_ribbon_c_left": {
+  "shade": [
+   0.62,
+   0.46,
+   0.58
+  ],
+  "line": 1.1
+ }
+}

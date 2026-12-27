@@ -1,0 +1,77 @@
+{
+ "anchor_blade": {
+  "shade": [
+   0.46,
+   0.46,
+   0.7
+  ],
+  "line": 1.5,
+  "gloss": 0.35,
+  "metal": 0.15
+ },
+ "anchor_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "anchor_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "anchor_edge": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "anchor_rope": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.2
+ },
+ "anchor_glow": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "anchor_shell": {
+  "shade": [
+   0.66,
+   0.56,
+   0.72
+  ],
+  "line": 1.0
+ },
+ "anchor_chain": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ }
+}

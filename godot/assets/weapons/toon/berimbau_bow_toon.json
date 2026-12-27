@@ -1,0 +1,192 @@
+{
+ "bow_stave": {
+  "shade": [
+   0.58,
+   0.42,
+   0.56
+  ],
+  "line": 1.5
+ },
+ "bow_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "bow_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "bow_edge": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "bow_cloth": {
+  "shade": [
+   0.6,
+   0.4,
+   0.54
+  ],
+  "line": 1.2
+ },
+ "bow_gourd": {
+  "shade": [
+   0.62,
+   0.44,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.4
+ },
+ "bow_hollow": {
+  "shade": [
+   0.52,
+   0.38,
+   0.54
+  ],
+  "line": 1.5
+ },
+ "bow_vine": {
+  "shade": [
+   0.42,
+   0.52,
+   0.62
+  ],
+  "line": 1.1
+ },
+ "bow_leaf": {
+  "shade": [
+   0.44,
+   0.56,
+   0.62
+  ],
+  "line": 1.1
+ },
+ "bow_petal": {
+  "shade": [
+   0.72,
+   0.46,
+   0.66
+  ],
+  "line": 1.1
+ },
+ "bow_heart": {
+  "shade": [
+   0.72,
+   0.56,
+   0.5
+  ],
+  "line": 1.0
+ },
+ "bow_spring": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "bow_glow": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "bow_rope": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.2
+ },
+ "bow_ribbon": {
+  "shade": [
+   0.62,
+   0.4,
+   0.54
+  ],
+  "line": 1.1
+ },
+ "bow_ribbon_b": {
+  "shade": [
+   0.7,
+   0.52,
+   0.52
+  ],
+  "line": 1.1
+ },
+ "arrow_wood": {
+  "shade": [
+   0.6,
+   0.44,
+   0.54
+  ],
+  "line": 1.1
+ },
+ "arrow_bud": {
+  "shade": [
+   0.72,
+   0.46,
+   0.66
+  ],
+  "line": 1.1
+ },
+ "arrow_feather": {
+  "shade": [
+   0.44,
+   0.5,
+   0.72
+  ],
+  "line": 1.1
+ },
+ "arrow_tip": {
+  "shade": [
+   0.6,
+   0.62,
+   0.84
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.4
+ },
+ "arrow_leaf": {
+  "shade": [
+   0.44,
+   0.56,
+   0.62
+  ],
+  "line": 1.0
+ },
+ "arrow_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ }
+}

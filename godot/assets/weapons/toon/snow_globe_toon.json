@@ -1,0 +1,110 @@
+{
+ "globe_iron": {
+  "shade": [
+   0.5,
+   0.52,
+   0.74
+  ],
+  "line": 1.5,
+  "gloss": 0.45,
+  "metal": 0.5
+ },
+ "globe_brass": {
+  "shade": [
+   0.62,
+   0.46,
+   0.54
+  ],
+  "line": 1.5,
+  "gloss": 0.6,
+  "metal": 0.5
+ },
+ "globe_edge": {
+  "shade": [
+   0.62,
+   0.66,
+   0.86
+  ],
+  "line": 1.5,
+  "gloss": 0.8,
+  "metal": 0.35
+ },
+ "globe_rod": {
+  "shade": [
+   0.5,
+   0.4,
+   0.68
+  ],
+  "line": 1.5,
+  "gloss": 0.4
+ },
+ "globe_grip": {
+  "shade": [
+   0.58,
+   0.48,
+   0.72
+  ],
+  "line": 1.2
+ },
+ "globe_snow": {
+  "shade": [
+   0.7,
+   0.78,
+   0.94
+  ],
+  "line": 0.8,
+  "rim": 0.0
+ },
+ "globe_house": {
+  "shade": [
+   0.6,
+   0.4,
+   0.54
+  ],
+  "line": 0.8
+ },
+ "globe_wood": {
+  "shade": [
+   0.56,
+   0.42,
+   0.58
+  ],
+  "line": 0.8
+ },
+ "globe_pine": {
+  "shade": [
+   0.44,
+   0.5,
+   0.68
+  ],
+  "line": 0.8
+ },
+ "globe_light": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "globe_ice": {
+  "shade": [
+   0.62,
+   0.7,
+   0.94
+  ],
+  "line": 1.2,
+  "gloss": 0.9,
+  "rim": 0.5
+ },
+ "globe_glass": {
+  "shade": [
+   0.8,
+   0.9,
+   1.0
+  ],
+  "line": 1.4,
+  "glass": 0.2
+ }
+}
