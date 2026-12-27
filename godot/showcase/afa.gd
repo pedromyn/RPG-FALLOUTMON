@@ -1,5 +1,5 @@
 extends "res://showcase/aspect.gd"
-## Afã, the king of nothing, about a hundred and thirty metres high with his crown. The crown carries the empty armour on threads. Model: tools/sculpt/afa.py.
+## Afã, the king of nothing, about a hundred and thirty metres high with his crown. The crown carries him on threads. Model: tools/sculpt/afa.py.
 
 var stride := 1.0            # 1 running on the spot, 0 standing
 var bow := 0.0
@@ -12,8 +12,8 @@ func _size() -> float: return 10.0
 func _inside() -> Array: return []
 
 func _materials() -> Dictionary:
-	return {"iron": _c("8c8e98", Color(0.52, 0.50, 0.74), {"gloss": 0.35, "rim": 0.35}, 2.0), "iron_b": _c("5f616e", Color(0.52, 0.50, 0.74), {"gloss": 0.35, "rim": 0.3}, 1.6), "steel": _c("c9ccd6", Color(0.60, 0.58, 0.82), {"gloss": 0.7, "rim": 0.3}, 1.4), "void": _c("1c1a2a", Color(0.6, 0.55, 0.85), {"rim": 0.5}, 1.2),
-		"cloth": _c("6e2a34", Color(0.54, 0.40, 0.62), {"rim": 0.2}, 1.0), "cloth_b": _c("531f2b", Color(0.54, 0.40, 0.62), {"rim": 0.2}, 1.0), "gold": _glow("ffc23c", 1.0, 1.3), "gold_b": _glow("ff9a24", 1.0, 1.3), "flame": _glow("fff0b0", 1.3, 1.8)}
+	return {"grey": _c("8f909c", Color(0.58, 0.58, 0.78), {"rim": 0.25}, 2.0), "grey_b": _c("767785", Color(0.58, 0.56, 0.76), {}, 1.2), "paper": _c("f7f4ec", Color(0.80, 0.80, 0.92), {"rim": 0.1}, 1.4), "line": _c("4a4c5c", Color(0.7, 0.7, 0.85)),
+		"gold": _glow("ffc23c", 1.0, 1.3), "gold_b": _glow("ff9a24", 1.0, 1.3), "flame": _glow("fff0b0", 1.3, 1.8)}
 
 func _move(t: float, o: float) -> void:
 	var u := t * 2.4
@@ -36,3 +36,4 @@ func _move(t: float, o: float) -> void:
 		_bone("reach1_" + s[0], Vector3(0.05 * sin(t * 3.1 + s[1]), 0, s[1] * 0.05 * sin(t * 2.3)))
 		_bone("grip_" + s[0], Vector3(0.10 * sin(t * 3.1 + s[1]), 0, 0))
 	for i in 13: for j in 3: _bone("cloak%d%s" % [i, "abc"[j]], Vector3(0.10 * sin(t * 2.1 - j * 0.9 + i * 0.4) + 0.05 * o, 0.05 * sin(t * 1.3 + i), 0.06 * sin(t * 1.7 - j * 0.8 + i * 0.9)))
+	for i in 18: _bone("sheet%d" % i, Vector3(t * 0.3 + i, t * 0.21 + i * 2.0, 0.6 * sin(t * 0.5 + i)), Vector3.ONE, Vector3(0.3 * sin(t * 0.3 + i), 0.5 * sin(t * 0.4 + i * 1.7), 0.3 * cos(t * 0.27 + i)))

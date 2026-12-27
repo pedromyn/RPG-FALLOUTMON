@@ -1,5 +1,5 @@
 """Sculpts Sachi as she really is, the last of the spectres that you have to beat: the one who made this world, because she was alone.
-There is nobody in the wedding dress. It hangs open like a bell, and in it is the night she comes from. Where her face was stands a small black sun under a veil, with her coral hair streaming from it. Her wings are tears in the world, each with an eye that is a sunset, and four long arms of night hold the book in which everything here is written.
+There is nobody in the wedding dress. It hangs open like a bell, and in it is the night she comes from. Where her face was stands a small black sun under a veil, with her coral hair streaming from it. Her wings are tears in the world, each with an eye that is a sunset, and the books in which everything here is written go round her, while four long arms of night turn their pages.
 In units of ten metres, with the ground at 0. Writes godot/showcase/sachi.glb. Usage: python tools/sculpt/sachi.py
 """
 from finals import *
@@ -46,21 +46,36 @@ for q, s in (("l", 1), ("r", -1)):
     eye_(mm, f_(8.0, 14.6, -1.5), n_, 1.45); [mm.tube("vein", smooth([at(f_(.6, 8.3, -.45)), at((f_(.6, 8.3, -.4) + V(*e)) / 2 + V(0, .5, .16)), e], 5), np.linspace(.12, .02, 11), 5) for e in (at(f_(8.4, 18.2, -1.6)), at(f_(11.2, 15.9, -1.75)), at(f_(10.1, 12.5, -1.65)), at(f_(7.7, 9.8, -1.35)))]
     a.bone(f"wing1_{q}", "chest", at(f_(.5, 7.6, -.8))); mm = a.faces(f"wing1_{q}"); tear(mm, None, [f_(.5, 7.8, -.8), f_(3.4, 8.0, -1.4), f_(6.4, 7.7, -1.8), f_(8.2, 6.0, -2.0), f_(7.6, 4.2, -2.0), f_(8.4, 2.6, -2.1), f_(7.4, .9, -2.2), f_(6.6, 2.4, -2.0), f_(5.4, 2.6, -1.8), f_(4.6, 4.2, -1.6), f_(2.8, 5.2, -1.3), f_(.5, 7.2, -.8)], f_(5.0, 5.8, -1.6), n_); eye_(mm, f_(5.9, 5.7, -1.7), n_, .95)
     for i in range(12): t = i / 11; b = f_(7.4 + .9 * np.sin(t * 9), 17.9 - 9.5 * t, -2.0) if False else f_(9.8 + 2.2 * np.sin(t * 5 + 1), 18.2 - 8.4 * t, -1.9); k = rng.uniform(.10, .26); c = b + V(s * rng.uniform(.6, 2.4), rng.uniform(-.4, .8), rng.uniform(-.3, .3)); crystal(a.faces(f"wing0_{q}"), ("cosmos", "cosmos"), [c - V(k, k, 0), c, c + V(k * s, k * 1.6, 0)], [.01, k, 0], 4)
-# ---- four arms of night, that hold the book ----------------------------------------------------------------------------------------------------------------
-BK = V(0, 6.0, 3.9)
+# ---- four arms of night, that turn the pages from afar ------------------------------------------------------------------------------------------------
 for q, s in (("l", 1), ("r", -1)):
-    for k, A in enumerate(([V(s * .90, 8.55, .05), V(s * 2.75, 7.35, 1.1), V(s * 2.35, 5.75, 3.0)], [V(s * .75, 7.9, -.05), V(s * 3.0, 5.6, .5), V(s * 1.35, 4.65, 3.1)])):
+    for k, A in enumerate(([V(s * .90, 8.55, .05), V(s * 2.95, 7.75, 1.0), V(s * 4.05, 9.15, 2.5)], [V(s * .75, 7.9, -.05), V(s * 2.75, 5.9, .7), V(s * 3.55, 5.55, 3.0)])):
         w = a.limb([f"arm{k}0_{q}", f"arm{k}1_{q}"], "chest", [at(c) for c in A]); a.shape("night", lambda p, A=A: rope(p, [at(c) for c in A], [.30, .20, .15], .05, 9), *around(A, .6), .036, w, .38); mm = a.faces(w); d = unit(*(A[2] - A[1])); [blade(mm, "down", A[2] - d * .35, d * -.55 + frame(d) @ V(np.sin(t), np.cos(t), 0), d, .62, .19, .1, 4, blunt=.5) for t in np.linspace(0, 2 * np.pi, 9)[:-1]]
-        f, bx = hand_of(A[2] + d * .18, V(-s * .55, -.15 if k == 0 else .1, .85), (s * .35, -.9, .2) if k else (s * .9, .3, .3), .95, .35, .62); a.bone(f"hand{k}_{q}", f"arm{k}1_{q}", at(A[2])); a.shape("night", f, *bx, .026, f"hand{k}_{q}", .42)
-a.bone("book", "chest", at(BK)); mb = a.faces("book"); BF = frame((0, .42, -1.), (0, 1, 0)); bo = lambda x, y, z: BK + V(x, y * .90 + z * .42, y * .42 - z * .90 * -1)       # it lies open, its writing towards her
-def leaf(mm, part, s, w_, h_, z0, bend, thick=.03):
-    X_ = np.linspace(0, 1, 9); P = lambda x, y, z: bo(s * x * w_, y * h_, z)
-    for x0, x1 in zip(X_, X_[1:]): z = lambda x: z0 + bend * np.sin(np.pi * x ** .7) - .25 * x; [mm.face(part, P(x0, -1, z(x0) + t), P(x1, -1, z(x1) + t), P(x1, 1, z(x1) + t), P(x0, 1, z(x0) + t), out=(bo(0, 0, 1) - BK) * sg) for sg, t in ((1, thick), (-1, -thick))]
-    return lambda x, y: P(x, y, z0 + bend * np.sin(np.pi * x ** .7) - .25 * x + thick + .02)
-for s in (1, -1):
-    leaf(mb, "cosmos", s, 2.75, 1.85, -.16, .10, .06); [leaf(mb, "page", s, 2.55 - .04 * i, 1.70, -.06 + .06 * i, .16 + .05 * i) for i in range(4)]; g = leaf(mb, "page", s, 2.40, 1.70, .20, .36)
-    for r in range(11): y = .82 - r * .16; mb.tube("ink", [g(x, y) for x in np.linspace(.10, .93 - .25 * ((r * 7) % 4 == 0), 9)], .022, 4)
-    mb.tube("gold", [bo(s * x * 2.75, y * 1.85, -.16 - .25 * x + .1 * np.sin(np.pi * x ** .7)) for x, y in ((0, -1), (.5, -1), (1, -1), (1, 0), (1, 1), (.5, 1), (0, 1))], .07, 6)
+        f, bx = hand_of(A[2] + d * .18, d * .6 + (V(s * .1, .7, .3) if k == 0 else V(s * .2, .1, .8)), (-s * .4, .2, -.9) if k == 0 else (0, 1, -.2), 1.05, .28, .62); a.bone(f"hand{k}_{q}", f"arm{k}1_{q}", at(A[2])); a.shape("night", f, *bx, .026, f"hand{k}_{q}", .42)
+# ---- the books in which everything here is written: they go round her, some open and some shut -----------------------------------------------------------
+def book(b, c, n, up, k, wide):
+    """A book at c that shows its writing towards n. `wide`: how far it is open, 0 to 1. Boards, two blocks of pages with an arched top, and lines on them."""
+    a.bone(b, "root", at(c)); mm = a.faces(b); F = frame(n, up); W, H_, T = 1.05, 1.45, .30; tilt = (1 - wide) * 1.45; o = lambda x, y, z: V(*c) + F @ V(x, y, z) * k
+    for s in (1, -1):
+        e, u = V(np.cos(tilt) * s, 0, np.sin(tilt)), V(-np.sin(tilt) * s, 0, np.cos(tilt)); g = lambda x, y, z: o(*(e * x + u * z + V(0, y, 0)))      # x from the spine out, z off the board
+        X_ = np.linspace(0, 1, 8); top = lambda x: T * (.30 + .70 * np.sin(np.pi * min(1., x * .72 + .16)) ** .6)
+        def slab_(part, w, h, z0, z1, dz=0.):
+            q = [g(0, -h, z0), g(w, -h, z0), g(w, h, z0), g(0, h, z0), g(0, -h, z1), g(w, -h, z1), g(w, h, z1), g(0, h, z1)]
+            for f_ in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)): v = [q[i] for i in f_]; mm.face(part, *v, out=sum(v) / 4 - sum(q) / 8)
+        slab_("cosmos", W + .10, H_ + .10, -.09, .0)
+        for x0, x1 in zip(X_, X_[1:]):                 # the pages, solid from the board up to the arch
+            z0, z1 = top(x0), top(x1); mm.face("page", g(x0 * W, -H_, z0), g(x1 * W, -H_, z1), g(x1 * W, H_, z1), g(x0 * W, H_, z0), out=F @ u)
+            for h in (-H_, H_): mm.face("page_b", g(x0 * W, h, .0), g(x1 * W, h, .0), g(x1 * W, h, z1), g(x0 * W, h, z0), out=F @ V(0, h, 0))
+        mm.face("page_b", g(W, -H_, 0), g(W, H_, 0), g(W, H_, top(1)), g(W, -H_, top(1)), out=F @ e)
+        if wide > .4:
+            for r in range(9): y = 1.12 - r * .27; mm.tube("ink", [g(x * W, y, top(x) + .012) for x in np.linspace(.14, .90 - .28 * ((r * 7) % 4 == 0), 7)], .020 * k, 4)
+        for h in (-H_ - .10, H_ + .10): mm.tube("gold", [g(0, h, -.045), g(W + .10, h, -.045)], .045 * k, 5)
+        mm.tube("gold", [g(W + .10, -H_ - .10, -.045), g(W + .10, H_ + .10, -.045)], .045 * k, 5)
+        if wide <= .4: orb(mm, "sun", g(W * .55, 0, -.10), .20 * k, 10)
+    mm.tube("gold", [o(0, -H_ - .12, -.10), o(0, H_ + .12, -.10)], .10 * k, 6)
+    if wide > .4: mm.tube("coral", smooth([at(o(.02, H_ * .9, .30)), at(o(.10, -H_, .42)), at(o(.18, -H_ - .55, .22)), at(o(.05, -H_ - 1.05, .10))], 4), [.028 * k] * 13, 4)      # a ribbon to mark the place
+N_ = 13
+for i in range(N_):                                    # they stand on two slanting rings, low before her and high behind her; `sachi.gd` moves them on
+    t = i * 2 * np.pi / N_; r = 6.2 if i % 2 else 7.6; c = V(np.sin(t) * r, 7.4 - 3.6 * np.cos(t) + (.7 if i % 2 else -.7), np.cos(t) * r * .75 + .3); book(f"book{i}", c, unit(np.sin(t) * .75, -.12, .85 + .55 * np.cos(t)), (.22 * np.sin(i * 2.1), 1, 0), .80 + .22 * (i % 3 == 0) - .12 * (i % 4 == 1), 1.0 if i % 3 != 2 else (.12 if i % 2 else .62))
 for i in range(15):                                    # pages that have come loose
-    t = i * .9; r = 2.6 + .28 * i; c = BK + V(np.sin(t) * r * .8, .8 + i * .52, np.cos(t) * r * .35 - .5); b = f"page{i}"; a.bone(b, "root", at(c)); mm = a.faces(b); F = frame(rng.normal(size=3)); g = lambda u, v: c + F @ V(u * .34, v * .46, .12 * u * u); [mm.face("page", *[g(x, y) + F[:, 2] * .008 * sg for x, y in ((u0, -1), (u0 + 1, -1), (u0 + 1, 1), (u0, 1))], out=F[:, 2] * sg) for u0 in (-1, 0) for sg in (1, -1)]; [mm.tube("ink", [g(-.75, y) + F[:, 2] * .02, g(.7, y) + F[:, 2] * .02], .014, 3) for y in (-.5, -.1, .3, .65)]
+    t = i * .9; r = 3.0 + .28 * i; c = V(np.sin(t) * r * .9, 5.0 + i * .62, 1.6 + np.cos(t) * r * .45); b = f"page{i}"; a.bone(b, "root", at(c)); mm = a.faces(b); F = frame(rng.normal(size=3)); g = lambda u, v: c + F @ V(u * .34, v * .46, .12 * u * u); [mm.face("page", *[g(x, y) + F[:, 2] * .008 * sg for x, y in ((u0, -1), (u0 + 1, -1), (u0 + 1, 1), (u0, 1))], out=F[:, 2] * sg) for u0 in (-1, 0) for sg in (1, -1)]; [mm.tube("ink", [g(-.75, y) + F[:, 2] * .02, g(.7, y) + F[:, 2] * .02], .014, 3) for y in (-.5, -.1, .3, .65)]
 a.write()

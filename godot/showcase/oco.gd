@@ -1,7 +1,7 @@
 extends "res://showcase/aspect.gd"
-## Oco, whom Sachi lets out of the dead Champion: hunger, as a tyrannosaur of raw flesh, about a hundred metres high. Its eyes hang in the air round it. Model: tools/sculpt/oco.py.
+## Oco, whom Sachi lets out of the dead Champion: hunger, as a tyrannosaur of raw flesh, about a hundred and ninety metres high. Its eyes hang in the air round it. Model: tools/sculpt/oco.py.
 
-const EYES := 26             # the first nineteen in the air, the others in its flanks
+const EYES := 29             # the first nineteen in the air, the others in its flanks and its second throat
 var stride := 0.0            # 1 running
 var bow := 0.0               # 1 its head down at the ground
 var sway := 0.0
@@ -10,7 +10,7 @@ var lift := 0.0              # 1 the Champion's arm raised
 var shut := {}               # eye: 1 when it is closed
 
 func _model() -> String: return "oco"
-func _size() -> float: return 10.0
+func _size() -> float: return 17.0
 func _inside() -> Array: return []
 
 func _materials() -> Dictionary:
@@ -43,3 +43,7 @@ func _move(t: float, o: float) -> void:
 		var open_: float = 1.0 - shut.get(i, 0.0)
 		if fmod(t + i * 1.37, 6.1) < 0.14: open_ = minf(open_, 0.1)      # they blink, never all at once
 		_bone("eye%d" % i, Vector3(0.10 * sin(t * 0.9 + i * 2.0), 0.16 * sin(t * 0.7 + i), 0) if i < 19 else Vector3(0.12 * sin(t * 1.7 + i), 0.12 * sin(t * 1.3 + i * 2.0), 0), Vector3(1, maxf(0.06, open_), 1), Vector3(0, 0.25 * sin(t * 0.8 + i * 1.9), 0) if i < 19 else Vector3.ZERO)
+	for i in 8:                                   # the arms on its back grope about, each for itself
+		_bone("lost%da" % i, Vector3(0.12 * sin(t * 1.3 + i * 1.7), 0.10 * sin(t * 0.9 + i), 0.14 * sin(t * 1.1 + i * 2.3)))
+		_bone("lost%db" % i, Vector3(0.20 * sin(t * 1.7 + i * 1.1) - 0.2 * o, 0, 0.14 * sin(t * 1.4 + i)))
+		_bone("lost%dh" % i, Vector3(0.25 * sin(t * 2.3 + i * 2.0), 0, 0.15 * sin(t * 1.9 + i)))

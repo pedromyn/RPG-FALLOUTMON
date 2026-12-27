@@ -13,7 +13,7 @@ func _size() -> float: return 10.0
 func _inside() -> Array: return []
 
 func _materials() -> Dictionary:
-	return {"coat": _c("f3f1ec", Color(0.62, 0.64, 0.88), {"rim": 0.25}, 1.8), "skin": _c("9a6650", Color(0.78, 0.60, 0.74), {"rim": 0.3}, 1.4), "hair": _c("eef4f6", Color(0.56, 0.66, 0.86), {}, 1.2), "hair_b": _c("cfdde6", Color(0.56, 0.66, 0.86), {}, 1.0),
+	return {"coat": _c("f3f1ec", Color(0.62, 0.64, 0.88), {"rim": 0.25}, 1.8), "skin": _c("fbfaf6", Color(0.66, 0.70, 0.90), {"rim": 0.3}, 1.4), "hair": _c("eef4f6", Color(0.56, 0.66, 0.86), {}, 1.2), "hair_b": _c("cfdde6", Color(0.56, 0.66, 0.86), {}, 1.0),
 		"line": _c("6f7fb8", Color(0.62, 0.64, 0.86)), "bit": _c("f3f1ec", Color(0.62, 0.64, 0.86)), "dawn": Looks.shader("dawn.gdshader", {"rise": 0.10, "tall": 90.0}), "mint": _glow("7ff0da", 1.15, 1.6), "node": _glow("f0fffb", 1.2, 1.7)}
 
 func _move(t: float, o: float) -> void:

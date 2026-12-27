@@ -1,5 +1,5 @@
 extends "res://showcase/aspect.gd"
-## Depois, whom Sachi lets out of the dead General: darkness as tall as a hill that hates whatever is new, with pieces of her machine in it. About a hundred and thirty metres high. Model: tools/sculpt/depois.py.
+## Depois, whom Sachi lets out of the dead General: darkness as tall as a mountain that hates whatever is new, with pieces of her machine in it. About three hundred metres high. Model: tools/sculpt/depois.py.
 
 var bow := 0.0               # 1 bent far over the ground
 var sway := 0.0
@@ -8,7 +8,7 @@ var lift_r := 0.0            # the one of darkness
 var lit := 0.0               # 1 what it has swallowed burns behind the plates
 
 func _model() -> String: return "depois"
-func _size() -> float: return 10.0
+func _size() -> float: return 18.0
 func _inside() -> Array: return []
 
 func _materials() -> Dictionary:
@@ -28,6 +28,10 @@ func _move(t: float, o: float) -> void:
 	_bone("arm0_b", Vector3(0.03 * sin(t * 0.5 + 1.0), 0, 0.03 * sin(t * 0.6 + 2.0)))
 	_bone("arm1_b", Vector3(0.04 * sin(t * 0.5), 0, 0))
 	_bone("hand_b", Vector3(0.05 * sin(t * 0.8 + 1.0), 0, 0))
+	for q in [["c", 1.0, 0.7], ["d", -1.0, 1.9], ["e", 1.0, 3.1]]:      # three more, that wait their turn
+		_bone("arm0_" + q[0], Vector3(0.05 * sin(t * 0.5 + q[2]) - 0.25 * o, 0, q[1] * 0.06 * sin(t * 0.45 + q[2])))
+		_bone("arm1_" + q[0], Vector3(0.08 * sin(t * 0.5 + q[2] - 0.8), 0, 0))
+		_bone("hand_" + q[0], Vector3(0.12 * sin(t * 0.7 + q[2]), 0.06 * sin(t * 0.6), 0))
 	_bone("leaf_l", Vector3(0, 0.06 * sin(t * 0.8), 0.03 * sin(t * 0.6)))
 	_bone("leaf_r", Vector3(0.10 * sin(t * 0.9), 0, 0.07 * sin(t * 0.7)))
 	# the machine's arm goes in small jerks, as if somebody else moved it
