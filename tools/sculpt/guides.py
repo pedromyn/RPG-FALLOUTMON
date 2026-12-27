@@ -5,8 +5,8 @@ outside this dimension. How they look is Claude's pick and waits for the owner's
 
 saviour  a calm wanderer with parts missing where he does not cross our space: his forearms, the hem of his coat. A cube of the
          fourth dimension turns behind his head, and another morning shines through the inside of his coat
-fairy    as long as a forearm, a grown woman in human shape and a bride: a long white gown whose torn hem is night. Her wings are
-         tears in the world through which the universe of Ocaso shows
+fairy    a grown woman and a bride: a long white gown whose torn hem is night, and a book she never puts down. Her wings are tears in
+         the world through which the universe of Ocaso shows
 
 Usage: python tools/sculpt/guides.py <folder with the samples> [names]. Needs what trainers.py needs.
 Colours are in godot/showcase/guides.gd.
@@ -110,29 +110,41 @@ def tufts(p, rows):
     for c, rx, rz, y, n, l, out, r, ph in rows:
         for a in np.arange(n) * TAU / n + ph: u = V(np.sin(a), 0, -cos(a)); b = V(c[0] + rx * u[0], y, c[1] + rz * u[2]); l_ = l * (1 + .18 * np.sin(a * 5 + ph)); d = np.minimum(d, low(cap(p, b - u * r, b + u * out * .55 + V(0, -l_ * .5, 0), r, r * .82), cap(p, b + u * out * .55 + V(0, -l_ * .5, 0), b + u * out + V(0, -l_, 0), r * .82, .0012)))
     return d
+BOOK = (0, 1.135, -.285)      # its spine, before her chest. The hands find it by HOLDS in godot/showcase/guides.gd
+def open_book(P, c, w=.118, h=.082):
+    """An open book that looks up at her: a cover of night with a rim of gold, one page written and one empty."""
+    n = V(0, .80, .60); on = "C_UpperChest"; B = (c - .19, c + .19); S = lambda p: (lambda q: (np.abs(X(q)), Y(q), Z(q), X(q)))(np.stack([(p - c)[..., 0], (p - c) @ V(0, .60, -.80), (p - c) @ n], -1).astype(np.float32))      # across, up the page, out of the page
+    cover = lambda x: .20 * x; page = lambda x: .20 * x + .006 + .017 * np.sqrt(np.maximum(sin(np.pi * clip(x / w, 0, 1) ** .55), 0))
+    def lie(f): return lambda p: f(*S(p))
+    P["book"] = Part(lie(lambda x, y, z, s: smax(np.abs(z - cover(x) + .004) - .0042, both(x - w - .008, np.abs(y) - h - .008), .002)), *B, .0040, on, .3)
+    P["book_rim"] = Part(lie(lambda x, y, z, s: both(np.abs(z - cover(x) + .004) - .0062, np.abs(both(x - w - .008, np.abs(y) - h - .008) + .003) - .0040)), *B, .0032, on, .35)
+    P["book_page"] = Part(lie(lambda x, y, z, s: both(z - page(x), cover(x) - z, x - w, np.abs(y) - h)), *B, .0036, on, .3)
+    rows = lambda y: np.abs((y / .0135) % 1 - .5) * .0135 - .0016
+    P["book_ink"] = Part(lie(lambda x, y, z, s: both(np.abs(z - page(x)) - .0016, rows(y), np.abs(y) - h + .016, .020 - x, x - w + .016 + .014 * np.abs(sin(np.floor(y / .0135) * 2.3)), s)), *B, .0022, on, .5)
+    P["ribbon"] = Part(lambda p: rope(p, [c + n * .012 + V(.004, .040, -.055), c + n * .010 + V(.006, -.052, .070), c + V(.012, -.105, .072), c + V(.006, -.165, .060)], (.0048, .0048)), *B, .0032, on, .4)
 def fairy(s):
     P = {}; hip, neck, h, arm = sizes(s); at_ = s.at; w = hip + .095; ab = lambda p: np.stack([np.abs(X(p)), Y(p), Z(p)], -1); ha = at_["R_Hand"]
-    # night covers her from the throat to the wrists, and her legs
+    # night covers her from the throat to the wrists. Below the gown there are no legs, only night: they would come through it when she runs
     P["night"] = Part(lambda p: trunk(s, p, .0060, w - .05, neck + .035, .20, .0050), (-.23, w - .08, -.20), (.23, neck + .07, .18), .0050, "body", .25); P["arm"] = Part(lambda p: T.sleeve(s, p, .0060, .15, ha[0] - .012, .0050), (-ha[0] - .02, arm - .10, -.11), (ha[0] + .02, arm + .10, .11), .0046, "body", .25)
     P["choker"] = Part(lambda p: (lambda e: both(np.abs(e) - .0098, np.abs(Y(p) - neck - .030) - .0055))(s.skin(p) - .006), (-.09, neck, -.09), (.09, neck + .06, .12), .0032, "C_Neck", .35)
-    hp, kn, ft = at_["R_UpperLeg"], at_["R_LowerLeg"], at_["R_Foot"]; pair(P, "leg", lambda p: smin(low(cap(p, hp, kn, .055, .034), cap(p, kn, ft, .034, .021)), rope(p, [ft, ft + V(.001, -.035, -.030), ft + V(.003, -.070, -.072), ft + V(.004, -.085, -.115)], (.021, .024, .017, .004), .008), .014), *T.LEG(-.04, hip), .0060, .3)
     # the bodice, cut like a heart, with a band of gold
     edge = lambda p: np.where(Z(p) < 0, neck - .150 + .042 * np.sqrt(np.maximum(1 - ((np.abs(X(p)) - .066) / .066) ** 2, 0)) - .10 * clip(np.abs(X(p)) - .115, 0, 1), neck - .190); BB = ((-.24, w - .06, -.22), (.24, neck, .20)); lay = lambda p: s.skin(p) - .0155
     P["bodice"] = Part(lambda p: smax(np.abs(lay(p)) - .0065, both(w - .030 - Y(p), Y(p) - edge(p), np.abs(X(p)) - .19), .004), *BB, .0050, "body", .25)
     P["bodice_line"] = Part(lambda p: both(np.abs(lay(p)) - .0095, np.abs(X(p)) - .19, w - Y(p), np.abs(Y(p) - edge(p) + .006) - .0046), *BB, .0038, "body", .3); P["bodice_rib"] = Part(lambda p: both(np.abs(lay(p)) - .0085, np.abs(X(p)) - .19, w - Y(p), Y(p) - edge(p) + .010, low(*[np.abs(np.abs(X(p)) - a - .30 * (Y(p) - w)) - .0018 for a in (.022, .058)])), *BB, .0034, "body", .35)
     P["belt"] = Part(lambda p: trunk(s, p, .021, w - .022, w + .014, .24, .0110), (-.22, w - .05, -.22), (.22, w + .04, .20), .0044, "C_Hips", .3)
+    def calm(v): k = .34 * clip((hip - v[:, 1]) / .45, 0, 1); r = clip(.5 + v[:, 0] / .30, 0, 1); return {"C_Hips": 1 - k, "L_UpperLeg": k * (1 - r), "R_UpperLeg": k * r}      # so wide a skirt hardly follows the legs
     # the skirt: long and full, with a train. Its hem is torn, and what is below the tear is night
     fx = float(max(x for x in np.arange(.06, .20, .002) if s.skin(np.array([[[x, w, -.01]]], np.float32))[0, 0] < .010)); fz = float(s.reach(w, .010)); hem = .015
     bias = lambda p: .30 * clip((w - Y(p)) / w, 0, 1.2) ** 2.2 * clip(Z(p) / .20 + .5, 0, 1); pull = lambda p: np.stack([X(p), Y(p), Z(p) - bias(p)], -1).astype(np.float32); prof = [(w, fx - .002, fz - .002), (w - .06, fx + .034, fz + .034), (w - .20, fx + .085, fz + .088), (w - .55, fx + .165, fz + .165), (w - 1.05, fx + .275, fz + .275)]
     def skirt(p, r=0., n=11, deep=.035): q = pull(p); _, e, th = T.shell(q, w - .008, hem, [(a, x + r * (.35 if a == w else 1.), z + r * (.35 if a == w else 1.)) for a, x, z in prof], n, deep, hem=0.); return e, th
     tear = lambda th: .235 + .050 * np.abs((th * 2.55) % 1 - .5) + .10 * np.abs((th * 1.114) % 1 - .5) + .025 * np.abs((th * 6.0) % 1 - .5) + .05 * cos(th); SB = ((-.52, -.02, -.52), (.52, w + .02, .86))
-    P["gown"] = Part(lambda p: (lambda e, th: smax(np.abs(e) * .85 - .0060, both(tear(th) - Y(p), Y(p) - w + .008), .004))(*skirt(p)), *SB, .0064, "gown", .25, hang=w - .15)
-    P["gown_night"] = Part(lambda p: (lambda e, th: both(np.abs(e + .004) * .85 - .0052, Y(p) - tear(th) - .012, hem - Y(p)))(*skirt(p)), *SB, .0064, "gown", .25, hang=w - .15)
-    P["gown_line"] = Part(lambda p: (lambda e, th: both(np.abs(e) * .85 - .0092, low(np.abs(Y(p) - tear(th)) - .0065, np.abs(Y(p) - hem - .006) - .0055)))(*skirt(p)), *SB, .0052, "gown", .3, hang=w - .15)
+    P["gown"] = Part(lambda p: (lambda e, th: smax(np.abs(e) * .85 - .0060, both(tear(th) - Y(p), Y(p) - w + .008), .004))(*skirt(p)), *SB, .0064, calm, .25, hang=w - .15)
+    P["gown_night"] = Part(lambda p: (lambda e, th: both(np.abs(e + .004) * .85 - .0052, Y(p) - tear(th) - .012, hem - Y(p)))(*skirt(p)), *SB, .0064, calm, .25, hang=w - .15)
+    P["gown_line"] = Part(lambda p: (lambda e, th: both(np.abs(e) * .85 - .0092, low(np.abs(Y(p) - tear(th)) - .0065, np.abs(Y(p) - hem - .006) - .0055)))(*skirt(p)), *SB, .0052, calm, .3, hang=w - .15)
     # over it long petals, open before her
     n, tip = 9, w - .62
     def leaf(p): e, th = skirt(p, .016, 9, .0); v = clip((w - Y(p)) / (w - tip), 0, 1.2); u = ((th / TAU * n) % 1 - .5) * 2; f = np.abs(u) - 1.04 * (1 - clip((v - .30) / .70, 0, 1.1) ** 2.2); return e - .016 * v * (1 - np.abs(u)) * 1.4, f * (.05 + .06 * v), u, v
-    P["leaf"] = Part(lambda p: (lambda a: smax(np.abs(a[0]) * .85 - .0052, both(a[1], Y(p) - w + .010, tip - Y(p)), .003))(leaf(p)), *SB, .0058, "gown", .25, hang=w - .15); P["leaf_line"] = Part(lambda p: (lambda a: both(np.abs(a[0]) * .85 - .0074, a[1], tip - Y(p), Y(p) - w + .03, low(np.abs(a[1] + .0070) - .0046 + 9. * (a[3] < .30), np.abs(a[2]) * (.05 + .06 * a[3]) - .0022)))(leaf(p)), *SB, .0046, "gown", .3, hang=w - .15)
+    P["leaf"] = Part(lambda p: (lambda a: smax(np.abs(a[0]) * .85 - .0052, both(a[1], Y(p) - w + .010, tip - Y(p)), .003))(leaf(p)), *SB, .0058, calm, .25, hang=w - .15); P["leaf_line"] = Part(lambda p: (lambda a: both(np.abs(a[0]) * .85 - .0074, a[1], tip - Y(p), Y(p) - w + .03, low(np.abs(a[1] + .0070) - .0046 + 9. * (a[3] < .30), np.abs(a[2]) * (.05 + .06 * a[3]) - .0022)))(leaf(p)), *SB, .0046, calm, .3, hang=w - .15)
     # a stole of moth's down round the shoulders, and at the wrists
     n0 = at_["C_Neck"]; cz = (0., float(n0[2]) - .010); P["down"] = Part(lambda p: tufts(p, [(cz, .128, .082, arm + .018, 26, .085, .040, .0170, 0.), (cz, .118, .076, arm + .032, 24, .075, .036, .0170, .13), (cz, .104, .068, arm + .040, 20, .060, .030, .0160, 0.)]), (-.23, arm - .13, -.19), (.23, arm + .08, .17), .0046, "body", .3)
     def wrist(p):
@@ -151,7 +163,7 @@ def fairy(s):
     P["feeler"] = Part(lambda p: (lambda o: rope(o, F, (.0058, .0052, .0044, .0034, .0018)))(ab(p)), *FB, .0030, "C_Head", .4); P["barb"] = Part(lambda p: (lambda o: least(o, barbs, lambda o, b: cap(o, b[0], b[1], .0042, .0016)))(ab(p)), *FB, .0028, "C_Head", .5)
     c = h + V(.084, .146, -.076); n_ = V(.66, .36, -.66); n_ /= L(n_); q_ = lambda p: frame(p, c, n_); CB = (c - .11, c + .11)
     P["sun"] = Part(lambda p: (lambda a: both(np.hypot(X(a), Y(a)) - .034, np.abs(Z(a)) - .008, -Y(a)))(q_(p)), *CB, .0032, "C_Head", .4); P["sun_ray"] = Part(lambda p: (lambda a: low(both(np.abs(Y(a) + .007) - .0045, np.abs(X(a)) - .056, np.abs(Z(a)) - .009), *[cap(a, V(np.sin(k) * .045, cos(k) * .045, 0), V(np.sin(k) * .062, cos(k) * .062, 0), .0048, .0030) for k in np.linspace(-1.25, 1.25, 5)]))(q_(p)), *CB, .0032, "C_Head", .4)
-    wings(P, V(0, arm - .03, .115), 1.08); return P
+    open_book(P, V(*BOOK)); wings(P, V(0, arm - .03, .115), 1.08); return P
 
 CAST = {      # name: sample, skin picture from, shapes, what to keep of the body, iris colours
     "saviour": ("Sakurada_Fumiriya", "HairSample_Male", saviour, rule(off, bald, lambda c: (np.abs(c[:, 0]) > .541) | (c[:, 1] > 1.40) & (np.abs(c[:, 0]) < .20)), ((14, 84, 96), (196, 255, 240))),
