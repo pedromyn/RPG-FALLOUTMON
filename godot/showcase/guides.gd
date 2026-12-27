@@ -11,7 +11,7 @@ const PETAL := Color(0.86, 0.56, 0.68)
 
 const WHO := {
 	"saviour": {"title": "The saviour", "size": 1.16, "male": true, "hair": "eef4f6", "hair_shade": Color(0.56, 0.66, 0.86), "streak": "eef4f6", "brow": "c9d6de", "tone": Act2.BROWN, "mood": {0: 0.4}},
-	"fairy": {"title": "The small fairy", "size": 0.27, "male": false, "hair": "ff7466", "hair_shade": Color(0.72, 0.40, 0.62), "streak": "ff7466", "brow": "a83a48", "tone": {"skin": "ffeef4", "skin_shade": Color(0.72, 0.56, 0.80)}, "bones": {"C_Head": 1.55}}}
+	"fairy": {"title": "The small fairy", "size": 0.325, "male": false, "hair": "ff7466", "hair_shade": Color(0.86, 0.56, 0.72), "streak": "ff8a72", "brow": "a83a48", "tone": {"skin": "ffeef4", "skin_shade": Color(0.72, 0.56, 0.80)}, "bones": {"C_Head": 1.4}}}
 
 const COAT := ["f3f1ec", PEARL, 0.0, true]
 const INK := ["2a3158", COOL, 0.0, true]
@@ -32,7 +32,7 @@ static func materials(who: String) -> Dictionary:
 		out["fringe"] = hair.call("con_founder_body_F00_000_Hair_00_01", 1.15)
 		for n in ["lining", "cape_in", "window"]: out[n] = Looks.shader("dawn.gdshader", {"cloth": 0.12 if n == "lining" else 0.10, "rise": 0.42 if n == "window" else 0.15 if n == "cape_in" else 0.0})
 	else:
-		out["hair"] = hair.call("asc_hair", 1.3)
+		out["strands"] = hair.call("wenna_body_F00_000_Hair_00_01", 1.15)
 		var night := Looks.shader("cosmos.gdshader", {"power": 2.0})
 		for n in ["wing", "shard", "sleeve", "leg", "leg_0", "leg_1", "leg_l", "leg_r"]: out[n] = night
 	return out

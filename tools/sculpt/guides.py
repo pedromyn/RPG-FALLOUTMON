@@ -14,7 +14,7 @@ import itertools
 import trainers as T
 from trainers import *
 from act2_trainers import sizes, off
-from anime_hair import TAU, Locks
+from anime_hair import TAU
 from wild_raiders import Coat, belt_, boots, slacks, stand
 from ascendants import surf
 from restorers import Cape, bald, FOLDER
@@ -74,7 +74,19 @@ def wing(p, y0, grow=0.):
     for k, (a, m, b, r0, r1) in enumerate(WINGS):
         q = curve([(*a, 0), (*m, 0), (*b, 0)], 8)[:, :2]; R = np.interp(np.linspace(0, 1, len(q)), (0, .35, .62, .85, 1), (r0, r1 * .72, r1, r1 * .58, .010)); d = np.minimum(d, low(*[line2(x, y, q[i], q[i + 1], (R[i] + R[i + 1]) / 2) for i in range(len(q) - 1)]))
     t = np.arctan2(y, x) * 9 + np.hypot(x, y) * 14 + sx * .4; tear = np.abs((t / 1.35) % 1 - .5) * .042 + np.abs((t * 1.17 + .3) % 1 - .5) * .020; return (d + tear * clip(np.hypot(x, y) * 5 - .3, 0, 1) - .012 - grow) * .72
-def fairy(s):
+class Grown:
+    """A small body seen as if it were 1 / k as large, so that clothes can be cut in the measures of a larger one."""
+    def __init__(self, s, k): self.s, self.k, self.at = s, k, {n: v / k for n, v in s.at.items()}
+    def skin(self, p): return self.s.skin(p * self.k) / self.k
+    def leg(self, p): return self.s.leg(p * self.k) / self.k
+    def reach(self, y, out): return self.s.reach(y * self.k, out * self.k) / self.k
+    def layer(self, p, out, t=.006): return np.abs(self.skin(p) - out) - t
+    def on_leg(self, p, out, y0, y1, t=.006): return smax(np.abs(self.leg(p) - out) - t, both(y0 - Y(p), Y(p) - y1), .004)
+def shrink(P, k):
+    for a in P.values(): a.f, a.lo, a.hi, a.h, a.hang = (lambda p, f=a.f: f(p / np.float32(k)) * k), V(*a.lo) * k, V(*a.hi) * k, a.h * k, a.hang if a.hang is None else a.hang * k
+CHILD = .83
+def fairy(small):
+    s = Grown(small, CHILD)
     P = {}; hip, neck, h, arm = sizes(s); w = hip + .095
     # arms and legs of night
     pair(P, "leg", lambda p: s.on_leg(p, .0060, .17, hip - .10), *T.LEG(.17, hip - .10), .0060); boots(P, s, lambda p: .22 + .05 * np.abs(sin(np.arctan2(X(p) - s.at["R_Foot"][0], -Z(p)) * 2.5)))
@@ -98,24 +110,15 @@ def fairy(s):
     P["wing"] = Part(lambda p: both(fl(p) - .0040, wing(p, y0) + .003), *B, .0058, "C_UpperChest", .3); P["wing_rim"] = Part(lambda p: both(fl(p) - .0066, np.abs(wing(p, y0) + .003) - .0052), *B, .0046, "C_UpperChest", .35)
     G = np.random.default_rng(6); shards = [(V(sx * x, y0 + y, 0), G.uniform(.010, .022), G.random() * 3) for x, y in ((.56, .36), (.52, .52), (.40, .62), (.60, .25), (.42, -.12), (.46, -.26), (.36, -.38), (.24, .50)) for sx in (-1, 1)]
     P["shard"] = Part(lambda p: both(fl(p) - .0050, least(p, shards, lambda p, e: (lambda q: both(-Y(q) - e[1] * .6, .86 * np.abs(X(q)) * 1.5 + .5 * Y(q) - e[1] * .7))(turn(p - e[0] - V(0, 0, 1) * Z(p)[..., None], 2, e[2])))), *B, .0044, "C_UpperChest", .45)
-    # hair, feelers with a drop of light, and a sun that is setting
-    P["hair"] = T.Ready(fluff(h), "C_Head"); top = h + V(0, .205, -.045)
+    shrink(P, CHILD); h = V(*small.at["C_Head"])
+    # feelers with a drop of light, and a sun that is setting. The hair is that of the sample, with longer locks before the ears and down the back
+    P["strands"] = T.Ready(raiders_hair(FOLDER / "Sendagaya_Shino.vrm", h, ("_02", "HairBack_00_HAIR"), lambda k, v: k in (12, 14, 16, *range(19, 30)))((1.12, 1.0, 1.10), (0, -.004, .002)), "C_Head")
+    top = h + V(0, .205, -.045)
     feel = [[top + V(x * .030, -.012, 0), top + V(x * .055, .085, -.010), top + V(x * .105, .150, -.045), top + V(x * .165, .150, -.085)] for x in (-1, 1)]; FB = (top + V(-.21, -.04, -.14), top + V(.21, .20, .05)); P["feeler"] = Part(lambda p: low(*[rope(p, f, (.0062, .0045, .0040, .0036)) for f in feel]), *FB, .0036, "C_Head", .4); P["feeler_light"] = Part(lambda p: low(*[L(p - f[-1]) - .0165 for f in feel]), *FB, .0040, "C_Head", .4)
-    c = h + V(.098, .150, -.088); n = V(.62, .32, -.72); n /= L(n); q = lambda p: frame(p, c, n); SB = (c - .11, c + .11)
+    c = h + V(.082, .146, -.074); n = V(.66, .36, -.66); n /= L(n); q = lambda p: frame(p, c, n); SB = (c - .11, c + .11)
     P["sun"] = Part(lambda p: (lambda a: both(np.hypot(X(a), Y(a)) - .034, np.abs(Z(a)) - .008, -Y(a)))(q(p)), *SB, .0032, "C_Head", .4); P["sun_ray"] = Part(lambda p: (lambda a: low(both(np.abs(Y(a) + .007) - .0045, np.abs(X(a)) - .056, np.abs(Z(a)) - .009), *[cap(a, V(np.sin(k) * .045, cos(k) * .045, 0), V(np.sin(k) * .062, cos(k) * .062, 0), .0048, .0030) for k in np.linspace(-1.25, 1.25, 5)]))(q(p)), *SB, .0032, "C_Head", .4)
     return P
-def fluff(h, seed=21):
-    """Short round hair whose ends turn up, and a fringe."""
-    H = Locks(h, seed); H.cap()
-    for layer, (lift, l, w, N) in enumerate(((.018, .085, .046, 15), (.034, .050, .044, 13), (.048, .015, .040, 11))):
-        for phi in np.linspace(80, 280, N) + (layer % 2) * 6:
-            r = np.radians(phi + H.wob(3)); x, z = np.sin(r), -np.cos(r); o = .014 * layer + .010; e = l + H.wob(.012)
-            H.lock(V(H.wob(.2), .95, .15 + .5 * H.R.random()), phi, 4, [(x * (.124 + o), -.045, z * (.120 + o)), (x * (.136 + o), -.055 - e * .6, z * (.132 + o)), (x * (.132 + o), -.070 - e, z * (.128 + o)), (x * (.150 + o), -.092 - e, z * (.146 + o)), (x * (.176 + o), -.090 - e, z * (.170 + o))], w, lift, 32)
-    for phi, y, w in ((-76, -.075, .024), (-58, -.030, .024), (-36, .026, .028), (-15, .040, .027), (8, .030, .029), (31, .036, .028), (54, -.020, .025), (76, -.075, .024)):
-        r = np.radians(phi); x, z = np.sin(r), -np.cos(r); m = .078; H.lock(V(.05 + H.wob(.05), .95, -.05), phi, 44, [(x * .112, m, z * .120), (x * .124, m + (y - m) * .55, z * .130), (x * .122 - .014, y, z * .127)], w, .026, 28)
-    return H.mesh()
-
 CAST = {      # name: sample, skin picture from, shapes, what to keep of the body, iris colours
     "saviour": ("Sakurada_Fumiriya", "HairSample_Male", saviour, rule(off, bald, lambda c: (np.abs(c[:, 0]) > .541) | (c[:, 1] > 1.40) & (np.abs(c[:, 0]) < .20)), ((14, 84, 96), (196, 255, 240))),
-    "fairy": ("Darkness_Shibu", "HairSample_Female", fairy, rule(off, bald, lambda c: (np.abs(c[:, 0]) > .575) | (c[:, 1] > 1.325) & (np.abs(c[:, 0]) < .12)), ((110, 14, 40), (255, 178, 120)))}
+    "fairy": ("Vivi", "Vivi", fairy, rule((*off, "HAIR_03"), legs=lambda c: (np.abs(c[:, 0]) > .575 * CHILD) | (c[:, 1] > 1.325 * CHILD) & (np.abs(c[:, 0]) < .12 * CHILD)), ((110, 14, 40), (255, 178, 120)))}
 if __name__ == "__main__": T.CAST.update({n: (*c, off) for n, c in CAST.items()}); T.main(FOLDER, sys.argv[2:] or list(CAST))
