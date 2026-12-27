@@ -1,0 +1,54 @@
+{
+ "photo_paper": {
+  "shade": [
+   0.8,
+   0.76,
+   0.88
+  ],
+  "line": 1.5,
+  "rim": 0.0
+ },
+ "photo_brass": {
+  "shade": [
+   0.66,
+   0.48,
+   0.54
+  ],
+  "line": 1.1,
+  "gloss": 0.7,
+  "metal": 0.4
+ },
+ "photo_dark": {
+  "shade": [
+   0.6,
+   0.55,
+   0.75
+  ],
+  "line": 0.0
+ },
+ "photo_tape": {
+  "shade": [
+   0.72,
+   0.6,
+   0.7
+  ],
+  "line": 0.9
+ },
+ "photo_flash": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "photo_red": {
+  "shade": [
+   0.6,
+   0.4,
+   0.6
+  ],
+  "line": 1.0
+ }
+}

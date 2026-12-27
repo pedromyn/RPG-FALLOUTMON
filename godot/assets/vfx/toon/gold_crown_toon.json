@@ -1,0 +1,46 @@
+{
+ "crown_gold": {
+  "shade": [
+   0.76,
+   0.54,
+   0.44
+  ],
+  "line": 1.2,
+  "gloss": 1.0,
+  "metal": 0.3
+ },
+ "crown_shadow": {
+  "shade": [
+   0.7,
+   0.5,
+   0.52
+  ],
+  "line": 1.0,
+  "gloss": 0.5
+ },
+ "crown_jewel": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "crown_velvet": {
+  "shade": [
+   0.6,
+   0.42,
+   0.62
+  ],
+  "line": 1.0
+ },
+ "crown_ermine": {
+  "shade": [
+   0.74,
+   0.7,
+   0.88
+  ],
+  "line": 1.0
+ }
+}

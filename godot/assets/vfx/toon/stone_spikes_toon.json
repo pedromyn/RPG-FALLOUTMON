@@ -1,0 +1,37 @@
+{
+ "spike_stone": {
+  "shade": [
+   0.55,
+   0.48,
+   0.66
+  ],
+  "line": 1.4
+ },
+ "spike_edge": {
+  "shade": [
+   0.6,
+   0.54,
+   0.7
+  ],
+  "line": 1.1
+ },
+ "spike_iron": {
+  "shade": [
+   0.5,
+   0.48,
+   0.7
+  ],
+  "line": 1.1,
+  "gloss": 0.5,
+  "metal": 0.4
+ },
+ "spike_light": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ }
+}

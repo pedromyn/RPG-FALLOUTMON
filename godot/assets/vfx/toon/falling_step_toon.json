@@ -1,0 +1,46 @@
+{
+ "step_stone": {
+  "shade": [
+   0.54,
+   0.48,
+   0.74
+  ],
+  "line": 1.4
+ },
+ "step_stone_d": {
+  "shade": [
+   0.54,
+   0.48,
+   0.74
+  ],
+  "line": 1.2
+ },
+ "step_carpet": {
+  "shade": [
+   0.6,
+   0.42,
+   0.62
+  ],
+  "line": 1.0,
+  "rim": 0.0
+ },
+ "step_brass": {
+  "shade": [
+   0.66,
+   0.48,
+   0.54
+  ],
+  "line": 1.1,
+  "gloss": 0.7,
+  "metal": 0.4
+ },
+ "step_number": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ }
+}

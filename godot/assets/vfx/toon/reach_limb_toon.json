@@ -1,0 +1,50 @@
+{
+ "limb_main": {
+  "shade": [
+   0.62,
+   0.52,
+   0.72
+  ],
+  "line": 1.4,
+  "rim": 0.15,
+  "from_tint": "tint"
+ },
+ "limb_deep": {
+  "shade": [
+   0.66,
+   0.58,
+   0.78
+  ],
+  "line": 1.1,
+  "from_tint": "square"
+ },
+ "limb_pale": {
+  "shade": [
+   0.74,
+   0.66,
+   0.82
+  ],
+  "line": 1.0,
+  "from_tint": "white 0.55"
+ },
+ "limb_iron": {
+  "shade": [
+   0.5,
+   0.48,
+   0.7
+  ],
+  "line": 1.1,
+  "gloss": 0.5,
+  "metal": 0.4
+ },
+ "limb_brass": {
+  "shade": [
+   0.66,
+   0.48,
+   0.54
+  ],
+  "line": 1.1,
+  "gloss": 0.7,
+  "metal": 0.4
+ }
+}

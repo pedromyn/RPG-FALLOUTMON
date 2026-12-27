@@ -1,0 +1,50 @@
+{
+ "lamp_iron": {
+  "shade": [
+   0.56,
+   0.52,
+   0.78
+  ],
+  "line": 1.3,
+  "gloss": 0.5,
+  "rim": 0.3
+ },
+ "lamp_brass": {
+  "shade": [
+   0.66,
+   0.48,
+   0.54
+  ],
+  "line": 1.1,
+  "gloss": 0.7,
+  "metal": 0.4
+ },
+ "lamp_glass": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "lamp_flame": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "lamp_rust": {
+  "shade": [
+   0.5,
+   0.48,
+   0.7
+  ],
+  "line": 1.1,
+  "gloss": 0.5,
+  "metal": 0.4
+ }
+}

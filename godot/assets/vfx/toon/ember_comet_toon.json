@@ -1,0 +1,65 @@
+{
+ "ember_coal": {
+  "shade": [
+   0.5,
+   0.4,
+   0.62
+  ],
+  "line": 1.3
+ },
+ "ember_lava": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "ember_white": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "ember_iron": {
+  "shade": [
+   0.5,
+   0.48,
+   0.7
+  ],
+  "line": 1.3,
+  "gloss": 0.5,
+  "metal": 0.4
+ },
+ "ember_red": {
+  "shade": [
+   0.86,
+   0.66,
+   0.8
+  ],
+  "line": 1.5,
+  "rim": 0.0
+ },
+ "ember_orange": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "ember_yellow": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ }
+}

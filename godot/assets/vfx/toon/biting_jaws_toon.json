@@ -1,0 +1,48 @@
+{
+ "jaws_gum": {
+  "shade": [
+   0.5,
+   0.56,
+   0.66
+  ],
+  "line": 1.4,
+  "gloss": 0.5,
+  "rim": 0.2
+ },
+ "jaws_gum_dark": {
+  "shade": [
+   0.52,
+   0.54,
+   0.68
+  ],
+  "line": 1.1
+ },
+ "jaws_tooth": {
+  "shade": [
+   0.72,
+   0.64,
+   0.82
+  ],
+  "line": 1.2
+ },
+ "jaws_iron": {
+  "shade": [
+   0.5,
+   0.48,
+   0.7
+  ],
+  "line": 1.1,
+  "gloss": 0.5,
+  "metal": 0.4
+ },
+ "jaws_brass": {
+  "shade": [
+   0.66,
+   0.48,
+   0.54
+  ],
+  "line": 1.1,
+  "gloss": 0.7,
+  "metal": 0.4
+ }
+}

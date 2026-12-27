@@ -1,0 +1,50 @@
+{
+ "shard_deep": {
+  "shade": [
+   0.86,
+   0.72,
+   0.84
+  ],
+  "line": 1.4,
+  "rim": 0.0,
+  "from_tint": "square"
+ },
+ "shard_main": {
+  "shade": [
+   0.88,
+   0.8,
+   0.88
+  ],
+  "line": 1.4,
+  "rim": 0.0,
+  "from_tint": "tint"
+ },
+ "shard_pale": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0,
+  "from_tint": "white 0.55"
+ },
+ "shard_white": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0,
+  "from_tint": "white 0.88"
+ },
+ "shard_stone": {
+  "shade": [
+   0.55,
+   0.48,
+   0.66
+  ],
+  "line": 1.1
+ }
+}

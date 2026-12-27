@@ -1,0 +1,71 @@
+{
+ "sword_deep": {
+  "shade": [
+   0.86,
+   0.72,
+   0.84
+  ],
+  "line": 1.4,
+  "rim": 0.0,
+  "from_tint": "square"
+ },
+ "sword_main": {
+  "shade": [
+   0.88,
+   0.8,
+   0.88
+  ],
+  "line": 1.4,
+  "rim": 0.0,
+  "from_tint": "tint"
+ },
+ "sword_pale": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0,
+  "from_tint": "white 0.55"
+ },
+ "sword_white": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0,
+  "from_tint": "white 0.88"
+ },
+ "sword_brass": {
+  "shade": [
+   0.66,
+   0.48,
+   0.54
+  ],
+  "line": 1.1,
+  "gloss": 0.7,
+  "metal": 0.4
+ },
+ "sword_iron": {
+  "shade": [
+   0.5,
+   0.48,
+   0.7
+  ],
+  "line": 1.1,
+  "gloss": 0.5,
+  "metal": 0.4
+ },
+ "sword_jewel": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "aura_shroud": {
+  "shader": "aura_energy.gdshader",
+  "from_tint": "tint",
+  "body": 0.17,
+  "edge": 0.86,
+  "streak": 0.34,
+  "pale": 0.55,
+  "sway": 0.05,
+  "open_front": 0.6,
+  "priority": 2,
+  "render": {
+   "transparent": true,
+   "blend": "mix",
+   "shading": "unshaded",
+   "cull": "disabled",
+   "depth_write": false,
+   "shadow": false,
+   "outline": false
+  }
+ },
+ "aura_ribbon": {
+  "shader": "aura_energy.gdshader",
+  "from_tint": "tint",
+  "body": 0.3,
+  "edge": 0.9,
+  "across": 1.0,
+  "pale": 0.62,
+  "sway": 0.04,
+  "open_front": 0.85,
+  "priority": 3,
+  "render": {
+   "transparent": true,
+   "blend": "mix",
+   "shading": "unshaded",
+   "cull": "disabled",
+   "depth_write": false,
+   "shadow": false,
+   "outline": false
+  }
+ },
+ "aura_ring": {
+  "shader": "aura_energy.gdshader",
+  "from_tint": "white 0.30",
+  "body": 0.55,
+  "edge": 0.8,
+  "across": 1.0,
+  "pale": 0.6,
+  "priority": 1,
+  "render": {
+   "transparent": true,
+   "blend": "mix",
+   "shading": "unshaded",
+   "cull": "disabled",
+   "depth_write": false,
+   "shadow": false,
+   "outline": false
+  }
+ },
+ "aura_mote": {
+  "shader": "aura_energy.gdshader",
+  "from_tint": "white 0.70",
+  "body": 0.85,
+  "edge": 0.95,
+  "across": 1.0,
+  "pale": 0.8,
+  "open_front": 0.85,
+  "priority": 4,
+  "render": {
+   "transparent": true,
+   "blend": "mix",
+   "shading": "unshaded",
+   "cull": "disabled",
+   "depth_write": false,
+   "shadow": false,
+   "outline": false
+  }
+ }
+}

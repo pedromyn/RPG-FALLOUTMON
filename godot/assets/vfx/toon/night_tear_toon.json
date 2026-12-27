@@ -1,0 +1,48 @@
+{
+ "tear_night": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0,
+  "receive": 0.0
+ },
+ "tear_violet": {
+  "shade": [
+   0.78,
+   0.7,
+   0.92
+  ],
+  "line": 1.3,
+  "rim": 0.0
+ },
+ "tear_pale": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "tear_star": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "tear_glass": {
+  "shade": [
+   0.7,
+   0.62,
+   0.9
+  ],
+  "line": 1.1,
+  "gloss": 0.9
+ }
+}

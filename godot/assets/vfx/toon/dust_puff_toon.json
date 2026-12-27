@@ -1,0 +1,32 @@
+{
+ "puff_main": {
+  "shade": [
+   0.66,
+   0.58,
+   0.78
+  ],
+  "line": 1.5,
+  "rim": 0.0,
+  "from_tint": "tint"
+ },
+ "puff_pale": {
+  "shade": [
+   0.7,
+   0.64,
+   0.82
+  ],
+  "line": 1.5,
+  "rim": 0.0,
+  "from_tint": "white 0.55"
+ },
+ "puff_deep": {
+  "shade": [
+   0.62,
+   0.56,
+   0.76
+  ],
+  "line": 1.0,
+  "rim": 0.0,
+  "from_tint": "square"
+ }
+}

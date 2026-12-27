@@ -1,0 +1,65 @@
+{
+ "flame_red": {
+  "shade": [
+   0.86,
+   0.66,
+   0.8
+  ],
+  "line": 1.4,
+  "rim": 0.0
+ },
+ "flame_orange": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "flame_yellow": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "flame_white": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "flame_coal": {
+  "shade": [
+   0.5,
+   0.4,
+   0.62
+  ],
+  "line": 1.1
+ },
+ "flame_lava": {
+  "shade": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "line": 0.0,
+  "rim": 0.0
+ },
+ "flame_iron": {
+  "shade": [
+   0.5,
+   0.48,
+   0.7
+  ],
+  "line": 1.0,
+  "gloss": 0.5,
+  "metal": 0.4
+ }
+}
