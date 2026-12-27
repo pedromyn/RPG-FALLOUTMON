@@ -56,18 +56,20 @@ func then(m: String, wait: float, what: Callable) -> void:
 
 func _place() -> void:
 	super._place()
-	if fighting(): _aside()
+	if fighting(): _aside(seals.keys())
+	elif state == "down": _aside([_target()])
 	for s in props:
 		props[s].global_position = seal_at(s)
 		props[s].visible = limbs[s].hp > 0.0 and not state in ["down", "end", "done", "split", "fall"]
 
-## What you have to break is solid: it pushes you and your monster out of its way.
-func _aside() -> void:
-	for s in seals:
+## What you have to hit is solid: it pushes you and your monster out of its way.
+func _aside(parts: Array) -> void:
+	for s in parts:
 		if not limbs[s].on: continue
 		for who in [game.hero, game.partner]:
 			var d := flat(who.position - limbs[s].position)
-			if d.length() < me.seals[s] + 0.2: who.position = game.world.settle(who.position + (d.normalized() if d.length() > 0.05 else Vector3.BACK) * (me.seals[s] + 0.2 - d.length()), 0.32)[0]
+			var r: float = me.seals.get(s, me.get("wide", 3.2)) + 0.2
+			if d.length() < r: who.position = game.world.settle(who.position + (d.normalized() if d.length() > 0.05 else Vector3.BACK) * (r - d.length()), 0.32)[0]
 
 func film(cam: Camera3D, jolt: Vector3) -> void:
 	var v: Array = me.views.get(state, me.views.end)

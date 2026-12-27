@@ -366,6 +366,7 @@ func _boss() -> void:
 	print("--- the last fight before an ending")
 	var J = g.Giants["journey"]
 	J.settled = ["vigilia"]
+	g.tree.fates.keter = "planted"                       # or the Tree asks about it in the middle of the endings
 	for how in Magic.ENDINGS:
 		var who: String = J.Ending.BOSS[how]
 		_go("temple")
