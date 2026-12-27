@@ -12,7 +12,7 @@ const HEAVY := {"from": 0.30, "hit": 0.38, "stop": 0.54, "end": 0.86, "speed": 1
 const REACH := 2.35
 const DASH := 0.20           # seconds a dash takes
 const TIRES := 15.0          # the stamina it costs; half as much outside a fight
-const FINISH := {"hit": 0.40, "end": 0.86, "far": 4.6, "damage": 85.0}      # the finishing blow. It does twice as much to an enemy whose guard is broken
+const FINISH := {"hit": 0.40, "end": 0.86, "far": 4.6, "damage": 100.0}      # the finishing blow. It does twice as much to an enemy whose guard is broken
 
 var game
 var body := Person.new()
@@ -546,7 +546,7 @@ func _cut(s: Dictionary) -> void:
 		game.impact((position.lerp(w.position, 0.75) if w.get("giant") == null else Vector3(w.position.x, position.y, w.position.z).move_toward(position, w.radius)) + Vector3(0, minf(w.middle(), 1.2), 0), forward(), (0.75 + 0.25 * charge if s.has("heavy") else 0.7) if hard else 0.4, Color("ff9a3a") if game.moves.hot > 0.0 else Color("ffd45a") if edge > 0.0 or s.has("heavy") else Color("fff2cc"))
 	if first and not struck.is_empty() and (s.has("last") or s.has("heavy") and charge >= 1.0): game.tree.landed(struck)
 	if first and s.has("last") and not struck.is_empty(): game.aura.gain(1000, "combo")      # the whole combo
-	if first and not struck.is_empty(): stamina = minf(stamina + 4.0, 100.0)      # staying on them keeps you going
+	if first and not struck.is_empty() and not game.arms.magic(): stamina = minf(stamina + 4.0, 100.0)      # staying on them keeps you going
 
 ## Returns false when the blow is dodged.
 func hurt(damage: float, push: Vector3) -> bool:

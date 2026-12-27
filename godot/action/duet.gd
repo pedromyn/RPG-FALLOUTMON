@@ -4,8 +4,8 @@ extends RefCounted
 
 const Dex := preload("res://action/dex.gd")
 const FAR := 7.0
-const YOURS := 32.0          # damage of your half, and of your monster's
-const ITS := 32.0
+const YOURS := 40.0          # damage of your half, and of your monster's
+const ITS := 40.0
 const BURNS := 5.0           # Ember: seconds
 const HOLDS := {"Tide": 2.5, "Bloom": 1.5}      # how much longer it stands open
 const HEALS := 25.0          # Bloom

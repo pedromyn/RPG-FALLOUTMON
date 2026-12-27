@@ -322,7 +322,7 @@ func middle() -> float: return kind.middle if kind.has("middle") else 0.95 if ba
 func guarded() -> bool: return get_script().get_base_script() == null and ghost_of == null and (soldier or human or trainer != null or lv >= 4)
 const SAG := 3.5             # seconds without a blow before it recovers
 const OPEN := 2.6            # seconds it stays broken
-func guard_size() -> float: return minf(200.0 + 6.0 * lv, 320.0)
+func guard_size() -> float: return clampf(kind.hp * 0.6, 90.0, 300.0)
 ## Heavy blows wear it down more than quick ones, and so do those after a perfect dodge and of a type it is weak to.
 func wear(much: float) -> bool:
 	if not guarded() or broken or not alive() or much <= 0.0: return false

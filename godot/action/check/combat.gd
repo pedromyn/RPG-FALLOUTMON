@@ -200,6 +200,7 @@ func _init() -> void:
 	var p = g.partner
 	p.reeling.clear()
 	for who in {"atrilebre": "Ember", "lunaleia": "Tide", "sodger": "Bloom", "reeleon": "Scrap", "filamoth": "Volt", "cobblekit": "Stone"}:
+		for old in p.team.duplicate(): if p.team.size() > 1 and old != p.species: p.leave(old)      # room for it
 		if not p.has(who): p.join(who)
 		if not who in p.team: p.take(who)
 		p.swap = 0.0
@@ -207,6 +208,7 @@ func _init() -> void:
 		p.spit = 99.0
 		w = _foe("cobblekit", 5, 4.0)
 		var type: String = p.kind.type
+		_is("%s is out" % who, p.species == who and type == {"cobblekit": "Stone"}.get(who, type))
 		g._wild("cobblekit", 5, [spot + Vector3(2.5, 0, -4.5)], 0.0)      # another one beside it
 		var o = g.wilds[-1]
 		o.kind.hp = 9000.0
