@@ -157,7 +157,12 @@ The way there by tram, the fight, the dialogue, the side quest and the numbers a
 
 ## Waiting for approval
 
-Nothing at the moment.
+The two guides of the last stories, asked for by the owner on 26 December 2026 (`showcase/guides.gd`; pictures only, not in the game):
+
+- **The saviour** (Make something new, against Pranto): a being of the fourth dimension in a human shape, who guides you to fights in pocket dimensions.
+- **The fairy** (Destroy everything, with Ocaso): from outside this dimension, guides you to monsters beyond understanding. The owner called her "perfeita" on 26 December 2026 and asked for human size and a book that she holds all the time; both are done (`HOLDS` in `guides.gd`, `Hands.carry`). A grown woman in a long wedding dress, with coral hair, a sun clip and wings that are tears in the world.
+
+The stories they belong to are still being worked out together with the owner. Two earlier drafts, "What was never buried" and "The silence", were rejected on 26 December 2026.
 
 ## The raid on the soldiers' camp (Built)
 

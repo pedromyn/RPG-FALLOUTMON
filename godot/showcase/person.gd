@@ -9,6 +9,7 @@ const Act2 := preload("res://showcase/act2_trainers.gd")
 const Ascendants := preload("res://showcase/ascendants.gd")
 const Restorers := preload("res://showcase/restorers.gd")
 const Concord := preload("res://showcase/concord.gd")
+const Guides := preload("res://showcase/guides.gd")
 const WellFolk := preload("res://showcase/well_folk.gd")
 const Hands := preload("res://showcase/hands.gd")
 const Held := preload("res://showcase/held.gd")
@@ -62,6 +63,7 @@ var held = null            # the Act 2 weapon in hand
 var lead := "R"            # the hand whose blade cuts just now
 var grasp := {}            # what the arms do instead of the animation, see hands.gd
 var grasp_weight := 0.0
+var holds := {}             # what the hands always carry, see Hands.carry
 var hips_rest: Vector3
 var hair: Array = []
 var pace := ""             # how the move runs: "cut" bursts out and then settles, "draw" is a slow wind-up, "" plays evenly
@@ -82,13 +84,15 @@ func _ready() -> void:
 	var ascendant: bool = Ascendants.WHO.has(who)
 	var restorer: bool = Restorers.WHO.has(who)
 	var concord: bool = Concord.WHO.has(who)
+	var guide: bool = Guides.WHO.has(who)
 	var well: bool = WellFolk.WHO.has(who)
-	var trainer: bool = wild or act2 or ascendant or restorer or concord or well or Trainers.WHO.has(who)
-	var cast: Dictionary = WildRaiders.one(who) if wild else Act2.one(who) if act2 else Ascendants.one(who) if ascendant else Restorers.one(who) if restorer else Concord.one(who) if concord else WellFolk.one(who) if well else Trainers.one(who) if trainer else {}
+	var trainer: bool = wild or act2 or ascendant or restorer or concord or guide or well or Trainers.WHO.has(who)
+	var cast: Dictionary = WildRaiders.one(who) if wild else Act2.one(who) if act2 else Ascendants.one(who) if ascendant else Restorers.one(who) if restorer else Concord.one(who) if concord else Guides.one(who) if guide else WellFolk.one(who) if well else Trainers.one(who) if trainer else {}
 	if trainer:
 		body.scale = Vector3.ONE * cast["size"]
 		body.position.y = cast["lift"]
 	mood = cast.get("mood", {})
+	holds = cast.get("holds", {})
 	if wild: weapon = cast["weapon"]
 	if raider:
 		body.scale = Vector3.ONE * RAIDERS[who][1]
@@ -142,7 +146,7 @@ func _ready() -> void:
 	if local or who == "moth" or (trainer and not cast["male"]): shut = 12; smile = 1
 	# clothes and weapons are sculpted for the same skeleton and bind to it by bone name
 	nothing = Looks.shader("none.gdshader")
-	var looks := WildRaiders.materials(who) if wild else Act2.materials(who) if act2 else Ascendants.materials(who) if ascendant else Restorers.materials(who) if restorer else Concord.materials(who) if concord else WellFolk.materials(who) if well else Trainers.materials(who) if trainer else _materials()
+	var looks := WildRaiders.materials(who) if wild else Act2.materials(who) if act2 else Ascendants.materials(who) if ascendant else Restorers.materials(who) if restorer else Concord.materials(who) if concord else Guides.materials(who) if guide else WellFolk.materials(who) if well else Trainers.materials(who) if trainer else _materials()
 	if arms:
 		weapon = arms
 		looks.merge(_materials())
@@ -389,6 +393,7 @@ func animate(dt: float) -> void:
 	since += dt
 	player.advance(dt * (0.35 + 2.4 * exp(-6.0 * since) if pace == "cut" else 0.55 + 1.5 * exp(-7.0 * since) if pace == "draw" else 1.0))
 	_pose()
+	if holds: Hands.carry(hero, holds)
 	if grasp and grasp_weight > 0.0: Hands.apply(hero, grasp, grasp_weight)
 	if held: held.animate(dt)
 
