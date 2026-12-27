@@ -69,6 +69,7 @@ var aura := Aura.new()       # fills with style; see aura.gd
 var tree := Magic.new()       # the hero's magic, what became of the aspects, and who trusts you
 var spells := Spells.new()   # what the magic does
 var vows := preload("res://action/vows.gd").new()      # the two stories beside the journey: the Knot, and the five fires
+var gifts := preload("res://action/gifts.gd").new()    # what the beings of those stories leave you
 var grove := Grove.new()     # the screen of the Tree
 var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
@@ -135,6 +136,7 @@ func _ready() -> void:
 	moves.game = self
 	tree.game = self
 	spells.game = self
+	gifts.game = self
 	add_child(spells)
 	vows.game = self
 	add_child(vows)
@@ -727,6 +729,7 @@ func rest() -> void:
 	fires.clear()
 	delayed.clear()
 	spells.clear()
+	gifts.clear()
 	for t in trainers:
 		t.stop()
 		t.fresh = true
@@ -832,6 +835,7 @@ func try_giant(which := "", city := "") -> void:
 	paused = false
 	if which == "": which = giant.species if giant else "ladeira"
 	spells.clear()
+	gifts.clear()
 	if giant: giant.leave()
 	world.field.torn = which == "vao"
 	giant = Giants[which].new()
@@ -1250,6 +1254,7 @@ func step(real: float) -> void:
 				d[1].call()
 		hero.tick(dt)
 		moves.tick(dt)
+		gifts.tick(dt)
 		aura.tick(dt)
 		arms.tick(dt)
 		tree.tick(dt)

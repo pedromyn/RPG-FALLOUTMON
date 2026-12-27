@@ -390,11 +390,13 @@ func _cut(s: Dictionary) -> void:
 			how.stagger = 0.5 + charge * 0.7
 			how.breaks = tool.breaks or charge > 0.75
 		if game.arms.weak: damage *= 0.5              # a magic weapon without stamina
-		damage *= tool.damage * might(w)
+		damage *= tool.damage * might(w) * game.gifts.might()
+		how.type = game.gifts.kind(w, how.type)
 		if edge > 0.0:
 			damage *= 1.5
 			how.crit = true
 		w.hurt(damage, d.normalized() * s.push, how)
+		game.gifts.landed(w, damage, how)
 		game.arms.landed(w, damage)
 		var hard: bool = s.has("heavy") or s.has("last")
 		game.freeze(0.13 if hard else 0.075)
@@ -406,11 +408,13 @@ func _cut(s: Dictionary) -> void:
 ## Returns false when the blow is dodged.
 func hurt(damage: float, push: Vector3) -> bool:
 	if state == "down" or game.over: return false
+	if safe <= 0.0 and game.gifts.takes(damage, push): return true
 	if safe <= 0.0 and game.arms.blocks(damage, push): return true
 	if safe > 0.0:
 		if state == "roll" and edge <= 0.0:
 			edge = (3.3 if "lens" in finds else 2.2) + (1.0 if game.tree.has("signs") else 0.0)
 			game.tree.dodged()
+			game.gifts.dodged()
 			stamina = minf(stamina + 30.0, 100.0)
 			game.slow = 0.45
 			game.fx.number(position + Vector3(0, 2.0, 0), "Perfect dodge!", Color("ffe27a"), 0.9)

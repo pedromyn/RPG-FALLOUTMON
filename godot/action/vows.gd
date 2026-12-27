@@ -50,7 +50,7 @@ const VOICE := [
 	["Your monster doesn't like me. It has noticed that I have no smell. It's clever, for somebody who doesn't exist.", "You exist. I'm quite sure. It's why I picked you."],
 	["The last one. I'm so happy! And I feel a little ill. Is that what it's like here, all the time?", "When it's out, come to the Source. There's one more thing I have to tell you there. I won't lie about it. I've only not said it yet."]]
 const SACHI := {
-	"oco": ["The Champion never stopped, and his body still doesn't know that he's dead. I can use that.", "I'll fold it open, and something from outside will look in. It's all meat and eyes. It isn't evil. It's only what's left when everything ends."],
+	"oco": ["The Champion never stopped, and his body still doesn't know that he's dead. I can use that.", "I'll fold it open, and something from outside will look in. It's all bones and eyes. It isn't evil. It's only what's left when everything ends."],
 	"depois": ["The General hated whatever was new. There's somebody outside who feels just the same, but about everything.", "Her machine still stands. He'll want to wear it."],
 	"zenite": ["The Archmage kept so much magic in, so that the children wouldn't be afraid of it.", "Now nobody holds it. It has wings. Oh, it's beautiful. Don't let it touch you!"],
 	"after": ["You did it! It has torn a little further. I can almost see the place where I come from."],

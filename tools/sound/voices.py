@@ -14,7 +14,8 @@ KIND = {
     "Stone": dict(rough=0.70, breath=0.25, ring=0.0, shake=(17, 0.04), notes=(1, 2), top=0.7),
     "Scrap": dict(rough=0.40, breath=0.12, ring=0.60, shake=(21, 0.03), notes=(1, 3), top=0.9)}
 GIANTS = {"ladeira": ("Stone", 7.0), "vao": ("Scrap", 6.0), "penumbra": ("Ember", 6.0), "perene": ("Tide", 6.5), "primor": ("Volt", 4.5), "sentenca": ("Stone", 6.0),
-    "regaco": ("Tide", 5.0), "rascunho": ("Bloom", 5.5), "vigilia": ("Scrap", 8.0), "trovoada": ("Volt", 7.0), "nimbo": ("Tide", 7.5), "alfim": ("Volt", 9.0), "pranto": ("Bloom", 8.5), "ocaso": ("Stone", 11.0)}
+    "regaco": ("Tide", 5.0), "rascunho": ("Bloom", 5.5), "vigilia": ("Scrap", 8.0), "trovoada": ("Volt", 7.0), "nimbo": ("Tide", 7.5), "alfim": ("Volt", 9.0), "pranto": ("Bloom", 8.5), "ocaso": ("Stone", 11.0),
+    "olvido": ("Stone", 7.0), "afa": ("Scrap", 7.5), "yh": ("Tide", 7.5), "alvor": ("Volt", 8.0), "oco": ("Stone", 9.5), "depois": ("Scrap", 10.0), "zenite": ("Ember", 10.0), "sachi": ("Bloom", 7.0)}
 
 def throat(sec, pitch, k, rng, mouth):
     n = int(sec * SR); x = np.linspace(0, 1, n)

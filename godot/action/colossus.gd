@@ -82,7 +82,7 @@ func _glow(mesh: Mesh, tint: Color, power: float) -> MeshInstance3D:
 # ---- threats ----
 func here() -> Vector3: return game.hero.position - Field.AT
 ## Where you will be in t seconds if you go on like this.
-func ahead(t: float) -> Vector3: return ground(game.hero.position + game.hero.velocity * t)
+func ahead(t: float) -> Vector3: return ground(game.gifts.shadow.position if game.gifts.shadow else game.hero.position + game.hero.velocity * t)
 func ground(p: Vector3) -> Vector3:
 	var d := p - Field.AT
 	d.y = 0

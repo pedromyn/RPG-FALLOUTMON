@@ -90,7 +90,8 @@ const OUTFITS := {
 	"plates": {"name": "Road plates", "note": "Hits hurt a third less. Louder, and rolling tires you more", "guard": 0.65, "roll": 34.0, "noise": 1.35},
 	"oilskin": {"name": "Yellow oilskin", "note": "Rolling costs a third less", "guard": 1.0, "roll": 16.0, "noise": 1.1},
 	"quilt": {"name": "Night quilt", "note": "Soft and padded. Monsters hear you much later", "guard": 0.92, "roll": 26.0, "noise": 0.6},
-	"diver": {"name": "Diver's plates", "note": "Hits hurt almost half as much. Loud, and rolling is hard work", "guard": 0.55, "roll": 42.0, "noise": 1.5}}
+	"diver": {"name": "Diver's plates", "note": "Hits hurt almost half as much. Loud, and rolling is hard work", "guard": 0.55, "roll": 42.0, "noise": 1.5},
+	"shroud": {"name": "Coat of shrouds", "note": "Someone who saves worlds wore it. Light, quiet, and it keeps a third of each hit off", "guard": 0.67, "roll": 18.0, "noise": 0.7}}
 
 ## Things you find and keep. They work by themselves.
 const FINDS := {

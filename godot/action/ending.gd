@@ -64,6 +64,7 @@ func _ready() -> void:
 	game.speech = {}
 	game.toast = {}
 	game.spells.clear()
+	game.gifts.clear()
 	game.aura.clear()
 	var h = game.hero
 	h.position = place.settle(HERO + place.AT, 0.32)[0]
@@ -432,6 +433,10 @@ func tick(dt: float) -> void:
 	_air(smoothstep(GROWN + 1.0, GROWN + 6.0, timer) if how != "restore" else 1.0 if timer > GROWN + 5.6 else 0.0)
 	if timer < TURN: return
 	if page < 0: _turn()
+	if how == "new" and page >= 0 and page < pages.size() and pages[page] == HEIR and h.outfit != "shroud":      # it fits you
+		if not "shroud" in h.outfits: h.outfits.append("shroud")
+		h.equip("shroud")
+		game.fx.ring(h.position + Vector3(0, 0.2, 0), Color("ffb84a"), 2.0)
 	paged += dt
 	var on: bool = game.bot == null and (Input.is_action_just_pressed("use") or Input.is_action_just_pressed("start") or Input.is_action_just_pressed("attack"))
 	if over:

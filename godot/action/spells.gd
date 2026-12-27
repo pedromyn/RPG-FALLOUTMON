@@ -47,7 +47,7 @@ func _p() -> float: return game.tree.power()
 func can(m: String) -> bool: return not m in NEEDS or game.moves._nearest(REACH) != null
 func _near(p: Vector3, far: float) -> Array: return game.wilds.filter(func(w): return game.moves._fair(w) and _flat(w.position, p) < far + w.radius)
 func _free(w) -> bool: return w.radius < 0.9 and not w in [game.guardian, game.crab, game.stoker, game.master]      # guardians are too heavy
-func _hit(w, damage: float, push: Vector3, stagger: float) -> void: w.hurt(damage * _p(), push, {"type": "", "stagger": stagger, "breaks": true})
+func _hit(w, damage: float, push: Vector3, stagger: float) -> void: w.hurt(damage * _p(), push, {"type": game.gifts.kind(w, ""), "stagger": stagger, "breaks": true})
 
 func begin(m: String) -> void:
 	var h = game.hero

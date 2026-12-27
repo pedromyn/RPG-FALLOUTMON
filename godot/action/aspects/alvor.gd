@@ -7,7 +7,7 @@ const LATTICE := Color("7ff0da")
 var way := Vector3.RIGHT
 var spun := 0.0
 
-func who() -> Dictionary: return {"who": "alvor", "body": "alvor", "scale": 9.0, "home": Vector3(0, 0, -68), "life": 3700.0, "look": "light", "tint": Color("9ff5e2"), "mood": "door",
+func who() -> Dictionary: return {"who": "alvor", "body": "alvor", "scale": 9.0, "home": Vector3(0, 0, -68), "life": 3500.0, "look": "light", "tint": Color("9ff5e2"), "mood": "door",
 	"name": "Alvor", "full": "Alvor, who cannot let go", "by": "who cannot let go", "aspect": "The inner cube", "open": "Alvor, all of him", "of": "the part that was always somewhere else",
 	"seals": {"corner_a": 2.4, "corner_b": 2.4, "corner_c": 2.4}, "seal": "Corner of the cube", "type": "Volt", "hp": 210.0, "need": 2, "word": "The corner comes undone!", "fist": 4.0,
 	"head": ["head", Vector3(0, 2.4, 0.7)], "core": ["inner", Vector3.ZERO], "pull": true, "lean": 1.3, "tall": 100.0, "start": Vector3(0, 0, 16), "wide": 4.6, "views": scenes(110.0, -68.0),

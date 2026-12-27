@@ -10,6 +10,13 @@ const ALL := {
 	"kindle": {"name": "Kindled blade", "from": "Mapinguard", "note": "Your weapon burns and sets fire to what it hits", "wait": 26.0, "cost": 20.0, "tint": Color("ff9a3a")},
 	"coal": {"name": "Coal throw", "from": "Mapinguard", "note": "Hurls a burning coal that explodes", "wait": 11.0, "cost": 25.0, "tint": Color("ff6a2a")},
 	"claw": {"name": "Great claw", "from": "Pharnacle", "note": "Drags an enemy to you", "wait": 8.0, "cost": 20.0, "tint": Color("ff8a5c")},
+	# what the beings of the two stories beside the journey leave you: what they do is in gifts.gd
+	"remember": {"name": "Remembrance", "from": "Olvido", "note": "For a while each of your blows comes a second time, as an echo", "wait": 26.0, "cost": 20.0, "tint": Color("ffd890")},
+	"second_wind": {"name": "Second wind", "from": "Afã", "note": "For a while a perfect dodge gives back all your stamina, and your next blow is much stronger", "wait": 24.0, "cost": 10.0, "tint": Color("ffc23c")},
+	"shelter": {"name": "Shelter", "from": "YH", "note": "Wings keep every blow off you and your monster, and give a part of it back when they open", "wait": 24.0, "cost": 25.0, "tint": Color("ffe7a6")},
+	"blind_spot": {"name": "Blind spot", "from": "Oco", "note": "They lose sight of you, and your first blow is much stronger", "wait": 22.0, "cost": 20.0, "tint": Color("ff5a42")},
+	"devour": {"name": "Devour", "from": "Depois", "note": "A hand of darkness swallows the next blow at you and throws it back", "wait": 16.0, "cost": 20.0, "tint": Color("7a5ae0")},
+	"prism": {"name": "Prism", "from": "Zênite", "note": "For a while all you do is of the type that hurts your target most", "wait": 26.0, "cost": 20.0, "tint": Color("b57bff")},
 	# the spells of the Tree, one on each branch: what they do is in spells.gd
 	"roots": {"name": "Rising roots", "from": "Malkuth", "note": "Roots break out of the ground and hold everything around your target", "wait": 12.0, "cost": 25.0, "tint": Color("c98a4a")},
 	"thread": {"name": "Thread of light", "from": "Yesod", "note": "You shoot forward along a thread and cut whatever is in the way", "wait": 7.0, "cost": 20.0, "tint": Color("a77be8")},
@@ -45,7 +52,7 @@ func known() -> Array:
 	if game.quest.ending != "": all.append("drop" if game.quest.ending == "beaten" else "guard")      # catching it counts as helping
 	if game.quest.sea_ending != "": all.append("claw" if game.quest.sea_ending == "beaten" else "flash")
 	if game.quest.rail_ending != "": all.append("coal" if game.quest.rail_ending == "beaten" else "kindle")
-	return all + game.tree.spells()
+	return all + game.gifts.known() + game.tree.spells()
 
 func part(m: String) -> float: return 1.0 - waits.get(m, 0.0) / game.tree.wait(ALL[m].wait)
 
@@ -114,6 +121,7 @@ func cast() -> bool:
 	h.act = ready
 	h._enter("cast")
 	h.velocity = Vector3.ZERO
+	if ready in game.gifts.FROM.values(): game.gifts.begin(ready)
 	if ready in game.tree.taken: game.spells.begin(ready)
 	match ready:
 		"guard":
@@ -162,6 +170,7 @@ func cast() -> bool:
 ## The hero in the middle of a move. Returns whether it is over.
 func act(t: float, was: float) -> bool:
 	var h = game.hero
+	if h.act in game.gifts.FROM.values(): return t > 0.4
 	if h.act in game.tree.taken: return game.spells.act(h.act, t, was)
 	match h.act:
 		"guard": return t > 0.35
@@ -227,7 +236,7 @@ func act(t: float, was: float) -> bool:
 func _strike(w, damage: float, push: float, stagger: float, breaks: bool) -> void:
 	var d: Vector3 = w.position - game.hero.position
 	d.y = 0
-	w.hurt(damage, d.normalized() * push, {"type": "", "stagger": stagger, "breaks": breaks})
+	w.hurt(damage, d.normalized() * push, {"type": game.gifts.kind(w, ""), "stagger": stagger, "breaks": breaks})
 
 func _fair(w) -> bool: return w.alive() and absf(w.position.y - game.hero.position.y) < 2.8 and not (w.get("band") and game.raid.spares(w))
 ## Those in reach that fight you, or that you could strike anyway.

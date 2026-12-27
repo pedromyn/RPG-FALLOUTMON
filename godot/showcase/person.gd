@@ -26,7 +26,8 @@ const WEAPONS := {"blade": ["blade", "paint", "grip"], "maul": ["maul_cog", "mau
 const OUTFITS := {
 	"oilskin": {"cape": "f0b52c", "yoke": "f0b52c", "cape_trim": "fff1d2", "skirt": "c98a24", "skirt_trim": "fff1d2", "shoulder": "4f8391", "vambrace": "4f8391", "greave_l": "4f8391", "greave_r": "4f8391"},
 	"quilt": {"cape": "2c4f74", "yoke": "2c4f74", "cape_trim": "a9cfe6", "skirt": "24384f", "skirt_trim": "a9cfe6", "shoulder": "8f7a9c", "vambrace": "8f7a9c", "greave_l": "8f7a9c", "greave_r": "8f7a9c"},
-	"diver": {"cape": "1f6f78", "yoke": "1f6f78", "cape_trim": "ffd98a", "skirt": "2c4650", "skirt_trim": "ffd98a", "vambrace": "d08a3c", "greave_l": "d08a3c", "greave_r": "d08a3c", "chest": "d9974a", "chest_paint": "fff1d2", "pads": "d9974a", "tassets": "1f6f78"}}
+	"diver": {"cape": "1f6f78", "yoke": "1f6f78", "cape_trim": "ffd98a", "skirt": "2c4650", "skirt_trim": "ffd98a", "vambrace": "d08a3c", "greave_l": "d08a3c", "greave_r": "d08a3c", "chest": "d9974a", "chest_paint": "fff1d2", "pads": "d9974a", "tassets": "1f6f78"},
+	"shroud": {"cape": "b9b6c0", "yoke": "d8d4da", "cape_trim": "ffb84a", "skirt": "8f8b98", "skirt_trim": "e8e4e6", "shoulder": "f1eee8", "shoulder_edge": "ffb84a", "vambrace": "a5a1ae", "greave_l": "a5a1ae", "greave_r": "a5a1ae", "boot_l": "4a4650", "boot_r": "4a4650", "belt": "5c5864"}}
 const PLATED := ["plates", "diver"]
 const PLATES := ["chest", "chest_rim", "chest_paint", "pads", "pads_rim", "tassets", "tassets_rim", "bolts"]
 ## Villagers: hair, the shade of the hair, brows, size.

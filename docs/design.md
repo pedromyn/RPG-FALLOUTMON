@@ -162,7 +162,20 @@ The two guides of the last stories, asked for by the owner on 26 December 2026 (
 - **The saviour** (Make something new, against Pranto): a being of the fourth dimension in a human shape, who guides you to fights in pocket dimensions.
 - **The fairy** (Destroy everything, with Ocaso): from outside this dimension, guides you to monsters beyond understanding. The owner called her "perfeita" on 26 December 2026 and asked for human size and a book that she holds all the time; both are done (`HOLDS` in `guides.gd`, `Hands.carry`). A grown woman in a long wedding dress, with coral hair, a sun clip and wings that are tears in the world.
 
-The bosses of the two routes (27 December 2026, designs only, not in the game): Olvido, Afã, YH and Alvor's true form; Oco, Depois, Zênite and Sachi's true form. Models and colours are in `showcase/` under those names, made by the script of the same name in `tools/sculpt/`. The owner wrote who they are; how they look is the agent's proposal.
+The bosses of the two routes (27 December 2026, looks approved by the owner, the fights built and not judged yet). The owner wrote who they are; how they are fought is the agent's proposal:
+
+| Boss | Place | What you break, and what makes it special |
+|---|---|---|
+| Olvido | The house that never ends | Three white things from the engineer's home. She and the only other creature there paint them, and only what has its colour back can be broken. Its marks fade before its blows land |
+| Afã | A planet with one throne | Three threads of his crown. He runs over you and round his world. When he stumbles the Champion holds him |
+| YH | A garden without a way out | Three golden gates. At the end the wings open, and there is wind |
+| Alvor | Before the last door | Three moving corners of his cube. One blow arrives at four moments, and what he does here he does on the other side |
+| Oco | A red waste of bones | Three rolling eyes. Close one and it is blind on that side |
+| Depois | Darkness with a last light | Three splinters of its armour. It strikes at what is newest; what it swallows lights a splinter, and only then can you break it |
+| Zênite | A sky of every magic | Three crystals, of the type it uses just now |
+| Sachi | A story with holes in it | Three of her books. She does not get up again |
+
+They leave six moves: Remembrance, Second wind, Shelter, Blind spot, Devour and Prism. After "Make something new" the hero wears a coat of shrouds.
 
 Their stories are the two routes under "The Tree, trust and the endings". Two earlier drafts, "What was never buried" and "The silence", were rejected on 26 December 2026.
 

@@ -115,7 +115,7 @@ func pose(t: float, dt: float) -> void:
 	body.beat = near_to(body.beat, beat, 9.0, dt)
 	body.reach = near_to(body.reach, reach_, 5.0, dt)
 	body.shut = near_to(body.shut, shut, 6.0, dt)
-	body.scatter = near_to(body.scatter, maxf(low, 0.8 if on and move == "books" else 0.0), 4.0, dt)
+	body.scatter = near_to(body.scatter, 0.8 if on and move == "books" else 0.0, 4.0, dt)
 	body.sway = near_to(body.sway, clampf(here().x * 0.03, -1.0, 1.0), 1.5, dt)
 	body.small = near_to(body.small, low if second else 0.0, 6.0, dt)
 	pull()

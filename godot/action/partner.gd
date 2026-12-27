@@ -50,7 +50,7 @@ func part() -> float: return grit.get(species, toughness()) / toughness()
 
 ## Something hit it.
 func knock(damage: float, push: Vector3) -> void:
-	if not alive() or safe > 0.0 or game.over: return
+	if not alive() or safe > 0.0 or game.over or game.gifts.covers(damage): return
 	safe = 0.8
 	if game.tree.has("bound"): damage *= 0.6
 	calm = 0.0
