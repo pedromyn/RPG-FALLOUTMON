@@ -1,8 +1,8 @@
 """Sculpts the swords of Acts 3 and 4, one for each city from Kyoto on. They bind to the hand like those in arms_act2.py.
 
-mend: porcelain that broke and was mended with gold (Kyoto). scales: the judge's sword, with its scales for a guard (Berlin). tower: a tower with a smaller sword in its door (Severity).
-koi: a blade of light out of a koi's mouth (Mercy). puzzle: blocks that slid out of line (Hong Kong). quill: a feather, an open book and an inkwell (Cairo). crown: ten pieces of the broken Crown round a line of light (the impossible city).
-Run it to write all, or name the swords to look at: python tools/sculpt/arms_late.py koi quill (writes only those).
+mend: porcelain that broke and was mended with gold (Kyoto). verdict: a white and a black half that never touch, and a red thread between them (Berlin). beast: a blade with fangs, held by straps and a chain (Severity).
+palms: two hands hold a drop of light, and the blade is the drop drawn out long (Mercy). twist: a ribbon that turns, red on one side and green on the other (Hong Kong). night: a sickle of wet ink with a sky in it (Cairo). crown: ten pieces of the broken Crown round a line of light (the impossible city).
+Run it to write all, or name the swords to look at: python tools/sculpt/arms_late.py palms night (writes only those).
 """
 import sys
 from multiprocessing import Pool
@@ -46,193 +46,155 @@ def mend_cord(p):
         d = np.minimum(d, cap(p, (.0, .0, -.192), (bx, .004, bz), .0036)); d = np.minimum(d, cap(p, (bx, .004, bz), (bx + .006, .004, bz - .075), .0085, .0135) + .0016 * np.sin(x * 900))
     return d * .85
 
-# ---- the judge's sword (Berlin) ----------------------------------------
-BEAM = .085; TILT = .16; ARM = .200
-def sc_shape(x, z): return np.maximum(np.maximum(np.abs(x) - .066 - .010 * np.clip(z, 0, 1), band(z, .10, 1.02)), (np.abs(x) + np.abs(z - .56) - .50) * .70)
-def scales_blade(p):
-    x, y, z = xyz(p); s = sc_shape(x, z); d = np.maximum(s, np.abs(y) - np.clip(.0035 - s * .42, .0035, .0125)); pit = np.maximum(np.abs(x) - .024, np.abs(z - .79) - .024)     # a block is cut out
-    groove = np.maximum(np.maximum(np.abs(np.abs(x) - .018) - .0038, band(z, .17, .50)), .0105 - np.abs(y)); return np.maximum(np.maximum(d, -pit), -groove) * .8
-def scales_cut(p):
-    """The block that was cut out, pulled up out of its pit, and the rim of the pit."""
-    x, y, z = xyz(p); pit = np.maximum(np.abs(x) - .024, np.abs(z - .79) - .024); d = np.maximum(np.abs(pit - .003) - .0034, np.abs(y) - .0168)
-    u, v = turn(x, z, .35, .0, .80); return np.minimum(d, blk(u, y, v, .0125, .0125, .0125, .002)) * .8
-def scales_edge(p):
-    """Ground steel along both edges, and the scale cut into the blade."""
-    x, y, z = xyz(p); s = sc_shape(x, z); d = np.maximum(np.maximum(s, -s - .016), np.abs(y) - np.clip(.0048 - s * .42, .0045, .0125)); mark = np.abs(np.abs(x) - .046)
-    for k in range(9): c = .19 + k * .038; d = np.minimum(d, np.maximum(np.maximum(np.abs(z - c) - .0022, np.abs(np.abs(x) - .042 + .004 * (k % 3 == 0)) - .008 - .004 * (k % 3 == 0)), np.abs(y) - .0140))
-    return d * .8
-def end(s): return s * ARM * np.cos(TILT), BEAM + s * ARM * np.sin(TILT)
-PAN = (.115, .145)                                                                             # how far down each pan hangs
-def scales_brass(p):
-    x, y, z = xyz(p); a, b = end(-1), end(1); d = np.minimum(cap(p, (a[0], 0, a[1]), (0, 0, BEAM), .0075, .0145), cap(p, (b[0], 0, b[1]), (0, 0, BEAM), .0075, .0145))
-    d = np.minimum(d, smax(np.hypot(x, z - BEAM) - .036, np.abs(y) - .0215, .006)); d = np.minimum(d, knob(p, -.195, .027, .015)); d = np.minimum(d, ell(p, (0, 0, -.222), (.017, .017, .022)))
-    for (ex, ez), low in ((a, PAN[0]), (b, PAN[1])):
-        d = np.minimum(d, pin(p, ex, 0, ez, .0125)); r = np.hypot(x - ex, y); h = z - (ez - low); bowl = np.maximum(np.abs(np.hypot(r, h - .030) - .062) - .0036, h - .004); d = np.minimum(d, bowl); d = np.minimum(d, np.hypot(r - .0553, h - .004) - .0044)
-    return d * .85
-def scales_chain(p):
-    x, y, z = xyz(p); d = 9.
-    for (ex, ez), low in ((end(-1), PAN[0]), (end(1), PAN[1])):
-        for k in range(3): g = k * 2.0944 + .5; d = np.minimum(d, cap(p, (ex, 0, ez - .008), (ex + .055 * np.cos(g), .055 * np.sin(g), ez - low + .004), .0028) - .0010 * np.sin(z * 520))
-    return d * .85
-def scales_town(p):
-    """What is weighed: a block of houses on one side, a feather's weight of light on the other."""
-    x, y, z = xyz(p); ex, ez = end(-1); h = z - (ez - PAN[0]); d = 9.
-    for a, b, w, t in ((-.017, .006, .013, .034), (.012, -.012, .012, .050), (.014, .016, .011, .026)):
-        q = np.abs(x - ex - a); d = np.minimum(d, np.maximum(np.maximum(q - w, np.abs(y - b) - w), np.maximum(-.028 - h, q * .7 + (h - t) * .7)))
-    return d * .9
-def scales_light(p): ex, ez = end(1); return np.minimum(pin(p, ex, 0, ez - PAN[1] + .004, .020), np.minimum(ell(p, (0, 0, BEAM), (.016, .0255, .016)), 9.))
-def scales_cloth(p):
-    """The blindfold, tied round the blade, with two loose ends."""
-    x, y, z = xyz(p); w = z - .60 - .10 * x; fold = .0022 * np.sin(w * 260); d = np.maximum(np.maximum(np.abs(x) - .0800, np.abs(y) - .0195 - fold), np.abs(w) - .036)
-    d = np.minimum(d, ell(p, (.082, 0, .608), (.017, .020, .022)))
-    for k, (dz, l) in enumerate(((-.62, .20), (-.20, .17))):
-        u = (x - .086); t = np.clip(u / l, 0, 1); d = np.minimum(d, np.maximum(np.maximum(np.abs(z - .605 - dz * u - .012 * np.sin(u * 38 + k)) - .010 - .011 * t, np.abs(y - .010 * np.sin(u * 30 + k * 2)) - .0034), np.maximum(-u, u - l + np.abs(z - .605 - dz * u) * .6)) * .7)
-    return d * .7
-def scales_grip(p): return grip_(p, -.18, .062, .0195, 105)
+# ---- two verdicts and the thread between them (Berlin) -----------------
+def vd_gap(z): return .007 + .016 * np.clip(np.sin(np.pi * np.clip((z - .10) / .84, 0, 1)), 0, 1)
+def vd_half(x, z, top, wide, hook):
+    """One half of the blade, for x > 0: its inner edge bows away from the other half, its end turns outwards."""
+    t = np.clip((z - .10) / (top - .10), 0, 1); lean = hook * t ** 5; q = x - lean; inner = vd_gap(z) * (1 - t ** 6); outer = inner + wide * (.55 + .45 * np.sin(np.pi * np.clip(t * .95 + .12, 0, 1))) * np.clip((1 - t) * 5.5, 0, 1) ** .62
+    return np.maximum(np.maximum(inner - q, q - outer) * .82, band(z, .10, top))
+def verdict_white(p): x, y, z = xyz(p); return plate(vd_half(x, z, 1.12, .062, .035), y, .0125, .40)
+def verdict_black(p): x, y, z = xyz(p); return plate(vd_half(-x, z, .96, .070, .075), y, .0125, .40)
+def verdict_thread(p):
+    x, y, z = xyz(p); d = np.maximum(np.hypot(x - .0035 * np.sin(z * 31), y) - .0030, band(z, .09, .90)); return np.minimum(d, ell(p, (0, 0, .52), (.0105, .0105, .021)))
+def verdict_gold(p):
+    x, y, z = xyz(p); d = 9.                                                                    # one arm of the guard points up, the other down
+    for s in (-1, 1):
+        pts = [(0, .078), (.055, .078 + .012 * s), (.105, .078 + .045 * s), (.128, .078 + .100 * s)]
+        for k, (a, b) in enumerate(zip(pts, pts[1:])): d = smin(d, cap(p, (a[0] * s, 0, a[1]), (b[0] * s, 0, b[1]), .0150 - .0042 * k, .0150 - .0042 * (k + 1)), .006)
+    d = np.minimum(d, smax(np.hypot(x, z - .082) - .029, np.abs(y) - .0205, .006)); d = np.minimum(d, knob(p, -.165, .0235, .009)); return np.minimum(d, np.hypot(np.hypot(x, z + .208) - .029, y) - .0062)
+def vd_grip(p, side):
+    """Black and white leather, wound together."""
+    x, y, z = xyz(p); a = np.arctan2(y, x) - z * 58; w = np.mod(a + np.pi * side, 2 * np.pi) - np.pi; return np.maximum(np.maximum(np.hypot(x, y) - .0195 - .0022 * np.cos(w), band(z, -.158, .056)), (np.abs(w) - np.pi / 2) * .018) * .75
+def verdict_day(p): return vd_grip(p, 0)
+def verdict_night(p): return vd_grip(p, 1)
 
-# ---- a tower with a sword in its door (Severity) -----------------------
-def tw_half(z): return .083 - .030 * np.clip((z - .1) / .72, 0, 1) - .010 * (z > .42) - .008 * (z > .66)
-def arch(x, z, w, z0, z1): return np.maximum(np.maximum(np.abs(x) - w, z0 - z), (np.hypot(np.abs(x) + w * .9, np.maximum(z - z1, 0)) - w * 1.9) * (z > z1) + (np.abs(x) - w) * (z <= z1))
-def tw_shape(x, z): return np.maximum(np.maximum(np.abs(x) - tw_half(z), .10 - z), (z - 1.12 + np.abs(x) * 5.2) * .19)
-def tower_stone(p):
-    x, y, z = xyz(p); s = tw_shape(x, z); d = np.maximum(s, np.abs(y) - np.clip(.006 - s * .75, .006, .0265 - .009 * np.clip(z, 0, 1)))
-    d = np.maximum(d, -arch(x, z, .034, .13, .36)); rib = np.maximum(np.maximum(np.abs(np.abs(x) - tw_half(z) * .60) - .0045, band(z, .42, .93 - 0 * x)), np.abs(y) - .0245 + .006 * z); d = np.minimum(d, rib)
-    for zz in (.42, .66): d = np.minimum(d, np.maximum(np.maximum(np.abs(x) - tw_half(zz - .01) - .006, np.abs(z - zz) - .009), np.abs(y) - .0245 + .006 * zz))
-    for s_ in (-1, 1):                                                                       # pinnacles on its shoulders
-        for zz, w in ((.42, tw_half(.41)), (.66, tw_half(.65))): q = np.hypot(x - s_ * (w - .004), y); d = np.minimum(d, np.maximum(q - np.clip((zz + .075 - z) * .17, 0, .0105), zz - z))
-    return d * .75
-def tower_frame(p):
-    x, y, z = xyz(p); a = arch(x, z, .034, .13, .36); d = np.maximum(np.maximum(np.abs(a - .004) - .0052, .128 - z), np.abs(y) - .0315); b = arch(x, z, .046, .13, .37)
-    return np.minimum(d, np.maximum(np.maximum(np.abs(b - .006) - .0032, .128 - z), np.abs(y) - .0285)) * .75
-def tower_light(p):
-    """Its windows, on both sides."""
+# ---- a beast in chains (Severity) --------------------------------------
+def bs_line(z): t = np.clip((z - .10) / .98, 0, 1.1); return .080 * np.sin(t * 2.6) - .135 * t ** 3
+def beast_shape(x, z):
+    t = np.clip((z - .10) / .98, 0, 1); q = x - bs_line(z); w = .054 * (1 - t ** 3.2) + .004; back = q - w - .016 * (1 - t) * np.maximum(1 - ((z * 11.5) % 1) * 1.5, 0)
+    return np.maximum(np.maximum(back, -q - w * .62) * .72, band(z, .10, 1.075)), q, w, t
+def beast_hide(p): x, y, z = xyz(p); s, q, w, t = beast_shape(x, z); return np.maximum(s, np.abs(y) - np.clip(.004 - s * .60, .004, .0215 - .010 * t) - .0012 * np.sin(z * 170 + q * 90)) * .75
+TEETH = [(.150, .050), (.235, .062), (.325, .056), (.415, .068), (.510, .060), (.600, .064), (.690, .052), (.775, .046), (.850, .036)]
+def beast_tooth(p):
+    """Fangs along its edge, which bend towards the point."""
     x, y, z = xyz(p); d = 9.
-    for k in range(17):
-        c = .455 + k * .029; w = tw_half(c)
-        if abs(c - .66) < .017: continue
-        for m in (-.34, 0., .34):
-            if (k * 7 + int(m * 10) * 3) % 5 == 0: continue
-            d = np.minimum(d, np.maximum(np.abs(x - m * w) - .0046, np.abs(z - c) - .0085))
-    for c in (.17, .21, .25, .29, .33):
-        for s in (-1, 1): d = np.minimum(d, np.maximum(np.abs(x - s * .0625) - .0042, np.abs(z - c) - .010))
-    s = tw_shape(x, z); return np.maximum(np.maximum(d, s + .006), np.abs(y) - np.clip(.0085 - s * .75, .006, .0290 - .009 * np.clip(z, 0, 1))) * .7
-def tower_inner(p):
-    x, y, z = xyz(p); d = np.maximum((np.abs(x) - np.minimum(.0125, (.375 - z) * .32)) * .9, np.maximum(.19 - z, np.abs(y) - .0065)); d = np.minimum(d, blk(x, y, z - .190, .026, .008, .006, .003))
-    return np.minimum(d, np.maximum(np.hypot(x, y) - .0062, band(z, .128, .19)))
-def tower_cloak(p):
-    """The shoulders of a cloak, which fall over the hand."""
-    q = sx(p); x, y, z = xyz(q); d = 9.
-    for k in range(5):
-        a = (.018 + .026 * k, .118 - .006 * k); b = (.050 + .036 * k, .030 - .024 * k + .012 * (k % 2)); s, t = seg(x, z, a, b); d = smin(d, np.hypot(s, np.maximum(np.abs(y) - .010 - .010 * t, 0)) - (.0165 - .010 * t), .006)
-    return np.minimum(d, box(p, (0, 0, .100), (.050, .034, .020), .010)) * .8
-def tower_iron(p): return np.minimum(np.minimum(knob(p, -.185, .026, .010), knob(p, .060, .025, .008)), np.maximum(np.maximum(np.hypot(p[..., 0], p[..., 1]) - np.clip((p[..., 2] + .262) * .42, 0, .024), -.262 - p[..., 2]), p[..., 2] + .195)) * .85
-def tower_grip(p): return grip_(p, -.175, .055, .0200, 95)
-
-# ---- out of a koi's mouth (Mercy) --------------------------------------
-def koi_line(z): t = np.clip((z - .10) / 1.0, 0, 1.1); return .070 * np.sin(t * 4.4) * t ** .8
-def koi_shape(x, z):
-    t = np.clip((z - .13) / .95, 0, 1); q = x - koi_line(z); w = (.019 + .033 * np.clip(np.sin(np.pi * np.clip(t * .92 + .10, 0, 1)), 0, 1) ** .9) * (1 - t ** 5); return (np.abs(q) - w - .0035 * np.sin(z * 48 - np.abs(q) * 40)) * .8, q, t
-def koi_blade(p): x, y, z = xyz(p); s, q, t = koi_shape(x, z); return plate(np.maximum(s, band(z, .12, 1.085)), y, .0110, .35)
-def koi_flow(p):
-    """Currents that run up the blade."""
-    x, y, z = xyz(p); s, q, t = koi_shape(x, z); d = 9.
-    for k in (-1, 0, 1): d = np.minimum(d, np.abs(q - k * .017 * (1 - t) - .006 * np.sin(z * 26 + k * 2.1)) - .0030 * (1 - t * .6))
-    return np.maximum(np.maximum(np.maximum(d, s + .007), band(z, .15, 1.02 )), np.abs(y) - .0130) * .7
-DROPS = ((.080, .34, .0125), (-.052, .47, .010), (.092, .60, .0095), (.030, .80, .0105), (-.105, .74, .0085), (-.030, 1.00, .0075), (.118, .43, .0065))
-def koi_drop(p):
-    x, y, z = xyz(p); d = 9.
-    for a, b, r in DROPS: d = smin(d, np.minimum(pin(p, a, 0, b, r), cap(p, (a, 0, b), (a, 0, b + r * 2.5), r * .8, .001)), .002)
+    for c, l in TEETH:
+        t0 = (c - .10) / .98; bx = bs_line(c) - (.054 * (1 - t0 ** 3.2) + .004) * .52; u = np.clip((bx - x) / l, 0, 1); mid = c + .62 * l * u ** 2; r = .0225 * (l / .06) * (1 - u) ** .75
+        d = np.minimum(d, np.maximum(np.maximum(np.hypot(z - mid, y * 1.9) - r, bx - l - x), x - bx - .012) * .62)
     return d
-def koi_body_(p):
-    x, y, z = xyz(p); t = np.clip((z + .20) / .35, 0, 1); r = .0175 + .0265 * np.sin(np.pi * np.clip((t - .30) / .86, 0, 1)) ** 1.2 * (t > .30); d = (np.hypot(x, y * 1.12) - r) * .8
-    d = np.maximum(d, band(z, -.21, .158)); mouth = np.hypot(np.hypot(x, y * 1.12), (z - .168) * .9) - .026; return np.maximum(d, -mouth), t
-def koi_body(p):
-    d, t = koi_body_(p); x, y, z = xyz(p); d = np.minimum(d, np.hypot(np.hypot(x, y * 1.12) - .0245, z - .150) - .0062)          # its lips
-    for s in (-1, 1): d = np.minimum(d, cap(p, (s * .024, 0, .150), (s * .052, 0, .178), .0036, .0012))                        # and whiskers
-    a = np.arctan2(y, x); u = z * 62; v = a * 5 / np.pi * 1.0; scale = .0016 * np.abs(np.sin((u + v) * np.pi / 1.) * np.sin((u - v) * np.pi / 1.)); return d - scale * (z < .085)
-def koi_patch(p):
-    d, t = koi_body_(p); x, y, z = xyz(p); m = np.sin(x * 60 + z * 34 + 1.2) + np.sin(y * 70 - z * 47) * .8; return np.maximum(d - .0022, (.42 - m) * .012) * .8
-def fin(x, z, a, b, wide, rays=9):
-    s, t = seg(x, z, a, b); ex, ez = b[0] - a[0], b[1] - a[1]; l = np.hypot(ex, ez); u = ((x - a[0]) * ex + (z - a[1]) * ez) / l; v = (-(x - a[0]) * ez + (z - a[1]) * ex) / l; q = np.clip(u / l, 0, 1)
-    end_ = u - l * (1 - .16 * np.abs(np.sin(v / np.maximum(wide * q, .004) * rays * .5))); return np.maximum(np.maximum(np.abs(v) - .006 - wide * q ** .8, end_), -u) * .75, v / np.maximum(.006 + wide * q, .004)
-def koi_fin(p):
-    x, y, z = xyz(p); q = np.abs(x); d = 9.
-    for a, b, w in (((.030, .085), (.155, .020), .040), ((.012, -.185), (.075, -.315), .036), ((.020, -.03), (.056, -.075), .014)):
-        s, v = fin(q, z, a, b, w); d = np.minimum(d, np.maximum(s, np.abs(y) - .0045 - .0016 * np.sin(v * 14)))
-    return d * .8
-def koi_eye(p): x, y, z = xyz(p); return np.sqrt((x - .0) ** 2 * 1. + (np.abs(y) - .0335) ** 2 + (z - .108) ** 2) - .0085
-def koi_band(p): return np.minimum(knob(p, -.150, .0225, .007), knob(p, -.045, .0245, .005))
+def beast_gum(p): x, y, z = xyz(p); s, q, w, t = beast_shape(x, z); return np.maximum(np.maximum(np.abs(q + w * .50) - .0062 - .003 * np.sin(z * 70), band(z, .125, .90)), np.abs(y) - .0185 + .010 * t) * .7
+def beast_strap(p):
+    """What keeps its mouth shut."""
+    x, y, z = xyz(p); d = 9.
+    for c, a in ((.285, .22), (.560, .10)):
+        u, v = turn(x, z, a, bs_line(c) - .008, c); w = .054 * (1 - ((c - .10) / .98) ** 3.2); s = np.maximum(np.maximum(np.abs(u) - w * 1.30 - .012, np.abs(v) - .0135), np.abs(y) - .0265); d = np.minimum(d, s)
+    return d * .85
+def beast_iron(p):
+    x, y, z = xyz(p); d = 9.
+    for c, a in ((.285, .22), (.560, .10)):
+        u, v = turn(x, z, a, bs_line(c) - .008, c); h = np.abs(y) - .0275; ring = np.abs(np.maximum(np.abs(u - .004) - .017, np.abs(v) - .019)) - .0038; d = np.minimum(d, np.maximum(ring, np.abs(h) - .0040)); d = np.minimum(d, np.maximum(np.maximum(np.abs(v) - .0028, np.abs(u - .004) - .018), np.abs(h) - .0045))
+        for k in (-.040, .040): d = np.minimum(d, np.sqrt((u - k) ** 2 + v ** 2 + h ** 2) - .0056)
+    r = np.hypot(x, y); a = np.arctan2(y, x)                                                    # a chain goes round the grip and hangs from it
+    w = np.mod(a - z * 78 + np.pi, 2 * np.pi) - np.pi; run = a / (2 * np.pi) + z * 14.; link = np.abs(np.sin(run * np.pi * 5)); d = np.minimum(d, np.maximum(np.hypot(r - .0225, w * .0118) - .0040 - .0036 * link, band(z, -.155, .040)) * .6)
+    for k in range(6):
+        c = np.float32((.016 + .017 * k, 0, -.200 - .021 * k)); q = p - c; u = q[..., 0] * .62 - q[..., 2] * .78; v = q[..., 0] * .78 + q[..., 2] * .62; side = q[..., 1]
+        if k % 2: v, side = side, v
+        d = np.minimum(d, np.hypot(np.hypot(np.maximum(np.abs(u) - .0085, 0), v) - .0098, side) - .0036)
+    return np.minimum(d, knob(p, -.172, .025, .012))
+def bs_eye(p): x, y, z = xyz(p); return x, np.abs(y), z - .080
+def beast_lid(p):
+    """The guard is its brow, with horns, and an eye that is never shut."""
+    x, y, z = bs_eye(p); almond = np.maximum(np.hypot(x, z - .040) - .066, np.hypot(x, z + .040) - .066); d = smax(np.hypot(x * .72, z) - .043, y - .0285, .010); d = np.maximum(d, -np.maximum(almond, .0135 - y))
+    q = sx(p); pts = [(.030, .078), (.095, .058), (.150, .080), (.172, .140)]
+    for k, (a, b) in enumerate(zip(pts, pts[1:])): d = smin(d, cap(q, (a[0], 0, a[1]), (b[0], 0, b[1]), .0215 - .0065 * k, .0215 - .0065 * (k + 1)), .010)
+    return d - .0010 * np.sin(q[..., 0] * 210) * (q[..., 0] > .055)
+def beast_eye(p): x, y, z = bs_eye(p); return np.sqrt((x * .62) ** 2 + (z * 1.0) ** 2 + ((y - .006) * 1.25) ** 2) - .0215
+def beast_slit(p): x, y, z = bs_eye(p); return np.maximum(np.maximum(np.hypot(np.abs(x) + .018, z) - .0235, np.abs(np.sqrt((x * .62) ** 2 + z ** 2 + ((y - .006) * 1.25) ** 2) - .0215) - .0020), -y) * .8
+def beast_grip(p): return grip_(p, -.165, .050, .0190, 100)
 
-# ---- blocks that slid out of line (Hong Kong) --------------------------
-S = .070                                                                                       # half a block; how far each slid, how far it turned, its look
-BLOCKS = [(.000, .00, 0), (.034, .14, 1), (-.026, -.30, 2), (.006, .60, 0), (.042, .10, 2), (-.028, -.18, 1), (.004, .42, 0)]
-def block_(p, k):
-    x, y, z = xyz(p); dx, a, _ = BLOCKS[k]; c = .185 + k * .121; h = S * (1 - .055 * k); u, w = turn(x, y, a, dx); return u, w, z - c, h
-def puzzle_of(p, look):
-    d = 9.
-    for k, b in enumerate(BLOCKS):
-        if b[2] != look: continue
-        u, w, v, h = block_(p, k); s = blk(u, w, v, h, h * .50, .0545, .006)
-        line = np.minimum(np.abs(np.abs(u) - h / 3), np.abs(np.abs(v) - .0545 / 3)); d = np.minimum(d, np.maximum(s, -np.maximum(line - .0026, h * .50 - .0045 - np.abs(w))))      # each is a small puzzle of its own
-    return d * .85
-def puzzle_red(p): return puzzle_of(p, 0)
-def puzzle_jade(p): return puzzle_of(p, 1)
-def puzzle_pale(p): return puzzle_of(p, 2)
-def puzzle_tip(p):
-    x, y, z = xyz(p); u, w = turn(x, y, -.15, .012); v = z - .98; return np.maximum(np.maximum(np.abs(u) - np.minimum(.046, (.150 - v) * .33), np.abs(w) - np.minimum(.022, (.150 - v) * .17)), -v) * .85
-def puzzle_core(p): x, y, z = xyz(p); return np.maximum(np.maximum(np.abs(x) - .020, np.abs(y) - .011), band(z, .10, .99))
-def puzzle_neon(p):
-    """Signs on some of the blocks."""
-    d = 9.
-    for k, kind in ((0, 0), (1, 1), (3, 2), (4, 0), (6, 1)):
-        u, w, v, h = block_(p, k); a, b = np.abs(u), np.abs(v)
-        m = [np.abs(np.maximum(a, b) - .022), np.minimum(np.maximum(np.abs(a - .013), b - .024), np.maximum(b, a - .024)), np.abs(np.hypot(u, v) - .021)][kind]; d = np.minimum(d, np.maximum(m - .0034, np.abs(np.abs(w) - h * .50) - .0036))
-    return d * .85
-def puzzle_gold(p):
-    x, y, z = xyz(p); q = np.abs(x); d = 9.                                                        # a roof with raised corners for a guard
-    up = .072 + 1.6 * np.maximum(q - .05, 0) ** 2; d = np.maximum(np.maximum(np.abs(z - up) - .0085, q - .150), np.abs(y) - .036 + .05 * q) * .8
-    d = np.minimum(d, blk(x, y, z - .098, .040, .028, .018, .004)); d = np.minimum(d, pin(p, .150, 0, .088, .0105)); d = np.minimum(d, pin(p, -.150, 0, .088, .0105)); d = np.minimum(d, blk(x, y, z + .165, .022, .022, .008, .003))
-    for s in (-1, 1): d = np.minimum(d, cap(p, (s * .128, 0, .075), (s * .128, 0, .035), .0020))
+# ---- two hands that give (Mercy) ---------------------------------------
+def pl_wide(z): t = np.clip((z - .15) / .96, 0, 1); return .066 * np.clip(np.sin(np.pi * t ** .80), 0, 1) ** .80, t
+def palms_edge(p):
+    """The blade is a drop that was drawn out long: only its rim is hard."""
+    x, y, z = xyz(p); w, t = pl_wide(z); q = np.abs(x); s = np.maximum(np.maximum(q - w, w - .0190 * (1 - .45 * t) - q) * .85, band(z, .16, 1.105)); return np.maximum(s, np.abs(y) - np.clip(.0025 + (w - q) * .55, .0025, .0095)) * .85
+def palms_glass(p): x, y, z = xyz(p); w, t = pl_wide(z); return np.maximum(np.maximum(np.abs(x) - w + .010, np.abs(y) - .0022), band(z, .17, 1.05)) * .85
+RISE = ((.300, .000, .0230), (.405, -.018, .0165), (.480, .016, .0185), (.575, -.010, .0140), (.655, .013, .0125), (.735, -.006, .0105), (.810, .006, .0085), (.880, -.002, .0065), (.940, .001, .0045))
+def palms_drop(p):
+    d = pin(p, 0, 0, .185, .0330)
+    for z, x, r in RISE: d = np.minimum(d, smin(pin(p, x, 0, z, r), cap(p, (x, 0, z), (x, 0, z + r * 2.4), r * .72, .0015), .004))
     return d
-def puzzle_lamp(p):
-    x, y, z = xyz(p); r = np.hypot(np.abs(x) - .128, y); a = np.arctan2(y, np.abs(x) - .128); return (np.hypot(r, (z - .008) * .85) - .0265 + .0014 * np.cos(a * 8)) * .85
-def puzzle_cube(p): x, y, z = xyz(p); u, w = turn(x, y, .5); return blk(u, w, z + .200, .024, .024, .024, .004)
-def puzzle_grip(p): return grip_(p, -.158, .062, .0185, 110)
+FINGERS = ((-.034, .072, -.40), (-.012, .088, -.13), (.012, .086, .10), (.034, .068, .36))      # where it starts, how long it is, how it leans
+def palms_hand(p):
+    x, y, z = xyz(p); q = np.stack([np.where(y > 0, x, -x), np.abs(y), z], -1); d = cap(q, (0, .012, .010), (0, .020, .070), .0190, .0205); d = smin(d, ell(q, (0, .034, .108), (.041, .0150, .040)), .014)
+    for a, l, lean in FINGERS:
+        u = np.float32((np.sin(lean), 0, np.cos(lean))); k0 = np.float32((a, .042, .132)); k1 = k0 + u * l * .46 + np.float32((0, .006, 0)); k2 = k1 + u * l * .34 + np.float32((-a * .10, -.006, 0)); k3 = k2 + u * l * .28 + np.float32((-a * .22, -.012, 0))
+        f = np.minimum(cap(q, k0, k1, .0102, .0090), np.minimum(cap(q, k1, k2, .0090, .0080), cap(q, k2, k3, .0080, .0062))); d = smin(d, f, .005)
+    t = np.minimum(cap(q, (.030, .032, .088), (.062, .030, .116), .0120, .0100), cap(q, (.062, .030, .116), (.066, .020, .150), .0098, .0070)); return smin(d, t, .007)
+def palms_cuff(p):
+    x, y, z = xyz(p); r = np.hypot(x, y); a = np.arctan2(y, x); d = np.maximum(np.abs(r - .0265 - .30 * np.clip(.050 - z, 0, .05) - .003 * np.sin(a * 9)) - .0042, band(z, .000, .058)); return d * .7
+def palms_gold(p): return np.minimum(np.minimum(knob(p, .060, .0290, .0055), knob(p, -.160, .0225, .008)), knob(p, -.006, .0230, .0050))
+def palms_tear(p): return smin(pin(p, 0, 0, -.212, .0235), cap(p, (0, 0, -.212), (0, 0, -.170), .018, .005), .01)
+def palms_grip(p): return grip_(p, -.155, .010, .0180, 100)
 
-# ---- a feather, a book, an inkwell (Cairo) -----------------------------
-def quill_line(z): t = np.clip((z - .10) / 1.0, -.1, 1.1); return .085 * t * t - .015 * t
-def quill_shape(x, z):
-    t = np.clip((z - .15) / .84, 0, 1); q = x - quill_line(z); w = np.where(q < 0, .083, .046) * np.clip(np.sin(np.pi * np.clip(t * .90 + .07, 0, 1)), 0, 1) ** .55
-    slope = z - np.abs(q) * 1.25; s = np.abs(q) - w; cut = 9.
-    for c, side, deep in ((.30, -1, .045), (.52, 1, .020), (.60, -1, .050), (.79, -1, .035), (.74, 1, .022)): cut = np.minimum(cut, np.maximum(np.abs(slope - c) - .30 * np.clip(np.abs(q) - (w - deep), 0, 1), -q * side))      # where the barbs came apart
-    return np.maximum(np.maximum(s, -cut + .0005), band(z, .145, 1.0)) * .75, q, slope, t
-def quill_vane(p):
-    x, y, z = xyz(p); s, q, slope, t = quill_shape(x, z); return np.maximum(s, np.abs(y + .10 * q * q * 10 * .25) - np.clip(.0030 - s * .16, .003, .0105) - .0011 * np.sin(slope * 330)) * .75
-def quill_ink(p):
-    """Ink has climbed into the end of the feather, in fingers."""
-    x, y, z = xyz(p); s, q, slope, t = quill_shape(x, z); m = .735 + .050 * np.sin(q * 95) + .022 * np.sin(q * 210 + 1) - z; return np.maximum(np.maximum(s - .0016, m * .30), np.abs(y + .025 * q * q * 10) - np.clip(.0050 - s * .16, .005, .0125)) * .75
-def quill_shaft(p):
-    x, y, z = xyz(p); t = np.clip((z - .05) / 1.0, 0, 1); d = np.maximum(np.hypot(x - quill_line(z), y) - (.0135 - .0085 * t), band(z, .05, 1.0)); n = z - .985; a = x - quill_line(z)
-    nib = np.maximum(np.maximum(np.abs(a) - np.where(n < .045, .010 + n * .32, .0245 - (n - .045) * .245), np.abs(y) - .0068 + .035 * np.maximum(n, 0)), np.maximum(-n, n - .143)); nib = np.maximum(nib, -np.minimum(np.hypot(a, n - .055) - .0060, np.maximum(np.abs(a) - .0013, .055 - n)))
-    return np.minimum(d, nib) * .8
-def page(x, z, lift):
-    """An open book seen from its foot: pages rise from the middle and fall again."""
-    return .062 + lift + .055 * np.sin(np.clip(x / .165, 0, 1) ** .62 * np.pi) - .10 * x
-def quill_page(p):
-    q = sx(p); x, y, z = xyz(q); d = np.maximum(np.maximum(np.abs(z - page(x, z, .008)) - .0135, x - .160), np.abs(y) - .043) * .6; cuts = np.abs(np.mod(z - page(x, z, .008), .0054) - .0027) - .0007
-    return np.maximum(d, -np.maximum(cuts, .0405 - np.abs(y)))
-def quill_cover(p):
-    q = sx(p); x, y, z = xyz(q); d = np.maximum(np.maximum(np.abs(z - page(x, z, -.0125)) - .0065, x - .172), np.abs(y) - .049) * .6; return np.minimum(d, box(p, (0, 0, .045), (.020, .049, .017), .006))
-def quill_gold(p):
-    x, y, z = xyz(p); q = np.abs(x); d = np.maximum(np.maximum(np.abs(z - page(q, z, -.0125)) - .0088, np.abs(q - .160) - .014), np.abs(np.abs(y) - .040) - .011) * .6
-    d = np.minimum(d, np.minimum(knob(p, .090, .0215, .012), knob(p, .020, .0235, .007))); return np.minimum(d, np.minimum(knob(p, -.158, .0235, .007), knob(p, -.243, .024, .006)))
-def quill_well(p): r = np.hypot(p[..., 0], p[..., 1]); z = p[..., 2]; return np.maximum(smax(r - .037, np.abs(z + .203) - .030, .014), -9.)
-def quill_star(p):
-    """Letters of light on the open pages."""
-    q = sx(p); x, y, z = xyz(q); d = 9.
-    for k in range(4): d = np.minimum(d, np.maximum(np.abs(y - .027 + .018 * k) - .0034, np.abs(x - .088) - .044 + .010 * (k % 3)))
-    return np.maximum(np.maximum(d, np.abs(z - page(x, z, .0225)) - .0024), .010 - np.abs(np.mod(x, .023) - .0115) * -9. - .0135) * .6
-def quill_grip(p): return grip_(p, -.150, .020, .0185, 105)
+# ---- a ribbon with one side (Hong Kong) --------------------------------
+def tw_(p):
+    """The blade turns as it rises, so red and green take turns at the front."""
+    x, y, z = xyz(p); t = np.clip((z - .19) / .90, 0, 1); a = 5.6 * (t - .5 * t * t) + .25; u, v = turn(x, y, a); w = .060 * np.clip(np.sin(np.pi * np.clip(t * .80 + .20, 0, 1)), 0, 1) ** .75; return u, v, z, w, t
+def twist_half(p, s):
+    u, v, z, w, t = tw_(p); thick = np.clip((w - np.abs(u)) * .40 + .0030, .0030, .0110); return np.maximum(np.maximum(np.maximum(np.abs(u) - w + .0045, v * s - thick), -v * s), band(z, .185, 1.09)) * .70
+def twist_red(p): return twist_half(p, 1)
+def twist_jade(p): return twist_half(p, -1)
+def twist_edge(p): u, v, z, w, t = tw_(p); return np.maximum(np.maximum(np.maximum(np.abs(u) - w, w - .0070 - np.abs(u)), np.abs(v) - .0042), band(z, .180, 1.10)) * .70
+LOOP = .122; LR = .060
+def loop_(p):
+    x, y, z = xyz(p); a = np.arctan2(x, z - LOOP); r = np.hypot(x, z - LOOP) - LR; u, v = turn(r, y, a * .5 + .3); return u, v
+def loop_half(p, s): u, v = loop_(p); return np.maximum(np.maximum(np.abs(u) - .0205, v * s - .0062), -v * s) * .75
+def twist_loop_a(p): return loop_half(p, 1)
+def twist_loop_b(p): return loop_half(p, -1)
+def twist_gold(p):
+    u, v = loop_(p); d = np.maximum(np.abs(np.abs(u) - .0225) - .0036, np.abs(v) - .0080) * .75; d = np.minimum(d, knob(p, .046, .0235, .008)); d = np.minimum(d, knob(p, -.172, .0235, .008)); x, y, z = xyz(p)
+    for s in (-1, 1): d = np.minimum(d, np.hypot(np.hypot(x - s * .0125, z + .205) - .0185, y - s * .003) - .0046)
+    return d
+def twist_pearl(p): return pin(p, 0, 0, LOOP, .0215)
+def twist_cord(p):
+    x, y, z = xyz(p); d = 9.
+    for k in (-1, 0, 1): d = np.minimum(d, cap(p, (0, 0, -.222), (.012 * k, .004 * k, -.262), .0036)); d = np.minimum(d, cap(p, (.012 * k, .004 * k, -.262), (.021 * k + .008, .006 * k, -.345), .0070, .0100) + .0013 * np.sin(x * 900))
+    return d * .85
+def twist_grip(p): return grip_(p, -.165, .042, .0185, 100)
+
+# ---- a night written in ink (Cairo) ------------------------------------
+def spline(pts, n=9):
+    P = np.float32(pts); Q = np.concatenate([P[:1] * 2 - P[1:2], P, P[-1:] * 2 - P[-2:-1]]); out = []
+    for k in range(1, len(Q) - 2):
+        a, b, c, e = Q[k - 1:k + 3]
+        for t in np.linspace(0, 1, n, endpoint=False): out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3))
+    return np.float32(out + [P[-1]])
+SICKLE = spline([(0, .075, .021), (.004, .20, .023), (.012, .33, .028), (-.030, .455, .042), (-.082, .580, .056), (-.090, .715, .064), (-.040, .850, .058), (.050, .955, .040), (.140, 1.010, .003)])
+def night_shape(x, z):
+    d = np.full(x.shape, 9., np.float32)
+    for a, b in zip(SICKLE, SICKLE[1:]): s, t = seg(x, z, a, b); d = np.minimum(d, s - a[2] - (b[2] - a[2]) * t)
+    return d
+def night_ink(p):
+    x, y, z = xyz(p); s = night_shape(x, z); drip = 9.                                             # the ink is still wet: it runs from the hollow of the sickle
+    for c, top, l, r in ((-.014, .650, .070, .0150), (.022, .800, .150, .0190), (.066, .900, .085, .0150), (.106, .948, .045, .0110)):
+        t = np.clip((top - z) / l, 0, 1); neck = r * (.30 + .95 * (1 - t) ** 2.2); drip = np.minimum(drip, np.minimum(np.maximum(np.hypot(x - c, y * 1.3) - neck, np.maximum(z - top, top - l - z)) * .7, ell(p, (c, 0, top - l - r * .35), (r * .62, r * .55, r * 1.05))))
+    d = np.maximum(s, np.abs(y) - np.clip(.0030 - s * .34, .003, .0135)); d = smin(d, drip, .022)
+    for a, b, r in ((.168, 1.035, .0105), (.200, 1.022, .0060), (.186, 1.068, .0065), (-.150, .800, .0075), (-.168, .762, .0045)): d = np.minimum(d, pin(p, a, 0, b, r))
+    return d * .85
+def night_edge(p):
+    """Only the outside of the sickle is ground, thin as a new moon."""
+    x, y, z = xyz(p); s = night_shape(x, z); inner = night_shape(x - .017, z + .004); return np.maximum(np.maximum(np.maximum(s - .0015, -inner - .001), .47 - z), np.abs(y) - np.clip(.0042 - s * .34, .0042, .0100)) * .75
+STARS = [(-.052, .520, .0060), (-.098, .600, .0080), (-.062, .660, .0055), (-.108, .735, .0065), (-.058, .790, .0095), (-.012, .850, .0060), (.012, .915, .0075), (.070, .945, .0055), (.010, .260, .0050), (.004, .370, .0065)]
+def night_star(p):
+    x, y, z = xyz(p); s = night_shape(x, z); d = 9.; h = np.abs(y) - np.clip(.0030 - s * .34, .003, .0135)
+    for a, b, r in STARS: q = np.abs(x - a), np.abs(z - b); d = np.minimum(d, (q[0] ** .62 + q[1] ** .62) ** (1 / .62) - r * 1.75)     # four rays
+    for a, b in zip(STARS[:7], STARS[1:8]): d = np.minimum(d, seg(x, z, a, b)[0] - .0011)
+    return np.maximum(np.maximum(d * .5, np.abs(h) - .0022), s + .003) * .8
+def night_gold(p):
+    x, y, z = xyz(p); c = .118; moon = np.maximum(np.hypot(x, z - c) - .098, .098 - np.hypot(x, z - c - .044)); d = np.maximum(moon, np.abs(y) - np.clip(.004 - moon * .7, .004, .0175)) * .8             # a moon lies on its back for a guard
+    d = np.minimum(d, knob(p, .046, .0235, .010)); d = np.minimum(d, knob(p, -.165, .0230, .007)); a = np.arctan2(z + .212, x); r = np.hypot(x, z + .212); return np.minimum(d, np.maximum(np.maximum(r - .030 - .012 * np.abs(np.cos(a * 4)) ** 3, .0255 - r), np.abs(y) - .0060) * .7)
+def night_moon(p): return np.minimum(pin(p, 0, 0, -.212, .0200), pin(p, 0, 0, .118, .0001))
+def night_grip(p): return grip_(p, -.158, .042, .0185, 100)
 
 # ---- ten pieces of the Crown (the impossible city) ---------------------
 SHARDS = [((-.030, .235), [(-.052, -.075), (.022, -.070), (.030, .040), (-.012, .078), (-.050, .030)], .05), ((.040, .275), [(-.024, -.085), (.030, -.060), (.036, .050), (.002, .085), (-.022, .020)], -.10), ((-.040, .400), [(-.036, -.060), (.022, -.040), (.030, .050), (-.030, .075)], .08), ((.030, .440), [(-.026, -.055), (.038, -.045), (.032, .070), (-.012, .050)], -.05), ((-.034, .555), [(-.034, -.055), (.026, -.062), (.018, .058), (-.026, .072)], .06),
@@ -261,11 +223,11 @@ def crown_tear(p): return smin(pin(p, 0, 0, -.222, .0235), cap(p, (0, 0, -.222),
 
 PARTS = {
     "mend": {"mend_blade": (mend_blade, -.19, .06, .02, .05, 1.10, .0034), "mend_gold": (mend_gold, -.17, .09, .085, -.21, .98, .0032), "mend_grip": (mend_grip, -.03, .03, .03, -.19, .045, .003), "mend_cord": (mend_cord, -.035, .115, .035, -.345, .035, .0028)},
-    "scales": {"scales_blade": (scales_blade, -.09, .09, .022, .085, 1.04, .0036), "scales_edge": (scales_edge, -.09, .09, .022, .085, 1.04, .0032), "scales_cut": (scales_cut, -.04, .04, .025, .75, .84, .0024), "scales_brass": (scales_brass, -.275, .275, .075, -.26, .14, .0033), "scales_chain": (scales_chain, -.27, .27, .065, -.09, .13, .0024), "scales_town": (scales_town, -.245, -.15, .04, -.10, .02, .0026), "scales_light": (scales_light, -.03, .23, .035, -.06, .12, .003), "scales_cloth": (scales_cloth, -.095, .31, .035, .40, .69, .0034), "scales_grip": (scales_grip, -.03, .03, .03, -.20, .08, .003)},
-    "tower": {"tower_stone": (tower_stone, -.10, .10, .035, .085, 1.14, .0034), "tower_frame": (tower_frame, -.07, .07, .04, .12, .46, .003), "tower_light": (tower_light, -.08, .08, .034, .14, .96, .0027), "tower_inner": (tower_inner, -.035, .035, .015, .12, .39, .0026), "tower_cloak": (tower_cloak, -.22, .22, .045, -.10, .15, .0034), "tower_iron": (tower_iron, -.035, .035, .035, -.27, .08, .0032), "tower_grip": (tower_grip, -.03, .03, .03, -.19, .07, .003)},
-    "koi": {"koi_blade": (koi_blade, -.12, .13, .018, .11, 1.10, .0034), "koi_flow": (koi_flow, -.12, .13, .018, .13, 1.04, .0026), "koi_drop": (koi_drop, -.125, .135, .018, .32, 1.03, .0024), "koi_body": (koi_body, -.06, .06, .05, -.22, .19, .0027), "koi_patch": (koi_patch, -.055, .055, .05, -.22, .17, .0027), "koi_fin": (koi_fin, -.20, .20, .010, -.35, .13, .0028), "koi_eye": (koi_eye, -.015, .015, .05, .09, .125, .002), "koi_band": (koi_band, -.03, .03, .03, -.165, -.03, .0028)},
-    "puzzle": {**{n: (f, -.13, .13, .10, .11, .99, .0036) for n, f in (("puzzle_red", puzzle_red), ("puzzle_jade", puzzle_jade), ("puzzle_pale", puzzle_pale))}, "puzzle_tip": (puzzle_tip, -.05, .075, .035, .97, 1.14, .0034), "puzzle_core": (puzzle_core, -.025, .025, .015, .09, 1.0, .004), "puzzle_neon": (puzzle_neon, -.13, .13, .10, .12, .96, .0027), "puzzle_gold": (puzzle_gold, -.17, .17, .042, -.18, .125, .0034), "puzzle_lamp": (puzzle_lamp, -.16, .16, .032, -.03, .045, .003), "puzzle_cube": (puzzle_cube, -.04, .04, .04, -.23, -.17, .003), "puzzle_grip": (puzzle_grip, -.03, .03, .03, -.17, .08, .003)},
-    "quill": {"quill_vane": (quill_vane, -.11, .14, .03, .13, 1.01, .0034), "quill_ink": (quill_ink, -.08, .14, .03, .62, 1.01, .0030), "quill_shaft": (quill_shaft, -.03, .13, .02, .04, 1.14, .0028), "quill_page": (quill_page, -.17, .17, .05, .02, .15, .003), "quill_cover": (quill_cover, -.18, .18, .055, .0, .13, .003), "quill_gold": (quill_gold, -.185, .185, .06, -.255, .13, .003), "quill_well": (quill_well, -.045, .045, .045, -.24, -.165, .003), "quill_star": (quill_star, -.15, .15, .045, .06, .16, .0022), "quill_grip": (quill_grip, -.03, .03, .03, -.17, .035, .003)},
+    "verdict": {"verdict_white": (verdict_white, -.01, .13, .018, .09, 1.13, .0034), "verdict_black": (verdict_black, -.18, .01, .018, .09, .97, .0034), "verdict_thread": (verdict_thread, -.015, .015, .014, .08, .91, .0024), "verdict_gold": (verdict_gold, -.145, .145, .03, -.25, .19, .0032), "verdict_day": (verdict_day, -.03, .03, .03, -.17, .07, .0028), "verdict_night": (verdict_night, -.03, .03, .03, -.17, .07, .0028)},
+    "beast": {"beast_hide": (beast_hide, -.12, .15, .028, .09, 1.085, .0034), "beast_tooth": (beast_tooth, -.15, .10, .022, .10, .92, .0030), "beast_gum": (beast_gum, -.09, .10, .022, .11, .91, .0030), "beast_strap": (beast_strap, -.10, .16, .032, .23, .61, .0032), "beast_iron": (beast_iron, -.05, .15, .036, -.335, .60, .0030), "beast_lid": (beast_lid, -.19, .19, .034, .025, .16, .0032), "beast_eye": (beast_eye, -.045, .045, .030, .05, .11, .0028), "beast_slit": (beast_slit, -.012, .012, .032, .055, .105, .0018), "beast_grip": (beast_grip, -.03, .03, .03, -.18, .06, .003)},
+    "palms": {"palms_edge": (palms_edge, -.08, .08, .014, .15, 1.115, .0032), "palms_glass": (palms_glass, -.07, .07, .006, .16, 1.06, .0032), "palms_drop": (palms_drop, -.05, .05, .038, .14, .97, .0028), "palms_hand": (palms_hand, -.085, .085, .068, -.012, .27, .0030), "palms_cuff": (palms_cuff, -.055, .055, .055, -.005, .065, .0030), "palms_gold": (palms_gold, -.035, .035, .035, -.175, .070, .003), "palms_tear": (palms_tear, -.03, .03, .03, -.24, -.165, .003), "palms_grip": (palms_grip, -.03, .03, .03, -.17, .025, .003)},
+    "twist": {"twist_red": (twist_red, -.065, .065, .065, .18, 1.095, .0032), "twist_jade": (twist_jade, -.065, .065, .065, .18, 1.095, .0032), "twist_edge": (twist_edge, -.068, .068, .068, .17, 1.105, .0028), "twist_loop_a": (twist_loop_a, -.09, .09, .028, .03, .215, .0030), "twist_loop_b": (twist_loop_b, -.09, .09, .028, .03, .215, .0030), "twist_gold": (twist_gold, -.095, .095, .036, -.235, .22, .0030), "twist_pearl": (twist_pearl, -.025, .025, .025, .095, .15, .003), "twist_cord": (twist_cord, -.035, .050, .025, -.36, -.21, .0026), "twist_grip": (twist_grip, -.03, .03, .03, -.18, .06, .003)},
+    "night": {"night_ink": (night_ink, -.18, .215, .018, .06, 1.085, .0036), "night_edge": (night_edge, -.17, .16, .014, .46, 1.03, .0032), "night_star": (night_star, -.15, .13, .020, .22, .98, .0022), "night_gold": (night_gold, -.11, .11, .030, -.26, .20, .0032), "night_moon": (night_moon, -.025, .025, .025, -.24, -.185, .003), "night_grip": (night_grip, -.03, .03, .03, -.17, .055, .003)},
     "crown": {"crown_stone": (crown_stone, -.11, .11, .02, .14, 1.09, .0034), "crown_line": (crown_line, -.012, .012, .012, .15, .975, .003), "crown_gold": (crown_gold, -.20, .20, .032, -.195, .32, .0032), "crown_halo": (crown_halo, -.07, .07, .009, .05, .185, .0025), "crown_veil": (crown_veil, -.05, .25, .035, -.24, .05, .0032), "crown_grip": (crown_grip, -.03, .03, .03, -.185, .05, .003), "crown_tear": (crown_tear, -.03, .03, .03, -.25, -.18, .003)}}
 def hands(part, v):
     W = np.zeros((len(v), 4), np.float32); W[:, 0] = 1; return np.tile(np.uint8([1, 0, 0, 0]), (len(v), 1)), W

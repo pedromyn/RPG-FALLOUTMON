@@ -1,11 +1,11 @@
 extends "res://showcase/arms_act2_hands.gd"
 ## Draws the swords of Acts 3 and 4: each by itself, and in the hero's hand. It needs a screen:
-##   godot --path godot --script showcase/arms_late_sheet.gd -- out=C:/pictures [only=koi]
+##   godot --path godot --script showcase/arms_late_sheet.gd -- out=C:/pictures [only=palms]
 
 const Late := preload("res://showcase/arms_late.gd")
-const BACK := {"mend": "eccfc4", "scales": "d3c6dc", "tower": "e8bd97", "koi": "a9cfd6", "puzzle": "cfe3d3", "quill": "eccfa0", "crown": "c9cad8"}
+const BACK := {"mend": "eccfc4", "verdict": "d3c6dc", "beast": "e8bd97", "palms": "a9cfd6", "twist": "cfe3d3", "night": "eccfa0", "crown": "c9cad8"}
 ## Which of the poses of the Act 2 weapons each is shown in.
-const LIKE := {"mend": "ice", "scales": "leaf", "tower": "leaf", "koi": "leaf", "puzzle": "leaf", "quill": "fire", "crown": "fire"}
+const LIKE := {"mend": "ice", "verdict": "leaf", "beast": "leaf", "palms": "leaf", "twist": "leaf", "night": "leaf", "crown": "fire"}
 
 func _init() -> void:
 	var out := "."
