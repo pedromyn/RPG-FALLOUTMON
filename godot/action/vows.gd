@@ -205,7 +205,7 @@ func _stand(f: String, who: String, p: Vector3, to: Vector3) -> void:
 	game.world.solids.append(solids[-1])
 	var l: MeshInstance3D = place.lamp(self, p, TINT[f])
 	l.name = "Lamp_" + f
-## One of the two guides. Sachi is as long as a forearm and flies.
+## One of the two guides. Sachi flies a little above the ground.
 func _come(who: String, p: Vector3) -> void:
 	if guide: guide.queue_free()
 	guides = who

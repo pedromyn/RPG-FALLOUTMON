@@ -157,7 +157,12 @@ The way there by tram, the fight, the dialogue, the side quest and the numbers a
 
 ## Waiting for approval
 
-Nothing at the moment.
+The two guides of the last stories, asked for by the owner on 26 December 2026 (`showcase/guides.gd`), are called Alvor and Sachi in the game. The owner has said yes to the fairy's look; the saviour's waits:
+
+- **The saviour** (Make something new, against Pranto): a being of the fourth dimension in a human shape, who guides you to fights in pocket dimensions.
+- **The fairy** (Destroy everything, with Ocaso): from outside this dimension, guides you to monsters beyond understanding. The owner called her "perfeita" on 26 December 2026 and asked for human size and a book that she holds all the time; both are done (`HOLDS` in `guides.gd`, `Hands.carry`). A grown woman in a long wedding dress, with coral hair, a sun clip and wings that are tears in the world.
+
+Their stories are the two routes under "The Tree, trust and the endings". Two earlier drafts, "What was never buried" and "The silence", were rejected on 26 December 2026.
 
 ## The raid on the soldiers' camp (Built)
 
@@ -199,7 +204,17 @@ The owner approved the Tree of skills, the choice after each aspect and the endi
 
 **What the owner decided about them** (26 December 2026). Rule stays as it is. After Live together the hero becomes a being apart from that world: a protector in full exile who holds up what they made. Make something new uses the seeds to build something that is no Tree, has a questline of its own and needs all three factions. Destroy everything is the contrast to the others and needs the leaders beaten and a questline apart from the main story. Restore stays. Restore, Rule and Live together share one last boss after the temple of mourning; the other two have one each.
 
-**The two routes, as the owner decided them** (27 December 2026). The seeds were replaced by the Knot. After each fight with a leader you kill or forgive: forgiving ties you to Alvor, a being of the fourth dimension, killing to Sachi, a small fairy from outside this world. Alvor leads into three pocket dimensions, whose beings took the shape of a pain (Olvido, Afã, YH); Sachi opens the bodies of the dead leaders (Oco, Depois, Zênite). At the end of each route you fight the guide's true form, and both die; then comes Pranto or Ocaso. After Pranto the three who tied the Knot become the seeds of the new world, and the hero takes over Alvor's task, in clothes like Pranto's. After Ocaso you put out a last small sun, which was Sachi's.
+**The two routes, as the owner decided them** (27 December 2026). The seeds were replaced by the Knot. After each fight with a leader you kill or forgive: forgiving ties you to Alvor, a being of the fourth dimension, killing to Sachi, a fairy from outside this world. Alvor leads into three pocket dimensions, whose beings took the shape of a pain (Olvido, Afã, YH); Sachi opens the bodies of the dead leaders (Oco, Depois, Zênite). At the end of each route you fight the guide's true form, and both die; then comes Pranto or Ocaso. After Pranto the three who tied the Knot become the seeds of the new world, and the hero takes over Alvor's task, in clothes like Pranto's. After Ocaso you put out a last small sun, which was Sachi's.
+
+**The three last fights.** Built since 26 December 2026; the owner has not played them yet. After you choose an ending before the Source, its last boss comes first, on a floor behind the Source, and the ending follows once you have won. If you lose, you can try again with the same choice.
+
+| Boss | Before | What brings it down |
+|---|---|---|
+| Alfim, the end and the beginning | Restore, Rule, Live together | Break two of the three small planets that go round you |
+| Pranto, all that was never buried | Make something new | Tear out two of its three roots. Only the lights of your three threads protect you from its strongest attack |
+| Ocaso, whom you called | Destroy everything | Put out two of the three embers of broken worlds |
+
+At half its life each opens, and its core comes down to you. The attacks, the numbers, the lines and what brings them down are the building agent's picks.
 
 **The agent's proposals.** The threads: the Ascendants' seer in Istanbul wants six fights without a rest, the Restorers' engineer in Kyoto three lost pieces, the Concord's mage in Hong Kong a small light carried to the fire of Cairo. The fires: in five ways a hole in the air, beside which Sachi waits; you can never rest there again. Three forgiven open the one route, three killed the other, and a mixture shuts both. Sachi made this world because she was alone. All lines and numbers. **Not built yet:** the eight fights (`BOSSES` in `vows.gd`; until then each counts as won), their six abilities, and the hero's new clothes.
 

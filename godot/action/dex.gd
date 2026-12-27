@@ -3,7 +3,7 @@ extends RefCounted
 
 const STRONG := {"Ember": ["Bloom", "Scrap"], "Tide": ["Ember", "Stone"], "Bloom": ["Tide", "Volt"], "Volt": ["Tide", "Scrap"], "Stone": ["Ember", "Volt"], "Scrap": ["Bloom", "Stone"]}   # same chart as the grid game
 const TINT := {"Ember": Color("ff8a34"), "Tide": Color("4fb8e0"), "Bloom": Color("86c24a"), "Volt": Color("ffd23a"), "Scrap": Color("a77ac0"), "Stone": Color("c2b08c"), "": Color("d8cdb8")}
-const ORDER := ["atrilebre", "lunaleia", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo", "sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "matreira", "miragem", "renaufragio"]
+const ORDER := ["atrilebre", "lunaleia", "sodger", "reeleon", "filamoth", "parcoil", "cobblekit", "candelhart", "lamperon", "delfang", "basinback", "beakerbill", "bellopus", "barbotter", "boilpup", "umisento", "flukejaw", "shenmira", "sodger_ruined", "cobblekit_ruined", "lamperon_ruined", "boitawake", "ramophone", "tabuleira", "varalti", "mordogosta", "guaxinistro", "acendelume", "ratola", "raposiris", "postigo", "fotocorvo", "sapatuba", "louvanoiva", "abeluz", "leossada", "hipojardim", "coruronda", "morcelata", "jacorte", "elefenda", "camaleobo", "abutrono", "medulustre", "morsorvete", "naufraguim", "cabadalo", "trilobo", "matreira", "miragem", "renaufragio", "unissono", "alvorada"]
 const NOW := {"tinhorn": "reeleon", "brollibat": "parcoil", "kilnip": "atrilebre", "bottlenewt": "lunaleia"}   # monsters that left the game, and what they are in an old save
 const TEAM := 5              # how many you can carry; the rest wait with Tamsin
 const TOP := 35              # the highest level
@@ -56,6 +56,8 @@ const MONSTERS := {
 	"miragem": {"name": "Miragem", "type": "Stone", "size": 0.78, "rest": 2.6, "wait": 11.0, "special": "Never there", "does": "Appears behind an enemy, bites hard and stuns it"},
 	"trilobo": {"name": "Trilobo", "type": "Tide", "size": 0.66, "rest": 3.0, "wait": 13.0, "special": "Three howls", "does": "Freezes up to 3 enemies"},
 	"renaufragio": {"name": "Renaufragio", "type": "Tide", "size": 0.42, "rest": 3.4, "wait": 13.0, "special": "Shipwreck", "does": "An icy wave rolls over a line of enemies"},
+	"unissono": {"name": "Unissono", "type": "Stone", "size": 0.62, "rest": 3.0, "wait": 13.0, "special": "Applause", "does": "Claps three times on an enemy and stuns it, with all beside it"},
+	"alvorada": {"name": "Alvorada", "type": "Ember", "size": 0.62, "rest": 2.8, "wait": 14.0, "special": "First light", "does": "Heals you by 20 and burns up to 4 enemies near you"},
 	"sodger_ruined": {"name": "Ruined Sodger", "type": "Tide", "size": 0.80, "rest": 3.2, "wait": 12.0, "special": "Sunken wall", "does": "Blocks the next hit on you"},
 	"cobblekit_ruined": {"name": "Ruined Cobblekit", "type": "Volt", "size": 0.86, "rest": 2.8, "wait": 9.0, "special": "Bad luck", "does": "Lands on an enemy, long stun"},
 	"lamperon_ruined": {"name": "Ruined Lamperon", "type": "Scrap", "size": 0.66, "rest": 3.0, "wait": 11.0, "special": "Red light", "does": "A beam through a line of enemies"},

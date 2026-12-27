@@ -47,7 +47,7 @@ func _init() -> void:
 	if "screen" in only: await _screen()
 	if "vows" in only: await _vows()
 	if "fires" in only: await _fires()
-	if "boss" in only: _boss()
+	if "boss" in only: await _boss()
 	if "ends" in only: await _ends(o.get("end", "restore,rule,live,new,destroy").split(","))
 	print("%d failed" % bad)
 	quit(bad)
@@ -447,23 +447,35 @@ func _fires() -> void:
 	g.tree.load_from({})
 
 func _boss() -> void:
-	print("--- the last fight before an ending, tried with a giant that exists")
+	print("--- the last fight before an ending")
 	var J = g.Giants["journey"]
-	var was: String = J.Ending.BOSS.live
-	J.Ending.BOSS.live = "vao"
-	_go("istanbul")
+	J.settled = ["vigilia"]
+	g.tree.fates.keter = "planted"                       # or the Tree asks about it in the middle of the endings
+	for how in Magic.ENDINGS:
+		var who: String = J.Ending.BOSS[how]
+		_go("temple")
+		g.giant.finish(how)
+		_is("%s: %s waits" % [how, who], g.giant.species == who and g.giant.city == "temple" and g.world.place == null, g.giant.species)
+		_run(6.0)
+		_is("  it fights, on the brink", g.giant.fighting() and g.world.field.stage != null and not g.world.field.visible, g.giant.state)
+		_is("  what is saved is the city", g.giant.keep().at == "temple")
+		g.over = true
+		g.wake_up()
+		_is("  after a defeat it begins again", g.giant.species == who and g.giant.state == "come" and J.choice == how)
+		_run(6.0)
+		g.giant.second = true
+		g.giant._lose(99999.0)
+		_is("  it can be beaten", g.giant.state == "end", g.giant.state)
+		_run(7.0)
+		await process_frame
+		_is("  once won, the ending follows", g.giant.species == "journey" and g.giant.ending != null and g.giant.ending.how == how and J.choice == "")
+		_is("  nothing of the brink stays behind", g.world.field.stage == null and g.world.field.lanes[0].w == g.world.Field.WIDE and g.world.place != null)
+		_is("  and nobody new counts as settled", J.settled == ["vigilia"], J.settled)
+	_go("temple")
 	g.giant.finish("live")
-	_is("it begins", g.giant.species == "vao" and g.giant.city == "istanbul", g.giant.species)
-	_run(1.0)
-	g.giant_down()
-	_is("once won, the ending follows", g.giant.species == "journey" and g.giant.ending != null and g.giant.ending.how == "live" and J.choice == "")
-	_is("and nobody new counts as settled", J.settled.is_empty(), J.settled)
-	_run(1.0)
-	_go("istanbul")
-	g.giant.finish("live")
-	_go("istanbul")
+	_go("temple")
 	_is("leaving the fight forgets the choice", J.choice == "" and g.giant.ending == null)
-	J.Ending.BOSS.live = was
+	J.settled = []
 
 func _ends(which: Array) -> void:
 	print("--- the endings")
@@ -500,6 +512,8 @@ func _ends(which: Array) -> void:
 		if e == which[0]: await _shot("choice")
 		g.grove.at = Magic.ENDINGS.keys().find(e)
 		g.grove._pick()
+		_is("%s: its last fight first" % e, g.giant.species == J.Ending.BOSS[e], g.giant.species)
+		g.giant_down()
 		_is("%s begins" % e, g.giant.ending != null)
 		if g.giant.ending == null: continue
 		_run(8.4)

@@ -11,9 +11,9 @@ const NEAR := 3.4             # a mark further off than this is not hit with cla
 const GRAVE := 22.0           # from this damage on, a blow leaves streaks on the screen
 const PEOPLE := Color("ff5a4a")
 ## Blows that come down instead of across, and those that go all the way round. The rest cut.
-const DOWN := ["maul", "slam", "tub", "stamp", "butt", "clip", "peck", "trunk", "belly", "flop", "kneel", "clap", "oompah", "kick", "hands", "knock", "claws", "stomp", "bash", "halves", "fists"]
+const DOWN := ["maul", "slam", "tub", "stamp", "butt", "clip", "peck", "trunk", "belly", "flop", "kneel", "clap", "oompah", "kick", "hands", "knock", "claws", "stomp", "bash", "halves", "fists", "embrace", "applause"]
 const ACROSS := ["swipe", "sweep", "cuts", "flash", "claw", "coat", "mitt", "legs", "tray", "halberd", "sabre", "gate", "snap", "hooves", "rake", "stab"]      # close by, like the other two
-const ROUND := ["whirl", "twirl", "scarf", "tentacles", "vow", "staff"]
+const ROUND := ["whirl", "twirl", "scarf", "tentacles", "vow", "staff", "gust"]
 const CLAWED := ["delfang", "cobblekit", "leossada", "camaleobo", "trilobo", "raposiris", "guaxinistro", "mordogosta", "ratola", "mapinguard", "atrilebre"]
 
 var game

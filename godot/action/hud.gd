@@ -18,6 +18,7 @@ var eight := Rect2()       # the trainers of Act 2
 var tools := Rect2()       # the settings, on the title
 var trial := Rect2()       # the button for the fight with the giant
 var trial_two := Rect2()   # and with the second
+var last := Rect2()        # the last fights before the endings
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -121,7 +122,7 @@ func _draw() -> void:
 		say(Vector2(size.x - 34, 104), "I  bag   M  map", 18, CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		var points: int = game.tree.spare()
 		if not game.tree.before_seed(): say(Vector2(size.x - 34, 130), "H  Tree" if points <= 0 else "H  Tree: %d to spend" % points, 18, CREAM if points <= 0 else Color("ffd45a"), HORIZONTAL_ALIGNMENT_RIGHT)
-		var small: Array = game.side.lines() if not game.abroad else game.vows.lines()
+		var small: Array = ([] if game.abroad and not game.giant.get("lost") else game.side.lines()) + (game.vows.lines() if game.abroad else [])
 		for i in small.size(): say(Vector2(size.x - 34, 176 + i * 26), small[i], 17, Color("cfe6b0"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if game.bout:
 			say(Vector2(size.x * 0.5, 42), game.bout.about.name, 24, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
@@ -170,6 +171,7 @@ func _draw() -> void:
 		"WASD  move          Mouse  look          Shift  sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "1 to 5  switch monster          G  eat          I  bag          H  the Tree of skills", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 		tools = _button(Vector2(size.x - 130, 44), "O: settings", 200)
+		last = _button(Vector2(180, 44), "L: the last fights (test)", 300)
 		trial = _button(size * 0.5 + Vector2(-495, 374), "B: fight Ladeira (test)", 310)
 		trial_two = _button(size * 0.5 + Vector2(-165, 374), "G: fight Vão (test)", 310)
 		nine = _button(size * 0.5 + Vector2(165, 374), "V: monsters of Act 2 (test)", 310)

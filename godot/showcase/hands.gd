@@ -50,6 +50,20 @@ static func fist(hero: Skeleton3D) -> void:
 static func place(hero: Skeleton3D, s: String) -> Transform3D:
 	return hero.get_bone_global_pose(hero.find_bone("J_Bip_%s_Hand" % s)) * Transform3D(Basis.IDENTITY, (GRIP - HAND) * side(s))
 
+## Hands that carry something from below and never let it go, which moves along with the chest. holds: see HOLDS in guides.gd.
+static func carry(hero: Skeleton3D, holds: Dictionary) -> void:
+	var chest := hero.find_bone("J_Bip_C_UpperChest")
+	var with := hero.get_bone_global_pose(chest) * hero.get_bone_global_rest(chest).affine_inverse()
+	for s: String in holds:
+		var m := side(s).x
+		var x: Vector3 = with.basis * holds[s][1].normalized() * m
+		var y: Vector3 = with.basis * holds[s][2]
+		y = (y - x * y.dot(x)).normalized()
+		bend(hero, s, with * holds[s][0], Basis(x, y, x.cross(y)), with.basis * holds[s][3])
+		for f in ["Index", "Middle", "Ring", "Little"]:
+			for k in [1, 2, 3]: hero.set_bone_pose_rotation(hero.find_bone("J_Bip_%s_%s%d" % [s, f, k]), Quaternion(Vector3.BACK, -m * 0.22))
+		for k in [1, 2, 3]: hero.set_bone_pose_rotation(hero.find_bone("J_Bip_%s_Thumb%d" % [s, k]), Quaternion(Vector3.UP, m * 0.10))
+
 ## grasp: {"R": [at, hold, elbow], "L": the same}
 static func apply(hero: Skeleton3D, grasp: Dictionary, weight: float) -> void:
 	for s in ["R", "L"]: if grasp.has(s): bend(hero, s, grasp[s][0], grasp[s][1], grasp[s][2], weight)

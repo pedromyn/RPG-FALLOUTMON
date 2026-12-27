@@ -63,6 +63,7 @@ var held = null            # the Act 2 weapon in hand
 var lead := "R"            # the hand whose blade cuts just now
 var grasp := {}            # what the arms do instead of the animation, see hands.gd
 var grasp_weight := 0.0
+var holds := {}             # what the hands always carry, see Hands.carry
 var hips_rest: Vector3
 var hair: Array = []
 var pace := ""             # how the move runs: "cut" bursts out and then settles, "draw" is a slow wind-up, "" plays evenly
@@ -91,6 +92,7 @@ func _ready() -> void:
 		body.scale = Vector3.ONE * cast["size"]
 		body.position.y = cast["lift"]
 	mood = cast.get("mood", {})
+	holds = cast.get("holds", {})
 	if wild: weapon = cast["weapon"]
 	if raider:
 		body.scale = Vector3.ONE * RAIDERS[who][1]
@@ -391,6 +393,7 @@ func animate(dt: float) -> void:
 	since += dt
 	player.advance(dt * (0.35 + 2.4 * exp(-6.0 * since) if pace == "cut" else 0.55 + 1.5 * exp(-7.0 * since) if pace == "draw" else 1.0))
 	_pose()
+	if holds: Hands.carry(hero, holds)
 	if grasp and grasp_weight > 0.0: Hands.apply(hero, grasp, grasp_weight)
 	if held: held.animate(dt)
 

@@ -5,8 +5,8 @@ outside this dimension. How they look is Claude's pick and waits for the owner's
 
 saviour  a calm wanderer with parts missing where he does not cross our space: his forearms, the hem of his coat. A cube of the
          fourth dimension turns behind his head, and another morning shines through the inside of his coat
-fairy    as long as a forearm, a creature in human shape: a body of night, a moth's down and feelers, petals for hair; her wings are
-         tears in the world through which the universe of Ocaso shows
+fairy    a grown woman and a bride: a long white gown whose torn hem is night, and a book she never puts down. Her wings are tears in
+         the world through which the universe of Ocaso shows
 
 Usage: python tools/sculpt/guides.py <folder with the samples> [names]. Needs what trainers.py needs.
 Colours are in godot/showcase/guides.gd.
@@ -68,8 +68,6 @@ def saviour(s):
     P["nape"] = T.Ready(raiders_hair(sample, h, ("_01", "_02", "_03"))(*wide), "C_Head"); return P
 
 # ---- the fairy ----------------------------------------------------------------------------------------
-# Nothing of her comes from the sample but the skeleton and the hands. The owner wanted no doll, but a creature in human shape,
-# in the family of Alvorada, the white moth with the last sunrise on her wings: she is the sunset that follows.
 def smooth(pts, n):
     P = np.array(pts, float); t = np.linspace(0, len(P) - 1, n); i = np.clip(t.astype(int), 0, len(P) - 2); f = (t - i)[:, None]; g = lambda j: P[np.clip(j, 0, len(P) - 1)]
     return .5 * (2 * g(i) + (g(i + 1) - g(i - 1)) * f + (2 * g(i - 1) - 5 * g(i) + 4 * g(i + 1) - g(i + 2)) * f ** 2 + (3 * g(i) - g(i - 1) - 3 * g(i + 1) + g(i + 2)) * f ** 3)
@@ -112,65 +110,62 @@ def tufts(p, rows):
     for c, rx, rz, y, n, l, out, r, ph in rows:
         for a in np.arange(n) * TAU / n + ph: u = V(np.sin(a), 0, -cos(a)); b = V(c[0] + rx * u[0], y, c[1] + rz * u[2]); l_ = l * (1 + .18 * np.sin(a * 5 + ph)); d = np.minimum(d, low(cap(p, b - u * r, b + u * out * .55 + V(0, -l_ * .5, 0), r, r * .82), cap(p, b + u * out * .55 + V(0, -l_ * .5, 0), b + u * out + V(0, -l_, 0), r * .82, .0012)))
     return d
+BOOK = (0, 1.135, -.285)      # its spine, before her chest. The hands find it by HOLDS in godot/showcase/guides.gd
+def open_book(P, c, w=.118, h=.082):
+    """An open book that looks up at her: a cover of night with a rim of gold, one page written and one empty."""
+    n = V(0, .80, .60); on = "C_UpperChest"; B = (c - .19, c + .19); S = lambda p: (lambda q: (np.abs(X(q)), Y(q), Z(q), X(q)))(np.stack([(p - c)[..., 0], (p - c) @ V(0, .60, -.80), (p - c) @ n], -1).astype(np.float32))      # across, up the page, out of the page
+    cover = lambda x: .20 * x; page = lambda x: .20 * x + .006 + .017 * np.sqrt(np.maximum(sin(np.pi * clip(x / w, 0, 1) ** .55), 0))
+    def lie(f): return lambda p: f(*S(p))
+    P["book"] = Part(lie(lambda x, y, z, s: smax(np.abs(z - cover(x) + .004) - .0042, both(x - w - .008, np.abs(y) - h - .008), .002)), *B, .0040, on, .3)
+    P["book_rim"] = Part(lie(lambda x, y, z, s: both(np.abs(z - cover(x) + .004) - .0062, np.abs(both(x - w - .008, np.abs(y) - h - .008) + .003) - .0040)), *B, .0032, on, .35)
+    P["book_page"] = Part(lie(lambda x, y, z, s: both(z - page(x), cover(x) - z, x - w, np.abs(y) - h)), *B, .0036, on, .3)
+    rows = lambda y: np.abs((y / .0135) % 1 - .5) * .0135 - .0016
+    P["book_ink"] = Part(lie(lambda x, y, z, s: both(np.abs(z - page(x)) - .0016, rows(y), np.abs(y) - h + .016, .020 - x, x - w + .016 + .014 * np.abs(sin(np.floor(y / .0135) * 2.3)), s)), *B, .0022, on, .5)
+    P["ribbon"] = Part(lambda p: rope(p, [c + n * .012 + V(.004, .040, -.055), c + n * .010 + V(.006, -.052, .070), c + V(.012, -.105, .072), c + V(.006, -.165, .060)], (.0048, .0048)), *B, .0032, on, .4)
 def fairy(s):
-    P = {}; hip, neck, h, arm = sizes(s); at_ = s.at; H = h + V(0, .098, -.004); w = hip + .070
-    # a body like an insect's: slim, all of night
-    chest = lambda p: smin(ell(p, (0, arm - .055, .002), (.074, .078, .052)), smin(cap(p, (0, arm - .10, .0), (0, w, -.004), .046, .033), ell(p, (0, hip + .005, -.002), (.064, .060, .052)), .05), .04); throat = lambda p: cap(p, (0, arm - .01, .008), V(*h) + V(0, .03, .004), .024, .021)
-    P["night"] = Part(lambda p: smin(chest(p), throat(p), .03), (-.12, hip - .09, -.10), (.12, h[1] + .06, .10), .0050, "body", .3)
-    hp, kn, ft = at_["R_UpperLeg"], at_["R_LowerLeg"], at_["R_Foot"]; B = T.LEG(-.06, hip + .02)
-    pair(P, "leg", lambda p: smin(low(cap(p, hp + V(-.018, -.005, 0), kn, .036, .0205), smin(cap(p, kn, kn + (ft - kn) * .42 + V(0, 0, .010), .0205, .0235), cap(p, kn + (ft - kn) * .42 + V(0, 0, .010), ft, .0235, .0115), .02)), rope(p, [ft, ft + V(.001, -.030, -.022), ft + V(.003, -.062, -.052), ft + V(.004, -.080, -.085)], (.0125, .0150, .0105, .0015), .006), .012), *B, .0046, .3)
-    pair(P, "cuff", lambda p: tufts(p, [((ft[0], ft[2]), .010, .010, ft[1] + .085, 9, .060, .026, .0085, 0.), ((ft[0], ft[2]), .010, .010, ft[1] + .105, 8, .050, .020, .0085, .3)]), (ft[0] - .06, ft[1] - .01, ft[2] - .06), (ft[0] + .06, ft[1] + .14, ft[2] + .06), .0036, .35)
-    sh, el, ha = at_["R_UpperArm"], at_["R_LowerArm"], at_["R_Hand"]; ab = lambda p: np.stack([np.abs(X(p)), Y(p), Z(p)], -1)
-    P["arm"] = Part(lambda p: (lambda q: low(cap(q, sh + V(-.030, -.012, 0), el, .0225, .0150), cap(q, el, ha + V(.006, 0, 0), .0155, .0110)))(ab(p)), (-ha[0] - .03, arm - .06, -.06), (ha[0] + .03, arm + .05, .06), .0044, "body", .3)
-    def wrist(p):                                                                       # down at the wrists, opening towards the hand
+    P = {}; hip, neck, h, arm = sizes(s); at_ = s.at; w = hip + .095; ab = lambda p: np.stack([np.abs(X(p)), Y(p), Z(p)], -1); ha = at_["R_Hand"]
+    # night covers her from the throat to the wrists. Below the gown there are no legs, only night: they would come through it when she runs
+    P["night"] = Part(lambda p: trunk(s, p, .0060, w - .05, neck + .035, .20, .0050), (-.23, w - .08, -.20), (.23, neck + .07, .18), .0050, "body", .25); P["arm"] = Part(lambda p: T.sleeve(s, p, .0060, .15, ha[0] - .012, .0050), (-ha[0] - .02, arm - .10, -.11), (ha[0] + .02, arm + .10, .11), .0046, "body", .25)
+    P["choker"] = Part(lambda p: (lambda e: both(np.abs(e) - .0098, np.abs(Y(p) - neck - .030) - .0055))(s.skin(p) - .006), (-.09, neck, -.09), (.09, neck + .06, .12), .0032, "C_Neck", .35)
+    # the bodice, cut like a heart, with a band of gold
+    edge = lambda p: np.where(Z(p) < 0, neck - .150 + .042 * np.sqrt(np.maximum(1 - ((np.abs(X(p)) - .066) / .066) ** 2, 0)) - .10 * clip(np.abs(X(p)) - .115, 0, 1), neck - .190); BB = ((-.24, w - .06, -.22), (.24, neck, .20)); lay = lambda p: s.skin(p) - .0155
+    P["bodice"] = Part(lambda p: smax(np.abs(lay(p)) - .0065, both(w - .030 - Y(p), Y(p) - edge(p), np.abs(X(p)) - .19), .004), *BB, .0050, "body", .25)
+    P["bodice_line"] = Part(lambda p: both(np.abs(lay(p)) - .0095, np.abs(X(p)) - .19, w - Y(p), np.abs(Y(p) - edge(p) + .006) - .0046), *BB, .0038, "body", .3); P["bodice_rib"] = Part(lambda p: both(np.abs(lay(p)) - .0085, np.abs(X(p)) - .19, w - Y(p), Y(p) - edge(p) + .010, low(*[np.abs(np.abs(X(p)) - a - .30 * (Y(p) - w)) - .0018 for a in (.022, .058)])), *BB, .0034, "body", .35)
+    P["belt"] = Part(lambda p: trunk(s, p, .021, w - .022, w + .014, .24, .0110), (-.22, w - .05, -.22), (.22, w + .04, .20), .0044, "C_Hips", .3)
+    def calm(v): k = .34 * clip((hip - v[:, 1]) / .45, 0, 1); r = clip(.5 + v[:, 0] / .30, 0, 1); return {"C_Hips": 1 - k, "L_UpperLeg": k * (1 - r), "R_UpperLeg": k * r}      # so wide a skirt hardly follows the legs
+    # the skirt: long and full, with a train. Its hem is torn, and what is below the tear is night
+    fx = float(max(x for x in np.arange(.06, .20, .002) if s.skin(np.array([[[x, w, -.01]]], np.float32))[0, 0] < .010)); fz = float(s.reach(w, .010)); hem = .015
+    bias = lambda p: .30 * clip((w - Y(p)) / w, 0, 1.2) ** 2.2 * clip(Z(p) / .20 + .5, 0, 1); pull = lambda p: np.stack([X(p), Y(p), Z(p) - bias(p)], -1).astype(np.float32); prof = [(w, fx - .002, fz - .002), (w - .06, fx + .034, fz + .034), (w - .20, fx + .085, fz + .088), (w - .55, fx + .165, fz + .165), (w - 1.05, fx + .275, fz + .275)]
+    def skirt(p, r=0., n=11, deep=.035): q = pull(p); _, e, th = T.shell(q, w - .008, hem, [(a, x + r * (.35 if a == w else 1.), z + r * (.35 if a == w else 1.)) for a, x, z in prof], n, deep, hem=0.); return e, th
+    tear = lambda th: .235 + .050 * np.abs((th * 2.55) % 1 - .5) + .10 * np.abs((th * 1.114) % 1 - .5) + .025 * np.abs((th * 6.0) % 1 - .5) + .05 * cos(th); SB = ((-.52, -.02, -.52), (.52, w + .02, .86))
+    P["gown"] = Part(lambda p: (lambda e, th: smax(np.abs(e) * .85 - .0060, both(tear(th) - Y(p), Y(p) - w + .008), .004))(*skirt(p)), *SB, .0064, calm, .25, hang=w - .15)
+    P["gown_night"] = Part(lambda p: (lambda e, th: both(np.abs(e + .004) * .85 - .0052, Y(p) - tear(th) - .012, hem - Y(p)))(*skirt(p)), *SB, .0064, calm, .25, hang=w - .15)
+    P["gown_line"] = Part(lambda p: (lambda e, th: both(np.abs(e) * .85 - .0092, low(np.abs(Y(p) - tear(th)) - .0065, np.abs(Y(p) - hem - .006) - .0055)))(*skirt(p)), *SB, .0052, calm, .3, hang=w - .15)
+    # over it long petals, open before her
+    n, tip = 9, w - .62
+    def leaf(p): e, th = skirt(p, .016, 9, .0); v = clip((w - Y(p)) / (w - tip), 0, 1.2); u = ((th / TAU * n) % 1 - .5) * 2; f = np.abs(u) - 1.04 * (1 - clip((v - .30) / .70, 0, 1.1) ** 2.2); return e - .016 * v * (1 - np.abs(u)) * 1.4, f * (.05 + .06 * v), u, v
+    P["leaf"] = Part(lambda p: (lambda a: smax(np.abs(a[0]) * .85 - .0052, both(a[1], Y(p) - w + .010, tip - Y(p)), .003))(leaf(p)), *SB, .0058, calm, .25, hang=w - .15); P["leaf_line"] = Part(lambda p: (lambda a: both(np.abs(a[0]) * .85 - .0074, a[1], tip - Y(p), Y(p) - w + .03, low(np.abs(a[1] + .0070) - .0046 + 9. * (a[3] < .30), np.abs(a[2]) * (.05 + .06 * a[3]) - .0022)))(leaf(p)), *SB, .0046, calm, .3, hang=w - .15)
+    # a stole of moth's down round the shoulders, and at the wrists
+    n0 = at_["C_Neck"]; cz = (0., float(n0[2]) - .010); P["down"] = Part(lambda p: tufts(p, [(cz, .128, .082, arm + .018, 26, .085, .040, .0170, 0.), (cz, .118, .076, arm + .032, 24, .075, .036, .0170, .13), (cz, .104, .068, arm + .040, 20, .060, .030, .0160, 0.)]), (-.23, arm - .13, -.19), (.23, arm + .08, .17), .0046, "body", .3)
+    def wrist(p):
         q = ab(p); d = np.full(p.shape[:-1], 9., np.float32)
-        for x0, n, l, out, ph in ((ha[0] - .085, 9, .066, .026, 0.), (ha[0] - .105, 8, .056, .020, .35)):
-            for a in np.arange(n) * TAU / n + ph: u = V(0, np.sin(a), cos(a)); b = V(x0, ha[1], ha[2] + .004); d = np.minimum(d, low(cap(q, b, b + u * out * .7 + V(l * .5, 0, 0), .0085, .0075), cap(q, b + u * out * .7 + V(l * .5, 0, 0), b + u * out * 1.1 + V(l, 0, 0), .0075, .0012)))
+        for x0, m, l, out, ph in ((ha[0] - .070, 11, .062, .036, 0.), (ha[0] - .092, 10, .054, .030, .3)):
+            for a in np.arange(m) * TAU / m + ph: u = V(0, np.sin(a), cos(a)); b = V(x0, ha[1], ha[2] + .006) + u * .018; d = np.minimum(d, low(cap(q, b - u * .010, b + u * out * .6 + V(l * .5, 0, 0), .0110, .0090), cap(q, b + u * out * .6 + V(l * .5, 0, 0), b + u * out + V(l, 0, 0), .0090, .0012)))
         return d
-    P["down_arm"] = Part(wrist, (-ha[0] - .02, arm - .07, -.08), (ha[0] + .02, arm + .06, .07), .0036, "body", .35)
-    # down over the shoulders and the chest, like a moth's
-    n0 = at_["C_Neck"]; cz = (0., float(n0[2]) - .006); P["down"] = Part(lambda p: smin(ell(p, (0, arm + .006, .004), (.092, .050, .062)), tufts(p, [(cz, .030, .026, arm + .062, 13, .075, .062, .0150, .1), (cz, .058, .040, arm + .040, 15, .090, .062, .0165, .3), (cz, .072, .046, arm + .010, 15, .110, .048, .0165, 0.), (cz, .062, .040, arm - .025, 13, .125, .022, .0150, .2)]), .010), (-.19, arm - .20, -.17), (.19, arm + .11, .17), .0044, "C_UpperChest", .3)
-    # her dress is what is left of a flower and of a wing: long leaves, night within
-    for name, top, n, hem, tall, rx, rz, g, k_ in (("leaf", w + .004, 7, w - .245, .19, .043, .037, 1.0, 0.), ("leaf2", w - .004, 7, w - .345, .24, .038, .032, .90, .5)):
-        prof = [(top, rx, rz), (top - .05, rx + .040 * g, rz + .040 * g), (top - .16, rx + .092 * g, rz + .092 * g), (top - .40, rx + .150 * g, rz + .155 * g)]; LB = ((-.27, hem - .03, -.27), (.27, top + .02, .27))
-        def sheet(p, prof=prof, top=top, n=n, hem=hem, tall=tall, k_=k_): u = ((around(p, -.004) / TAU * n + k_) % 1 - .5) * 2; e = T.tails(p, top, prof, lambda th: 0 * th - 1., -9., folds=n, deep=.0)[1]; v = clip((top - Y(p)) / (top - hem), 0, 1.2); return e + .020 * v * (np.abs(u) ** 1.5) - .014 * v ** 3, (np.abs(u) - 1.06 * (1 - clip((v - .22) / .78, 0, 1.1) ** 2.0)) * .055, u
-        P[name] = Part(lambda p, q=sheet, top=top, hem=hem: (lambda a: smax(np.abs(a[0]) * .85 - .0050, both(a[1], Y(p) - top, hem - Y(p)), .003))(q(p)), *LB, .0046, "skirt", .25, hang=top - .05); P[name + "_line"] = Part(lambda p, q=sheet, top=top, hem=hem: (lambda a: both(np.abs(a[0]) * .85 - .0066, a[1], hem - Y(p), low(np.abs(a[1] + .0055) - .0036, np.abs(a[2]) * .06 - .0020), Y(p) - top + .02))(q(p)), *LB, .0038, "skirt", .3, hang=top - .05)
-    P["belt"] = Part(lambda p: smax(np.abs(ell(p, (0, w, -.002), (.044, .5, .038))) - .009, np.abs(Y(p) - w) - .011, .006), (-.09, w - .03, -.08), (.09, w + .03, .08), .0036, "C_Hips", .3)
-    # the head: a smooth pale face with wide eyes in which the sun goes down
-    skull = lambda p: smin(ell(p, H, (.098, .106, .098)), ell(p, H + V(0, -.074, -.040), (.040, .042, .042)), .070); HB = (H - .16, H + .16); P["pale"] = Part(skull, *HB, .0040, "C_Head", .4)
-    fx, fy = (lambda p: np.abs(X(p) - H[0])), (lambda p: Y(p) - H[1]); front = lambda p, o: both(np.abs(skull(p)) - o, Z(p) - H[2])
-    def eye(p, g=0.): x, y = fx(p) - .043, fy(p) + .014; a = .30; u, v = x * cos(a) + y * sin(a), -x * sin(a) + y * cos(a); return np.hypot(u, np.abs(v) + .0185) - .0440 - g + .35 * np.maximum(-u - .020, 0), u, v
-    P["lid"] = Part(lambda p: both(front(p, .0034), low(eye(p, .0042)[0], (lambda e: both(np.abs(e[2] - .010 - .25 * (e[1] - .025)) - .0040 * clip((.064 - e[1]) / .035, 0, 1), .020 - e[1], e[1] - .064))(eye(p)))), *HB, .0026, "C_Head", .5); P["eye"] = Part(lambda p: both(front(p, .0050), eye(p)[0]), *HB, .0028, "C_Head", .5)
-    P["eye_sun"] = Part(lambda p: (lambda x, y: both(front(p, .0062), eye(p, -.0020)[0], np.hypot(x, y) - .0205, -y - .0005))(fx(p) - .041, fy(p) + .0250), *HB, .0022, "C_Head", .6); P["eye_sea"] = Part(lambda p: (lambda x, y: both(front(p, .0062), eye(p, -.0025)[0], low(*[both(np.abs(y + .0045 + k * .0048) - .0012, np.abs(x) - .0170 + k * .0045) for k in range(3)])))(fx(p) - .041, fy(p) + .0250), *HB, .0020, "C_Head", .6)
-    P["spark"] = Part(lambda p: both(front(p, .0072), low(np.hypot(fx(p) - .050, fy(p) - .003) - .0062, np.hypot(fx(p) - .0325, fy(p) + .0010) - .0032)), *HB, .0018, "C_Head", .7)
-    P["mark"] = Part(lambda p: both(front(p, .0036), low(both(np.abs(fy(p) + .0700 - 5. * fx(p) ** 2) - .0015, fx(p) - .0125), *[both(np.abs(fx(p) - x) * 1.9 + np.abs(fy(p) + y) - r) for x, y, r in ((.050, .050, .0078), (.064, .042, .0058))], both(np.abs(fx(p)) * 2.0 + np.abs(fy(p) - .050) - .0125))), *HB, .0022, "C_Head", .6)
-    # petals instead of hair
-    c = H + V(0, .006, .008); P["petal"] = Part(lambda p: petals(p, c, 0), H + V(-.24, -.36, -.17), H + V(.24, .19, .30), .0046, "C_Head", .3); P["petal2"] = Part(lambda p: petals(p, c, 1), H + V(-.24, -.40, -.17), H + V(.24, .19, .30), .0046, "C_Head", .3)
-    for k, n in enumerate(("petal", "petal2")): P[n + "_line"] = Part(lambda p, k=k: petals(p, c, k, True), P[n].lo, P[n].hi, .0036, "C_Head", .4)
-    # feelers like two feathers
-    F = [H + V(.030, .088, -.050), H + V(.062, .165, -.075), H + V(.125, .215, -.070), H + V(.205, .215, -.040), H + V(.262, .175, -.010)]; q = curve(F, 6); FB = (H + V(-.32, .05, -.16), H + V(.32, .29, .08)); barbs = []
-    for k in np.linspace(.18, 1, 15): j = min(int(k * (len(q) - 1)), len(q) - 2); d = q[j + 1] - q[j]; d /= L(d); m = np.cross(d, V(0, 0, 1)); m /= L(m); l = .062 * np.sin(np.pi * min(1., k * .84 + .12)) ** .8; barbs += [(q[j], q[j] + (m * sg + d * .75) * l) for sg in (-1, 1)]
-    P["feeler"] = Part(lambda p: (lambda o: rope(o, F, (.0068, .0060, .0050, .0040, .0020)))(ab(p)), *FB, .0034, "C_Head", .4); P["barb"] = Part(lambda p: (lambda o: least(o, barbs, lambda o, b: cap(o, b[0], b[1], .0056, .0022)))(ab(p)), *FB, .0030, "C_Head", .5)
-    wings(P, V(0, arm - .02, .062), .92); return P
-def petals(p, c, layer, rib=False):
-    """Broad leaves that grow from the brow over the head and fall like hair. layer 0 lies on top. rib: only the lines down their middle."""
-    wide = (lambda w: tuple(.0016 * (k > 0) for k in w)) if rib else (lambda w: w); thick = .0070 if rib else .0050
-    d = np.full(p.shape[:-1], 9., np.float32); S = V(.106, .110, .108)
-    if layer and not rib: d = smax(ell(p, c + V(0, .002, .006), (.103, .108, .104)), both(-(Z(p) - c[2] + .045) - .9 * (Y(p) - c[1] - .045)), .006)
-    # where it leaves the head (degrees from the face), how long, how far off the skull, half as wide, how far its tip goes back and out
-    rows = [(64, .17, .024, .030, .02, .02), (92, .25, .022, .036, .09, .07), (122, .32, .020, .040, .17, .09), (154, .37, .018, .042, .25, .07)] if not layer else [(78, .22, .006, .036, .05, .06), (107, .31, .004, .042, .14, .11), (138, .38, .003, .044, .22, .10), (180, .43, .002, .050, .30, 0.)]
-    for phi, long_, lift, w, back, side in rows:
-        for sd in ((1, -1) if phi != 180 else (1,)):
-            r = np.radians(phi) * sd; u = V(np.sin(r), 0, -cos(r)); g = 1 + lift / .1; top = V(.05 * sd, 1., -.46 + .004 * phi); top /= L(top); pts = [c + top * S * g]
-            for k in (.38, .72): m = top * (1 - k) + (u * .98 + V(0, .16, 0)) * k; pts.append(c + m / L(m) * S * g)
-            b = c + u * S * g; o = lambda f, y: b + V(side * sd * f, -long_ * y, back * f); pts += [o(.05, .22), o(.24, .52), o(.62, .80), o(1.15, .97)]
-            n = [top] + [u + V(0, .35, 0)] * 2 + [u] * 2 + [u + V(0, .4, 0)] * 2; d = np.minimum(d, ribbon(p, pts, wide((w * .30, w * .85, w, w * .98, w * .74, w * .34, .0)), [v / L(v) for v in n], thick, 7))
-    if not layer:                                                                        # over the brow: small ones that part in the middle, and one that stands up
-        for a0, a1, y0, y1, w in ((4, 58, .74, .30, .026), (-4, -58, .74, .30, .026), (10, 34, .95, .52, .020), (-10, -34, .95, .52, .020)):
-            q = [(lambda m, l: c + m / L(m) * S * (1.20 + l))(V(np.sin(np.radians(a0 + (a1 - a0) * k)), 1.5 * (y0 + (y1 - y0) * k), -cos(np.radians(a0 + (a1 - a0) * k))), .05 * sin(k * np.pi) + .10 * k ** 3) for k in np.linspace(0, 1, 5)]; d = np.minimum(d, ribbon(p, q, wide((w * .35, w, w * .92, w * .50, .0)), [(v - c) / L(v - c) for v in q], thick, 7))
-    return d
+    P["down_arm"] = Part(wrist, (-ha[0] - .02, arm - .09, -.10), (ha[0] + .02, arm + .08, .08), .0040, "body", .35)
+    # her hair: a fringe and a round cut from one sample, long locks before the ears and down the back from another
+    vivi, wide = FOLDER / "Vivi.vrm", ((1.02, 1.0, 1.02), (0, 0, 0))
+    for name, skip in (("bob", ("_02", "_03", "HairBack_00_HAIR")), ("fringe", ("_01", "_03", "HairBack_00_HAIR")), ("nape", ("_01", "_02", "_03"))): P[name] = T.Ready(raiders_hair(vivi, h, skip)(*wide), "C_Head")
+    P["strands"] = T.Ready(raiders_hair(FOLDER / "Sendagaya_Shino.vrm", h, ("_02", "HairBack_00_HAIR"), lambda k, v: k in (12, 14, 16, *range(19, 30)))((1.14, 1.15, 1.12), (0, -.020, .002)), "C_Head")
+    # feelers like two small feathers, and a sun that is setting
+    H = h + V(0, .098, -.004); F = [H + V(.030, .108, -.050), H + V(.050, .165, -.072), H + V(.095, .205, -.072), H + V(.155, .205, -.050), H + V(.198, .175, -.028)]; q = curve(F, 6); FB = (H + V(-.26, .07, -.15), H + V(.26, .28, .05)); barbs = []
+    for k in np.linspace(.22, 1, 14): j = min(int(k * (len(q) - 1)), len(q) - 2); d = q[j + 1] - q[j]; d /= L(d); m = np.cross(d, V(0, 0, 1)); m /= L(m); l = .042 * np.sin(np.pi * min(1., k * .84 + .12)) ** .8; barbs += [(q[j], q[j] + (m * sg + d * .75) * l) for sg in (-1, 1)]
+    P["feeler"] = Part(lambda p: (lambda o: rope(o, F, (.0058, .0052, .0044, .0034, .0018)))(ab(p)), *FB, .0030, "C_Head", .4); P["barb"] = Part(lambda p: (lambda o: least(o, barbs, lambda o, b: cap(o, b[0], b[1], .0042, .0016)))(ab(p)), *FB, .0028, "C_Head", .5)
+    c = h + V(.084, .146, -.076); n_ = V(.66, .36, -.66); n_ /= L(n_); q_ = lambda p: frame(p, c, n_); CB = (c - .11, c + .11)
+    P["sun"] = Part(lambda p: (lambda a: both(np.hypot(X(a), Y(a)) - .034, np.abs(Z(a)) - .008, -Y(a)))(q_(p)), *CB, .0032, "C_Head", .4); P["sun_ray"] = Part(lambda p: (lambda a: low(both(np.abs(Y(a) + .007) - .0045, np.abs(X(a)) - .056, np.abs(Z(a)) - .009), *[cap(a, V(np.sin(k) * .045, cos(k) * .045, 0), V(np.sin(k) * .062, cos(k) * .062, 0), .0048, .0030) for k in np.linspace(-1.25, 1.25, 5)]))(q_(p)), *CB, .0032, "C_Head", .4)
+    open_book(P, V(*BOOK)); wings(P, V(0, arm - .03, .115), 1.08); return P
 
 CAST = {      # name: sample, skin picture from, shapes, what to keep of the body, iris colours
     "saviour": ("Sakurada_Fumiriya", "HairSample_Male", saviour, rule(off, bald, lambda c: (np.abs(c[:, 0]) > .541) | (c[:, 1] > 1.40) & (np.abs(c[:, 0]) < .20)), ((14, 84, 96), (196, 255, 240))),
-    "fairy": ("Vivi", "Vivi", fairy, rule(off + ("Face", "Eye"), bald, lambda c: np.abs(c[:, 0]) > .455), ((110, 14, 40), (255, 178, 120)))}
+    "fairy": ("Sendagaya_Shino", "Sendagaya_Shino", fairy, rule(off, bald, lambda c: (np.abs(c[:, 0]) > .525) | (c[:, 1] > 1.335) & (np.abs(c[:, 0]) < .10)), ((110, 14, 40), (255, 178, 120)))}
 if __name__ == "__main__": T.CAST.update({n: (*c, off) for n, c in CAST.items()}); T.main(FOLDER, sys.argv[2:] or list(CAST))

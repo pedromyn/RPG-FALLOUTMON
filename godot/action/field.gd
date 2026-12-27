@@ -8,6 +8,7 @@ const WIDE := 62.0           # how far you can walk from the middle
 var rects: Array = []
 var lanes: Array = [{"a": Vector2(AT.x - 0.5, AT.z), "b": Vector2(AT.x + 0.5, AT.z), "w": WIDE}]
 var built := false
+var stage = null              # the brink of a last fight, which stands in for the field: see brink.gd
 var torn := false            # the field of the second giant: a chasm at its far side, out of which it climbs
 const EDGE := -23.0          # where the chasm begins
 const GAP := 24.0            # half its width

@@ -3,6 +3,7 @@ extends Node3D
 
 const Looks := preload("res://showcase/looks.gd")
 const Machines := preload("res://showcase/machines.gd")
+const Omens := preload("res://showcase/omens.gd")
 const Foxes := preload("res://showcase/foxes.gd")
 const DIR := "res://showcase/"
 const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "cavabreu", "cavaluto", "salguelote", "salguelote_willow", "atrilebre", "estalamar", "lunaleia", "heleao", "fissenguia", "lumeboi", "cacotouro", "tubalanca", "garredoma"]      # their arms swing less: they hold things, or something else does the work
@@ -40,6 +41,7 @@ func _c(tint: String, shade: Color, more := {}, width := 1.5) -> ShaderMaterial:
 
 func _materials() -> Dictionary:
 	if species in Machines.ALL: return Machines.materials(self)
+	if species in Omens.ALL: return Omens.materials(self)
 	if species in Foxes.ALL: return Foxes.materials(self)
 	var steel := Color(0.50, 0.50, 0.68)
 	match species:
@@ -722,6 +724,9 @@ func animate(dt: float) -> void:
 	clock += dt * (0.5 if asleep else 1.0)
 	steps += dt * (6.0 + 4.0 * walk)
 	hop = maxf(hop - dt, 0.0)
+	if species in Omens.ALL:
+		Omens.animate(self)
+		return
 	if species in Machines.ALL:
 		Machines.animate(self)
 		return
