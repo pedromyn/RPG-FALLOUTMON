@@ -194,8 +194,8 @@ The owner approved the Tree of skills, the choice after each aspect and the endi
 | Restore | Kingdom, Severity and Understanding are planted |
 | Rule | At least seven aspects are destroyed |
 | Live together | At least four aspects are planted |
-| Make something new | You took care of three seeds, one with each faction, planted them before the Source, and beat no faction's leader |
-| Destroy everything | You beat the leaders of all three factions and put out the fires of five ways |
+| Make something new | You took care of three seeds, one with each faction, buried three whom nobody mourned, planted the seeds before the Source, and beat no faction's leader |
+| Destroy everything | All three leaders are beaten, the five fires are out, and you have called the end before the Source |
 
 **What the owner decided about them** (26 December 2026). Rule stays as it is. After Live together the hero becomes a being apart from that world: a protector in full exile who holds up what they made. Make something new uses the seeds to build something that is no Tree, has a questline of its own and needs all three factions. Destroy everything is the contrast to the others and needs the leaders beaten and a questline apart from the main story. Restore stays. Restore, Rule and Live together share one last boss after the temple of mourning; the other two have one each.
 
@@ -209,7 +209,13 @@ The owner approved the Tree of skills, the choice after each aspect and the endi
 
 At half its life each opens, and its core comes down to you. The attacks, the numbers, the lines and what brings them down are the building agent's picks.
 
-**The agent's proposals.** The seeds: the Ascendants' seer in Istanbul wants six fights without a rest, the Restorers' engineer in Kyoto three lost parts, the Concord's mage in Hong Kong a small light carried to the fire of Cairo. The fires: in five ways a hole in the air speaks, and wants the fire there put out; you can never rest there again. Beating a leader ends that faction's help, so the two stories shut each other out. With all ten aspects settled, Rule or Live together is always open.
+**The agent's proposals.** Both stories were made whole on 27 December 2026, when the owner asked for the questlines of these two endings; people, monsters and places are those the game had, the story, the names of the dead and all numbers are the agent's, and the owner has not judged them yet.
+
+*What was never buried* (Make something new, `vows.gd` and `graves.gd`). Three people of the three factions each want one seed looked after: the Ascendants' seer in Istanbul wants six fights without a rest, the Restorers' engineer in Kyoto three lost parts, the Concord's mage in Hong Kong a small light carried to the fire of Cairo. Each of them has also lost somebody whom their faction does not mourn. You find what is left (Iska's mask below the castle, Teo's folding rule in Berlin, Mim's bell in the fleet in the dunes), and bury it further along the way (Svalbard, Severity, the stair of loose pages) while three of that faction try to stop you. Something under the ground notices each grave. Before the Source all three factions send people for the seeds, in two waves. Once those are beaten the seeds are planted, and Pranto speaks for the first time.
+
+*The silence* (Destroy everything, `silence.gd`). In five ways a hole in the air speaks, and wants the fire there put out; you can never rest there again. At each fire stands a memory of home that you have to let go of first: the father, the potter, Rook, Tamsin, and Atrilebre. Then the monsters who live by that fire stand in your way. The silence also has a word for each leader you beat. With five fires out and three leaders beaten you call three times before the Source; a seer, an engineer and a mage come to stop you, then the strongest of all three factions. The third call wakes Ocaso.
+
+Beating a leader ends that faction's help, so the two stories shut each other out. With all ten aspects settled, Rule or Live together is always open.
 
 You choose among the open ones before the Source, at the end of the impossible city, and can come back to see the others. The leaders' fights are not needed for it (see below). An aspect can only be settled once its giant in its city is beaten. A destroyed one sinks into the ground, a planted one sleeps on.
 

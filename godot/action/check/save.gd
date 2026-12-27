@@ -54,6 +54,8 @@ func _init() -> void:
 			g.tree.take("malkuth", 0)
 			if not g.tree.take("malkuth", 1): bad += 1
 			g.tree.sway("concord", 2)
+			if how == "calmed": g.vows.load_from({"asked": {"ascendants": "done", "concord": "asked"}, "graves": {"ascendants": "laid", "concord": "have"}})      # the two stories beside the journey
+			elif how == "beaten": g.vows.load_from({"beaten": ["concord"], "heard": ["silk_road", "adrift_road"], "freed": ["silk_road"], "won": ["silk_road"], "dark": ["silk_road"], "echoed": ["concord"], "called": true})
 			g.give("flask")
 			if how == "caught":
 				g.hero.position = g.world.village.RACK + Vector3(-1.4, 0, 0)

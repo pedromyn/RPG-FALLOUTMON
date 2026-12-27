@@ -114,6 +114,7 @@ var leash := 20.0
 var angry := false           # below half its health it attacks twice in a row
 var again := false
 var faction := ""            # "ascendants", "restorers" or "concord", for the guards of a post
+var crowd := ""              # those who came together to stop you do not fight each other (vows.gd)
 var called := false          # another one woke it, so it does not wake more
 var species := "sodger"
 var base := "sodger"         # a ruined one fights like the healthy one
@@ -197,6 +198,7 @@ func prey(): return foe if foe else game.hero
 ## Does it fight this other one, once a fight is on? Bosses, trainers' monsters and the raid keep to themselves, and the army stands together.
 func rivals(o) -> bool:
 	if kind.has("side") and o.get("kind") and o.kind.get("side") == kind.side: return false      # those of one faction stand together
+	if crowd != "" and o.get("crowd") == crowd: return false
 	if o == self or not o.get("lv") or lv <= 0 or trainer or o.trainer or band or o.band or ghost_of or o.ghost_of or base == o.base: return false
 	return not ((soldier or species.ends_with("_ruined")) and (o.soldier or o.species.ends_with("_ruined")))
 
@@ -504,6 +506,7 @@ func tick(dt: float) -> void:
 			if trainer or band and game.raid.on: lost = 0.0
 			elif lost > 4.5 or position.distance_to(home) > leash + 6.0 or (far > leash and lost > 1.0):
 				notice = 0.3
+				foe = null
 				_enter("home")
 				game.fx.number(position + Vector3(0, 1.7, 0), "...", Color("cfd6e0"))
 			if state == "chase":

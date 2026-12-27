@@ -133,7 +133,9 @@ func marks() -> Array:
 
 ## Where the quest leads, if it is on this map.
 func goal() -> Vector3:
-	if game.giant and game.giant.get("lost"): return game.giant.lost.goal()
+	if game.giant and game.giant.get("lost"):
+		var p: Vector3 = game.giant.lost.goal()
+		return p if p != Vector3.INF else game.vows.goal()
 	if game.giant: return game.giant.goal()[1] if Places.FIRST.has(area()) else Vector3.INF
 	var g: Vector3 = game.quest.goal()[1]
 	return g if g != game.hero.position and room.has_point(at(g)) else Vector3.INF

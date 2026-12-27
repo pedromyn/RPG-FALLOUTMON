@@ -407,7 +407,7 @@ func targets(w) -> Array:
 ## Does it fight you, and not somebody else?
 func after_you(w) -> bool: return w.fighting() and w.get("feud") == null and (not w.get("band") or raid.minds(w.band))
 ## At most two monsters attack you at the same time, three where they are strong, and people do not wait for them.
-func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (2 if who.get("faction") else (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0))
+func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (1 if who.get("crowd") else 2 if who.get("faction") else (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0))
 
 func speak(who: String, text: String, time := 4.0) -> void: speech = {"who": who, "text": text, "time": time, "rest": []}
 ## Several lines in a row. The use key goes on to the next one.
@@ -1296,7 +1296,7 @@ func step(real: float) -> void:
 
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
-	if speech.who == "You": return true
+	if speech.who == "You" or vows.hears(speech.who): return true
 	if giant and giant.get("lost") and giant.lost.hears(speech.who): return true
 	if giant and giant.has_method("hears"): return giant.hears(speech.who)
 	if speech.who == "Stationmaster": return hero.position.distance_to(master.position) < 14.0
