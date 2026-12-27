@@ -37,6 +37,7 @@ func _key(p: Vector3) -> Vector3i: return Vector3i(roundi(p.x / GRID), roundi(p.
 ## From the bridge in small steps to wherever that leads.
 func _walk() -> void:
 	var w = g.world.willow
+	for s in g.giant.arms: w.unblock(s.solid)          # around the stands you find a way yourself; without it the same places are tried as ever
 	var seen := {}
 	var edge := [Willow.START]
 	seen[_key(edge[0])] = edge[0]
@@ -55,6 +56,7 @@ func _walk() -> void:
 			if seen.has(k): continue
 			seen[k] = p
 			edge.append(p)
+	for s in g.giant.arms: w.block(s.solid)
 	print("places reached: %d, highest step %.2f m" % [seen.size(), jump])
 	_is("no step is higher than a leg", jump <= 1.01, jump)
 	var near := func(to: Vector3, far: float) -> bool:
@@ -79,6 +81,7 @@ func _walk() -> void:
 	_is("the lookout at %d m" % w.lookout.y, near.call(Willow.AT + w.lookout, 2.0))
 	_is("the shore from which the koi leave", near.call(g.giant._shore(), 2.0), g.giant._shore() - Willow.AT)
 	for c in g.giant.chests: _is("the chest at %d m" % c[0].y, near.call(c[0], 1.7))
+	for s in g.giant.arms: _is("the %s" % s.what, near.call(s.position, 2.0), s.position - Willow.AT)
 	for m in g.giant.places: _is("the home of %s" % m, near.call(g.giant.places[m][0].position, 2.5))
 	# nobody ends up in the air or under the ground
 	var off := 0
@@ -131,6 +134,15 @@ func _rest() -> void:
 	hold = {}
 	_is("and it is open", m.chests[4][3])
 	_run(1.5)
+	for s in m.arms:
+		h.position = g.world.settle(s.position + Vector3(0.9, 0, 0.9), 0.32)[0]
+		_run(0.3)
+		_is("the %s can be taken" % s.what, g.usable() == "Take the weapon", g.usable())
+		hold = {"use": true}
+		g.step(DT)
+		hold = {}
+		_is("and you hold it", h.weapon == s.what and not s.gear.visible, h.weapon)
+		_run(1.5)
 	h.position = g.world.settle(m.SIGN + Vector3(0, 0, 1.5), 0.32)[0]
 	_run(0.5)
 	_is("monsters are swapped at the sign", g.usable() == "Swap your monsters", g.usable())

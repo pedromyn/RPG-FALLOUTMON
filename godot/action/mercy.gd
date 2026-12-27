@@ -25,6 +25,7 @@ var next := 2.0
 var caught := 0
 var chests: Array = []       # place, turn, lid, open
 var clock := 0.0
+var arms: Array = []                     # the stands with the weapons this city keeps
 var post := Journey.Garrison.new()      # the Restorers have one here too
 
 func _ready() -> void:
@@ -36,6 +37,13 @@ func _ready() -> void:
 	var w = game.world.willow
 	post.build(game, "willow_town", Willow.AT, func(p): return w._stand(p), w.block, strength())
 	if not "mercy" in Journey.far: Journey.far.append("mercy")
+	for i in Journey.Stand.WHERE[KEY].size():
+		var at: Vector3 = game.world.settle(Willow.AT + Journey.Stand.WHERE[KEY][i][1], 0.4)[0]
+		var s := Journey.Stand.new()
+		add_child(s)
+		s.build(game, KEY, i, at, Willow.START, Journey.lamp(self, at, Journey.Stand.LIGHT))
+		w.block(s.solid)
+		arms.append(s)
 	Journey.lamp(self, start_south(), Color("5a9ab8"))
 	Journey.lamp(self, _shore(), Color("ffe2a0"))
 	from_end = false
@@ -172,6 +180,7 @@ func _by() -> int:
 func lends() -> String:
 	if game.in_fight(): return ""
 	if _by() >= 0: return "Open the chest"
+	if Journey.Stand.near(arms): return Journey.Stand.near(arms).lends()
 	if _giant() != "" and game.hero.position.distance_to(Arena.near(KEY) + Willow.AT) < Journey.CALL: return "Wake %s" % Journey.NAMED[_giant()]
 	if game.hero.position.distance_to(_shore()) < 3.6: return "Go on to The backs of the koi"
 	if game.hero.position.distance_to(start_south()) < 3.6: return "Go back to The field of swords"
@@ -179,6 +188,10 @@ func lends() -> String:
 
 ## The use key. Says whether it did something.
 func use() -> bool:
+	var s = Journey.Stand.near(arms)
+	if s and lends() == s.lends():
+		s.take()
+		return true
 	if lends().begins_with("Wake "):
 		game.try_giant(_giant(), KEY)
 		return true
@@ -211,6 +224,7 @@ func use() -> bool:
 func leave() -> void:
 	_keep()
 	for c in chests: game.world.willow.unblock(c[1])
+	for s in arms: game.world.willow.unblock(s.solid)
 	for s in post.solids: game.world.willow.unblock(s)
 	for w in post.guards: _remove(w)
 	super()
@@ -219,6 +233,7 @@ func tip() -> String:
 	var t: String = super()
 	if t != "Walk up to one of them to begin. E: your monster's special.": return t
 	if not drops.is_empty() and school.size() < MOST: return "A drop of light! Stand where it lands."
+	if clock > 25.0 and clock < 45.0 and Journey.Stand.hint(arms) != "": return Journey.Stand.hint(arms)
 	return "The stairs lead up to the willow. A stair winds round its trunk." if game.stats.time < 60.0 else ""
 
 func card(hud) -> void:

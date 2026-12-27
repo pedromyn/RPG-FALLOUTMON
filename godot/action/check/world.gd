@@ -133,7 +133,8 @@ func _walks(o: Dictionary) -> void:
 		for s in ["parcoil", "candelhart", "cobblekit", "lunaleia"]: g.partner.join(s, 1000.0)
 		g.give("diver")
 		g.give("cleaver")
-		g._take_arms()
+		for w in g.arms.styles.ALL: if not w in g.hero.weapons: g.hero.weapons.append(w)
+		g.hero.equip("sword")
 		for f in ["knot", "laces", "glass"]: g.hero.finds.append(f)
 		g.hero.most = 5
 		var J = g.Giants["journey"]

@@ -10,6 +10,7 @@ const Garrison := preload("res://action/garrison.gd")
 const Ways := preload("res://action/ways.gd")
 const Arena := preload("res://action/arena.gd")
 const Lost := preload("res://action/lost.gd")
+const Stand := preload("res://action/stand.gd")
 const NAMED := {"nimbo": "Nimbo", "ladeira": "Ladeira", "vao": "Vão", "penumbra": "Penumbra", "perene": "Perene", "primor": "Primor", "sentenca": "Sentença", "regaco": "Regaço", "rascunho": "Rascunho", "vigilia": "Vigília", "trovoada": "Trovoada"}
 const BOLD := ["atrilebre", "leossada", "trilobo", "jacorte", "morcelata", "cabadalo", "abutrono", "fotocorvo", "raposiris", "renaufragio", "ratola"]      # the others warn you first
 const CALL := 16.0           # how near you must be to wake the giant
@@ -37,6 +38,7 @@ var here: Array = []         # the trainers of this place
 var spots := {}              # monster: its home
 var rest := 0.0
 var post = null              # what a faction has set up here
+var arms: Array = []         # the stands with the weapons this city keeps, see stand.gd
 var lamps: Array = []
 var summons := false         # the way to the leader of who holds this city is open
 var way: Array = []          # through this place, from ways.gd, in the world
@@ -77,6 +79,7 @@ func _ready() -> void:
 		here.append(game._place_trainer(id, p))
 		here[-1].beaten = id in won
 	for p in homes: _chest(p)
+	_arms()
 	_lair()
 	_hearth()
 	if not apart: _lamp(place.goal(), Color("ffe2a0"))
@@ -335,6 +338,20 @@ func snuff() -> void:
 	for n in embers.flames: n.visible = false
 	for l in lamps: if l.position.distance_to(fire + Vector3(0, 30, 0)) < 1.0: l.visible = false
 
+## The weapons this city keeps for you. Their fronts look at the way.
+func _arms() -> void:
+	if not Stand.has(key): return
+	for i in Stand.WHERE[key].size():
+		var at: Vector3 = game.world.settle(Stand.WHERE[key][i][1] + place.AT, 0.4)[0]
+		var to: Vector3 = way[0]
+		for p in way: if p.distance_to(at) < to.distance_to(at): to = p
+		var s := Stand.new()
+		add_child(s)
+		_lamp(at, Stand.LIGHT)
+		s.build(game, key, i, at, to, lamps[-1])
+		game.world.solids.append(s.solid)
+		arms.append(s)
+
 # ---- chests ----
 func _chest(p: Vector3) -> void: chests.append(box_at(self, p, place.start(), chests.size() in opened.get(key, [])))
 ## A chest under a node, turned towards a place: where it is, what is solid of it, its lid, and whether it is open.
@@ -396,6 +413,7 @@ func lends() -> String:
 	if game.bout or game.in_fight(): return ""
 	var p: Vector3 = game.hero.position
 	if _by() >= 0: return "Open the chest"
+	if Stand.near(arms): return Stand.near(arms).lends()
 	if lost.lends() != "": return lost.lends()
 	var t = game._trainer()
 	if t in here: return t.label()
@@ -413,6 +431,7 @@ func lends() -> String:
 func use() -> bool:
 	var what := lends()
 	if what == "Open the chest": _open(_by())
+	elif Stand.near(arms) and what == Stand.near(arms).lends(): Stand.near(arms).take()
 	elif what != "" and what == game.vows.lends(): return game.vows.use()
 	elif what != "" and what == lost.lends(): lost.use()
 	elif what.begins_with("Answer the "): game.try_giant("court", key)
@@ -480,6 +499,7 @@ func leave() -> void:
 		game.trainers.erase(t)
 		t.queue_free()
 	for c in chests: game.world.solids.erase(c[1])
+	for s in arms: game.world.solids.erase(s.solid)
 	game.world.solids.erase(embers)
 	if post:
 		for w in post.guards: _remove(w)
@@ -491,6 +511,7 @@ func tip() -> String:
 	var t: String = super()
 	if t != "Walk up to one of them to begin. E: your monster's special.": return t
 	if apart: return ""
+	if age > 25.0 and age < 45.0 and Stand.hint(arms) != "": return Stand.hint(arms)
 	var to_go: Vector3 = place.goal() - game.hero.position
 	return "The way goes on at the column of light, %d m from here." % to_go.length() if to_go.length() > 12.0 and age < 25.0 else ""
 

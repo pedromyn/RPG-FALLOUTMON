@@ -99,6 +99,15 @@ func _walk(k: String) -> void:
 	_is("all monsters have a home", g.giant.places.size() == g.giant._wild().size() and g.giant.places.values().all(func(o): return o[0].position.distance_to(p.start()) > 9.0))
 	_is("%d chests and %d trainers" % [g.giant.chests.size(), g.giant.here.size()], g.giant.chests.size() == 4 and g.giant.here.size() == Places.ALL[k].get("people", []).size())
 	if g.giant.post: _is("and past the post", not way(at, p.about.goal, g.giant.post.solids).is_empty())
+	_is("it has its weapons", g.giant.arms.size() == g.giant.Stand.WHERE.get(k, []).size())
+	for i in g.giant.arms.size():
+		var arms = g.giant.arms[i]
+		var s: Vector3 = arms.position - p.AT
+		var to := Vector3(sin(arms.rotation.y), 0, cos(arms.rotation.y)) * 1.3
+		_is("the %s stands where it was put" % arms.what, s.distance_to(g.giant.Stand.WHERE[k][i][1]) < 1.0, s)
+		_is("you get to it", not way(at, s + to).is_empty())
+		_is("and past it", not way(at, p.about.goal, [arms.solid]).is_empty())
+		_is("nothing else is in its way", g.giant.chests.all(func(c): return c[0].distance_to(arms.position) > 4.0) and g.giant.here.all(func(t): return t.position.distance_to(arms.position) > 4.0) and g.giant.fire.distance_to(arms.position) > 4.0 and (g.giant.post == null or g.giant.post.solids.all(func(o): return Vector2(arms.position.x, arms.position.z).distance_to(o.p) > o.r + 2.0)))
 	# the hero walks it, straight from one piece of the way to the next
 	var h: Vector3 = at + p.AT
 	var others: int = p.first
@@ -139,6 +148,7 @@ func _play(k: String) -> void:
 	hold = {}
 	_is("a chest can be opened", m.chests[0][3], g.usable())
 	_run(1.5)
+	if m.arms: _arms()
 	var first = m.places.values()[0][0]
 	h.position = g.world.settle(first.position + Vector3(0, 0, 3.0), 0.32)[0]
 	h.safe = 0.0
@@ -166,6 +176,21 @@ func _play(k: String) -> void:
 			g.giant.use()
 		_is("to %s" % next, g.giant.key == next and g.world.place.key == next)
 		_run(0.5)
+
+## The weapons of a city: you take each from its stand and hold it. Without that the stands would be empty in your own game.
+func _arms() -> void:
+	for s in g.giant.arms:
+		g.hero.weapons.erase(s.what)
+		g.hero.equip("blade")
+		_run(1.5)
+		for w in g.wilds: if w.alive(): w.reset()              # nobody may be after you
+		g.hero.state = "move"
+		g.hero.position = g.world.settle(s.position + Vector3(0.9, 0, 0.9), 0.32)[0]
+		_is("the %s can be taken" % s.what, g.usable() == "Take the weapon", g.usable())
+		hold = {"use": true}
+		g.step(DT)
+		hold = {}
+		_is("and you hold it", g.hero.weapon == s.what and not s.gear.visible and not s.beam.visible and g.usable() != "Take the weapon", g.hero.weapon)
 
 ## The post of a faction: one can pass it, its guards come together, and beating them brings its flags down for good.
 func _post() -> void:

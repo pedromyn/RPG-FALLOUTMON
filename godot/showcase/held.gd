@@ -1,8 +1,9 @@
 extends Node3D
-## One of the Act 2 weapons in a character's hands: both hands' parts, the bow's string and arrow, and the chain with its spiked ball.
+## One of the Act 2 weapons, or of the swords of Acts 3 and 4, in a character's hands: both hands' parts, the bow's string and arrow, and the chain with its spiked ball.
 
 const Looks := preload("res://showcase/looks.gd")
 const Arms := preload("res://showcase/arms_act2.gd")
+const Late := preload("res://showcase/arms_late.gd")
 const Hands := preload("res://showcase/hands.gd")
 const LONG := 1.15           # how long the chain hangs
 
@@ -20,12 +21,16 @@ var head := Vector3.ZERO     # where the ball is, in the world
 var speed := Vector3.ZERO
 var drive = null             # where it is made to be; without it, it hangs
 
+static func learn() -> void:
+	if not looks.is_empty(): return
+	looks = Arms.materials()
+	Looks.stuff(looks.values())
+	looks.merge(Late.materials())
+
 func take(what: String, body: Skeleton3D) -> void:
 	weapon = what
 	hero = body
-	if looks.is_empty():
-		looks = Arms.materials()
-		Looks.stuff(looks.values())
+	learn()
 	var gear: Node = load("res://showcase/arms_%s.glb" % what).instantiate()
 	var whole: Mesh = gear.find_children("*", "MeshInstance3D", true, false)[0].mesh
 	gear.free()
