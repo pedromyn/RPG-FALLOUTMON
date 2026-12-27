@@ -167,7 +167,7 @@ func _draw() -> void:
 	elif game.sure: _sure()
 	elif not game.started:
 		_card("Falloutmon", ["Your village lives in a well that runs dry. Talk to your father, down by the water.", "Fight, catch or avoid what you meet. Side paths hide chests.", "",
-		"WASD  move          Mouse  look          Shift  dash, hold to sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special move          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "Aura full:   Z  aura mode          B  finishing blow", "1 to 5  switch monster          G  eat          I  bag          H  the Tree of skills", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
+		"WASD  move          Mouse  look          Shift  dash, hold to sprint", "Left click  swing (x3)          Hold right click  heavy swing", "Space  dodge roll          Q  drink a flask", "C or Ctrl  sneak: tall grass hides you", "E  your monster's special, and a joint attack on a broken guard          Tab  lock on", "F  talk and use, and throw your line at a beaten monster", "Z  aura mode, once it is full          B  finishing blow, all your aura", "1 to 5  switch monster          G  eat          I  bag          H  the Tree of skills", "", "Gamepad works too.   M  map   O  settings   Esc  pause"], "Click or press Enter to start" if game.saved.is_empty() else "Click or press Enter to go on with your game")
 		if not game.saved.is_empty(): anew = _button(size * 0.5 + Vector2(0, 312), "N: new game", 260)
 		tools = _button(Vector2(size.x - 130, 44), "O: settings", 200)
 		trial = _button(size * 0.5 + Vector2(-495, 374), "B: fight Ladeira (test)", 310)
@@ -326,8 +326,9 @@ func _monsters() -> void:
 			if w in [game.rival, game.guardian, game.crab, game.stoker, game.master] or w.get("part") in ["head", "core"] or w.get("boss") or w.get("heart") != null: pass
 			else: bar(Rect2(p + Vector2(-46, -8), Vector2(92, 8)), w.hp / w.kind.hp, Color("e8543c") if game.after_you(w) else Color("8fd05a") if game.raid.spares(w) else CREAM)
 			if w.get("broken"):
-				bar(Rect2(p + Vector2(-46, 5), Vector2(92, 5)), 1.0 - w.timer / w.OPEN, Color("ffe27a") if fmod(game.clock, 0.2) < 0.1 else Color.WHITE)
-				if game.aura.ready() and p.x > 0.0: say(p + Vector2(0, -20), "B", 34, Color("ffe27a"), HORIZONTAL_ALIGNMENT_CENTER)
+				bar(Rect2(p + Vector2(-46, 5), Vector2(92, 5)), 1.0 - w.timer / w.cooldown, Color("ffe27a") if fmod(game.clock, 0.2) < 0.1 else Color.WHITE)
+				var keys: String = ("E" if not w.paired and game.partner.alive() else "") + ("  " if not w.paired and game.partner.alive() and game.aura.ready() else "") + ("B" if game.aura.ready() else "")
+				if keys: say(p + Vector2(0, -20), Words.keep(keys), 34, Color("ffe27a"), HORIZONTAL_ALIGNMENT_CENTER)
 			elif w.has_method("guarded") and w.guarded() and w.strain > 0.0: bar(Rect2(p + Vector2(-46, 5), Vector2(92, 5)), w.strain / w.guard_size(), Color("9fd4ff"))
 			if not w in [game.rival, game.master] and w.get("heart") == null and w.lv > 0: say(p + Vector2(-52, 1), "Lv %d" % w.lv, 15, Color("ffb08a") if w.angry else CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 			if w.state == "chase" and w.timer < 0.9 and w.lost == 0.0 and w.hp == w.kind.hp and game.after_you(w): say(p + Vector2(0, -18), "!", 44, Color("ff5a3a"), HORIZONTAL_ALIGNMENT_CENTER)

@@ -11,7 +11,7 @@ var options := {}
 var spot: Vector3
 
 func _is(what: String, fine: bool, more = "") -> void:
-	print("%s: %s" % [what, "OK" if fine else "FAILED %s" % more])
+	print("%s: %s" % [what, "OK" if fine else "FAILED %s" % [more]])
 	if not fine: bad += 1
 
 func _run(time: float) -> void: for i in roundi(time * 60.0): g.step(1 / 60.0)
@@ -29,7 +29,7 @@ func _picture(n: String) -> void:
 
 ## A quiet enemy in front of you.
 func _foe(species: String, lv: int, far := 2.0):
-	for o in g.wilds: o.out = true
+	for o in g.wilds: if o != g.rival: o.out = true
 	g.still = 0.0
 	g.owed = 0.0
 	g.slow = 0.0
@@ -127,7 +127,7 @@ func _init() -> void:
 	w = _foe("cobblekit", 5)
 	_is("strong ones have", w.guarded())
 	_press({"attack": true}, 0.5)
-	_is("a blow wears it", w.strain > 0.0 and w.strain < 20.0, w.strain)
+	_is("a blow wears it", w.strain > 0.0 and w.strain < 40.0, w.strain)
 	await _picture("guard")
 	_run(6.0)
 	_is("it recovers when you leave it", w.strain == 0.0, w.strain)
@@ -140,7 +140,7 @@ func _init() -> void:
 		_run(1 / 60.0)
 		time += 1 / 60.0
 	hold = {}
-	_is("only light blows break it in 3 to 12 seconds", time > 3.0 and time < 12.0, time)
+	_is("only light blows break it in 6 to 15 seconds", time > 6.0 and time < 15.0, time)
 	print("  it took %.1f s" % time)
 	_is("it stands open", w.state == "stunned" and w.broken)
 	_run(0.3)
@@ -178,7 +178,7 @@ func _init() -> void:
 		_is("it lands, and takes the aura", w.hp < was and g.aura.amount < 1.0, [w.hp, g.aura.amount])
 		_run(1.5)
 		_is("you can move again", h.state == "move", h.state)
-	_is("more than twice as much on a broken guard", done[1] > done[0] * 2.0, done)
+	_is("twice as much on a broken guard", is_equal_approx(done[1], done[0] * 2.0), done)
 	print("  damage: ", done)
 	w = _foe("cobblekit", 5, 9.0)
 	g.aura.gain(20000)
@@ -195,6 +195,54 @@ func _init() -> void:
 	_press({"aura": true}, 0.1)
 	_is("aura mode when you ask for it", g.aura.on)
 
+	print("--- the joint attack")
+	h.equip("blade")
+	var p = g.partner
+	p.reeling.clear()
+	for who in {"atrilebre": "Ember", "lunaleia": "Tide", "sodger": "Bloom", "reeleon": "Scrap", "filamoth": "Volt", "cobblekit": "Stone"}:
+		if not p.has(who): p.join(who)
+		if not who in p.team: p.take(who)
+		p.swap = 0.0
+		p.call_out(who)
+		p.spit = 99.0
+		w = _foe("cobblekit", 5, 4.0)
+		var type: String = p.kind.type
+		g._wild("cobblekit", 5, [spot + Vector3(2.5, 0, -4.5)], 0.0)      # another one beside it
+		var o = g.wilds[-1]
+		o.kind.hp = 9000.0
+		o.hp = 9000.0
+		o.wake()
+		o.cooldown = 99.0
+		p.position = h.position + Vector3(1.5, 0, 0)
+		p.burst[who] = 5.0
+		_is("%s: none while the guard is up" % type, g.duet.other() == null)
+		w.wear(w.guard_size())
+		while g.still > 0.0: _run(1 / 60.0)
+		h.hp = 50.0
+		var was: float = w.hp
+		_press({"partner": true}, 0.1)
+		_is("  it starts, though the special is not ready", g.duet.on and h.state == "finish", h.state)
+		var t := 0.0
+		while w.hp == was and t < 3.0:
+			_run(1 / 60.0)
+			t += 1 / 60.0
+		await _picture("duet_" + type)
+		_is("  both blows land, and the wait goes on", was - w.hp > 60.0 and p.burst[who] > 3.0, [was - w.hp, p.burst[who]])
+		_run(0.6)
+		_is("  once for each broken guard", g.duet.other() == null)
+		match type:
+			"Ember":
+				var hot: float = w.hp
+				_run(2.0)
+				_is("  it burns", w.hp < hot, hot - w.hp)
+			"Tide": _is("  it freezes", w.cooldown > 5.0, w.cooldown)
+			"Bloom": _is("  it holds it and heals you", w.cooldown > 4.0 and h.hp >= 70.0, [w.cooldown, h.hp])
+			"Scrap": _is("  your weapon does half as much again", g.duet.armour(w) == 1.5 and g.duet.armour(o) == 1.0)
+			_: _is("  the other one feels it", o.hp < 9000.0 and o.state == "stunned", [o.hp, o.state])
+		h.safe = 99.0
+		_run(5.0)
+		h.safe = 0.0
+		_is("  and all goes on", h.state == "move" and not w.broken and not g.duet.on, h.state)
 	print("--- every weapon")
 	for arm in g.Dex.WEAPONS:
 		if not arm in h.weapons: h.weapons.append(arm)

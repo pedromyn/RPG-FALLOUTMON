@@ -12,7 +12,7 @@ const HEAVY := {"from": 0.30, "hit": 0.38, "stop": 0.54, "end": 0.86, "speed": 1
 const REACH := 2.35
 const DASH := 0.20           # seconds a dash takes
 const TIRES := 15.0          # the stamina it costs; half as much outside a fight
-const FINISH := {"hit": 0.40, "end": 0.86, "far": 4.6, "damage": 110.0}      # the finishing blow. It does twice as much to an enemy whose guard is broken
+const FINISH := {"hit": 0.40, "end": 0.86, "far": 4.6, "damage": 85.0}      # the finishing blow. It does twice as much to an enemy whose guard is broken
 
 var game
 var body := Person.new()
@@ -57,6 +57,7 @@ var shown := false        # and has had its aura for that
 var full := false         # this heavy swing has had its aura
 var lean := 0.0
 var mark = null           # whom the finishing blow is for
+var pair := false         # it is the joint attack instead
 
 func _ready() -> void:
 	add_child(body)
@@ -79,7 +80,7 @@ func equip(what: String) -> void:
 func tool() -> Dictionary: return Dex.WEAPONS[weapon]
 
 ## What all your blows on this one are multiplied by. Without one: a spell on its way.
-func might(w) -> float: return (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * (game.moves.burning(w) if w else 1.0) * game.aura.might() * hardened() * game.tree.might(w)
+func might(w) -> float: return (1.25 if game.pack.on("skewer") else 1.0) * (1.08 if "cinder" in finds else 1.0) * (game.moves.burning(w) if w else 1.0) * game.aura.might() * game.duet.armour(w) * hardened() * game.tree.might(w)
 
 ## Past level 10 you grow with the strongest monster you carry, in what your blows do and in what you can take, just as much as the wild ones gain with each level.
 func hardened(each := 0.06 / 2.44) -> float: return Dex.grown(game.partner.team.map(func(m): return game.partner.level(m)).max() if game.partner.team else 1, 0.0, each)
@@ -221,16 +222,26 @@ func _finish() -> bool:
 	if mark == null:
 		game.sound("invalid", -10.0)
 		return false
+	pair = false
+	_leap_at()
+	game.slow = 0.25
+	game.sound("round", -4.0, 1.6)
+	game.fx.burst(position + Vector3(0, 1.1, 0), game.aura.GOLD, 14, 5.0, 0.09)
+	return true
+
+## duet.gd: your half of the joint attack, which moves like the finishing blow.
+func together(w) -> void:
+	mark = w
+	pair = true
+	_leap_at()
+
+func _leap_at() -> void:
 	_enter("finish")
 	crouched = false
 	queued = false
 	safe = FINISH.end
 	facing = atan2(mark.position.x - position.x, mark.position.z - position.z)
 	body.restart("Sword_Attack", 0.05, 1.0, 0.12)
-	game.slow = 0.25
-	game.sound("round", -4.0, 1.6)
-	game.fx.burst(position + Vector3(0, 1.1, 0), game.aura.GOLD, 14, 5.0, 0.09)
-	return true
 
 ## All your aura in one blow. It is only spent if the blow lands.
 func _finishing() -> void:
@@ -239,7 +250,7 @@ func _finishing() -> void:
 	d.y = 0
 	if d.length() > FINISH.far + mark.radius: return
 	var open_: bool = mark.get("broken") == true
-	var damage: float = FINISH.damage * tool().damage * might(mark) * (2.0 if open_ else 1.0)
+	var damage: float = FINISH.damage * tool().damage * might(mark) * (1.6 if open_ else 1.0)      # with the quarter more that everything does to an open enemy, twice as much
 	var at: Vector3 = (position.lerp(mark.position, 0.75) if mark.get("giant") == null else Vector3(mark.position.x, position.y, mark.position.z).move_toward(position, mark.radius)) + Vector3(0, minf(mark.middle(), 1.2), 0)
 	game.aura.spend()
 	mark.hurt(damage, d.normalized() * 7.0, {"type": game.arms.edge(), "stagger": 1.2, "breaks": true, "crit": true})
@@ -380,7 +391,9 @@ func tick(dt: float) -> void:
 				d.y = 0
 				facing = atan2(d.x, d.z)
 				if d.length() > mark.radius + 1.3: goal = d.normalized() * minf((d.length() - mark.radius - 1.3) / 0.08, 20.0)
-			if timer >= FINISH.hit and timer - dt < FINISH.hit: _finishing()
+			if timer >= FINISH.hit and timer - dt < FINISH.hit:
+				if pair: game.duet.land()
+				else: _finishing()
 			if timer > FINISH.end: _enter("move")
 		"hurt":
 			velocity = velocity.move_toward(Vector3.ZERO, 14.0 * dt)

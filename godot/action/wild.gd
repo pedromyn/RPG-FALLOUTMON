@@ -151,6 +151,7 @@ var human := false           # a person of the ordinary sort, who fights up clos
 var steady := 0.0            # blows do not stop them for this long
 var strain := 0.0            # how far its guard is worn down, see guarded()
 var broken := false          # and now it is open: it stands dazed, and blows hurt it more
+var paired := false          # and you have had your joint attack for that
 var unhit := 0.0             # seconds since your last blow
 var afar := false            # the next attack comes from a distance
 var out := false             # not in play: caught, or waiting beside its trainer
@@ -321,7 +322,7 @@ func middle() -> float: return kind.middle if kind.has("middle") else 0.95 if ba
 func guarded() -> bool: return get_script().get_base_script() == null and ghost_of == null and (soldier or human or trainer != null or lv >= 4)
 const SAG := 3.5             # seconds without a blow before it recovers
 const OPEN := 2.6            # seconds it stays broken
-func guard_size() -> float: return minf(100.0 + 3.0 * lv, 160.0)
+func guard_size() -> float: return minf(200.0 + 6.0 * lv, 320.0)
 ## Heavy blows wear it down more than quick ones, and so do those after a perfect dodge and of a type it is weak to.
 func wear(much: float) -> bool:
 	if not guarded() or broken or not alive() or much <= 0.0: return false
@@ -333,6 +334,7 @@ func wear(much: float) -> bool:
 	cooldown = OPEN
 	_enter("stunned")
 	broken = true
+	paired = false
 	strain = 0.0
 	game.fx.number(position + Vector3(0, 2.3, 0), "Guard broken!", Color("ffe27a"), 1.3)
 	game.fx.star(position + Vector3(0, middle(), 0), Color("fff0c0"), 2.6)
@@ -1236,7 +1238,7 @@ func parried(push: Vector3) -> void:
 	velocity = push
 	cooldown = 0.55
 	_enter("stunned")
-	wear(40.0)
+	wear(60.0)
 
 func _faint() -> void:
 	_clear_marks()

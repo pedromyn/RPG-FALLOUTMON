@@ -71,6 +71,7 @@ var tree := Magic.new()       # the hero's magic, what became of the aspects, an
 var spells := Spells.new()   # what the magic does
 var vows := preload("res://action/vows.gd").new()      # the two stories beside the journey: the three seeds, and the fires
 var grove := Grove.new()     # the screen of the Tree
+var duet := preload("res://action/duet.gd").new()      # the joint attack of you and your monster
 var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
@@ -140,6 +141,7 @@ func _ready() -> void:
 	vows.game = self
 	add_child(vows)
 	arms.game = self
+	duet.game = self
 	tricks.game = self
 	add_child(tricks)
 	for a in KEYS:
@@ -1252,6 +1254,7 @@ func step(real: float) -> void:
 		spells.tick(dt)
 		vows.tick(dt)
 		partner.tick(dt)
+		duet.tick(dt)
 		for w in wilds: w.tick(dt)
 		claws.tick(dt)
 		if giant: giant.tick(dt)

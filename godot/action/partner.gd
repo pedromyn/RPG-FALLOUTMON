@@ -165,6 +165,7 @@ func ready_part() -> float:
 	return 1.0 - burst[species] / wait()
 
 func ask() -> void:
+	if game.duet.on or game.duet.start(): return      # an open guard: both of you at once
 	if reeling.get(species, 0.0) > 0.0: return game.sound("invalid", -10.0)
 	if burst[species] > 0.0 or aiming > 0.0 or dash > 0.0 or jump > 0.0: return
 	if kind.type == "Ember" and game.world.towers.at_brambles(game.hero.position):
@@ -220,6 +221,7 @@ func tick(dt: float) -> void:
 		position = game.world.settle(position + velocity * dt, 0.3)[0]
 		velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-8.0 * dt))
 	_candles(dt)
+	if game.duet.on: return                 # duet.gd moves it now
 	var to: Vector3 = hero.position + Basis(Vector3.UP, hero.facing) * Vector3(1.5, 0, 0.35) - position
 	to.y = 0
 	var speed := clampf((to.length() - 0.35) * 2.6, 0.0, 7.0)
