@@ -149,6 +149,10 @@ var touched := false
 var trial := 0.0             # it is on your line, and pulls at it this much longer
 var human := false           # a person of the ordinary sort, who fights up close and gives you no rest
 var steady := 0.0            # blows do not stop them for this long
+var strain := 0.0            # how far its guard is worn down, see guarded()
+var broken := false          # and now it is open: it stands dazed, and blows hurt it more
+var paired := false          # and you have had your joint attack for that
+var unhit := 0.0             # seconds since your last blow
 var afar := false            # the next attack comes from a distance
 var out := false             # not in play: caught, or waiting beside its trainer
 var tucked := 0.0            # Parcoil is in its shell for this long
@@ -314,6 +318,32 @@ func _give_up() -> void:
 
 func fighting() -> bool: return not out and state in ["chase", "wind", "act", "tired", "stunned"]
 func middle() -> float: return kind.middle if kind.has("middle") else 0.95 if base in FLYERS + ["lamperon", "candelhart", "flukejaw", "umisento", "shenmira", "boitawake", "ramophone"] or soldier else 0.65
+## People, trainers' monsters and wild ones from level 4 have a guard that wears down. Guardians and bosses, which have scripts of their own, do not have one yet.
+func guarded() -> bool: return get_script().get_base_script() == null and ghost_of == null and (soldier or human or trainer != null or lv >= 4)
+const SAG := 3.5             # seconds without a blow before it recovers
+const OPEN := 2.6            # seconds it stays broken
+func guard_size() -> float: return clampf(kind.hp * 0.6, 90.0, 300.0)
+## Heavy blows wear it down more than quick ones, and so do those after a perfect dodge and of a type it is weak to.
+func wear(much: float) -> bool:
+	if not guarded() or broken or not alive() or much <= 0.0: return false
+	unhit = 0.0
+	strain += much
+	if strain < guard_size(): return false
+	_clear_marks()
+	velocity = Vector3.ZERO
+	cooldown = OPEN
+	_enter("stunned")
+	broken = true
+	paired = false
+	strain = 0.0
+	game.fx.number(position + Vector3(0, 2.3, 0), "Guard broken!", Color("ffe27a"), 1.3)
+	game.fx.star(position + Vector3(0, middle(), 0), Color("fff0c0"), 2.6)
+	game.fx.ring(position + Vector3(0, 0.2, 0), Color("ffe27a"), 2.4)
+	game.freeze(0.12)
+	game.shake(0.35)
+	_sound("hit_resist", 0.0, 0.7)
+	game.aura.gain(1000, "break")
+	return true
 func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
 
 func _enter(s: String) -> void:
@@ -405,6 +435,8 @@ func reset() -> void:
 	notice = 0.0
 	trial = 0.0
 	steady = 0.0
+	strain = 0.0
+	broken = false
 	visible = true
 	body.scale = Vector3.ONE * kind.get("size", 1.0)
 	body.rotation = Vector3.ZERO
@@ -444,6 +476,11 @@ func tick(dt: float) -> void:
 	if game.tricks.inside.has(self): return
 	timer += dt
 	steady = maxf(steady - dt, 0.0)
+	unhit += dt
+	if unhit > SAG: strain = maxf(strain - 18.0 * dt, 0.0)
+	if broken and state != "stunned":
+		broken = false
+		steady = maxf(steady, 2.0)
 	if foe and not foe.alive(): foe = null
 	if row > 0.0:
 		row = maxf(row - dt, 0.0)
@@ -1124,7 +1161,8 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		fade_away()
 		game.fx.number(position + Vector3(0, 1.8, 0), "A mirage!", Color("ff9ae0"))
 		return
-	damage *= game.lit(self) * game.tricks.soaked(self, how.type)
+	damage *= game.lit(self) * game.tricks.soaked(self, how.type) * (1.25 if broken else 1.0)
+	var wears: float = (7.0 + 22.0 * clampf(how.stagger, 0.0, 1.2)) * (1.6 if how.get("crit", false) else 1.0) * (1.25 if how.get("breaks", false) else 1.0) * (0.6 if how.get("own_idea", false) else 1.0)
 	if Tricks.fights(base): game.tricks.struck(self, how)
 	var note := ""
 	var tint := Color.WHITE
@@ -1133,6 +1171,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		var m: float = Dex.power(how.type, kind.type)
 		if how.get("breaks", false): m = maxf(m, 1.0)
 		damage *= m
+		wears *= m if m >= 1.0 else 0.6
 		if m > 1.0: tint = Color("ffa03a")
 		if m < 1.0: tint = Color("a9bccb")
 	elif not fighting() and notice < 0.5:          # it never saw you coming
@@ -1147,6 +1186,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 		damage *= 0.55 if soldier else 0.3          # it ducks into its shell, or behind its sign, when hit from the front
 		tucked = 0.6
 		how.stagger = 0.0
+		wears = 0.0
 		tint = Color("a9bccb")
 		sound = "hit_resist"
 	if how.get("crit", false): tint = Color("ffe27a")
@@ -1185,6 +1225,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	if band == "" and how.type == "" and randf() < 0.5:      # it turns on you
 		foe = null
 		choice = 2.0
+	if damage > 0.0 and wear(wears): return
 	if how.stagger >= 0.5 and state != "stunned" and (steady <= 0.0 or how.stagger >= 1.0):
 		_clear_marks()
 		cooldown = how.stagger
@@ -1197,6 +1238,7 @@ func parried(push: Vector3) -> void:
 	velocity = push
 	cooldown = 0.55
 	_enter("stunned")
+	wear(60.0)
 
 func _faint() -> void:
 	_clear_marks()

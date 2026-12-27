@@ -19,6 +19,7 @@ var spit := 1.5
 var burst := {}            # species -> time until its special is ready
 var aiming := 0.0
 var big := false
+var showy := false         # the special you asked for has not earned its aura yet
 var target
 var dash := 0.0            # the run-up of those that ram
 var struck: Array = []
@@ -164,6 +165,7 @@ func ready_part() -> float:
 	return 1.0 - burst[species] / wait()
 
 func ask() -> void:
+	if game.duet.on or game.duet.start(): return      # an open guard: both of you at once
 	if reeling.get(species, 0.0) > 0.0: return game.sound("invalid", -10.0)
 	if burst[species] > 0.0 or aiming > 0.0 or dash > 0.0 or jump > 0.0: return
 	if kind.type == "Ember" and game.world.towers.at_brambles(game.hero.position):
@@ -185,6 +187,7 @@ func ask() -> void:
 			game.sound("invalid", -10.0)
 			return
 	big = true
+	showy = true
 	aiming = 0.45
 	game.music.voice(species, "call", position, -3.0, 1.1)
 	burst[species] = wait()
@@ -218,6 +221,7 @@ func tick(dt: float) -> void:
 		position = game.world.settle(position + velocity * dt, 0.3)[0]
 		velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-8.0 * dt))
 	_candles(dt)
+	if game.duet.on: return                 # duet.gd moves it now
 	var to: Vector3 = hero.position + Basis(Vector3.UP, hero.facing) * Vector3(1.5, 0, 0.35) - position
 	to.y = 0
 	var speed := clampf((to.length() - 0.35) * 2.6, 0.0, 7.0)
@@ -275,6 +279,9 @@ func _line(far: float, wide: float, damage: float, stagger: float, breaks := fal
 func _strike(w, damage: float, stagger: float, type: String, own_idea: bool, breaks := false) -> void:
 	var d: Vector3 = w.position - position
 	d.y = 0
+	if showy and not own_idea and w.fighting():
+		showy = false
+		game.aura.gain(400, "special")
 	if game.tree.has("shared") and game.hero.state != "down": game.hero.hp = minf(game.hero.hp + 1.5, 100.0)
 	w.hurt(damage, d.normalized() * (1.0 + stagger * 2.0), {"type": type, "stagger": stagger, "own_idea": own_idea, "breaks": breaks})
 	if w.is_inside_tree() and damage > 0.0: game.claws.helped(w, d.normalized(), damage, not own_idea)

@@ -41,8 +41,9 @@ const VIEW := 62.0          # how wide the camera sees
 const INN := 100             # as a camp number
 const BED := Vector3(-4.4, 0, -78.2)     # in front of the inn
 const KEYS := {"up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL],
-	"dodge": [KEY_SPACE], "heal": [KEY_Q], "eat": [KEY_G], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "guardian": [KEY_R], "other": [KEY_T], "bag": [KEY_I], "tree": [KEY_H], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X]}
-const CLICKS := {"attack": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE}
+	"dodge": [KEY_SPACE], "heal": [KEY_Q], "eat": [KEY_G], "partner": [KEY_E], "lock": [KEY_TAB], "attack": [KEY_J], "heavy": [KEY_K], "start": [KEY_ENTER], "again": [KEY_R], "use": [KEY_F], "guardian": [KEY_R], "other": [KEY_T], "bag": [KEY_I], "tree": [KEY_H], "one": [KEY_1], "two": [KEY_2], "three": [KEY_3], "four": [KEY_4], "five": [KEY_5], "next": [KEY_X], "aura": [KEY_Z], "finish": [KEY_B]}
+const CLICKS := {"attack": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE, "aura": MOUSE_BUTTON_XBUTTON1, "finish": MOUSE_BUTTON_XBUTTON2}
+const PULLS := {"aura": JOY_AXIS_TRIGGER_LEFT, "finish": JOY_AXIS_TRIGGER_RIGHT}
 const PAD := {"attack": JOY_BUTTON_X, "heavy": JOY_BUTTON_Y, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_RIGHT_SHOULDER, "crouch": JOY_BUTTON_LEFT_STICK, "partner": JOY_BUTTON_LEFT_SHOULDER,
 	"heal": JOY_BUTTON_DPAD_UP, "eat": JOY_BUTTON_DPAD_DOWN, "lock": JOY_BUTTON_RIGHT_STICK, "start": JOY_BUTTON_START, "again": JOY_BUTTON_Y, "use": JOY_BUTTON_A, "bag": JOY_BUTTON_BACK, "next": JOY_BUTTON_DPAD_RIGHT, "guardian": JOY_BUTTON_DPAD_LEFT}
 
@@ -70,6 +71,7 @@ var tree := Magic.new()       # the hero's magic, what became of the aspects, an
 var spells := Spells.new()   # what the magic does
 var vows := preload("res://action/vows.gd").new()      # the two stories beside the journey: the three seeds, and the fires
 var grove := Grove.new()     # the screen of the Tree
+var duet := preload("res://action/duet.gd").new()      # the joint attack of you and your monster
 var arms := Arms.new()       # what the axes and magic weapons do
 var side := Side.new()       # side quests, and the dens for swapping monsters
 var raid := Raid.new()       # the masked raiders at the soldiers' camp
@@ -139,6 +141,7 @@ func _ready() -> void:
 	vows.game = self
 	add_child(vows)
 	arms.game = self
+	duet.game = self
 	tricks.game = self
 	add_child(tricks)
 	for a in KEYS:
@@ -155,6 +158,11 @@ func _ready() -> void:
 		if PAD.has(a):
 			var e := InputEventJoypadButton.new()
 			e.button_index = PAD[a]
+			InputMap.action_add_event(a, e)
+		if PULLS.has(a):
+			var e := InputEventJoypadMotion.new()
+			e.axis = PULLS[a]
+			e.axis_value = 1.0
 			InputMap.action_add_event(a, e)
 	trim.ready(self)
 	world.trim = trim
@@ -1038,7 +1046,7 @@ func _free_mouse() -> void:
 
 # ---- input -------------------------------------------------------------
 func _idle() -> Dictionary:
-	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "eat": false, "partner": false, "lock": false, "use": false, "swap": -1, "move_": false}
+	return {"move": Vector3.ZERO, "sprint": false, "crouch": false, "dodge": false, "attack": false, "heavy": false, "heavy_held": false, "heal": false, "eat": false, "partner": false, "lock": false, "use": false, "swap": -1, "move_": false, "dash": false, "aura": false, "finish": false}
 
 func _read() -> Dictionary:
 	var i := _idle()
@@ -1051,8 +1059,9 @@ func _read() -> Dictionary:
 	for k in 5:
 		if Input.is_action_just_pressed(["one", "two", "three", "four", "five"][k]): i.swap = k
 	if Input.is_action_just_pressed("next"): i.swap = (partner.team.find(partner.species) + 1) % partner.team.size()
-	for a in ["crouch", "dodge", "attack", "heavy", "heal", "eat", "partner", "lock", "use"]: i[a] = Input.is_action_just_pressed(a)
+	for a in ["crouch", "dodge", "attack", "heavy", "heal", "eat", "partner", "lock", "use", "aura", "finish"]: i[a] = Input.is_action_just_pressed(a)
 	i.move_ = Input.is_action_just_pressed("guardian")
+	i.dash = Input.is_action_just_pressed("sprint")          # a dash first, and a sprint if you keep holding it
 	if Input.is_action_just_pressed("other"): moves.next()
 	return i
 
@@ -1221,11 +1230,11 @@ func step(real: float) -> void:
 	if finale.on: i = finale.intent(_idle())
 	# a press during a freeze must not be lost
 	if dt == 0.0:
-		for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_"]: intent[k] = intent[k] or i[k]
+		for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_", "dash", "aura", "finish"]: intent[k] = intent[k] or i[k]
 		intent.heavy_held = i.heavy_held
 	else:
 		if still <= 0.0 and intent.get("kept", false):
-			for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_"]: i[k] = i[k] or intent[k]
+			for k in ["attack", "dodge", "heal", "eat", "crouch", "partner", "use", "move_", "dash", "aura", "finish"]: i[k] = i[k] or intent[k]
 		intent = i
 	intent.kept = dt == 0.0
 	if i.lock: _lock()
@@ -1245,6 +1254,7 @@ func step(real: float) -> void:
 		spells.tick(dt)
 		vows.tick(dt)
 		partner.tick(dt)
+		duet.tick(dt)
 		for w in wilds: w.tick(dt)
 		claws.tick(dt)
 		if giant: giant.tick(dt)

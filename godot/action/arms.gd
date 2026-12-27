@@ -96,6 +96,7 @@ func _hit(w, base: float, push: float, stagger: float, from: Vector3, breaks := 
 	d.y = 0
 	w.hurt(_power(w, base), d.normalized() * push, {"type": about().get("type", ""), "stagger": stagger, "breaks": breaks, "crit": game.hero.edge > 0.0})
 	game.aura.landed()
+	game.hero.stylish()
 	_felt(w, d.normalized(), 0.8 if stagger >= 0.5 else 0.4)
 
 func _felt(w, way: Vector3, power: float) -> void:

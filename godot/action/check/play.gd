@@ -306,6 +306,8 @@ func _fight(g) -> Dictionary:
 	if target == null: return i
 	i.heal = hero.hp < 45.0 and hero.flasks > 0 and hero.state == "move" and not g.wilds.any(func(w): return w.alive() and w.state in ["wind", "act"] and w.get("foe") == null and w.position.distance_to(hero.position) < 7.0)
 	i.partner = true
+	i.finish = g.hero.to_finish() != null and g.hero.to_finish().get("broken") == true      # it keeps its aura for a broken guard, or for aura mode
+	i.aura = g.aura.ready() and not i.finish and target.hp > target.kind.hp * 0.6
 	for f in g.fires:
 		if not f.slick and f.p.distance_to(hero.position) < f.size + 0.3:      # out of the flames
 			i.move = (hero.position - f.p + Vector3(0.01, 0, 0)).normalized()
