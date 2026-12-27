@@ -407,7 +407,7 @@ func targets(w) -> Array:
 ## Does it fight you, and not somebody else?
 func after_you(w) -> bool: return w.fighting() and w.get("feud") == null and (not w.get("band") or raid.minds(w.band))
 ## At most two monsters attack you at the same time, three where they are strong, and people do not wait for them.
-func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (1 if who.get("crowd") else 2 if who.get("faction") else (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0))
+func may_attack(who) -> bool: return who.get("foe") != null or wilds.filter(func(w): return w != who and w.state in ["wind", "act"] and w.get("foe") == null).size() < (2 if who.get("faction") else (3 if who.get("lv") and who.lv >= 4 else 2) + (1 if who.get("human") else 0))
 
 func speak(who: String, text: String, time := 4.0) -> void: speech = {"who": who, "text": text, "time": time, "rest": []}
 ## Several lines in a row. The use key goes on to the next one.
@@ -1296,7 +1296,7 @@ func step(real: float) -> void:
 
 ## Whoever is talking to you is still close by.
 func _hears() -> bool:
-	if speech.who == "You" or vows.hears(speech.who): return true
+	if speech.who == "You": return true
 	if giant and giant.get("lost") and giant.lost.hears(speech.who): return true
 	if giant and giant.has_method("hears"): return giant.hears(speech.who)
 	if speech.who == "Stationmaster": return hero.position.distance_to(master.position) < 14.0
@@ -1363,7 +1363,7 @@ func _lock() -> void:
 
 const TIPS := {"atrilebre": "It runs past you three times, and gets hotter. Then it is out of breath.", "lunaleia": "Look at the water in her. When it is high, a wave comes: roll through it.", "sapatuba": "The notes run along the ground. Roll through each one.", "louvanoiva": "She has tied you to her. Strike her before she draws the ribbon in!", "abeluz": "One cell of the comb stays dark. Stand there.", "leossada": "Its roots run in three lines. Stand between them.", "hipojardim": "It is breathing in. Run the other way!", "coruronda": "The light goes round once. Roll through it.", "morcelata": "It flies past you, and then it comes back.", "jacorte": "It bites where you stand. Keep moving.", "elefenda": "Watch for the holes in the air: the trunk comes out of them.",
 	"matreira": "Three of her run at you. Only the red path is true.", "miragem": "When it is gone, it is behind you. Roll before the circle fills.",
-	"camaleobo": "The crowns fly back to him the way they came.", "abutrono": "When he tells you to kneel, sneak (C).", "medulustre": "When its shadow stops walking, get out from under it.", "morsorvete": "The ice is slippery. Fight him where it is dry.", "naufraguim": "The hook comes back from behind you.", "cabadalo": "First away from the bell, then close to it. And when it is silent, do not move.", "trilobo": "It leaps once, and its past leaps twice more.", "renaufragio": "Let it run past you. It gets stuck.",
+	"camaleobo": "The crowns fly back to him the way they came.", "abutrono": "When he tells you to kneel, sneak (C).", "medulustre": "When its shadow stops walking, get out from under it.", "morsorvete": "The ice is slippery. Fight him where it is dry.", "naufraguim": "The hook comes back from behind you.", "cabadalo": "First away from the bell, then close to it. And when it is silent, do not move.", "trilobo": "It leaps once, and its past leaps twice more.", "renaufragio": "Let it run past you. It gets stuck.", "unissono": "It claps where you stand. Keep walking, and roll through its voices.", "alvorada": "The rays go round once. When the eyes on her wings open, turn your back.",
 	"tabuleira": "Her oil burns on where it lands. Fight her where the ground is dry.", "varalti": "Step out of the way before the washing line runs out.", "mordogosta": "Each small lobster falls to one swing.", "guaxinistro": "Stay out of the green puddles. The poison lasts.",
 	"acendelume": "The lamps burst in order. Run to where the first one was.", "ratola": "One of the hats trembles. Hit that one!", "raposiris": "There is room between the colours.", "postigo": "Three knocks. Then look behind you.", "fotocorvo": "Turn your back to the camera, or roll. And mind your own picture.",
 	"asc_common": "His arm drags him straight at you. Step aside, and strike when he lands.", "asc_seer": "Her eyes burn in order, from one side to the other. Go the other way.", "asc_brute": "Let it charge into a wall. After the stomp, roll through the ring.", "res_common": "The lance reaches far, but only straight ahead.", "res_engineer": "Three doors shut, one after the other. Do not stop between them.", "res_elite": "Stand still between the two lights, then leave before the third.", "ovigia": "It looks twice. Move after the first beam.", "con_common": "The second stars fly through the gaps of the first.", "con_singer": "Her song heals the others. Silence her first!", "con_veiled": "When it calls you closer, do go closer.",

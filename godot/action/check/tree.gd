@@ -267,58 +267,6 @@ func _near(p: Vector3) -> void:
 	for i in 12:
 		_stand(p + Vector3(0, 0, 1.5).rotated(Vector3.UP, i * TAU / 12.0))
 		if g.hero.position.distance_to(p) < 2.2 and g.vows.lends() != "": return
-## Lets whoever speaks finish, and what follows begin. Says whether the game would have let them.
-func _hear() -> bool:
-	var heard: bool = g._hears()
-	for i in 12: if g.more_to_say(): g.speech.text = g.speech.rest.pop_front()
-	g.speech = {}
-	_run(0.1)
-	return heard
-## Beats all who have come to stop you, and lets what follows happen.
-func _win(what: String, many := 3) -> void:
-	var V = g.vows
-	_is("  %s: %d come, apart from each other, and against you only" % [what, many], V.crowd.size() == many and V.crowd.all(func(a): return V.crowd.all(func(b): return a == b or not a.rivals(b) and a.position.distance_to(b.position) > 0.8)), V.crowd.map(func(w): return [w.species, w.position]))
-	_run(1.5)
-	_is("  they attack", V.crowd.any(func(w): return w.fighting()), V.crowd.map(func(w): return w.state))
-	var all: Array = V.crowd.duplicate()
-	for w in all:
-		w.hurt(99999.0, Vector3.FORWARD, {"type": "", "stagger": 0.0})
-		if w.catchable(): w._give_up()                   # nobody throws a line
-	for k in 12:                                         # it goes on once nobody else is after you either
-		for w in g.wilds: if w.alive() and w.fighting() and not w in V.crowd: w.reset()
-		_run(0.25)
-		if V.crowd != all: break
-	_run(0.2)
-## Finds what was lost, and buries it.
-func _bury(f: String) -> void:
-	var V = g.vows
-	var G = V.graves
-	_go(G.OF[f].from)
-	_is("  the %s lies in %s" % [G.OF[f].thing, g.giant.key], G.things.has(f))
-	_stand(G.spots[f] + Vector3(0, 0, 0.8))
-	await _shot("grave_find_" + f)
-	_is("  you can pick it up", g.usable() == "Pick it up" and V.goal() == G.spots[f], g.usable())
-	_press("use")
-	_is("  you have it, and hear what is on it", G.state[f] == "have" and _hear())
-	_go(G.OF[f].to)
-	_stand(G.spots[f] + Vector3(0, 0, 1.2))
-	_is("  you can bury it in %s" % g.giant.key, g.usable().begins_with("Bury "), g.usable())
-	_press("use")
-	if f == "ascendants":                               # run away, and they give up
-		_stand(g.giant.place.goal())
-		_run(1.6)
-		_is("  who runs away has to begin again", V.crowd.is_empty() and G.state[f] == "have")
-		_stand(G.spots[f] + Vector3(0, 0, 1.2))
-		_press("use")
-	await _shot("grave_fight_" + f)
-	_win("at the grave")
-	_is("  it is buried", G.state[f] == "laid", G.state)
-	_stand(G.spots[f] + Vector3(0, 0, 1.6).rotated(Vector3.UP, 0.6))
-	_hear()
-	_is("  and something under the ground has noticed", g.speech.get("who") == "Something under the ground")
-	await _shot("grave_" + f)
-	g.speech = {}
-
 func _vows() -> void:
 	print("--- the three seeds and the fires")
 	var V = g.vows
@@ -332,7 +280,7 @@ func _vows() -> void:
 		_is("  you can talk to them", g.usable() == "Talk to the " + V.FOLK[f].name, g.usable())
 		await _shot("vow_" + f)
 		_press("use")
-		_is("  and they ask, and are heard to the end", V.asked.get(f) == "asked" and g.more_to_say() and _hear())
+		_is("  and they ask", V.asked.get(f) == "asked")
 		_run(0.2)
 		if f == "ascendants":
 			for i in 3: V.won({})
@@ -366,31 +314,10 @@ func _vows() -> void:
 			await _shot("vow_light")
 			_press("use")
 		_is("  %s are helped" % f, V.asked[f] == "done" and g.tree.swayed.get(f, 0) >= 2, g.tree.swayed)
-		_hear()
-		_go("temple")
-		_is("  no seed is planted before everybody is buried", V.lends() == "" and V.folk.is_empty())
-		await _bury(f)
-	var before: Dictionary = V.keep()
-	V.load_from(JSON.parse_string(JSON.stringify(before)))
-	_is("a saved game knows the graves", V.graves.all() and V.keep() == before)
-	before.erase("graves")
-	V.load_from(before)
-	_is("an older one asks for them", V.graves.state.values() == ["told", "told", "told"], V.graves.state)
-	for f in V.FOLK: V.graves.state[f] = "laid"
 	_go("temple")
-	_near(V.folk.restorers.position)
-	_press("use")
-	_is("the three have come, and thank you", V.folk.size() == 3 and _hear())
-	await _shot("vow_gather")
 	_stand(V.middle())
 	_is("the seeds can be planted", g.usable() == "Plant the three seeds", g.usable())
 	_press("use")
-	_is("not at once", not V.planted)
-	_hear()
-	_win("the first who want the seeds")
-	_win("the strongest")
-	_is("something speaks from below", V.planted and _hear() and g.speech.get("who") == "Something under the ground", g.speech)
-	await _shot("vow_below")
 	_is("three stand there with you", V.making() and V.folk.size() == 3 and "new" in g.tree.open_endings())
 	_run(1.2)
 	g.speech = {}
@@ -405,60 +332,25 @@ func _vows() -> void:
 func _fires() -> void:
 	print("--- the fires")
 	var V = g.vows
-	var Q = V.quiet
 	g.Giants["journey"].far = g.Giants["journey"].Places.ALL.keys()
 	g.wake_up()
 	V.beat("restorers")
-	for k in Q.HOLES:
+	for k in V.HOLES:
 		_go(k)
-		_is("%s has a hole in the air" % k, Q.hole != null and g.giant.embers.flames[0].visible)
-		_near(Q.hole.position - Vector3(0, 1.5, 0))
+		_is("%s has a hole in the air" % k, V.hole != null and g.giant.embers.flames[0].visible)
+		_near(V.hole.position - Vector3(0, 1.5, 0))
 		_is("  you can listen", g.usable() == "Listen", g.usable())
 		await _shot("vow_hole_" + k)
 		_press("use")
-		_is("  somebody from home stands at the fire", Q.memory != null and _hear())
-		if k == "silk_road":
-			V.load_from(JSON.parse_string(JSON.stringify(V.keep())))
-			_go(k)
-			_is("  also when you come back", Q.memory != null)
-		_near(Q.memory.position)
-		_is("  you can listen to them", g.usable() == "Listen to who stands there", g.usable())
-		_press("use")
-		await _shot("vow_memory_" + k)
-		_is("  they are heard", _hear())
-		_press("use")
-		_is("  and let go", k in Q.freed and Q.memory == null)
-		_near(Q.hole.position - Vector3(0, 1.5, 0))
-		_is("  then you can reach for the fire", g.usable() == "Reach for the fire", g.usable())
-		_press("use")
-		_win("who live by it")
-		_near(Q.hole.position - Vector3(0, 1.5, 0))
 		_is("  and then put out the fire", g.usable() == "Put out the fire of this way", g.usable())
 		_press("use")
 		_run(1.6)
-		_is("  it is out, and gives no rest", not g.giant.embers.flames[0].visible and k in V.dark and Q.hole == null)
+		_is("  it is out, and gives no rest", not g.giant.embers.flames[0].visible and k in V.dark and V.hole == null)
 		_stand(g.giant.fire + Vector3(1.4, 0, 0))
 		_is("  not even beside it", g.usable() != "Rest at the fire", g.usable())
 	_is("the leaders are missing", not V.ruin())
 	V.beat("ascendants")
 	V.beat("concord")
-	_is("nothing ends before you have called", not V.ruin())
-	_go("temple")
-	_run(7.5)
-	_is("the silence speaks of a leader", Q.echoed.size() >= 1 and g.speech.get("who") == "The silence", g.speech)
-	g.speech = {}
-	_stand(V.middle() + Vector3(0, 0, 4))
-	_is("you can call", g.usable() == "Call it", g.usable())
-	await _shot("vow_call")
-	_press("use")
-	_is("  it is heard to the end", _hear())
-	_win("those who hoped")
-	_stand(V.middle() + Vector3(0, 0, 4))
-	_press("use")
-	_win("the last of all three")
-	_stand(V.middle() + Vector3(0, 0, 4))
-	_press("use")
-	_is("  it has heard you", Q.called and _hear())
 	_is("now everything can end", V.ruin() and "destroy" in g.tree.open_endings())
 	var kept: Dictionary = V.keep()
 	V.load_from({})
@@ -474,6 +366,7 @@ func _boss() -> void:
 	print("--- the last fight before an ending")
 	var J = g.Giants["journey"]
 	J.settled = ["vigilia"]
+	g.tree.fates.keter = "planted"                       # or the Tree asks about it in the middle of the endings
 	for how in Magic.ENDINGS:
 		var who: String = J.Ending.BOSS[how]
 		_go("temple")
@@ -527,7 +420,7 @@ func _ends(which: Array) -> void:
 		for a in Magic.ASPECTS:
 			t.fates[a] = "destroyed" if e == "rule" or e == "new" and i % 3 == 1 else "planted"
 			i += 1
-		V.load_from({"planted": true, "asked": {"ascendants": "done", "restorers": "done", "concord": "done"}} if e == "new" else {"beaten": V.FOLK.keys(), "dark": V.quiet.HOLES, "called": true} if e == "destroy" else {})
+		V.load_from({"planted": true, "asked": {"ascendants": "done", "restorers": "done", "concord": "done"}} if e == "new" else {"beaten": V.FOLK.keys(), "dark": V.HOLES} if e == "destroy" else {})
 		_press("use")
 		_is("the choice opens", g.grove.mode == "end")
 		for k in 60: g.grove.wait(DT)

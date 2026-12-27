@@ -16,7 +16,7 @@ var down_ := 0.0             # 1 the small ones are on the floor
 func who() -> Dictionary: return {"who": "alfim", "body": "alfim", "scale": 12.0, "home": Vector3(0, 0, -124), "life": 3500.0, "look": "light", "tint": Color("ffe0a0"), "mood": "dawn",
 	"name": "Alfim", "full": "Alfim, the end and the beginning", "by": "the end and the beginning", "aspect": "The eclipse", "open": "Alfim, with nothing before its face", "of": "what was behind the wings",
 	"seals": {"moon_a": 2.6, "moon_b": 2.8, "moon_c": 2.7}, "seal": "Small planet", "type": "Volt", "hp": 165.0, "need": 2, "word": "The planet breaks!",
-	"head": ["head", Vector3(0, 0.65, 0.5)], "core": ["orb", Vector3.ZERO], "lean": 1.12, "tall": 170.0, "start": Vector3(0, 0, 18), "wide": 3.8,
+	"head": ["head", Vector3(0, 0.65, 0.5)], "core": ["orb", Vector3.ZERO], "lean": 1.12, "tall": 170.0, "start": Vector3(0, 0, 18), "wide": 4.6,
 	"views": {"come": [Vector3(26, 2, 34), Vector3(14, 5, 52), Vector3(0, 20, -60), Vector3(0, 96, -120)], "split": [Vector3(-40, 30, 20), Vector3(-10, 60, 10), Vector3(0, 100, -124), Vector3(0, 122, -124)], "end": [Vector3(-26, 7, 40), Vector3(-20, 9, 36), Vector3(0, 8, -20), Vector3(0, 12, -30)]},
 	"hint": "Three small planets go round you on the floor. Break two of them.", "end": "Alfim closes its wings"}
 
@@ -142,6 +142,7 @@ func pose(t: float, dt: float) -> void:
 			a.much = led[i][1]
 		else: a.much = move_toward(a.much, 0.0, dt * 1.5)
 		body.aims["p%d" % i] = a
+	body.near = low
 	body.bow = near_to(body.bow, bow, 6.0, dt)
 	body.beat = beat if absf(beat) > absf(body.beat) else near_to(body.beat, beat, 8.0, dt)
 	body.part = near_to(body.part, part, 6.0, dt)

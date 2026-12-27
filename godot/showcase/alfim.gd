@@ -7,6 +7,7 @@ var sway := 0.0
 var part := 0.0              # 1 its hands far apart, the orb large between them
 var lift_l := 0.0            # 1 an arm raised
 var lift_r := 0.0
+var near := 0.0              # 1 its head and the orb drawn together, so that one can stand before them
 var small := {}              # planet: how large it is beside the size it was made with
 
 func _model() -> String: return "alfim"
@@ -31,7 +32,7 @@ func _move(t: float, o: float) -> void:
 	_bone("body", Vector3(0.03 * sin(t * 0.9 - 0.7) + 0.20 * bow, 0, 0.02 * sin(t * 0.4)))
 	_bone("chest", Vector3(-0.04 + 0.02 * f + 0.30 * bow - 0.08 * o, 0.12 * sway, 0))
 	_bone("neck", Vector3(0.10 + 0.15 * bow, 0.10 * sway, 0))
-	_bone("head", Vector3(0.12 + 0.02 * f - 0.14 * o, 0.25 * sway, 0.04 * sin(t * 0.35)))
+	_bone("head", Vector3(0.12 + 0.02 * f - 0.14 * o, 0.25 * sway, 0.04 * sin(t * 0.35)), Vector3.ONE * lerpf(1.0, 0.5, near))
 	_bone("corona", Vector3(0, 0, 0.2 * t), Vector3.ONE * lerpf(0.55, 1.35, o))
 	for s in [["l", 1.0], ["r", -1.0]]:
 		var q: String = s[0]
@@ -49,4 +50,4 @@ func _move(t: float, o: float) -> void:
 		_bone("arm0_" + q, Vector3(0.03 * f - 1.0 * up, m * 0.25 * maxf(part, o * 0.6), m * (0.25 * maxf(part, o * 0.6) + 0.5 * up)))
 		_bone("arm1_" + q, Vector3(0.03 * sin(t * 0.9 - 0.5) - 0.4 * up, m * 0.4 * maxf(part, o * 0.6), 0))
 		_bone("hand_" + q, Vector3(0.05 * sin(t * 1.0 + m), 0, 0.05 * sin(t * 0.8 + m)))
-	_bone("orb", Vector3(0, 0.0, 0.10 * sin(t * 0.5)), Vector3.ONE * (1.0 + 0.5 * maxf(part, o)), Vector3(0, 0.08 * sin(t * 1.3) - 1.1 * o, 0.3 * maxf(part, o)))
+	_bone("orb", Vector3(0, 0.0, 0.10 * sin(t * 0.5)), Vector3.ONE * (1.0 + 0.5 * maxf(part, o)) * lerpf(1.0, 0.42, near), Vector3(0, 0.08 * sin(t * 1.3) - 1.1 * o, 0.3 * maxf(part, o)))

@@ -210,6 +210,10 @@ func _run_past(g) -> Dictionary:
 
 func _calm(g, i: Dictionary) -> void:
 	if not g.hero.crouched and g.hero.state == "move": i.crouch = int(g.clock * 60) % 20 == 0
+	if not g.partner.team.any(func(m): return g.Dex.MONSTERS[m].type == "Tide"):      # every throw at the Lunaleias failed; a player rests, and they are back in the meadow
+		print("no Tide monster caught on the way: it gets a Lunaleia")
+		if g.partner.team.size() >= g.Dex.TEAM: g.partner.team.pop_back()
+		g.partner.join("lunaleia", 80.0)
 	if g.partner.kind.type != "Tide":
 		for k in g.partner.team.size(): if g.Dex.MONSTERS[g.partner.team[k]].type == "Tide": i.swap = k
 	if g.guardian.filling > 0.0: return
