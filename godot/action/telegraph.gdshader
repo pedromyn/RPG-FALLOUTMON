@@ -13,7 +13,8 @@ void fragment() {
 		inside = 1.0; full = step(1.0 - UV.y, fill);
 	} else {
 		float r = length(p);
-		inside = step(r, 1.0) * step(hole, r); edge = max(smoothstep(0.90, 0.93, r), hole > 0.0 ? 1.0 - smoothstep(hole + 0.02, hole + 0.04, r) : 0.0); full = step(r, mix(hole, 1.0, fill));
+		float jag = 0.03 * (sin(atan(p.y, p.x) * 14.0) - 1.0);      // the rim of a blow is jagged
+		inside = step(r, 1.0 + jag) * step(hole, r); edge = max(smoothstep(0.90, 0.93, r - jag), hole > 0.0 ? 1.0 - smoothstep(hole + 0.02, hole + 0.04, r) : 0.0); full = step(r, mix(hole, 1.0, fill));
 	}
 	ALBEDO = mix(tint, vec3(1.0, 0.85, 0.5), edge * 0.6);
 	ALPHA = inside * max(edge * 0.95, mix(0.20, 0.55, full));

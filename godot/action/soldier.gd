@@ -23,7 +23,6 @@ const BLOWS := {"maul": ["Sword_Attack", 1.0, 0.42], "quake": ["Sword_Attack", 1
 	"staff": ["Sword_Attack", 1.4, 0.42], "stars": ["Spell_Simple_Shoot", 1.6, 0.0], "rain": ["Spell_Simple_Shoot", 1.0, 0.0], "sign": ["Spell_Simple_Shoot", 0.8, 0.0], "blink": ["Spell_Simple_Shoot", 1.4, 0.0], "choir": ["Spell_Simple_Shoot", 0.8, 0.0]}
 
 var person := Person.new()
-var move := ""               # the attack being made, set by wild.gd
 var struck := false
 var down := false
 var fall := "Death01"

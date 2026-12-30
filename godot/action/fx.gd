@@ -11,6 +11,11 @@ var held := 0.0
 var ribbons := {}             # who swings: [base, tip, age, tint]
 const LINGER := 0.25          # seconds
 var glow: StandardMaterial3D
+const SHAPE := {"": 0, "Ember": 1, "Tide": 2, "Volt": 3, "Bloom": 4, "Stone": 5, "Scrap": 3}
+const CAP := 420
+var motes: Array = []         # flying particles, drawn as cards that face the camera
+var shine := MultiMeshInstance3D.new()
+var cards := MultiMeshInstance3D.new()
 
 func _ready() -> void:
 	glow = StandardMaterial3D.new()
@@ -29,6 +34,27 @@ func _ready() -> void:
 	cord.material_override = glow
 	cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cord)
+	_motes(shine, true)
+	_motes(cards, false)
+
+func _motes(n: MultiMeshInstance3D, lit: bool) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	mm.mesh = quad
+	mm.instance_count = CAP
+	mm.visible_instance_count = 0
+	n.multimesh = mm
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://action/mote.gdshader")
+	mat.set_shader_parameter("glow", lit)
+	mat.render_priority = 3
+	n.material_override = mat
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
 
 func _keep(n: Node3D, life: float, step: Callable) -> Dictionary:
 	add_child(n)
@@ -53,6 +79,8 @@ func tick(dt: float) -> void:
 		ribbons[who] = ribbons[who].filter(func(r): return r[2] < LINGER)
 		if ribbons[who].is_empty(): ribbons.erase(who)
 		elif ribbons[who].size() > 1: _crescent(im, ribbons[who])
+	_step_motes(dt)
+	_draw_motes()
 
 ## A glowing cord from the hand to a monster. Call it every step while it holds.
 func rope(a: Vector3, b: Vector3, tint: Color) -> void:
@@ -213,22 +241,45 @@ func _ball(r: float, mat: Material) -> MeshInstance3D:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
 
-## Sparks or droplets thrown out of a hit.
-func burst(p: Vector3, tint: Color, count := 9, speed := 3.6, size := 0.07) -> void:
-	var mat := Looks.shader("glow.gdshader", {"tint": tint, "power": 1.3})
-	for i in count:
-		var v := Vector3(randf_range(-1, 1), randf_range(0.1, 1.2), randf_range(-1, 1)).normalized() * speed * randf_range(0.5, 1.0)
-		_keep(_ball(size * randf_range(0.6, 1.2), mat), randf_range(0.28, 0.5), func(n, t):
-			n.position = p + v * t * 0.42 + Vector3(0, -1.6 * t * t, 0)
-			n.scale = Vector3.ONE * maxf(1.0 - t, 0.01))
+## Sparks, embers, drops or chips thrown out of a hit.
+func burst(p: Vector3, tint: Color, count := 9, speed := 3.6, size := 0.07, kind := "") -> void:
+	kind = _kind(tint, kind)
+	var n := count + (6 if kind in ["Ember", "Tide", "Volt"] else 2)
+	for i in n:
+		var v := Vector3(randf_range(-1, 1), randf_range(0.15, 1.3), randf_range(-1, 1)).normalized() * speed * randf_range(0.45, 1.05)
+		_emit(p, v, tint, kind, size * randf_range(1.6, 2.8), randf_range(0.32, 0.7))
+	if kind == "Ember":
+		for i in 7: _emit(p, Vector3(randf_range(-0.5, 0.5), randf_range(1.4, 2.8), randf_range(-0.5, 0.5)), Color("ff7a24"), "Ember", size * 2.2, randf_range(0.38, 0.62))
+		puff(p, Color("94807a"), size * 1.3, 4)
+	elif kind == "Tide":
+		for i in 6: _emit(p + Vector3(0, 0.1, 0), Vector3(randf_range(-1.4, 1.4), randf_range(1.8, 3.4), randf_range(-1.4, 1.4)), Color("d8f6ff"), "Tide", size * 2.4, 0.5)
+	elif kind == "Volt":
+		star(p, Color("fff4a8"), 1.4)
+		for i in 8: _emit(p, Vector3(randf_range(-1, 1), randf_range(-0.2, 1.2), randf_range(-1, 1)).normalized() * speed * 1.4, Color("fff7b0"), "Volt", size * 2.2, 0.22)
 
 func puff(p: Vector3, tint := Color("efe2c8"), size := 0.28, count := 6) -> void:
-	var mat := Looks.toon({"tint": tint, "shade": Color(0.75, 0.70, 0.82), "rim": 0.0}, false)
 	for i in count:
 		var a := i * TAU / count + randf()
-		_keep(_ball(size * randf_range(0.6, 1.0), mat), randf_range(0.4, 0.65), func(n, t):
-			n.position = p + Vector3(cos(a), 0.35 + 0.4 * t, sin(a)) * (0.15 + 0.75 * sqrt(t)) * (size / 0.28)
-			n.scale = Vector3.ONE * maxf(sin(PI * minf(t + 0.25, 1.0)), 0.01))
+		var v := Vector3(cos(a), 0.45 + randf() * 0.4, sin(a)) * (0.6 + size)
+		_emit(p, v, tint, "", size * randf_range(0.6, 0.95), randf_range(0.45, 0.75), true)
+
+## A short spray that follows a flying shot. Call it while the shot lives.
+func spray(p: Vector3, along: Vector3, kind: String, size := 0.12) -> void:
+	var back := -along.normalized() if along.length() > 0.01 else Vector3.BACK
+	if kind == "Ember":
+		for i in 2: _emit(p + back * size * 1.6 + Vector3(randf_range(-size, size), size * 0.8, randf_range(-size, size)), back * 0.5 + Vector3(randf_range(-0.2, 0.2), randf_range(0.9, 1.8), randf_range(-0.2, 0.2)), Color("ff7a24") if i == 0 else Color("ffc056"), "Ember", size * randf_range(0.7, 1.15), randf_range(0.22, 0.38))
+		if randf() < 0.4: _emit(p + back * size, Vector3(randf_range(-0.2, 0.2), 0.7, randf_range(-0.2, 0.2)), Color("94807a"), "", size * 1.3, 0.4, true)
+	elif kind == "Tide":
+		_emit(p + back * size * 0.6, back * 0.4 + Vector3(randf_range(-0.4, 0.4), randf_range(-0.2, 0.5), randf_range(-0.4, 0.4)), Color("7fdcf2"), "Tide", size * randf_range(1.2, 2.0), randf_range(0.3, 0.5))
+	else:
+		_emit(p, back * 0.5, Color("fff0c0"), kind, size, 0.22)
+
+## Rain over a patch of ground, for heals and fountains.
+func rain(p: Vector3, tint: Color, reach := 0.9, count := 16) -> void:
+	for i in count:
+		var o := Vector3(randf_range(-reach, reach), randf_range(1.6, 2.6), randf_range(-reach, reach))
+		_emit(p + o, Vector3(randf_range(-0.2, 0.2), randf_range(-2.4, -1.2), randf_range(-0.2, 0.2)), tint, "Tide", randf_range(0.12, 0.20), randf_range(0.5, 0.8))
+	ring(p + Vector3(0, 0.1, 0), tint, reach * 1.8)
 
 ## A beam of light that thins out.
 func beam(a: Vector3, b: Vector3, tint: Color, wide := 1.0) -> void:
@@ -283,8 +334,8 @@ func bolt(p: Vector3) -> void:
 		to.y = maxf(at.y - 0.9, 0.0)
 		var m := MeshInstance3D.new()
 		m.mesh = CylinderMesh.new()
-		m.mesh.top_radius = 0.07
-		m.mesh.bottom_radius = 0.05
+		m.mesh.top_radius = 0.12
+		m.mesh.bottom_radius = 0.08
 		m.mesh.height = at.distance_to(to) + 0.05
 		m.mesh.radial_segments = 6
 		m.material_override = mat
@@ -292,9 +343,26 @@ func bolt(p: Vector3) -> void:
 		var up := (at - to).normalized()
 		var side := up.cross(Vector3.FORWARD).normalized()
 		m.transform = Transform3D(Basis(side, up, side.cross(up)), (at + to) * 0.5)
-		_keep(m, 0.2, func(n, t): n.visible = t < 0.35 or t > 0.5)
+		_keep(m, 0.22, func(n, t): n.visible = t < 0.28 or (t > 0.42 and t < 0.62) or t > 0.78)
+		if randf() < 0.55:
+			var fork := to + Vector3(randf_range(-0.7, 0.7), randf_range(-0.2, 0.35), randf_range(-0.7, 0.7))
+			var f := MeshInstance3D.new()
+			f.mesh = CylinderMesh.new()
+			f.mesh.top_radius = 0.05
+			f.mesh.bottom_radius = 0.03
+			f.mesh.height = to.distance_to(fork) + 0.04
+			f.mesh.radial_segments = 5
+			f.material_override = mat
+			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var fu := (fork - to).normalized()
+			var fs := fu.cross(Vector3.FORWARD).normalized()
+			if fs.length() < 0.1: fs = fu.cross(Vector3.RIGHT).normalized()
+			f.transform = Transform3D(Basis(fs, fu, fs.cross(fu)), (fork + to) * 0.5)
+			_keep(f, 0.16, func(n, t): n.visible = t < 0.55)
+		_emit((at + to) * 0.5, Vector3(randf_range(-1.5, 1.5), randf_range(-0.4, 1.2), randf_range(-1.5, 1.5)), Color("fff4a0"), "Volt", 0.16, 0.2)
 		at = to
-	burst(p + Vector3(0, 0.1, 0), Color("ffe95a"), 8)
+	star(p + Vector3(0, 0.4, 0), Color("fff6c0"), 1.7)
+	burst(p + Vector3(0, 0.1, 0), Color("ffe95a"), 10, 4.2, 0.07, "Volt")
 	ring(p + Vector3(0, 0.1, 0), Color("ffe95a"), 1.3)
 
 ## A drawn flame that stands on the ground.
@@ -453,3 +521,73 @@ func thorns(p: Vector3, size: float) -> void:
 		m.rotation = Vector3(o.z, 0, -o.x) / size * 0.6
 		var tall: float = m.mesh.height
 		_keep(m, 0.75, func(n, t): n.position = p + o + Vector3(0, tall * (minf(t * 9.0, 1.0) - maxf(t - 0.6, 0.0) * 2.5 - 0.5), 0))
+	burst(p + Vector3(0, 0.3, 0), Color("86c24a"), 8, 2.4, 0.08, "Bloom")
+	puff(p, Color("cfe8a0"), 0.22, 4)
+
+func _kind(tint: Color, kind: String) -> String:
+	if kind != "": return kind
+	if tint.b > tint.r + 0.12 and tint.b > tint.g - 0.05: return "Tide"
+	if tint.g > tint.r + 0.08 and tint.g > tint.b: return "Bloom"
+	if tint.r > 0.85 and tint.g > 0.72 and tint.b < 0.55: return "Volt"
+	if tint.r > tint.b + 0.25 and tint.r > 0.7: return "Ember"
+	if tint.r > 0.55 and tint.b > 0.55 and tint.g < 0.6: return "Scrap"
+	if maxf(tint.r, maxf(tint.g, tint.b)) - minf(tint.r, minf(tint.g, tint.b)) < 0.18: return ""
+	return "Stone" if tint.r > 0.55 else ""
+
+func _emit(p: Vector3, v: Vector3, tint: Color, kind: String, size: float, life: float, dust := false) -> void:
+	if motes.size() >= CAP: motes.pop_front()
+	var shape: int = 0 if dust else int(SHAPE.get(kind, 0))
+	var lit := (not dust) and kind in ["Ember", "Volt", ""]
+	var grav := 1.2 if dust else (7.5 if kind in ["Tide", "Stone", "Scrap"] else (-1.6 if kind == "Ember" else 2.2))
+	if kind == "Bloom": grav = 1.4
+	motes.append({"p": p, "v": v, "tint": tint, "size": size, "life": life, "age": 0.0, "shape": shape, "lit": lit, "grav": grav, "spin": randf() * TAU, "dust": dust, "kind": kind, "low": 0.04 if p.y > 0.0 and p.y < 4.0 else p.y - 1.2})
+
+func _step_motes(dt: float) -> void:
+	var keep: Array = []
+	for m in motes:
+		m.age += dt
+		if m.age >= m.life: continue
+		m.v.y -= m.grav * dt
+		if m.kind == "Bloom" or m.dust: m.v.x += sin(m.age * 9.0 + m.spin) * dt * 1.4
+		if m.kind == "Ember": m.v += Vector3(sin(m.age * 14.0 + m.spin), 0.8, cos(m.age * 11.0 + m.spin)) * dt
+		if m.kind == "Volt": m.p += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.04
+		m.p += m.v * dt
+		if m.p.y < m.low and m.kind in ["Tide", "Stone", "Scrap"]:
+			m.p.y = m.low
+			m.v.y = absf(m.v.y) * 0.28
+			m.v.x *= 0.6
+			m.v.z *= 0.6
+		keep.append(m)
+	motes = keep
+
+func _draw_motes() -> void:
+	var cam := get_viewport().get_camera_3d() if get_viewport() else null
+	var face := cam.global_transform.basis if cam else Basis.IDENTITY
+	var lit_i := 0
+	var card_i := 0
+	for m in motes:
+		var t: float = m.age / m.life
+		var fade: float = 1.0 - t * t
+		var grow: float = m.size * 2.2 * (1.0 + t * (1.8 if m.dust else 0.15)) * (1.0 - t * (0.15 if m.dust else 0.55))
+		var tall: float = grow * (1.35 if m.shape == 1 else (1.35 if m.shape == 3 else 1.0))
+		var wide: float = grow * (0.55 if m.shape == 3 else (0.85 if m.shape == 2 else 1.0))
+		var basis := Basis(face.x * wide, face.y * tall, face.z * grow)
+		if m.shape == 3:
+			var side := Vector3(m.v.x, 0, m.v.z)
+			if side.length() > 0.05: basis = basis.rotated(face.z, atan2(m.v.x, m.v.y) * 0.35)
+		elif m.shape == 4: basis = basis.rotated(face.z, m.spin + m.age * 6.0)
+		var xf := Transform3D(basis, m.p)
+		var col := Color(m.tint.srgb_to_linear(), fade * (0.6 if m.dust else 1.0))      # the engine does not convert these colours itself
+		var custom := Color(m.shape / 5.0, t, m.spin, 0)
+		if m.lit and lit_i < CAP:
+			shine.multimesh.set_instance_transform(lit_i, xf)
+			shine.multimesh.set_instance_color(lit_i, col)
+			shine.multimesh.set_instance_custom_data(lit_i, custom)
+			lit_i += 1
+		elif (not m.lit) and card_i < CAP:
+			cards.multimesh.set_instance_transform(card_i, xf)
+			cards.multimesh.set_instance_color(card_i, col)
+			cards.multimesh.set_instance_custom_data(card_i, custom)
+			card_i += 1
+	shine.multimesh.visible_instance_count = lit_i
+	cards.multimesh.visible_instance_count = card_i

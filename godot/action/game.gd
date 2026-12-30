@@ -1334,7 +1334,7 @@ func _fill(dt: float) -> void:
 	partner.facing = lerp_angle(partner.facing, atan2(d.x, d.z), 1.0 - exp(-8.0 * dt))
 	partner.body.strike = 0.6
 	fx.rope(partner.position + Vector3(0, 0.8, 0), guardian.position + Vector3(0, 2.9, 0), Color("7fdcf2"))
-	if fmod(clock, 0.16) < dt: fx.burst(guardian.position + Vector3(randf_range(-0.6, 0.6), 3.0, randf_range(-0.6, 0.6)), Color("7fdcf2"), 3, 1.6, 0.07)
+	if fmod(clock, 0.16) < dt: fx.spray(guardian.position + Vector3(randf_range(-0.5, 0.5), 2.8, randf_range(-0.5, 0.5)), Vector3(0, -1, 0), "Tide", 0.10)
 	if fmod(clock, 0.6) < dt: sound("step_water", -6.0)
 	if guardian.filling >= 1.0:
 		guardian.filling = 0.0

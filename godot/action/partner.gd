@@ -187,6 +187,7 @@ func ask() -> void:
 	big = true
 	aiming = 0.45
 	game.music.voice(species, "call", position, -3.0, 1.1)
+	body.move = _pose_move()
 	burst[species] = wait()
 	game.sound("tile_ignite" if species == "atrilebre" else "confirm", -6.0)
 
@@ -222,6 +223,8 @@ func tick(dt: float) -> void:
 	to.y = 0
 	var speed := clampf((to.length() - 0.35) * 2.6, 0.0, 7.0)
 	if jump > 0.0:
+		body.move = "pounce"
+		body.strike = 0.85
 		_leap(dt)
 		return
 	if to.length() > 14.0 or absf(hero.position.y - position.y) > 2.2 and to.length() < 6.0 and dash <= 0.0:                         # never left behind
@@ -251,8 +254,10 @@ func tick(dt: float) -> void:
 			if target:
 				big = false
 				aiming = 0.3
+				body.move = _pose_move()
 				spit = kind.rest
 	body.strike = move_toward(body.strike, 0.0, dt * 4.0)
+	if aiming <= 0.0 and dash <= 0.0 and body.strike <= 0.05: body.move = ""
 	body.walk = 1.8 if dash > 0.0 else clampf(speed / 3.0, 0.0, 1.8)
 	position = game.world.settle(position + to.normalized() * minf(speed * dt, to.length()), 0.3)[0]
 	rotation.y = facing
@@ -313,6 +318,15 @@ func _throw(speed: float, damage: float, size: float, stagger: float) -> void:
 	s.tint = {"delfang": Color("4fb0ff"), "reeleon": Color("d8def0"), "barbotter": Color("ff7a24"), "boitawake": Color("ff7a24"), "ramophone": Color("ffe27a"), "shenmira": Color("ff9ae0")}.get(species, Tricks.TINT.get(species, Tricks.City.TINT.get(species, Color("5fd0ea"))))
 	game.shots.append(s)
 	game.add_child(s)
+
+## How the monster holds itself in the attack it is about to make.
+func _pose_move() -> String:
+	match species.get_slice("_", 0):
+		"sodger": return "wall" if big else "thorns"
+		"filamoth": return "bolts"
+		"cobblekit": return "pounce"
+		"lamperon": return "beam" if big else "peck"
+	return ""
 
 func _act() -> void:
 	body.strike = 1.0
@@ -451,7 +465,8 @@ func _act() -> void:
 			if big:
 				game.hero.heal(25.0 * punch())
 				game.hero.shield = 8.0
-				for i in 12: game.fx.burst(position + Vector3(randf_range(-0.7, 0.7), 2.0, randf_range(-0.7, 0.7)), Color("7fdcf2"), 2, 2.0, 0.07)
+				game.fx.rain(position + Vector3(0, 0.4, 0), Color("7fdcf2"), 1.1, 24)
+				game.fx.rain(game.hero.position, Color("9fe8f6"), 0.8, 12)
 				game.fx.ring(game.hero.position + Vector3(0, 0.1, 0), Color("7fdcf2"), 1.8)
 				game.sound("attack_tide", -5.0, 0.8)
 			else:

@@ -568,6 +568,7 @@ func tick(dt: float) -> void:
 	body.empty = state == "act" and move in ["reel", "applause"]
 	white = maxf(white - dt * 7.0, 0.0)
 	body.flash(white)
+	if base in ["sodger", "filamoth", "cobblekit", "lamperon"]: body.move = move if state in ["wind", "act"] or body.strike > 0.05 else ""
 	if soldier:
 		body.set("move", move)
 		body.set("awake", state in ["look", "chase", "tired"])
@@ -1157,7 +1158,7 @@ func hurt(damage: float, push: Vector3, how: Dictionary) -> void:
 	white = 1.0
 	velocity += push * (0.3 if base in ["sodger", "umisento", "flukejaw", "guard"] else 1.0)
 	game.fx.number(position + Vector3(0, 1.5, 0), note + str(roundi(damage)), tint, 1.15 if note else 1.0)
-	game.fx.burst(position + Vector3(0, middle(), 0), Dex.TINT[how.type] if how.type != "" else Color("fff0c0"))
+	game.fx.burst(position + Vector3(0, middle(), 0), Dex.TINT[how.type] if how.type != "" else Color("fff0c0"), 9, 3.6, 0.07, how.type)
 	_sound(sound, -5.0, randf_range(0.92, 1.1))
 	if hp <= 0.0 and may_be_caught():
 		hp = 0.0

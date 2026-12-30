@@ -6,6 +6,7 @@ const Machines := preload("res://showcase/machines.gd")
 const Omens := preload("res://showcase/omens.gd")
 const Foxes := preload("res://showcase/foxes.gd")
 const DIR := "res://showcase/"
+const POSED := ["sodger", "filamoth", "cobblekit", "lamperon"]
 const LADEN := ["ramophone", "tabuleira", "varalti", "postigo", "mordogosta", "acendelume", "fotocorvo", "guaxinistro", "ratola", "raposiris", "sapatuba", "louvanoiva", "coruronda", "camaleobo", "morsorvete", "abeluz", "morcelata", "abutrono", "naufraguim", "cabadalo", "jacorte", "leossada", "medulustre", "trilobo", "hipojardim", "elefenda", "renaufragio", "cavabreu", "cavaluto", "salguelote", "salguelote_willow", "atrilebre", "estalamar", "lunaleia", "heleao", "fissenguia", "lumeboi", "cacotouro", "tubalanca", "garredoma"]      # their arms swing less: they hold things, or something else does the work
 
 @export var species := "kilnip"
@@ -26,6 +27,7 @@ var rest := -1.0     # Garredoma: 1 lying down
 var strike := 0.0    # 1 at the moment of the attack, falling to 0
 var throw := 0.0     # how far the whole body is thrown forward: it follows wind and strike like a spring, shoots past and swings back
 var thrown := 0.0    # and how fast
+var move := ""       # the attack being made, so that some kinds can pose in their own way
 var asleep := false
 var dizzy := false
 var tuck := 0.0      # Parcoil: 1 inside its shell
@@ -1481,22 +1483,86 @@ func animate(dt: float) -> void:
 	for i in 2:
 		thrown += ((want - throw) * 520.0 - 24.0 * thrown) * minf(dt, 0.034) * 0.5
 		throw += thrown * minf(dt, 0.034) * 0.5
-	q += -0.12 * wind + 0.16 * strike + 0.05 * throw
+	var own: bool = kind in POSED and move != ""      # these have poses of their own for wind and strike
+	q += (0.0 if own else -0.12 * wind + 0.16 * strike) + 0.05 * throw
 	var tense := 0.012 * sin(t * 70.0) * smoothstep(0.85, 1.0, wind)      # it shakes just before it lets go
-	arms += (1.5 * wind - 0.5 * strike) * (0.2 if kind in LADEN else 1.0)
-	nod.x += -0.30 * wind + 0.45 * strike + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
+	if not own: arms += (1.5 * wind - 0.5 * strike) * (0.2 if kind in LADEN else 1.0)
+	nod.x += (0.0 if own else -0.30 * wind + 0.45 * strike) + 0.10 * minf(walk, 1.0) + (0.32 if asleep else 0.0)
 	if dizzy: nod += Vector3(0.18 * sin(t * 6.0), 0, 0.22 * cos(t * 6.0))
+	var body_r := Vector3(0, 0, sway)
+	var arm_r := Vector3(0, 0, 0.12 + arms)
+	var leg_l := Vector3(-h * 1.4 + stride * 0.75, 0, 0)
+	var leg_r := Vector3(h * 1.4 - stride * 0.75, 0, 0)
+	if own:
+		var ready := wind * wind * (3.0 - 2.0 * wind)
+		var posed: Array = _attack(ready, strike, sin(clampf(strike, 0.0, 1.0) * PI), body_r, arm_r, leg_l, leg_r, nod, q, h)
+		body_r = posed[0]
+		arm_r = posed[1]
+		leg_l = posed[2]
+		leg_r = posed[3]
+		nod = posed[4]
+		q = posed[5]
+		h = posed[6]
 	_bone("root", Vector3(0.13 * throw * (1.0 - spin), spin * t * 15.0, 0), Vector3(1 - q * 0.6, 1 + q, 1 - q * 0.6), Vector3(tense, h, 0.20 * throw * (1.0 - spin)))
 	var lean: float = {"tabuleira": 0.45, "postigo": 0.15, "mordogosta": 0.5, "fotocorvo": 0.4, "raposiris": -0.35, "sapatuba": 0.6, "louvanoiva": 0.5, "coruronda": 0.7, "morsorvete": 0.6, "abutrono": 0.15, "naufraguim": 0.6, "morcelata": 0.7, "cabadalo": 0.4, "jacorte": 0.0, "leossada": -0.35, "medulustre": 0.5, "trilobo": -0.35, "hipojardim": -0.2, "elefenda": -0.2, "renaufragio": -0.3, "cavabreu": -0.3, "cavaluto": -0.3, "salguelote": 0.4, "salguelote_willow": 0.4, "lumeboi": 0.4, "atrilebre": -0.3, "estalamar": -0.1, "lunaleia": 0.35, "heleao": -0.3, "fissenguia": 0.3, "cacotouro": -0.3, "tubalanca": 0.3, "garredoma": 0.25}.get(kind, 1.0)
-	_bone("body", Vector3((-0.22 * wind + 0.40 * strike) * lean, 0, sway))
+	if not own: body_r.x = (-0.22 * wind + 0.40 * strike) * lean
+	_bone("body", body_r)
 	_bone("head", nod, Vector3.ONE * (1.0 - 0.45 * tuck), Vector3(0, -0.10, -0.22) * tuck)
-	_pair("arm", Vector3(0, 0, 0.12 + arms))
-	if kind == "cobblekit": _bone("arm_r", Vector3(0.30 * maxf(0.0, sin(t * 3.0)) - 0.9 * wind + 0.8 * strike, 0, 0))      # beckons
+	_pair("arm", arm_r)
+	if kind == "cobblekit" and not own: _bone("arm_r", Vector3(0.30 * maxf(0.0, sin(t * 3.0)) - 0.9 * wind + 0.8 * strike, 0, 0))      # beckons
 	if not kind in ["filamoth", "acendelume", "guaxinistro", "abeluz", "morcelata"]:
-		_bone("leg_l", Vector3(-h * 1.4 + stride * 0.75, 0, 0))
-		_bone("leg_r", Vector3(h * 1.4 - stride * 0.75, 0, 0))
+		_bone("leg_l", leg_l)
+		_bone("leg_r", leg_r)
 	var frame := 2 if happy else (1 if asleep or dizzy or fmod(t, 2.9) < 0.12 else 0)
 	if face: face.set_shader_parameter("uv_offset", Vector2(0, frame / 3.0))
 	var flicker := 0.30 + 0.08 * sin(t * 11.0) + 0.05 * sin(t * 17.0)
-	if light: light.light_energy = flicker
-	for g in glowing: g.set_shader_parameter("power", 1.15 + flicker + (0.5 if happy else 0.0))
+	var lit := wind + 1.4 * strike if own and move in ["bolts", "beam", "peck"] else 0.0      # it gathers light for a blow of light
+	if light: light.light_energy = flicker + 0.55 * lit
+	for g in glowing: g.set_shader_parameter("power", 1.15 + flicker + (0.5 if happy else 0.0) + 0.7 * lit)
+
+## Each kind winds up and strikes in the way its body and its attack ask for.
+func _attack(ready: float, hit: float, over: float, body_r: Vector3, arm_r: Vector3, leg_l: Vector3, leg_r: Vector3, nod: Vector3, q: float, h: float) -> Array:
+	if ready <= 0.001 and hit <= 0.001: return [body_r, arm_r, leg_l, leg_r, nod, q, h]
+	match kind:
+		"sodger":
+			if move == "thorns":
+				q += -0.08 * ready
+				body_r.x += -0.12 * ready + 0.18 * hit
+				nod.x += 0.22 * ready - 0.10 * hit
+				arm_r.z += 0.35 * ready + 0.80 * hit
+			else:
+				q += -0.14 * ready + 0.18 * hit
+				h += 0.10 * ready - 0.06 * hit
+				body_r.x += -0.34 * ready + 0.38 * hit + 0.10 * over
+				nod.x += -0.20 * ready + 0.22 * hit
+				arm_r.z += 1.35 * ready - 0.70 * hit
+				arm_r.x += 0.40 * ready
+		"filamoth":
+			q += 0.06 * ready
+			body_r.x += -0.10 * ready + 0.16 * hit
+			nod.x += -0.12 * ready + 0.20 * hit
+			_pair("wing", Vector3(0.15 * ready, 0.55 * ready - 0.70 * hit, -0.25 * ready + 0.45 * hit))
+			_pair("hind", Vector3(0.10 * ready, 0.40 * ready - 0.50 * hit, 0.20 * hit))
+			_pair("ant", Vector3(-0.25 * ready + 0.40 * hit, 0, 0.15 * ready))
+		"cobblekit":
+			q += -0.10 * ready + 0.06 * hit
+			h -= 0.08 * ready
+			body_r.x += 0.18 * ready - 0.22 * hit
+			nod.x += 0.16 * ready - 0.28 * hit
+			arm_r.z += -0.40 * ready + 0.90 * hit
+			arm_r.x += 0.50 * ready - 0.20 * hit
+			_pair("ear", Vector3(0.20 * ready, 0, -0.15 * hit))
+			leg_l.x += 0.45 * ready
+			leg_r.x -= 0.35 * ready
+		"lamperon":
+			if move == "beam":
+				body_r.x += -0.08 * ready + 0.06 * hit
+				nod.x += -0.42 * ready + 0.18 * hit
+				nod.y += 0.08 * ready
+				_pair("arm", Vector3(0.10 * ready, 0.25 * ready, 0.20 * hit))
+			else:
+				h += 0.05 * ready
+				body_r.x += -0.18 * ready + 0.40 * hit + 0.10 * over
+				nod.x += -0.40 * ready + 0.42 * hit + 0.10 * over
+				_pair("arm", Vector3(0, 0.20 * ready, -0.15 * hit))
+	return [body_r, arm_r, leg_l, leg_r, nod, q, h]
