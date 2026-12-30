@@ -1,6 +1,6 @@
 extends Node
 ## The music and the voices. Which piece plays follows from where you are and whether you fight; it goes over softly, and the piece of a place goes on where it was.
-## The pieces are assets/audio/music/<name>.ogg, made by tools/sound/music.py for the time being: to use another, put a file of the same name in its place.
+## The pieces are assets/audio/music/<name>.ogg, made by tools/sound/score.py: to use another, put a file of the same name in its place.
 ## The voices are assets/audio/voice/<species>_<call|hurt|down>.wav, from tools/sound/voices.py.
 
 const HELD := 5.0            # how long the fight's piece goes on after the last blow

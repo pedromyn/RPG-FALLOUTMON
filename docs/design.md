@@ -306,7 +306,6 @@ Still wanted from the plan of 21 December: encounters you can see and avoid, and
 - The hero's name, and the final name of the game.
 - The rows marked Open in the plan for the full game.
 - Whether fire, water and grass should affect each other in real time, as they did on the grid. Today they do not.
-- Music. Twenty provisional pieces made by a script play now (26 December 2026); the final music is open.
 
 ## Risks
 
